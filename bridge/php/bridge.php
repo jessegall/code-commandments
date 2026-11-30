@@ -28,12 +28,16 @@ require __DIR__ . '/src/ParsedFile.php';
 require __DIR__ . '/src/UnreadableSymbol.php';
 require __DIR__ . '/src/OutsideType.php';
 require __DIR__ . '/src/OutsideSymbols.php';
+require __DIR__ . '/src/SourceTree.php';
+require __DIR__ . '/src/ParsedTwice.php';
+require __DIR__ . '/src/ParsedTrees.php';
 require __DIR__ . '/src/Stream.php';
 
 try {
     $request = Request::fromArguments(array_slice($argv, 1));
+    $trees = $request->trees === null ? ParsedTrees::passing() : new ParsedTrees($request->trees);
     if (! $request->serve) {
-        (new Stream($request))->write(STDOUT);
+        (new Stream($request, $trees))->write(STDOUT);
         exit(0);
     }
     // A run killed outright does not always close our input, and a bridge left like that would answer no one: while
@@ -55,7 +59,7 @@ try {
         if (trim($line) === '') {
             continue;
         }
-        (new Stream($request->answering(json_decode($line, true, flags: JSON_THROW_ON_ERROR))))->write(STDOUT);
+        (new Stream($request->answering(json_decode($line, true, flags: JSON_THROW_ON_ERROR)), $trees))->write(STDOUT);
         fflush(STDOUT);
     }
 } catch (\Throwable $failure) {

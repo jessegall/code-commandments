@@ -72,7 +72,7 @@
         [
           "matchesText",
           "$c.file.path",
-          "/(rule/vocabulary\\.go|bridge/roslyn/References\\.cs|bridge/php/src/(TreeCache|Declaration)\\.php|bridge/mypy/kept\\.py)$"
+          "/(rule/vocabulary\\.go|bridge/roslyn/References\\.cs|bridge/php/src/(TreeCache|Declaration|ParsedTrees)\\.php|bridge/mypy/kept\\.py)$"
         ]
       ]
     }

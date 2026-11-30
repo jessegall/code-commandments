@@ -18,7 +18,7 @@ final class BadRequest extends InvalidArgumentException
 
     public static function forNothingToRead(): self
     {
-        return new self('usage: bridge.php [--write=PATH]... [--autoload=FILE] [--serve] PATH...');
+        return new self('usage: bridge.php [--write=PATH]... [--autoload=FILE] [--trees=FOLDER] [--serve] PATH...');
     }
 
     public static function forNoPaths(): self

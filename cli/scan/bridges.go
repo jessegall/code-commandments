@@ -12,6 +12,7 @@ import (
 
 	"github.com/jessegall/code-commandments/bridge"
 	"github.com/jessegall/code-commandments/bridge/gotree"
+	"github.com/jessegall/code-commandments/cache"
 	"github.com/jessegall/code-commandments/cli"
 	"github.com/jessegall/code-commandments/cli/git"
 	"github.com/jessegall/code-commandments/cli/source"
@@ -396,14 +397,29 @@ func (p *process) Close() error {
 var Bridges = []Bridge{PHPBridge, Frontend, CSharp, Python, GoBridge}
 
 var PHPBridge = Bridge{Kind: "php", Word: "php", Languages: []source.Language{source.PHP}, Label: "PHP",
-	Reach:         Process{Command: func([]string) ([]string, error) { return php.Here().Command() }},
+	Reach:         Process{Command: phpKeepingTrees},
 	Notice:        nothingToSay,
 	ContextFiles:  laravel.RouteContextFiles,
 	Identity:      bridge.PHPIdentity,
 	KeepsDeclared: true,
 }
 
-var Frontend = Bridge{Kind: "frontend", Word: "frontend", Languages: []source.Language{source.Vue, source.TypeScript}, Label: "Vue and TypeScript",
+func phpKeepingTrees(roots []string) ([]string, error) {
+	command, err := php.Here().Command()
+	if err != nil || len(roots) == 0 {
+		return command, err
+	}
+	shared := workspace.SharedFolder(roots[0])
+	if shared == "" {
+		return command, nil
+	}
+	trees := filepath.Join(shared, "trees", "php")
+	cache.Sweep(trees, time.Now())
+
+	return append(command, "--trees="+trees), nil
+}
+
+var Frontend =Bridge{Kind: "frontend", Word: "frontend", Languages: []source.Language{source.Vue, source.TypeScript}, Label: "Vue and TypeScript",
 	Reach:    Process{Command: func([]string) ([]string, error) { return frontend.Here().Command() }},
 	Notice:   nothingToSay,
 	Identity: bridge.FrontendIdentity,

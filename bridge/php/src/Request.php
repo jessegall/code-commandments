@@ -32,6 +32,7 @@ final readonly class Request
         public array $contents = [],
         public array $declared = [],
         public bool $keepsDeclared = false,
+        public ?string $trees = null,
     ) {
         $this->judged = array_fill_keys(array_map(static fn (string $path): string => rtrim($path, '/'), $write), true);
     }
@@ -44,12 +45,14 @@ final readonly class Request
         $paths = [];
         $write = [];
         $autoload = null;
+        $trees = null;
         $serve = false;
         foreach ($arguments as $argument) {
             match (true) {
                 $argument === '--serve' => $serve = true,
                 str_starts_with($argument, '--write=') => $write[] = self::absolute(substr($argument, 8)),
                 str_starts_with($argument, '--autoload=') => $autoload = self::absolute(substr($argument, 11)),
+                str_starts_with($argument, '--trees=') => $trees = substr($argument, 8),
                 str_starts_with($argument, '--') => throw BadRequest::forFlag($argument),
                 default => $paths[] = self::absolute($argument),
             };
@@ -58,7 +61,7 @@ final readonly class Request
             throw BadRequest::forNothingToRead();
         }
 
-        return new self($paths, $write, $autoload, $serve);
+        return new self($paths, $write, $autoload, $serve, trees: $trees);
     }
 
     /**
@@ -81,6 +84,7 @@ final readonly class Request
             $contents,
             $request['declared'] ?? [],
             $request['keepsDeclared'] ?? false,
+            $this->trees,
         );
     }
 

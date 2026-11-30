@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace CodeCommandments\PhpBridge;
 
-use PhpParser\ErrorHandler\Collecting;
 use PhpParser\NodeTraverser;
 use PhpParser\NodeVisitor\NameResolver;
 use PhpParser\Parser;
@@ -17,7 +16,7 @@ final readonly class Stream
 {
     public const string VERSION = '8.0.0';
 
-    public function __construct(private Request $request) {}
+    public function __construct(private Request $request, private ParsedTrees $trees) {}
 
     /**
      * @param  resource  $out
@@ -45,7 +44,7 @@ final readonly class Stream
                 continue;
             }
             try {
-                $types->declare($this->read($this->request->contents[$path] ?? (string) file_get_contents($path), $parser, $path)[1], $path);
+                $types->declare($this->read($this->request->contents[$path] ?? (string) file_get_contents($path), $parser, $path)->statements, $path);
                 if ($this->request->keepsDeclared) {
                     $this->line($out, ['declared' => ['path' => $path, 'kept' => $types->keptOf($path)]]);
                 }
@@ -64,9 +63,9 @@ final readonly class Stream
                 if (isset($unread[$path])) {
                     throw new \RuntimeException($unread[$path]);
                 }
-                [, $statements, $errors, $tokens] = $this->read($code, $parser, $path);
-                $types->infer($statements, $path);
-                $file = $this->parsed($path, $code, $statements, $errors, $tokens, $types, $packages);
+                $tree = $this->read($code, $parser, $path);
+                $types->infer($tree->statements, $path);
+                $file = $this->parsed($path, $tree, $types, $packages);
             } catch (\Throwable $failure) {
                 fwrite(STDERR, "php-bridge: {$path} is not read: {$failure->getMessage()}\n");
                 $this->line($out, ['file' => $this->unreadFile($path, $code, $failure->getMessage())]);
@@ -84,38 +83,31 @@ final readonly class Stream
     }
 
     /**
-     * A file parsed with its names resolved: its code, statements, parse errors and tokens. Each file is parsed once to
-     * read its declarations and again to translate it, so no more than one file's tree is held at a time.
-     *
-     * @return array{string, list<\PhpParser\Node>, Collecting, array}
+     * A file's tree with its names resolved: its code, statements, parse errors and tokens. The tree is read from
+     * ParsedTrees for its declarations and again to translate it, so no more than one file's tree is held at a time.
      */
-    private function read(string $code, Parser $parser, string $path): array
+    private function read(string $code, Parser $parser, string $path): SourceTree
     {
-        $code = BladeTemplate::isOne($path) ? BladeTemplate::asPhp($code, $parser) : $code;
-        $errors = new Collecting();
-        $statements = $parser->parse($code, $errors) ?? [];
-        $names = new NameResolver($errors, ['preserveOriginalNames' => true]);
-        $statements = (new NodeTraverser($names, new DocumentedTypes($names), new AnonymousClassNames(basename($path))))->traverse($statements);
+        $tree = $this->trees->of($path, BladeTemplate::isOne($path) ? BladeTemplate::asPhp($code, $parser) : $code);
+        $names = new NameResolver($tree->errors, ['preserveOriginalNames' => true]);
+        $statements = (new NodeTraverser($names, new DocumentedTypes($names), new AnonymousClassNames(basename($path))))->traverse($tree->statements);
 
-        return [$code, $statements, $errors, $parser->getTokens()];
+        return new SourceTree($tree->code, $statements, $tree->errors, $tree->tokens);
     }
 
-    /**
-     * @param  list<\PhpParser\Node>  $statements
-     */
-    private function parsed(string $path, string $code, array $statements, Collecting $errors, array $tokens, Types $types, PackageRoots $packages): ParsedFile
+    private function parsed(string $path, SourceTree $tree, Types $types, PackageRoots $packages): ParsedFile
     {
-        $translator = new Translator($code, $tokens, $types, $path);
-        $root = $translator->file($statements);
+        $translator = new Translator($tree->code, $tree->tokens, $types, $path);
+        $root = $translator->file($tree->statements);
         $nodes = $root->numbered();
         $modules = $root->parts['modules'];
-        foreach ($errors->getErrors() as $error) {
-            $this->recovered($nodes, $error->getAttributes()['startFilePos'] ?? strlen($code));
+        foreach ($tree->errors->getErrors() as $error) {
+            $this->recovered($nodes, $error->getAttributes()['startFilePos'] ?? strlen($tree->code));
         }
 
         return new ParsedFile(
             $path,
-            count($errors->getErrors()),
+            count($tree->errors->getErrors()),
             count($modules) === 1 ? ($modules[0]->facts['name'] ?? null) : null,
             $packages->packageOf($path),
             $root->written($translator->line(...)),
