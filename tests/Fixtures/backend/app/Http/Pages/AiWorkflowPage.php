@@ -17,15 +17,15 @@ use Spatie\LaravelData\Data;
 #[Sinful(PageObjectMissingTypeScript::class)]
 final class AiWorkflowPage extends Data
 {
-    public readonly MenuLink $trigger;
+    public MenuLink $trigger;
 
-    public readonly MenuLink $action;
+    public MenuLink $action;
 
     /**
      * @var list<StatCard>
      */
     #[DataCollectionOf(StatCard::class)]
-    public readonly array $nodes;
+    public array $nodes;
 
     #[Sinful(ServiceLocationInPageObject::class)]
     #[Sinful(ContainerReach::class)]

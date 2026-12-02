@@ -16,9 +16,9 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class TimelinePage extends Data
 {
-    public readonly CartLine $head;
+    public CartLine $head;
 
-    public readonly MenuLink $back;
+    public MenuLink $back;
 
     public static function for(string $order): self
     {

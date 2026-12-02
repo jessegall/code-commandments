@@ -22,7 +22,7 @@ final class RosterBoard extends Data
      * @var list<Seat>
      */
     #[DataCollectionOf(Seat::class)]
-    public readonly array $seats;
+    public array $seats;
 
     public function __construct(
         public readonly string $title,

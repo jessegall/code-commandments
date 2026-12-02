@@ -14,9 +14,9 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class AccountPage extends Data
 {
-    public readonly StatCard $profile;
+    public StatCard $profile;
 
-    public readonly MenuLink $settings;
+    public MenuLink $settings;
 
     public function __construct(
         #[Hidden]

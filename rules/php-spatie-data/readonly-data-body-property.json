@@ -1,0 +1,48 @@
+{
+  "$schema": "commandments:generic-rule/v2",
+  "engine": [
+    "php"
+  ],
+  "sin": {
+    "name": "readonly-data-body-property",
+    "aliases": [
+      "ReadonlyDataBodyProperty"
+    ],
+    "skill": "php/spatie-data",
+    "description": "A `readonly` property declared in the body of a Spatie `Data` or `Resource`",
+    "rule": "Spatie fills a `Data` or `Resource` body property after construction, and skips a `readonly` one without a word: only a promoted constructor parameter may be `readonly`.",
+    "suggestion": "Drop `readonly` from the body property, or promote it into the constructor.",
+    "requires": {
+      "name": "spatie/laravel-data",
+      "ecosystem": "composer"
+    }
+  },
+  "find": {
+    "select": "field",
+    "as": "m",
+    "where": [
+      "and",
+      [
+        "=",
+        "$m.parent.kind",
+        "type"
+      ],
+      [
+        "not",
+        [
+          "proven",
+          "$m.effective.static"
+        ]
+      ],
+      [
+        "proven",
+        "$m.effective.readonly"
+      ],
+      [
+        "spatie.isFilled",
+        "$m.parent"
+      ]
+    ],
+    "emit": "$m"
+  }
+}

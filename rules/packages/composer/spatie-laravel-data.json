@@ -63,6 +63,14 @@
     {
       "name": "data-collection",
       "type": "Spatie\\LaravelData\\DataCollection"
+    },
+    {
+      "name": "dto",
+      "type": "Spatie\\LaravelData\\Dto"
+    },
+    {
+      "name": "resource",
+      "type": "Spatie\\LaravelData\\Resource"
     }
   ]
 }

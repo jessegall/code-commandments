@@ -18,11 +18,11 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class WarehousePage extends Data
 {
-    public readonly StatCard $summary;
+    public StatCard $summary;
 
-    public readonly MenuLink $home;
+    public MenuLink $home;
 
-    public readonly array $movers;
+    public array $movers;
 
     #[Righteous(ConstructorOrchestration::class)]
     public function __construct(

@@ -10,7 +10,9 @@
 
 1. **A Data class is a leaf.** `final`, with `public readonly` promoted constructor properties. The one
    exception is a Data object with a single owner: held in one private property and never handed out. It may
-   change itself in place (`$this->run->endProcess($id)`), since no one else can see it change.
+   change itself in place (`$this->run->endProcess($id)`), since no one else can see it change. What may be
+   `readonly` depends on what the class extends: every property of a `Dto` is `readonly`, while a property a
+   `Data` or `Resource` declares in its body never is, because Spatie fills it after construction.
 2. **Each field has one honest type.** There are three different things a field can be, and each has its own
    spelling:
 
@@ -60,7 +62,7 @@ $order = OrderData::from($row);
 
 ### non-final-data
 
-A Data class that is not `final`, or whose properties are not `readonly` promoted. It is a leaf, not a base class,
+A Data class that is not `final`, or whose promoted properties are not `readonly`. It is a leaf, not a base class,
 and a value that can be changed after it was built cannot be trusted by anyone else who holds it.
 
 That is also where it stops: a Data object whose only holder is one private property of one class, never
@@ -103,6 +105,60 @@ final class ReadyState
     {
         $this->run->endProcess($event->processId);
     }
+}
+```
+
+### mutable-dto-property
+
+A class that extends `Spatie\LaravelData\Dto` is a value built with `new` and never changed afterwards. Every one
+of its properties is `readonly`: the promoted constructor parameters and the properties declared in the body alike.
+A `readonly class` says it once for all of them.
+
+```php
+// Bad
+final class StartLocation extends Dto
+{
+    public function __construct(
+        public readonly string $path,
+        public string $branch,                     // ← a Dto property that can change
+    ) {}
+}
+
+// Good
+final readonly class StartLocation extends Dto
+{
+    public function __construct(
+        public string $path,
+        public string $branch,
+    ) {}
+}
+```
+
+### readonly-data-body-property
+
+A class that extends `Spatie\LaravelData\Data` or `Spatie\LaravelData\Resource` is filled by Spatie. A property
+declared in its body is set after construction: by an attribute such as `#[Resolver]` or `#[FromContainer]`, by
+`from()`, or by the class's own code. A `readonly` body property can only be set in the constructor, so Spatie skips
+it without a word and the value never reaches the page. Only a promoted constructor parameter, which Spatie passes
+through the constructor, may be `readonly`.
+
+```php
+// Bad
+final class NewChatPage extends Data
+{
+    #[Resolver(DefaultProfileResolver::class)]
+    public readonly string $selectedProfileKey;    // ← Spatie skips it: the prop arrives empty
+
+    public function __construct(public readonly Collection $profiles) {}
+}
+
+// Good
+final class NewChatPage extends Data
+{
+    #[Resolver(DefaultProfileResolver::class)]
+    public string $selectedProfileKey;
+
+    public function __construct(public readonly Collection $profiles) {}
 }
 ```
 

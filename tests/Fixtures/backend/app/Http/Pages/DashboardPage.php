@@ -19,9 +19,9 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[Sinful(PageObjectMissingTypeScript::class)]
 final class DashboardPage extends Data
 {
-    public readonly StatCard $revenue;
+    public StatCard $revenue;
 
-    public readonly StatCard $orders;
+    public StatCard $orders;
 
     public function __construct(
         #[FromContainer(SalesReporter::class)]
@@ -53,9 +53,9 @@ final class DashboardPage extends Data
 #[Fixed(PageObjectMissingTypeScript::class)]
 final class TypedDashboardPage extends Data
 {
-    public readonly StatCard $revenue;
+    public StatCard $revenue;
 
-    public readonly StatCard $orders;
+    public StatCard $orders;
 
     public function __construct(
         #[Hidden]

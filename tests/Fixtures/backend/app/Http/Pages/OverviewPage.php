@@ -19,11 +19,11 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class OverviewPage extends Data
 {
-    public readonly MenuLink $primary;
+    public MenuLink $primary;
 
-    public readonly MenuLink $secondary;
+    public MenuLink $secondary;
 
-    public readonly CartLine $featured;
+    public CartLine $featured;
 
     #[Sinful(ConstructorOrchestration::class)]
     public function __construct(

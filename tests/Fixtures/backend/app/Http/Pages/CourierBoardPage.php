@@ -15,9 +15,9 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class CourierBoardPage extends Data
 {
-    public readonly CartLine $nextPickup;
+    public CartLine $nextPickup;
 
-    public readonly MenuLink $home;
+    public MenuLink $home;
 
     #[Sinful(ServiceLocationInPageObject::class)]
     #[Sinful(ContainerReach::class)]

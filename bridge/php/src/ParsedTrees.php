@@ -22,6 +22,8 @@ use RecursiveIteratorIterator;
  */
 final class ParsedTrees
 {
+    private const int FORMAT = 2;
+
     /**
      * The content digests this process parsed.
      *
@@ -47,7 +49,7 @@ final class ParsedTrees
         $version = PhpVersion::getNewestSupported();
         $this->lexer = $version->isHostVersion() ? new Lexer() : new Lexer\Emulative($version);
         $this->parser = new Php8($this->lexer, $version);
-        $this->folder = $folder.'/'.self::parserIdentity();
+        $this->folder = $folder.'/'.self::parserIdentity().'-'.self::FORMAT;
     }
 
     public static function passing(): self
@@ -83,10 +85,10 @@ final class ParsedTrees
         }
         $kept = @file_get_contents($file);
         $tree = $kept === false ? false : @unserialize($kept);
-        if (is_array($tree)) {
+        if (is_array($tree) && count($tree) === 2) {
             @touch($file);
 
-            return $tree;
+            return [$tree[0], array_map(static fn (array $error) => new Error($error[0], $error[1]), $tree[1])];
         }
         if (isset($this->parsed[$digest])) {
             throw ParsedTwice::for($path);
@@ -94,7 +96,7 @@ final class ParsedTrees
         $this->parsed[$digest] = true;
         $errors = new Collecting();
         $tree = [array_values($this->parser->parse($code, $errors) ?? []), $errors->getErrors()];
-        if (! $this->write($file, $tree)) {
+        if (! $this->write($file, [$tree[0], array_map(static fn (Error $error) => [$error->getRawMessage(), $error->getAttributes()], $tree[1])])) {
             $this->unwritten[$digest] = $tree;
         }
 
@@ -102,7 +104,7 @@ final class ParsedTrees
     }
 
     /**
-     * @param  array{list<Node>, list<Error>}  $tree
+     * @param  array{list<Node>, list<array{string, array<string, mixed>}>}  $tree
      */
     private function write(string $file, array $tree): bool
     {

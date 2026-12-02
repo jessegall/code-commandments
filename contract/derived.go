@@ -166,6 +166,10 @@ func effective(node *Node, language Language) *Effective {
 	if node.Kind == "constant" {
 		made.Static, made.Readonly = true, true
 	}
+	property := node.Kind == "field" || node.Kind == "parameter" && declares(node)
+	if member && property && slices.Contains(owner.Facts.Modifiers, "readonly") {
+		made.Readonly = true
+	}
 	if member && (owner.Facts.Form == "interface" || owner.Facts.Form == "enum") && made.Visibility != "public" && !written(node.Facts.Modifiers) {
 		made.Visibility = "public"
 	}

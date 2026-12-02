@@ -111,7 +111,7 @@ without making it a second child, so a derived view never inserts an executable 
 | `resolvedType` | the index in the file's `types` of the type the compiler gives the expression | compiler |
 | `constantValue` | the compile-time value of an expression the compiler folds: `{"type", "value"}`, with an explicit `{"type": "null"}` variant for null; a literal states its value in `value` instead | compiler |
 | `modifiers` | the modifiers as written, in source order: `public`, `static`, `readonly`, `final`, `abstract`, `override`, `async`, `const`, `partial`, `sealed`, `virtual` | parser |
-| `effective` | what the language makes of them: `{"visibility": "public"\|"protected"\|"private"\|"internal"\|"package", "static", "abstract", "final", "readonly"}`. Go's capitalisation and TypeScript's implicit `public` land here, never in `modifiers` | parser |
+| `effective` | what the language makes of them: `{"visibility": "public"\|"protected"\|"private"\|"internal"\|"package", "static", "abstract", "final", "readonly"}`. Go's capitalisation, TypeScript's implicit `public` and the `readonly` a `readonly` type gives each of its fields and promoted parameters land here, never in `modifiers` | parser |
 | `obligations` | for a member: every declaration it overrides or implements, `[{"symbol", "origin": "project"\|"external"}]`. `external` means the signature is fixed outside the project (a package, the framework) | compiler |
 | `incomplete` | `true` on a node the parser recovered from an error: its optional roles are unknown, not known-empty | parser |
 | `conversion` | the format conversion of an interpolated expression, on that expression: `!r` in a Python `f"{x!r}"` | parser |

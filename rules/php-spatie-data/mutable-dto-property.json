@@ -1,0 +1,78 @@
+{
+  "$schema": "commandments:generic-rule/v2",
+  "engine": [
+    "php"
+  ],
+  "sin": {
+    "name": "mutable-dto-property",
+    "aliases": [
+      "MutableDtoProperty"
+    ],
+    "skill": "php/spatie-data",
+    "description": "A property of a Spatie `Dto` that is not `readonly`",
+    "rule": "A `Dto` is a value built with `new` and never changed: every property, promoted or declared in the body, is `readonly`.",
+    "suggestion": "Mark the property `readonly`, or the whole class `readonly`.",
+    "requires": {
+      "name": "spatie/laravel-data",
+      "ecosystem": "composer"
+    }
+  },
+  "find": {
+    "select": [
+      "field",
+      "parameter"
+    ],
+    "as": "m",
+    "let": [
+      [
+        "owner",
+        [
+          "case",
+          "$m.kind",
+          {
+            "field": "$m.parent"
+          },
+          "$m.parent.parent"
+        ]
+      ]
+    ],
+    "where": [
+      "and",
+      [
+        "not",
+        [
+          "proven",
+          "$m.effective.static"
+        ]
+      ],
+      [
+        "not",
+        [
+          "proven",
+          "$m.effective.readonly"
+        ]
+      ]
+    ],
+    "having": [
+      "and",
+      [
+        "spatie.isDto",
+        "$owner"
+      ],
+      [
+        "some",
+        [
+          "spatie.slotsOf",
+          "$owner"
+        ],
+        "s",
+        [
+          "=",
+          "$s",
+          "$m"
+        ]
+      ]
+    ],
+    "emit": "$m"
+  }
+}

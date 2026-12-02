@@ -19,11 +19,11 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[Sinful(InjectedServiceNotHidden::class)]
 final class CatalogPage extends Data
 {
-    public readonly MenuLink $home;
+    public MenuLink $home;
 
-    public readonly MenuLink $active;
+    public MenuLink $active;
 
-    public readonly CartLine $featured;
+    public CartLine $featured;
 
     public static function for(string $category): self
     {
@@ -55,11 +55,11 @@ final class CatalogPage extends Data
 #[Fixed(InjectedServiceNotHidden::class)]
 final class HiddenCatalogPage extends Data
 {
-    public readonly MenuLink $home;
+    public MenuLink $home;
 
-    public readonly MenuLink $active;
+    public MenuLink $active;
 
-    public readonly CartLine $featured;
+    public CartLine $featured;
 
     public static function for(string $category): self
     {

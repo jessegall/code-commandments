@@ -19,11 +19,11 @@ use Spatie\LaravelData\Data;
 #[Sinful(InjectedServiceNotHidden::class)]
 final class PrintQueuePage extends Data
 {
-    public readonly CartLine $current;
+    public CartLine $current;
 
-    public readonly MenuLink $home;
+    public MenuLink $home;
 
-    public readonly StatCard $depth;
+    public StatCard $depth;
 
     public function __construct(
         #[FromContainer(SearchProductRequest::class)]

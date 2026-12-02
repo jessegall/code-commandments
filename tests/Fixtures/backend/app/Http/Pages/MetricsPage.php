@@ -17,13 +17,13 @@ use Spatie\LaravelData\Data;
 #[Sinful(PageObjectMissingTypeScript::class)]
 final class MetricsPage extends Data
 {
-    public readonly StatCard $headline;
+    public StatCard $headline;
 
     /**
      * @var list<StatCard>
      */
     #[DataCollectionOf(StatCard::class)]
-    public readonly array $cards;
+    public array $cards;
 
     #[Sinful(ConstructorOrchestration::class)]
     public function __construct(

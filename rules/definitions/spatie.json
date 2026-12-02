@@ -891,6 +891,57 @@
           "$e.name"
         ]
       ]
+    },
+    "isDto": {
+      "args": [
+        "t"
+      ],
+      "expr": [
+        "and",
+        [
+          "exists",
+          "$t"
+        ],
+        [
+          "some",
+          "$t.bases",
+          "b",
+          [
+            "assignable",
+            "$b",
+            "dto"
+          ]
+        ]
+      ]
+    },
+    "isFilled": {
+      "args": [
+        "t"
+      ],
+      "expr": [
+        "or",
+        [
+          "isData",
+          "$t"
+        ],
+        [
+          "and",
+          [
+            "exists",
+            "$t"
+          ],
+          [
+            "some",
+            "$t.bases",
+            "b",
+            [
+              "assignable",
+              "$b",
+              "resource"
+            ]
+          ]
+        ]
+      ]
     }
   }
 }
