@@ -104,6 +104,9 @@ func standsOnTheTree(detector Detector) bool {
 }
 
 func remembers(detector Detector) bool {
+	if profiling.Load() != nil {
+		return false
+	}
 	if _, fingerprinted := detector.(Fingerprinted); fingerprinted {
 		return true
 	}

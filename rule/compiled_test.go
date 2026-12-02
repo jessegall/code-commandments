@@ -20,7 +20,7 @@ func TestOrderAsksTheCheaperOperandFirstAndKeepsACaseAsWritten(t *testing.T) {
 }
 
 func TestOrderTurnedOffAsksTheRuleAsWritten(t *testing.T) {
-	t.Setenv(orderingSwitch, "off")
+	t.Setenv("COMMANDMENTS_RULE_PASSES_OFF", "order")
 	read, err := Parse("probe", written(`"find":{"select":"handler","as":"site","where":["and",["some",["ownDescendants","$site"],"d",true],["exists","$site.body"]]}`), anySkill)
 	if err != nil {
 		t.Fatal(err)

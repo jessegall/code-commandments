@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"slices"
+	"sync"
 
 	"github.com/jessegall/code-commandments/contract"
 	"github.com/jessegall/code-commandments/engine"
@@ -187,7 +188,7 @@ type rows struct {
 func judgeRows(asked file, codebase *engine.Codebase, parameters value) Judged {
 	walks := &fileWalks{}
 	defer walks.count()
-	run := rows{evaluation{definitions: asked.Definitions, parameters: parameters, codebase: codebase, kept: keepingAnswers(asked.Definitions), walks: walks}, codebase, asked.Find.Relations, map[string][]value{}}
+	run := rows{evaluation{definitions: asked.Definitions, parameters: parameters, codebase: codebase, rowIndexes: &sync.Map{}, kept: keepingAnswers(asked.Definitions), walks: walks}, codebase, asked.Find.Relations, map[string][]value{}}
 	run.evaluation.relations = run.relationRows
 	written := asked.Find
 	started := run.from(written.From, written.As)

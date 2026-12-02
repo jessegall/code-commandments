@@ -1,6 +1,7 @@
 package fixture_test
 
 import (
+	"fmt"
 	"path/filepath"
 	"slices"
 	"testing"
@@ -99,4 +100,37 @@ func TestEveryMarkedSinHasARule(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestEveryRuleFindsWithItsPassesWhatItFindsAsWritten(t *testing.T) {
+	for _, each := range projects {
+		t.Run(each.folder, func(t *testing.T) {
+			codebase, proven, _ := judgedIn(t, each)
+			compiled := findingsOf(codebase, proven)
+			t.Setenv("COMMANDMENTS_RULE_PASSES_OFF", "all")
+			written := findingsOf(codebase, proven)
+			if len(compiled) == 0 {
+				t.Fatal("no rule finds anything in the fixture")
+			}
+			for rule := range proven {
+				name := proven[rule].Sin().Definition().Name
+				if !slices.Equal(written[name], compiled[name]) {
+					t.Errorf("%s finds %v compiled and %v as written", name, compiled[name], written[name])
+				}
+			}
+		})
+	}
+}
+
+func findingsOf(codebase *engine.Codebase, judged []fixture.Rule) map[string][]string {
+	found := map[string][]string{}
+	for _, each := range judged {
+		name := each.Sin().Definition().Name
+		for _, match := range each.Find(codebase) {
+			found[name] = append(found[name], fmt.Sprintf("%s:%d", match.File(), match.Line()))
+		}
+		slices.Sort(found[name])
+	}
+
+	return found
 }

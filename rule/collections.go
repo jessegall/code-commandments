@@ -2,6 +2,7 @@ package rule
 
 import (
 	"cmp"
+	"fmt"
 	"math"
 	"slices"
 	"strings"
@@ -993,6 +994,11 @@ func (e evaluation) matchingRows(operands []value) ([]value, bool) {
 	if !operands[1].known || !isRecord {
 		return nil, false
 	}
+	if index := e.indexOf(name, all, wanted); index != nil {
+		if key, keyed := rowKey(index.fields, func(field string) value { return wanted[field] }); keyed {
+			return index.rows[key], true
+		}
+	}
 	var found []value
 	for _, row := range all {
 		answer := engine.True
@@ -1022,4 +1028,63 @@ func bindingOf(site engine.Match) (int, bool) {
 	}
 
 	return 0, false
+}
+
+// rowIndex is a relation's rows by the values of the fields a hasRow asks, built once per run; a relation whose rows
+// hold a field no key spells is not indexed and is read row by row.
+type rowIndex struct {
+	fields []string
+	rows   map[string][]value
+}
+
+func (e evaluation) indexOf(name string, all []value, wanted record) *rowIndex {
+	if e.rowIndexes == nil {
+		return nil
+	}
+	fields := make([]string, 0, len(wanted))
+	for field := range wanted {
+		fields = append(fields, field)
+	}
+	slices.Sort(fields)
+	asked := name + "\x00" + strings.Join(fields, "\x00")
+	if held, built := e.rowIndexes.Load(asked); built {
+		return held.(*rowIndex)
+	}
+	index := &rowIndex{fields, map[string][]value{}}
+	for _, row := range all {
+		key, keyed := rowKey(fields, func(field string) value { return read(row, field) })
+		if !keyed {
+			index = nil
+
+			break
+		}
+		index.rows[key] = append(index.rows[key], row)
+	}
+	e.rowIndexes.Store(asked, index)
+
+	return index
+}
+
+func rowKey(fields []string, of func(field string) value) (string, bool) {
+	var key strings.Builder
+	for _, field := range fields {
+		held := of(field)
+		if !held.known {
+			return "", false
+		}
+		switch typed := held.held.(type) {
+		case engine.Match:
+			fmt.Fprintf(&key, "n%p\x00", typed.Node())
+		case string:
+			fmt.Fprintf(&key, "s%s\x00", typed)
+		case float64:
+			fmt.Fprintf(&key, "f%v\x00", typed)
+		case bool:
+			fmt.Fprintf(&key, "b%v\x00", typed)
+		default:
+			return "", false
+		}
+	}
+
+	return key.String(), true
 }

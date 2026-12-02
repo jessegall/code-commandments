@@ -12,12 +12,26 @@ import (
 	"github.com/jessegall/code-commandments/contract"
 )
 
-// orderingSwitch is the one place the cost ordering is read from: "off" asks every rule as written, so a test can
-// prove the ordering changes no answer.
-const orderingSwitch = "COMMANDMENTS_RULE_ORDER"
+// pass is one optimisation a rule is compiled through, in the order passes lists them. Each answers every site as the
+// rule written does; COMMANDMENTS_RULE_PASSES_OFF names those switched off, comma separated, or "all", so a test can
+// prove a pass changes no finding.
+type pass struct {
+	name string
+	run  func(file) file
+}
 
-func ordering() bool {
-	return os.Getenv(orderingSwitch) != "off"
+var passes = []pass{{"order", orderedFile}}
+
+func passesOn() []string {
+	off := strings.Split(os.Getenv("COMMANDMENTS_RULE_PASSES_OFF"), ",")
+	var on []string
+	for _, each := range passes {
+		if !slices.Contains(off, "all") && !slices.Contains(off, each.name) {
+			on = append(on, each.name)
+		}
+	}
+
+	return on
 }
 
 // costs are what the operators that walk a subtree or a type hierarchy ask beyond the one every expression costs.
@@ -59,11 +73,18 @@ func ordered(expression Expr, definitions map[string]definition) Expr {
 	return reordered
 }
 
-// compiled is a rule as it is asked: its definitions, where and having ordered cheapest first, unless the switch is off.
 func compiled(read file) file {
-	if !ordering() {
-		return read
+	on, made := passesOn(), read
+	for _, each := range passes {
+		if slices.Contains(on, each.name) {
+			made = each.run(made)
+		}
 	}
+
+	return made
+}
+
+func orderedFile(read file) file {
 	made := read
 	made.Definitions = map[string]definition{}
 	for name, defined := range read.Definitions {
@@ -80,7 +101,7 @@ func compiled(read file) file {
 }
 
 // CacheKey is the digest a compiled rule is kept under: the effective rule with every definition it calls, the
-// contract versions it reads, and whether it is ordered. Changing a definition the rule composes changes the key.
+// contract versions it reads, and the passes it is compiled through. Changing a definition the rule composes changes the key.
 func (r Rule) CacheKey() string {
 	effective, _ := json.Marshal(struct {
 		Engines     engines
@@ -88,8 +109,8 @@ func (r Rule) CacheKey() string {
 		Definitions map[string]definition
 		Find        find
 		Contract    []int
-		Ordered     bool
-	}{r.read.Engine, r.read.Parameters, r.read.Definitions, r.read.Find, contract.SupportedVersions, ordering()})
+		Passes      []string
+	}{r.read.Engine, r.read.Parameters, r.read.Definitions, r.read.Find, contract.SupportedVersions, passesOn()})
 	sum := sha256.Sum256(effective)
 
 	return hex.EncodeToString(sum[:])

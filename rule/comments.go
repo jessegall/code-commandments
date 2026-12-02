@@ -1,6 +1,8 @@
 package rule
 
 import (
+	"slices"
+
 	"github.com/jessegall/code-commandments/contract"
 	"github.com/jessegall/code-commandments/engine"
 )
@@ -77,8 +79,12 @@ func everyComment(codebase *engine.Codebase) []record {
 
 // commentRecords is the comment runs a node holds or documents: those above it and those inside it.
 func commentRecords(site engine.Match) []record {
+	index := indexedComments(site.Codebase())
+	candidates := slices.Concat(index.byFile[site.Source()], index.byDocumented[site.Node()])
+	slices.Sort(candidates)
 	var found []record
-	for _, comment := range commentsOf(site.Codebase()) {
+	for _, at := range slices.Compact(candidates) {
+		comment := index.all[at]
 		documented, _ := nodeOf(comment["documents"])
 		located, _ := nodeOf(comment["location"])
 		if (documented.Exists() && documented.Node() == site.Node()) || (located.Exists() && located.Source() == site.Source() && isUnder(located, site)) {
@@ -87,6 +93,29 @@ func commentRecords(site engine.Match) []record {
 	}
 
 	return found
+}
+
+// commentIndex is a codebase's reported comments with, by file and by the node each documents, where each sits in all.
+type commentIndex struct {
+	all          []record
+	byFile       map[*engine.File][]int
+	byDocumented map[*contract.Node][]int
+}
+
+func indexedComments(codebase *engine.Codebase) commentIndex {
+	return engine.Analysis(codebase, "rule-comments-indexed", func(codebase *engine.Codebase) commentIndex {
+		index := commentIndex{commentsOf(codebase), map[*engine.File][]int{}, map[*contract.Node][]int{}}
+		for at, comment := range index.all {
+			if located, _ := nodeOf(comment["location"]); located.Exists() {
+				index.byFile[located.Source()] = append(index.byFile[located.Source()], at)
+			}
+			if documented, _ := nodeOf(comment["documents"]); documented.Exists() {
+				index.byDocumented[documented.Node()] = append(index.byDocumented[documented.Node()], at)
+			}
+		}
+
+		return index
+	})
 }
 
 // tagRecords are a doc comment's tags as records: name, text, type and subject, each empty text when the tag has none.

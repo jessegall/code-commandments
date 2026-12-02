@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -494,4 +495,38 @@ final class Books {
 }
 `})
 	expect(t, "php", found, "Ledger.php:15")
+}
+
+func TestAProfiledRuleWritesEachCheckItAskedWithItsCallsAndAnswers(t *testing.T) {
+	sources := map[string]string{
+		"src/Formatter.php": "<?php\nnamespace Shop;\n\nfinal class Formatter\n{\n    public function name(?string $carrier): string\n    {\n        return $carrier ?? throw new \\RuntimeException('no carrier');\n    }\n}\n",
+	}
+	profile := rule.ProfileChecks()
+	expect(t, "php", judged(t, "shared-exceptions/generic-exception.json", sources), "src/Formatter.php:8")
+	profile.Stop()
+	var written strings.Builder
+	if _, err := profile.WriteTo(&written); err != nil {
+		t.Fatal(err)
+	}
+	lines := strings.Split(strings.TrimSpace(written.String()), "\n")
+	if len(lines) < 2 {
+		t.Fatalf("the profile holds no check: %q", written.String())
+	}
+	for _, line := range lines[1:] {
+		fields := strings.Split(line, "\t")
+		if len(fields) != 8 || fields[0] != "generic-exception" {
+			t.Fatalf("a profile line is not one of the rule's checks: %q", line)
+		}
+		calls, _ := strconv.Atoi(fields[2])
+		own, _ := strconv.ParseFloat(fields[3], 64)
+		total, _ := strconv.ParseFloat(fields[4], 64)
+		answers := 0
+		for _, field := range fields[5:] {
+			each, _ := strconv.Atoi(field)
+			answers += each
+		}
+		if calls == 0 || answers != calls || own > total {
+			t.Errorf("a check's counts do not add up: %q", line)
+		}
+	}
 }

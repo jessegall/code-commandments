@@ -97,6 +97,8 @@ func (Command) Help() help.Help {
 		Option("--no-checklist", "print only, don't write the checklist file").
 		Option("--benchmark", "time each detector and print the slowest").
 		Option("--profile=FILE", "write a CPU profile of the whole judging, the read included, to FILE, read with `go tool pprof`").
+		Option("--rule-profile=FILE", "time each detector as --benchmark does, ask every rule in full, no remembered answer, and write each rule's checks to FILE "+
+			"as tab-separated lines: how often each was asked, its own and total time, and how it answered").
 		Note("With no [path], judge scans the source roots declared under \"paths\" in " +
 			".commandments/config.json — auto-detected on first run from your composer.json PSR-4 map (plus " +
 			"app/src), so scaffolding like database/, storage/ and config/ is not judged. Run `commandments config " +
@@ -247,6 +249,7 @@ func (c Command) Run(in *cli.Input, direct cli.Console) (int, error) {
 
 func (c Command) judge(options options, selected []rule.Detector, judged config.Config, targets scope.Scope, space workspace.Workspace, progress *cli.Progress, console cli.Console) (int, error) {
 	defer profiled(options.profile, console)()
+	defer rulesProfiled(options.ruleProfile, console)()
 	if !options.parallelGiven && judged.Parallel > 0 {
 		options.parallel = judged.Parallel
 	}
@@ -956,6 +959,7 @@ type options struct {
 	parallelGiven   bool
 	benchmark       bool
 	profile         string
+	ruleProfile     string
 	ignore          bool
 	oneFileRules    bool
 	tags            []string
@@ -1013,8 +1017,9 @@ func optionsOf(in *cli.Input, space workspace.Workspace) options {
 		checklist:     targets,
 		parallel:      max(1, parallel),
 		parallelGiven: parallelGiven,
-		benchmark:     in.HasFlag("benchmark"),
+		benchmark:     in.HasFlag("benchmark") || ruleProfileOf(in) != "",
 		profile:       profileOf(in),
+		ruleProfile:   ruleProfileOf(in),
 		ignore:        in.HasFlag("ignore-package-requirements"),
 		oneFileRules:  in.HasFlag("one-file-rules"),
 		tags:          tagsOf(in),

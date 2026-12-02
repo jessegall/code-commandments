@@ -94,6 +94,7 @@ type evaluation struct {
 	// relations is the rows of a relation the find builds, by its name, for an expression that reads them.
 	relations func(name string) []value
 	graphs    *sync.Map
+	rowIndexes *sync.Map
 	kept      *keptAnswers
 	walks     *fileWalks
 }
@@ -101,6 +102,9 @@ type evaluation struct {
 // Judge asks the rule of every node it selects: selection first, then where, then the let bindings in order, then
 // having, then emit. A node is a finding only when where and having are proven true.
 func (r Rule) Judge(codebase *engine.Codebase) Judged {
+	if profile := profiling.Load(); profile != nil {
+		profile.asking(r.Name())
+	}
 	asked := r.compiled()
 	written := asked.Find
 	if written.From != nil {
@@ -108,9 +112,10 @@ func (r Rule) Judge(codebase *engine.Codebase) Judged {
 	}
 	run := rows{evaluation{definitions: asked.Definitions, parameters: r.parameters(), codebase: codebase}, codebase, written.Relations, map[string][]value{}}
 	parameters, relations, graphs, kept, walks := r.parameters(), run.relationRows, &sync.Map{}, keepingAnswers(asked.Definitions), &fileWalks{}
+	indexes := &sync.Map{}
 	defer walks.count()
 	asking := func(site engine.Match) evaluation {
-		return evaluation{definitions: asked.Definitions, site: site, parameters: parameters, codebase: codebase, relations: relations, graphs: graphs, kept: kept, walks: walks}
+		return evaluation{definitions: asked.Definitions, site: site, parameters: parameters, codebase: codebase, relations: relations, graphs: graphs, rowIndexes: indexes, kept: kept, walks: walks}
 	}
 	var judged Judged
 	note := func(site, emitted engine.Match, verdict engine.Truth) {
@@ -204,23 +209,35 @@ func (e evaluation) evaluate(expression Expr, bound bindings) value {
 
 		return reached
 	case expression.IsCall():
-		if defined, isDefinition := e.definitions[expression.Operator]; isDefinition {
-			own := bindings{}
-			arguments := make([]value, len(defined.Args))
-			for at, name := range defined.Args {
-				arguments[at] = e.evaluate(expression.Operands[at], bound)
-				own = own.with(name, arguments[at])
-			}
+		if profile := profiling.Load(); profile != nil {
+			profile.enter()
+			answer := e.call(expression, bound)
+			profile.leave(expression.Operator, answer)
 
-			return e.kept.answer(expression.Operator, e.site, arguments, func() value { return e.evaluate(defined.Expr, own) })
+			return answer
 		}
 
-		return e.apply(expression, bound)
+		return e.call(expression, bound)
 	case expression.IsArms():
 		return unknown
 	}
 
 	return known(expression.Value)
+}
+
+func (e evaluation) call(expression Expr, bound bindings) value {
+	defined, isDefinition := e.definitions[expression.Operator]
+	if !isDefinition {
+		return e.apply(expression, bound)
+	}
+	own := bindings{}
+	arguments := make([]value, len(defined.Args))
+	for at, name := range defined.Args {
+		arguments[at] = e.evaluate(expression.Operands[at], bound)
+		own = own.with(name, arguments[at])
+	}
+
+	return e.kept.answer(expression.Operator, e.site, arguments, func() value { return e.evaluate(defined.Expr, own) })
 }
 
 // apply evaluates one operator. An operator that decides early leaves the rest of its operands unasked: a false
@@ -974,20 +991,32 @@ func (e evaluation) assignable(v, named value) engine.Truth {
 			asked = declared[0]
 		}
 	}
-	if !asked.Exists() {
+	if !asked.Exists() || asked.Source() == nil {
 		return engine.Unknown
 	}
+	held := engine.Analysis(asked.Codebase(), "rule-assignable", func(*engine.Codebase) *sync.Map { return &sync.Map{} })
+	key := strings.Join([]string{string(asked.Source().Language()), resolved.Name, base}, "\x00")
+	if answer, answered := held.Load(key); answered {
+		return answer.(engine.Truth)
+	}
+	answer := assignableIn(asked, resolved.Name, base)
+	held.Store(key, answer)
+
+	return answer
+}
+
+func assignableIn(asked engine.Match, symbol, base string) engine.Truth {
 	types, typed := asked.Types()
 	if !typed {
 		return engine.Unknown
 	}
-	if engine.IsA(types, resolved.Name, base) {
+	if engine.IsA(types, symbol, base) {
 		return engine.True
 	}
-	if declaration, declared := types.Declaration(resolved.Name); declared && !declaration.IsInDependency() {
+	if declaration, declared := types.Declaration(symbol); declared && !declaration.IsInDependency() {
 		return engine.False
 	}
-	if asked.KnowsEverySupertypeOf(resolved.Name) {
+	if asked.KnowsEverySupertypeOf(symbol) {
 		return engine.False
 	}
 
