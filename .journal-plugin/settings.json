@@ -424,6 +424,14 @@
         "help": "A `Data` value-object property is hand-built at every construction site, instead of a `#[WithCast]` / `Castable` that owns the hydration once"
     },
     {
+        "key": "sin_mutable-dto-property",
+        "title": "mutable-dto-property",
+        "type": "flag",
+        "kind": "flag",
+        "default": true,
+        "help": "A property of a Spatie `Dto` that is not `readonly`"
+    },
+    {
         "key": "sin_nested-type-missing-typescript",
         "title": "nested-type-missing-typescript",
         "type": "flag",
@@ -470,6 +478,14 @@
         "kind": "flag",
         "default": true,
         "help": "A raw `new Optional` is constructed in a runtime expression where Spatie's built-in `Optional::create()` factory reads clearer"
+    },
+    {
+        "key": "sin_readonly-data-body-property",
+        "title": "readonly-data-body-property",
+        "type": "flag",
+        "kind": "flag",
+        "default": true,
+        "help": "A `readonly` property declared in the body of a Spatie `Data` or `Resource`"
     },
     {
         "key": "sin_data-to-array-roundtrip",
