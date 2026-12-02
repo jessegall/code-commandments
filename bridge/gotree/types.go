@@ -9,6 +9,7 @@ import (
 	"go/token"
 	"go/types"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"slices"
 	"sort"
@@ -412,11 +413,31 @@ type standardLibrary struct {
 }
 
 var standard = sync.OnceValue(func() *standardLibrary {
+	build.Default.GOROOT = goRoot()
+
 	return &standardLibrary{importer: importer.ForCompiler(token.NewFileSet(), "source", nil), read: map[string]*types.Package{}}
 })
 
+var goRoot = sync.OnceValue(func() string { return goRootFrom(build.Default.GOROOT) })
+
+func goRootFrom(known string) string {
+	if known != "" {
+		return known
+	}
+	tool, err := exec.LookPath("go")
+	if err != nil {
+		return ""
+	}
+	written, err := exec.Command(tool, "env", "GOROOT").Output()
+	if err != nil {
+		return ""
+	}
+
+	return strings.TrimSpace(string(written))
+}
+
 func standardPackage(path string) (*types.Package, bool) {
-	if !isStandard(path) || build.Default.GOROOT == "" {
+	if !isStandard(path) || goRoot() == "" {
 		return nil, false
 	}
 	library := standard()
@@ -449,12 +470,12 @@ func standardPackagesRead() int {
 }
 
 func standardVersion() string {
-	if build.Default.GOROOT == "" {
+	if goRoot() == "" {
 		return "none"
 	}
-	written, err := os.ReadFile(filepath.Join(build.Default.GOROOT, "VERSION"))
+	written, err := os.ReadFile(filepath.Join(goRoot(), "VERSION"))
 	if err != nil {
-		return build.Default.GOROOT
+		return goRoot()
 	}
 	first, _, _ := strings.Cut(string(written), "\n")
 

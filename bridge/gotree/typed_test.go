@@ -3,7 +3,9 @@ package gotree_test
 import (
 	"bytes"
 	"os"
+	"os/exec"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/jessegall/code-commandments/bridge/gotree"
@@ -302,5 +304,45 @@ func TestTheStandardLibraryIsReadOnceAProcess(t *testing.T) {
 	typedStream(t)
 	if again := gotree.StandardPackagesRead(); again != read {
 		t.Errorf("a second run read the standard library again: %d packages, then %d", read, again)
+	}
+}
+
+func TestAMethodCalledOnWhatAGenericTypeHandsBackIsResolved(t *testing.T) {
+	root := module(t, map[string]string{
+		"go.mod": "module example.com/shop\n",
+		"run/run.go":  "package run\n\nimport \"sync/atomic\"\n\ntype Run struct{ steps int }\n\nvar current atomic.Pointer[Run]\n\nfunc (r *Run) step() { r.steps++ }\n",
+		"run/step.go": "package run\n\nfunc Step() {\n\tif held := current.Load(); held != nil {\n\t\theld.step()\n\t}\n}\n",
+	})
+	var written bytes.Buffer
+	if err := gotree.Write(&written, []string{root}, nil); err != nil {
+		t.Fatalf("the bridge wrote nothing: %v", err)
+	}
+	stream, err := contract.ReadAll(bytes.NewReader(written.Bytes()))
+	if err != nil {
+		t.Fatal(err)
+	}
+	refers := map[string]bool{}
+	for node := range fileNamed(t, stream, "step.go").Nodes() {
+		if node.Refers != "" {
+			refers[node.Refers] = true
+		}
+	}
+	for _, want := range []string{"sync/atomic.Pointer.Load", "example.com/shop/run.Run.step"} {
+		if !refers[want] {
+			t.Errorf("no name refers to %q, of %v", want, keys(refers))
+		}
+	}
+}
+
+func TestABinaryBuiltWithoutItsGoRootFindsTheStandardLibraryThroughTheInstalledGo(t *testing.T) {
+	installed, err := exec.Command("go", "env", "GOROOT").Output()
+	if err != nil {
+		t.Skip("no go on this machine to find the standard library through")
+	}
+	if found := gotree.GoRootFrom(""); found != strings.TrimSpace(string(installed)) {
+		t.Errorf("a binary that knows no GOROOT finds %q, the installed go says %q", found, strings.TrimSpace(string(installed)))
+	}
+	if kept := gotree.GoRootFrom("/opt/known"); kept != "/opt/known" {
+		t.Errorf("a GOROOT the binary knows is replaced by %q", kept)
 	}
 }
