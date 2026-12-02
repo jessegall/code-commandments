@@ -308,6 +308,49 @@
           ]
         ]
       ]
+    },
+    "keptByWhatItBuilds": {
+      "args": [
+        "p"
+      ],
+      "expr": [
+        "or",
+        [
+          "=",
+          "$p.parent.form",
+          "constructor"
+        ],
+        [
+          "some",
+          [
+            "descendants",
+            "$p.parent.body"
+          ],
+          "x",
+          [
+            "and",
+            [
+              "=",
+              "$x.kind",
+              "reference"
+            ],
+            [
+              "=",
+              "$x.name",
+              "$p.binding.name"
+            ],
+            [
+              "exists",
+              [
+                "enclosing",
+                "$x",
+                "construction",
+                "call"
+              ]
+            ]
+          ]
+        ]
+      ]
     }
   },
   "find": {
@@ -374,6 +417,10 @@
           "$p.file.package",
           "$supplier.file.package"
         ]
+      ],
+      [
+        "keptByWhatItBuilds",
+        "$p"
       ]
     ],
     "emit": "$p"
