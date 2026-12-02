@@ -192,6 +192,17 @@ func All() []rule.Detector {
 	return rule.All()
 }
 
+func Unpublished() []rule.Detector {
+	var held []rule.Detector
+	for _, each := range installed.Rules {
+		if each.IsUnpublished() {
+			held = append(held, each)
+		}
+	}
+
+	return held
+}
+
 // Of is every shipped rule that judges the engine.
 func Of(engine catalog.Engine) []rule.Detector {
 	return rule.Of(engine)

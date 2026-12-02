@@ -87,6 +87,9 @@ func TestEveryMarkedSinHasARule(t *testing.T) {
 	for _, each := range projects {
 		t.Run(each.folder, func(t *testing.T) {
 			codebase, _, known := judgedIn(t, each)
+			for _, calibrating := range rules.Unpublished() {
+				known = append(known, calibrating)
+			}
 			var unknown []string
 			for _, marker := range fixture.Markers(codebase) {
 				named := slices.ContainsFunc(known, func(rule fixture.Rule) bool { return marker.Naming(rule) })
