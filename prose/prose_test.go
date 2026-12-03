@@ -116,3 +116,26 @@ func TestAStateVerbNamesABareStateWhereNoQuestionDoes(t *testing.T) {
 		}
 	}
 }
+
+func TestANameReadsAsAnAssertionOnlyWhenItOpensWithAssert(t *testing.T) {
+	for name, assertion := range map[string]bool{
+		"assertStarted": true, "assert_started": true, "assert": true,
+		"requireStarted": false, "assertive": false, "ensureOpen": false,
+	} {
+		if ReadsAsAssertion(name) != assertion {
+			t.Errorf("%q reads as an assertion: %v", name, !assertion)
+		}
+	}
+}
+
+func TestANameOpensWithAGuardVerbOnlyWhenItsFirstWordIsOne(t *testing.T) {
+	for name, guard := range map[string]bool{
+		"requireStarted": true, "check": true, "ensure_open": true, "refuseClosed": true,
+		"checkout": false, "assertStarted": false, "link": false, "checkIn": false, "checkOut": false,
+		"refuseWithoutEmail": true, "ensureInStock": true,
+	} {
+		if OpensWithGuardVerb(name) != guard {
+			t.Errorf("%q opens with a guard verb: %v", name, !guard)
+		}
+	}
+}

@@ -67,6 +67,20 @@ func IsBareStateName(name string) bool {
 	return !ReadsAsQuestion(name) && (IsThirdPerson(name) || isThirdPersonOf(name, stateVerbs))
 }
 
+var guardVerbs = []string{"require", "ensure", "check", "guard", "refuse", "verify"}
+
+var phrasalParticles = []string{"in", "out", "up", "off"}
+
+func OpensWithGuardVerb(name string) bool {
+	particle := strings.ToLower(afterLeadingWord(name))
+
+	return slices.Contains(guardVerbs, strings.ToLower(leadingWord(name))) && !slices.Contains(phrasalParticles, particle)
+}
+
+func ReadsAsAssertion(name string) bool {
+	return strings.ToLower(leadingWord(name)) == "assert"
+}
+
 func ReadsAsQuestion(name string) bool {
 	token := strings.ToLower(leadingWord(name))
 

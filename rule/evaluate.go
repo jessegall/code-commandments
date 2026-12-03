@@ -1226,6 +1226,7 @@ var proseJudgements = map[string]func(string) bool{
 	"third-person": prose.IsThirdPerson, "question": prose.ReadsAsQuestion, "bare-state": prose.IsBareStateName,
 	"bare-verb": prose.IsBareVerb, "relational-compound": prose.IsRelationalCompound, "history": prose.NarratesHistory,
 	"strawman": prose.DefendsAgainstStrawman, "fixture-marker": prose.IsFixtureMarker, "non-entity": prose.IsNonEntity,
+	"assertion": prose.ReadsAsAssertion, "guard-verb": prose.OpensWithGuardVerb,
 }
 
 func stringOf(v value) string {
