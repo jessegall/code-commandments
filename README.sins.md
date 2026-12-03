@@ -171,7 +171,7 @@ _191 sins across 27 skills._
 | `repeated-guard` | PHP, Vue, TypeScript, Python, C#, Go | A compound condition about an object is written out at more than one site |
 | `repeated-named-call` | PHP, Python | The same `with`-style method is called with the same named argument at 2+ sites, instead of a named helper on the type. |
 | `repeated-record-shape` | PHP | One call is handed a keyed array of the same keys, with a part of the same values, at more than one site, instead of a named constructor on the type it fills |
-| `repeated-static-factory` | PHP, Vue, TypeScript, C#, Go | One function asks a static factory for the same object twice, with the same arguments, and asks each one something, instead of holding the object and asking it |
+| `repeated-static-factory` | PHP, Vue, TypeScript, C#, Go | One function asks a static factory for the same value twice, with the same arguments, instead of holding the first |
 | `repeated-type-guard` | PHP, Vue, TypeScript, Python, C# | The same compound type check is written out at more than one site |
 | `unnamed-vocabulary-literal` | PHP, Vue, TypeScript, Python, C#, Go | A string literal fills a parameter that already has a named constant for that value |
 

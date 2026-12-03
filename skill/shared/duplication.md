@@ -162,8 +162,10 @@ job = job.withMetadataOf(payload)
 
 ### repeated-static-factory
 
-One function asks a static factory for the same object twice, with the same arguments, and asks each result one
-question. Call the factory once, hold the object, and ask it both.
+One function asks a static factory for the same value twice, with the same arguments, where the first call always
+runs before the second. Call the factory once, hold the value, and use it in both places. A factory that builds a
+mutable object, reads rows or gives a fresh value every call (a random code, the time) is not repeated: each call is
+meant to give its own.
 
 ```pseudo
 // Bad

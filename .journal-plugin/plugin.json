@@ -2361,7 +2361,7 @@
         },
         "sin_repeated-static-factory": {
             "title": "repeated-static-factory",
-            "help": "One function asks a static factory for the same object twice, with the same arguments, and asks each one something, instead of holding the object and asking it",
+            "help": "One function asks a static factory for the same value twice, with the same arguments, instead of holding the first",
             "type": "flag",
             "default": "true",
             "group": "shared/duplication",

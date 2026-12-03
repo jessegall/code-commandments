@@ -2613,6 +2613,150 @@
       "name": "sole",
       "effect": "reads-one-row",
       "execution": "call"
+    },
+    {
+      "type": "Illuminate\\Support\\Str",
+      "name": "random",
+      "effect": "fresh-every-call",
+      "execution": "call"
+    },
+    {
+      "type": "Illuminate\\Support\\Str",
+      "name": "uuid",
+      "effect": "fresh-every-call",
+      "execution": "call"
+    },
+    {
+      "type": "Illuminate\\Support\\Str",
+      "name": "orderedUuid",
+      "effect": "fresh-every-call",
+      "execution": "call"
+    },
+    {
+      "type": "Illuminate\\Support\\Str",
+      "name": "ulid",
+      "effect": "fresh-every-call",
+      "execution": "call"
+    },
+    {
+      "type": "Illuminate\\Support\\Str",
+      "name": "password",
+      "effect": "fresh-every-call",
+      "execution": "call"
+    },
+    {
+      "type": "Illuminate\\Validation\\Rule",
+      "name": "in",
+      "effect": "builds-mutable",
+      "execution": "call"
+    },
+    {
+      "type": "Illuminate\\Validation\\Rule",
+      "name": "notIn",
+      "effect": "builds-mutable",
+      "execution": "call"
+    },
+    {
+      "type": "Illuminate\\Validation\\Rule",
+      "name": "exists",
+      "effect": "builds-mutable",
+      "execution": "call"
+    },
+    {
+      "type": "Illuminate\\Validation\\Rule",
+      "name": "unique",
+      "effect": "builds-mutable",
+      "execution": "call"
+    },
+    {
+      "type": "Illuminate\\Validation\\Rule",
+      "name": "enum",
+      "effect": "builds-mutable",
+      "execution": "call"
+    },
+    {
+      "type": "Illuminate\\Validation\\Rule",
+      "name": "dimensions",
+      "effect": "builds-mutable",
+      "execution": "call"
+    },
+    {
+      "type": "Illuminate\\Validation\\Rule",
+      "name": "requiredIf",
+      "effect": "builds-mutable",
+      "execution": "call"
+    },
+    {
+      "type": "Illuminate\\Validation\\Rule",
+      "name": "excludeIf",
+      "effect": "builds-mutable",
+      "execution": "call"
+    },
+    {
+      "type": "Illuminate\\Validation\\Rule",
+      "name": "prohibitedIf",
+      "effect": "builds-mutable",
+      "execution": "call"
+    },
+    {
+      "type": "Illuminate\\Validation\\Rule",
+      "name": "file",
+      "effect": "builds-mutable",
+      "execution": "call"
+    },
+    {
+      "type": "Illuminate\\Validation\\Rule",
+      "name": "imageFile",
+      "effect": "builds-mutable",
+      "execution": "call"
+    },
+    {
+      "type": "Illuminate\\Validation\\Rule",
+      "name": "date",
+      "effect": "builds-mutable",
+      "execution": "call"
+    },
+    {
+      "type": "Illuminate\\Validation\\Rule",
+      "name": "numeric",
+      "effect": "builds-mutable",
+      "execution": "call"
+    },
+    {
+      "type": "Illuminate\\Validation\\Rule",
+      "name": "email",
+      "effect": "builds-mutable",
+      "execution": "call"
+    },
+    {
+      "type": "Illuminate\\Validation\\Rule",
+      "name": "contains",
+      "effect": "builds-mutable",
+      "execution": "call"
+    },
+    {
+      "type": "Illuminate\\Validation\\Rule",
+      "name": "doesntContain",
+      "effect": "builds-mutable",
+      "execution": "call"
+    },
+    {
+      "type": "Illuminate\\Validation\\Rule",
+      "name": "array",
+      "effect": "builds-mutable",
+      "execution": "call"
+    },
+    {
+      "type": "Illuminate\\Validation\\Rule",
+      "name": "anyOf",
+      "effect": "builds-mutable",
+      "execution": "call"
+    },
+    {
+      "type": "Illuminate\\Validation\\Rule",
+      "name": "when",
+      "effect": "builds-mutable",
+      "execution": "call"
     }
   ],
   "exemptions": [

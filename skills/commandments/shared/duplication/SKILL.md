@@ -171,8 +171,10 @@ job = job.withMetadataOf(payload)
 
 ### repeated-static-factory
 
-One function asks a static factory for the same object twice, with the same arguments, and asks each result one
-question. Call the factory once, hold the object, and ask it both.
+One function asks a static factory for the same value twice, with the same arguments, where the first call always
+runs before the second. Call the factory once, hold the value, and use it in both places. A factory that builds a
+mutable object, reads rows or gives a fresh value every call (a random code, the time) is not repeated: each call is
+meant to give its own.
 
 ```pseudo
 // Bad
@@ -341,7 +343,7 @@ HANDLERS = implementationsOf(PaymentHandler)
 ## Commands
 
 - `{{binary}} judge --skill=shared/duplication` — find every one of these in the codebase.
-- `{{binary}} info <sin>` — what one rule flags, why it is a sin, and the fix. The sins here: `converted-argument`, `divergent-twin`, `duplicate-function`, `list-mirrors-folder`, `near-duplicate-function`, `recast-result`, `repeated-folder-path`, `repeated-guard`, `repeated-named-call`, `repeated-reach`, `repeated-record-shape`, `repeated-static-factory`, `repeated-type-guard`, `unnamed-vocabulary-literal`.
+- `{{binary}} info <sin>` — what one rule flags, why it is a sin, and the fix. The sins here: `converted-argument`, `divergent-twin`, `duplicate-function`, `list-mirrors-folder`, `near-duplicate-function`, `recast-result`, `repeated-folder-path`, `repeated-guard`, `repeated-named-call`, `repeated-record-shape`, `repeated-static-factory`, `repeated-type-guard`, `unnamed-vocabulary-literal`.
 - `{{binary}} report --detector=<Detector> --reason="…" --best-design="…" --ref=path:line` — the flagged code is CORRECT under the architecture and the rule is wrong. That is the only thing a report claims: a finding you agree with is yours to fix, however far the fix cascades.
 
 ## Reference

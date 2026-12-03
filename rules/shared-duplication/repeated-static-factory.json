@@ -12,8 +12,8 @@
       "RepeatedStaticFactory"
     ],
     "skill": "shared/duplication",
-    "description": "One function asks a static factory for the same object twice, with the same arguments, and asks each one something, instead of holding the object and asking it",
-    "rule": "Call a static factory once per function for one set of arguments, keep the object it returns in a variable, and ask that.",
+    "description": "One function asks a static factory for the same value twice, with the same arguments, instead of holding the first",
+    "rule": "Call a static factory once per function for one set of arguments, keep the value it returns in a variable, and use that.",
     "suggestion": "Call the factory once (`type = Reflector.of(class)`), then ask that object each question."
   },
   "definitions": {
@@ -82,6 +82,13 @@
               "single-use-builder",
               "$c"
             ]
+          ]
+        ],
+        [
+          "not",
+          [
+            "givesItsOwn",
+            "$c"
           ]
         ]
       ]
@@ -521,6 +528,183 @@
           ]
         ]
       ]
+    },
+    "givesMutable": {
+      "args": [
+        "c"
+      ],
+      "expr": [
+        "some",
+        [
+          "list",
+          [
+            "typeOf",
+            "$c"
+          ]
+        ],
+        "y",
+        [
+          "some",
+          [
+            "list",
+            [
+              "typeDeclaration",
+              "$y.name"
+            ]
+          ],
+          "k",
+          [
+            "and",
+            [
+              "=",
+              "$k.form",
+              "class"
+            ],
+            [
+              "none",
+              "$k.modifiers",
+              "m",
+              [
+                "=",
+                "$m",
+                "readonly"
+              ]
+            ],
+            [
+              "some",
+              "$k.writtenMembers",
+              "m",
+              [
+                "or",
+                [
+                  "writableField",
+                  "$m"
+                ],
+                [
+                  "writablePromoted",
+                  "$m"
+                ]
+              ]
+            ]
+          ]
+        ]
+      ]
+    },
+    "givesItsOwn": {
+      "args": [
+        "c"
+      ],
+      "expr": [
+        "or",
+        [
+          "proven",
+          [
+            "givesMutable",
+            "$c"
+          ]
+        ],
+        [
+          "proven",
+          [
+            "assignable",
+            "$c",
+            "failure-root"
+          ]
+        ],
+        [
+          "some",
+          [
+            "list",
+            "fresh-every-call",
+            "builds-mutable",
+            "database-read",
+            "executes-query",
+            "deferred-query"
+          ],
+          "e",
+          [
+            "proven",
+            [
+              "hasEffect",
+              "$c",
+              "$e"
+            ]
+          ]
+        ]
+      ]
+    },
+    "writableField": {
+      "args": [
+        "m"
+      ],
+      "expr": [
+        "and",
+        [
+          "=",
+          "$m.kind",
+          "field"
+        ],
+        [
+          "none",
+          "$m.modifiers",
+          "x",
+          [
+            "in",
+            "$x",
+            "readonly",
+            "static",
+            "const"
+          ]
+        ]
+      ]
+    },
+    "writablePromoted": {
+      "args": [
+        "m"
+      ],
+      "expr": [
+        "and",
+        [
+          "=",
+          "$m.kind",
+          "function"
+        ],
+        [
+          "=",
+          "$m.form",
+          "constructor"
+        ],
+        [
+          "some",
+          "$m.parameters",
+          "p",
+          [
+            "and",
+            [
+              "some",
+              "$p.modifiers",
+              "x",
+              [
+                "in",
+                "$x",
+                "public",
+                "protected",
+                "private"
+              ]
+            ],
+            [
+              "none",
+              "$p.modifiers",
+              "x",
+              [
+                "=",
+                "$x",
+                "readonly"
+              ]
+            ]
+          ]
+        ]
+      ]
     }
   },
   "find": {
@@ -535,11 +719,6 @@
       [
         "askedOfAFactory",
         "$c"
-      ],
-      [
-        "=",
-        "$c.role",
-        "subject"
       ]
     ],
     "let": [
