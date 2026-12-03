@@ -1,0 +1,207 @@
+{
+  "$schema": "commandments:generic-rule/v2",
+  "engine": [
+    "php"
+  ],
+  "sin": {
+    "name": "hand-built-request",
+    "aliases": [
+      "HandBuiltRequests",
+      "HandBuiltRequest"
+    ],
+    "skill": "shared/dependencies",
+    "description": "An HTTP request is written by hand as text or onto a socket instead of through an HTTP client",
+    "rule": "Send an HTTP request through the project's HTTP client, never as text written onto a socket.",
+    "suggestion": "Send it through the HTTP client (a unix socket is a client option, such as CURLOPT_UNIX_SOCKET_PATH), in a method of its own."
+  },
+  "definitions": {
+    "calls": {
+      "args": [
+        "c",
+        "identity"
+      ],
+      "expr": [
+        "and",
+        [
+          "=",
+          "$c.kind",
+          "call"
+        ],
+        [
+          "has",
+          [
+            "identities",
+            "$identity"
+          ],
+          "$c.target.symbol"
+        ]
+      ]
+    },
+    "requestLine": {
+      "args": [
+        "n"
+      ],
+      "expr": [
+        "or",
+        [
+          "and",
+          [
+            "literalIs",
+            "$n",
+            "string"
+          ],
+          [
+            "matchesText",
+            "$n.value",
+            "^(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS) \\S+ HTTP/\\d"
+          ]
+        ],
+        [
+          "and",
+          [
+            "=",
+            "$n.kind",
+            "interpolation"
+          ],
+          [
+            "some",
+            [
+              "list",
+              [
+                "first",
+                "$n.parts"
+              ]
+            ],
+            "h",
+            [
+              "and",
+              [
+                "=",
+                "$h.kind",
+                "text"
+              ],
+              [
+                "matchesText",
+                "$h.value",
+                "^(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS) \\S"
+              ]
+            ]
+          ],
+          [
+            "some",
+            "$n.parts",
+            "t",
+            [
+              "and",
+              [
+                "=",
+                "$t.kind",
+                "text"
+              ],
+              [
+                "matchesText",
+                "$t.value",
+                "^\\S* HTTP/\\d|\\S HTTP/\\d"
+              ]
+            ]
+          ]
+        ]
+      ]
+    },
+    "writesARequest": {
+      "args": [
+        "c"
+      ],
+      "expr": [
+        "some",
+        [
+          "list",
+          [
+            "enclosing",
+            "$c",
+            "function"
+          ]
+        ],
+        "f",
+        [
+          "and",
+          [
+            "some",
+            [
+              "descendants",
+              "$f",
+              "call"
+            ],
+            "w",
+            [
+              "calls",
+              "$w",
+              "stream-writer"
+            ]
+          ],
+          [
+            "or",
+            [
+              "some",
+              [
+                "descendants",
+                "$f",
+                "interpolation"
+              ],
+              "r",
+              [
+                "requestLine",
+                "$r"
+              ]
+            ],
+            [
+              "some",
+              [
+                "descendants",
+                "$f",
+                "literal"
+              ],
+              "r",
+              [
+                "requestLine",
+                "$r"
+              ]
+            ]
+          ]
+        ]
+      ]
+    }
+  },
+  "find": {
+    "select": [
+      "call",
+      "literal",
+      "interpolation"
+    ],
+    "as": "n",
+    "where": [
+      "not",
+      "$n.file.test"
+    ],
+    "having": [
+      "or",
+      [
+        "requestLine",
+        "$n"
+      ],
+      [
+        "and",
+        [
+          "calls",
+          "$n",
+          "socket-opener"
+        ],
+        [
+          "writesARequest",
+          "$n"
+        ]
+      ]
+    ],
+    "emit": "$n"
+  }
+}

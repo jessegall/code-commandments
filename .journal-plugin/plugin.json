@@ -1687,6 +1687,34 @@
             ],
             "detail": true
         },
+        "sin_hand-built-request": {
+            "title": "hand-built-request",
+            "help": "An HTTP request is written by hand as text or onto a socket instead of through an HTTP client",
+            "type": "flag",
+            "default": "true",
+            "group": "shared/dependencies",
+            "when": [
+                {
+                    "language_php": true
+                },
+                {
+                    "language_vue": true
+                },
+                {
+                    "language_ts": true
+                },
+                {
+                    "language_py": true
+                },
+                {
+                    "language_cs": true
+                },
+                {
+                    "language_go": true
+                }
+            ],
+            "detail": true
+        },
         "sin_interface-overlap": {
             "title": "interface-overlap",
             "help": "An interface repeats the signatures of a contract it can reuse.",

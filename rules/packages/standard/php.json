@@ -2,7 +2,7 @@
   "package": "php",
   "ecosystem": "standard",
   "versions": "",
-  "provenance": "PHP's own date interface, which every date class implements (engine/php/spatie nativeCastTypes), and the magic methods that answer any property read and any method call",
+  "provenance": "PHP's own date interface, which every date class implements (engine/php/spatie nativeCastTypes), and the magic methods that answer any property read and any method call, and the functions that open a socket (socket-opener) and write to a stream (stream-writer)",
   "entries": [],
   "identities": [
     {
@@ -52,6 +52,26 @@
     {
       "name": "collection-contract",
       "type": "Countable"
+    },
+    {
+      "name": "socket-opener",
+      "type": "fsockopen"
+    },
+    {
+      "name": "socket-opener",
+      "type": "pfsockopen"
+    },
+    {
+      "name": "socket-opener",
+      "type": "stream_socket_client"
+    },
+    {
+      "name": "stream-writer",
+      "type": "fwrite"
+    },
+    {
+      "name": "stream-writer",
+      "type": "fputs"
     }
   ],
   "exemptions": [

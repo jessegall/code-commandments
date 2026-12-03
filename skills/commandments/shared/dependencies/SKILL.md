@@ -259,6 +259,22 @@ function withdraw(sku) { http.delete("stock/" + sku) }
 function offer(sku, count) { return http.post("stock", { sku, count }) }
 ```
 
+### hand-built-request
+
+An HTTP request written by hand: a request line spelled out as text (`"POST /exec/7/start HTTP/1.1"`), or a socket
+opened in the function that writes one. Every header, every encoding and every failure is then the code's to get right,
+and no test double or retry policy of the HTTP client reaches it. Send it through the HTTP client; a unix socket is a
+client option, not a reason to write the protocol by hand.
+
+```pseudo
+// Bad
+socket = openSocket("unix:///var/run/docker.sock")
+socket.write("POST /exec/" + id + "/start HTTP/1.1\r\n\r\n")   // ← the protocol, written by hand
+
+// Good
+http.withUnixSocket("/var/run/docker.sock").post("http://docker/exec/" + id + "/start")
+```
+
 ### undeclared-member — in PHP
 
 A member access that the receiver's declared type neither declares nor inherits. It works today because the object
@@ -298,7 +314,7 @@ public function label(Sized $shape): string
 ## Commands
 
 - `{{binary}} judge --skill=shared/dependencies` — find every one of these in the codebase.
-- `{{binary}} info <sin>` — what one rule flags, why it is a sin, and the fix. The sins here: `concrete-cross-module-dependency`, `container-reach`, `interface-overlap`, `lone-implementation-named-otherwise`, `lone-implementer-interface`, `namespace-cycle`, `namespace-dependency`, `orphaned-binding`, `shared-request-method`, `undeclared-member`.
+- `{{binary}} info <sin>` — what one rule flags, why it is a sin, and the fix. The sins here: `concrete-cross-module-dependency`, `container-reach`, `hand-built-request`, `interface-overlap`, `lone-implementation-named-otherwise`, `lone-implementer-interface`, `namespace-cycle`, `namespace-dependency`, `orphaned-binding`, `shared-request-method`, `undeclared-member`.
 - `{{binary}} report --detector=<Detector> --reason="…" --best-design="…" --ref=path:line` — the flagged code is CORRECT under the architecture and the rule is wrong. That is the only thing a report claims: a finding you agree with is yours to fix, however far the fix cascades.
 
 ## Reference
