@@ -14,6 +14,7 @@ use JesseGall\CodeCommandments\Testing\Righteous;
  * authenticated. Narrowing it would stop the guard fulfilling the contract it exists for, so the
  * fix the rule asks for cannot be made — and every caller de-nulling it is the contract working.
  */
+#[Sinful(LongComment::class)]
 final class BenchGuard implements Guard
 {
 

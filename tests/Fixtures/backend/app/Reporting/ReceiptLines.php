@@ -12,6 +12,7 @@ use JesseGall\CodeCommandments\Testing\Sinful;
  * answers together, which is what a renderer does and cannot move onto a basket that would then know receipt
  * layout; the second picks each line's own figures apart and adds them up, which the basket can answer itself.
  */
+#[Sinful(LongComment::class)]
 final class ReceiptLines
 {
     /**

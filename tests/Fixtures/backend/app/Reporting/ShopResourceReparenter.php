@@ -3,6 +3,7 @@
 namespace Shop\Reporting;
 
 use Illuminate\Database\ConnectionInterface;
+use JesseGall\CodeCommandments\Testing\Sinful;
 use Shop\Enums\ProductCategory;
 
 /**
@@ -19,6 +20,7 @@ final class ShopResourceReparenter
      * near-duplicate, because parameterising it would hide two intent-revealing steps behind a
      * generic runner and relocate the data instead of removing a duplicate.
      */
+    #[Sinful(LongComment::class)]
     public function upsertTargetRows(string $target, string $source, ProductCategory $type, string $ids): void
     {
         $this->database->statement(<<<'SQL'

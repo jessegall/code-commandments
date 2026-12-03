@@ -40,6 +40,7 @@ final class StatusBadge
      * its cases with, but a number is a quantity and not a name: the domain of
      * $many is the natural numbers, and there is no closed set here to seal.
      */
+    #[Sinful(LongComment::class)]
     #[Righteous(StringMatchMirrorsEnum::class)]
     public function counted(int $many, string $one, string $more): string
     {

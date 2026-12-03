@@ -52,6 +52,7 @@ final class GridBox extends Data
  * absent (`LayoutBox|Optional $grid = new Optional()`). Present means valid; absent is one question,
  * asked once, at the place that owns it.
  */
+#[Sinful(LongComment::class)]
 #[Fixed(AllOptionalData::class)]
 final class LayoutBox extends Data
 {

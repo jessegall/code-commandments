@@ -15,6 +15,7 @@ use JesseGall\CodeCommandments\Testing\Sinful;
  * The grouping logic is shared with the dashboard widgets, so any change here
  * must be mirrored there until the two are unified.
  */
+#[Sinful(LongComment::class)]
 #[Sinful(BloatedDocblock::class)]
 final class LegacyReportBuilder
 {

@@ -1,0 +1,34 @@
+{
+  "$schema": "commandments:generic-rule/v2",
+  "engine": [
+    "php"
+  ],
+  "sin": {
+    "name": "long-comment",
+    "aliases": [
+      "LongComment"
+    ],
+    "skill": "shared/documentation",
+    "description": "A doc comment runs past three lines of prose",
+    "rule": "A doc comment says what the code is for in one or two lines, three at most; what needs more belongs in a document.",
+    "suggestion": "Say less: keep the one sentence that says what it is for, and move the rest to a document or drop it."
+  },
+  "find": {
+    "select": "comment",
+    "as": "c",
+    "where": [
+      "and",
+      [
+        "=",
+        "$c.form",
+        "doc"
+      ],
+      [
+        ">",
+        "$c.proseLines",
+        3
+      ]
+    ],
+    "emit": "$c.location"
+  }
+}

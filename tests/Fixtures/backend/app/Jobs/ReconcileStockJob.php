@@ -16,6 +16,7 @@ use Shop\Services\StockReconciler;
  * declared. `failed()` is called by the framework as `$command->failed($e)` — a fixed signature with no
  * injection seam at all, and a service could never have survived serialization onto the queue anyway.
  */
+#[Sinful(LongComment::class)]
 class ReconcileStockJob implements ShouldQueue
 {
     #[Sinful(FacadeCall::class)]

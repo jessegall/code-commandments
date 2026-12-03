@@ -58,6 +58,7 @@ final class ImportRow extends Data
  * that is GENUINELY absent-or-present is `string|Optional = new Optional()`, which the wire OMITS
  * rather than shipping as `null`. No `?? 0` is needed anywhere downstream.
  */
+#[Sinful(LongComment::class)]
 #[Fixed(AllNullableData::class)]
 final class RetypedImportRow extends Data
 {
@@ -85,6 +86,7 @@ final class RetypedImportRow extends Data
  * that never started, and the type still tells the truth (`int`, not `?int`). NOT this
  * sin, even though every field is optional.
  */
+#[Sinful(LongComment::class)]
 #[Righteous(AllNullableData::class)]
 final class ImportTally extends Data
 {

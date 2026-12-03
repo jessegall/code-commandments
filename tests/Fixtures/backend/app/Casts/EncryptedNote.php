@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Crypt;
  * `Crypt::` facade (FacadeCallDetector) and reading the framework's raw `$attributes`
  * array by key (ArrayBagDetector) are the ONLY options here. Neither may be flagged.
  */
+#[Sinful(LongComment::class)]
 final class EncryptedNote implements CastsAttributes
 {
     public function get(Model $model, string $key, mixed $value, array $attributes): ?string

@@ -76,6 +76,7 @@ final class FacetService
      *
      * @return array<string, ProductCategory>
      */
+    #[Sinful(LongComment::class)]
     public function legacyCategories(): array
     {
         return [

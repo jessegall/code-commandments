@@ -23,6 +23,7 @@ use Shop\Models\Customer;
  *
  * TODO: remove once the legacy importer is fully decommissioned.
  */
+#[Sinful(LongComment::class)]
 #[Sinful(ArchaeologyComment::class)]
 #[Sinful(BloatedDocblock::class)]
 final class LegacyOrderImporter

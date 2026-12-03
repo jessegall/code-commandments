@@ -11,6 +11,7 @@ use JesseGall\CodeCommandments\Testing\Sinful;
  * then its run, then the run's depot, then the depot's address, so a postcode that moves onto the
  * depot breaks a class four objects away.
  */
+#[Sinful(LongComment::class)]
 final class CollectionNotice
 {
     /**

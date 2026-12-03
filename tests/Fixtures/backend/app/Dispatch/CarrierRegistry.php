@@ -13,6 +13,7 @@ use JesseGall\CodeCommandments\Testing\Sinful;
  * looks like the sin: `register` accepts `mixed`, so it provably cannot derive anything from what it
  * holds, and the key beside the item is the only way the value gets there (#504).
  */
+#[Sinful(LongComment::class)]
 #[Righteous(DerivedArgument::class)]
 #[Sinful(HandRolledRegistry::class)]
 final class CarrierRegistry

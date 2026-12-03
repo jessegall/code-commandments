@@ -13,6 +13,7 @@ use JesseGall\CodeCommandments\Testing\Sinful;
  * righteous twin (`nearestWhile`) walks with a `while`, and `depth` shows a real counted
  * `for`, which is what the form is for.
  */
+#[Sinful(LongComment::class)]
 final class SubjectAbove
 {
     #[Sinful(NonCountingFor::class)]

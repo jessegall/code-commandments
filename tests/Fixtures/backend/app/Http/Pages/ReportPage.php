@@ -24,6 +24,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * it, and the heavy list is deferred with `Lazy`. Nothing leaks, nothing is orchestrated in a
  * constructor — the InjectedServiceNotHidden detector must NOT flag it.
  */
+#[Sinful(LongComment::class)]
 #[TypeScript]
 #[Righteous(InjectedServiceNotHidden::class)]
 #[Righteous(ServiceLocationInPageObject::class)]

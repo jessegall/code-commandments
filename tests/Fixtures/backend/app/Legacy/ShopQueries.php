@@ -4,6 +4,7 @@ namespace Shop\Legacy;
 
 use JesseGall\CodeCommandments\Sins\Backend\ConstClassEnum;
 use JesseGall\CodeCommandments\Testing\Righteous;
+use JesseGall\CodeCommandments\Testing\Sinful;
 
 /**
  * A shelf of named GraphQL documents — the righteous twin of a const class. Its consts are CONTENT,
@@ -11,6 +12,7 @@ use JesseGall\CodeCommandments\Testing\Righteous;
  * them, and no enum could carry a twenty-line query as a case. A rule about closed sets must leave
  * it alone (#505, #508).
  */
+#[Sinful(LongComment::class)]
 #[Righteous(ConstClassEnum::class)]
 final class ShopQueries
 {

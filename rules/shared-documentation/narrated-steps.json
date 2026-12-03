@@ -1,0 +1,27 @@
+{
+  "$schema": "commandments:generic-rule/v2",
+  "engine": [
+    "php"
+  ],
+  "sin": {
+    "name": "narrated-steps",
+    "aliases": [
+      "NarratedSteps",
+      "CommentNarration"
+    ],
+    "skill": "shared/documentation",
+    "description": "A comment narrates the steps the code takes",
+    "rule": "A comment says what the code is for, never the steps it takes; the code already says those.",
+    "suggestion": "Replace the narration with what the code is for, or delete the comment and let well-named steps speak."
+  },
+  "find": {
+    "select": "comment",
+    "as": "c",
+    "where": [
+      "reads",
+      "$c.description",
+      "narration"
+    ],
+    "emit": "$c.location"
+  }
+}

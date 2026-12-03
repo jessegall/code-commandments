@@ -14,6 +14,7 @@ use JesseGall\CodeCommandments\Testing\Sinful;
  * write a field of the sheet, which is feature envy as well, and the fixes differ: the first
  * owes its caller a return, the second owes the sheet a `seal()` of its own.
  */
+#[Sinful(LongComment::class)]
 final class ManifestTotals
 {
     public function weigh(RunSheetFigures $sheet): int

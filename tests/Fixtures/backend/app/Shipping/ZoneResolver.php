@@ -31,6 +31,7 @@ final class ZoneResolver
      * default gives an unrecognised carrier the same declared answer, not a swallowed
      * unhandled case (#393). Must NOT be flagged.
      */
+    #[Sinful(LongComment::class)]
     #[Righteous(MatchDefaultReturnsNull::class)]
     public function guessProduct(string $carrier, string $haystack): ?string
     {

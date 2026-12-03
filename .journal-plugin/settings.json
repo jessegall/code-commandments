@@ -896,6 +896,22 @@
         "help": "A docblock whose delimiter shares a line with its text — a one-liner, or a block that opens or closes next to content"
     },
     {
+        "key": "sin_long-comment",
+        "title": "long-comment",
+        "type": "flag",
+        "kind": "flag",
+        "default": true,
+        "help": "A doc comment runs past three lines of prose"
+    },
+    {
+        "key": "sin_narrated-steps",
+        "title": "narrated-steps",
+        "type": "flag",
+        "kind": "flag",
+        "default": true,
+        "help": "A comment narrates the steps the code takes"
+    },
+    {
         "key": "sin_negative-space-comment",
         "title": "negative-space-comment",
         "type": "flag",

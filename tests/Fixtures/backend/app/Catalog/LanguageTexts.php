@@ -14,6 +14,7 @@ use JesseGall\CodeCommandments\Testing\Sinful;
  * repair, and the two look-alikes that are not the sin: a guard that asserts the contract and
  * dies, and one on a parameter typed as it really is.
  */
+#[Sinful(LongComment::class)]
 final class LanguageTexts
 {
     /**

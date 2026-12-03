@@ -13,6 +13,7 @@ use JesseGall\CodeCommandments\Testing\Sinful;
  * parcel one has no field for. They are ALTERNATIVES this method chooses between, not one job written
  * twice: neither is missing what the other has, because neither is ever asked for the other's answer.
  */
+#[Sinful(LongComment::class)]
 final class ParcelManifest
 {
     #[Sinful(FlagArgument::class)]

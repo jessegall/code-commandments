@@ -12,6 +12,7 @@ use JesseGall\CodeCommandments\Testing\Sinful;
  * asked for: move the address and the depot and the line moves with them. Below it, the FIX: the
  * run answers for its own heading, and each type asks only its own neighbour.
  */
+#[Sinful(LongComment::class)]
 final class DepotBoard
 {
     #[Sinful(TrainWreck::class)]

@@ -12,6 +12,7 @@ use JesseGall\CodeCommandments\Testing\Righteous;
  * a choice belonging to the guide, not a trait of the aisle — and nothing in the syntax tells
  * those apart, so a constant that is only iterated is left alone.
  */
+#[Sinful(LongComment::class)]
 #[Sinful(UntypedClassConstant::class)]
 #[Righteous(SideTableTrait::class)]
 enum AisleOrder: string

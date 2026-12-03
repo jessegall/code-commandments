@@ -15,6 +15,7 @@ use Shop\Enums\OrderStatus;
  * second type here would only be flattened into the identical array at the same call site, so these
  * are righteous twins of the loose bags {@see \Shop\Reporting\SalesReport} hands back.
  */
+#[Sinful(LongComment::class)]
 final class ShipmentWire
 {
     public function __construct(

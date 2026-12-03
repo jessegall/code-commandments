@@ -2,6 +2,7 @@
 
 namespace Shop\Services;
 
+use JesseGall\CodeCommandments\Testing\Sinful;
 use Shop\Data\CheckoutData;
 use Shop\Data\CustomerData;
 
@@ -11,6 +12,7 @@ use Shop\Data\CustomerData;
  * only round-trip it, losing whatever the shape cannot carry — so `new` is the honest construction
  * here and the detector must leave it alone (#481).
  */
+#[Sinful(LongComment::class)]
 final class OrderDispatcher
 {
     public function dispatch(CustomerData $customer, int $totalCents): CheckoutData

@@ -2,6 +2,7 @@
 
 namespace Shop\Mcp;
 
+use JesseGall\CodeCommandments\Testing\Sinful;
 use Laravel\Mcp\Server\Tool;
 use Laravel\Mcp\Server\Tools\JsonSchema;
 
@@ -11,6 +12,7 @@ use Laravel\Mcp\Server\Tools\JsonSchema;
  * own input fields with the same `$schema->...()` skeleton by contract, so the
  * structural twin must NOT be flagged as a near-duplicate, exactly like `rules()`.
  */
+#[Sinful(LongComment::class)]
 final class ConnectSocketsTool extends Tool
 {
     /**

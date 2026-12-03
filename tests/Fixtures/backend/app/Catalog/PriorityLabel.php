@@ -48,6 +48,7 @@ final class PriorityLabel
      * normal `else`, a declared `?string` fallback, NOT a swallowed unhandled case. There is
      * no missing case to throw on, so this must NOT be flagged.
      */
+    #[Sinful(LongComment::class)]
     #[Righteous(MatchDefaultReturnsNull::class)]
     public function displayName(Product $product): ?string
     {

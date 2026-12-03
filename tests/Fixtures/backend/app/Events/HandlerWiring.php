@@ -5,6 +5,7 @@ namespace Shop\Events;
 use Illuminate\Contracts\Events\Dispatcher;
 use JesseGall\CodeCommandments\Sins\Backend\FeatureEnvy;
 use JesseGall\CodeCommandments\Testing\Righteous;
+use JesseGall\CodeCommandments\Testing\Sinful;
 
 /**
  * Wires every discovered handler into the dispatcher at boot.
@@ -17,6 +18,7 @@ final class HandlerWiring
      * catalog should answer itself. Moving it onto the catalog would make a discoverer know about
      * event dispatch.
      */
+    #[Sinful(LongComment::class)]
     #[Righteous(FeatureEnvy::class)]
     public function boot(Dispatcher $events, HandlerCatalog $catalog): void
     {

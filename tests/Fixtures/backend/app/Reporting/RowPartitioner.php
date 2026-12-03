@@ -72,6 +72,7 @@ final class RowPartitioner
      *
      * @return list<string>
      */
+    #[Sinful(LongComment::class)]
     #[Righteous(PositionalTupleReturn::class)]
     public function concatenated(array $header, array $body, array $footer): array
     {

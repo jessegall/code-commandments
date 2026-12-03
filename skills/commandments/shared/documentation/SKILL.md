@@ -139,6 +139,41 @@ class Scheduler
 class Scheduler
 ```
 
+### long-comment
+
+A doc comment that runs past three lines of prose. Tags and indented examples do not count; sentences do. A comment
+that long is explaining what the code should say for itself, or holds what belongs in a document. Keep the sentence
+that says what it is for.
+
+```pseudo
+// Bad
+/**
+ * Sends the invoice. It first renders the PDF, which takes the
+ * template from the customer's locale, then attaches it, then picks
+ * the mail driver from config, and retries three times on failure
+ * because the provider drops connections at night.   // ← four lines of what the code already says
+ */
+function send(invoice)
+
+// Good
+/** Sends the invoice to its customer by mail. */
+function send(invoice)
+```
+
+### narrated-steps
+
+A comment that tells the steps the code takes: "First, …", "Then we …", "Loops over …". The code already says
+that, in the order it runs. Say what the code is for, or name the steps well and drop the comment.
+
+```pseudo
+// Bad
+// First, we read the order. Then we refund what was paid.   // ← the steps, told again
+refund(read(order))
+
+// Good
+refund(read(order))
+```
+
 ### stacked-docblock
 
 Several doc comments stacked on one declaration. Only one of them is attached to it; the others are noise, usually
@@ -200,7 +235,7 @@ public function total(): Money
 ## Commands
 
 - `{{binary}} judge --skill=shared/documentation` — find every one of these in the codebase.
-- `{{binary}} info <sin>` — what one rule flags, why it is a sin, and the fix. The sins here: `archaeology-comment`, `bloated-docblock`, `ceremony-docblock`, `dangling-doc-reference`, `inline-docblock`, `negative-space-comment`, `restated-comment`, `stacked-docblock`.
+- `{{binary}} info <sin>` — what one rule flags, why it is a sin, and the fix. The sins here: `archaeology-comment`, `bloated-docblock`, `ceremony-docblock`, `dangling-doc-reference`, `inline-docblock`, `long-comment`, `narrated-steps`, `negative-space-comment`, `restated-comment`, `stacked-docblock`.
 - `{{binary}} report --detector=<Detector> --reason="…" --best-design="…" --ref=path:line` — the flagged code is CORRECT under the architecture and the rule is wrong. That is the only thing a report claims: a finding you agree with is yours to fix, however far the fix cascades.
 
 ## Reference

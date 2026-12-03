@@ -6,6 +6,7 @@ use Illuminate\Support\ServiceProvider;
 use Inertia\DevTools\RequestRecorder;
 use JesseGall\CodeCommandments\Sins\Backend\Laravel\OrphanedBinding;
 use JesseGall\CodeCommandments\Testing\Righteous;
+use JesseGall\CodeCommandments\Testing\Sinful;
 use Shop\Inertia\TypedSharedPropsRecorder;
 
 /**
@@ -14,6 +15,7 @@ use Shop\Inertia\TypedSharedPropsRecorder;
  * name the abstract — which is what makes the binding load-bearing rather than dead — so a scan that
  * reads only first-party files must not call it orphaned.
  */
+#[Sinful(LongComment::class)]
 class DevToolsServiceProvider extends ServiceProvider
 {
     #[Righteous(OrphanedBinding::class)]

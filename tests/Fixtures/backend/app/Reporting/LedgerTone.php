@@ -3,6 +3,7 @@
 namespace Shop\Reporting;
 
 use JesseGall\CodeCommandments\Testing\Righteous;
+use JesseGall\CodeCommandments\Testing\Sinful;
 
 /**
  * A presentation classification built by a from-source factory — the righteous twin of a type switch.
@@ -10,6 +11,7 @@ use JesseGall\CodeCommandments\Testing\Righteous;
  * line would make the domain name its own presentation, and this arrow is the reason the mapping sits
  * on the enum that renders it (#509). Told apart structurally — static, returning the enclosing type.
  */
+#[Sinful(LongComment::class)]
 #[Righteous]
 enum LedgerTone
 {

@@ -2023,6 +2023,62 @@
             ],
             "detail": true
         },
+        "sin_long-comment": {
+            "title": "long-comment",
+            "help": "A doc comment runs past three lines of prose",
+            "type": "flag",
+            "default": "true",
+            "group": "shared/documentation",
+            "when": [
+                {
+                    "language_php": true
+                },
+                {
+                    "language_vue": true
+                },
+                {
+                    "language_ts": true
+                },
+                {
+                    "language_py": true
+                },
+                {
+                    "language_cs": true
+                },
+                {
+                    "language_go": true
+                }
+            ],
+            "detail": true
+        },
+        "sin_narrated-steps": {
+            "title": "narrated-steps",
+            "help": "A comment narrates the steps the code takes",
+            "type": "flag",
+            "default": "true",
+            "group": "shared/documentation",
+            "when": [
+                {
+                    "language_php": true
+                },
+                {
+                    "language_vue": true
+                },
+                {
+                    "language_ts": true
+                },
+                {
+                    "language_py": true
+                },
+                {
+                    "language_cs": true
+                },
+                {
+                    "language_go": true
+                }
+            ],
+            "detail": true
+        },
         "sin_negative-space-comment": {
             "title": "negative-space-comment",
             "help": "A comment defends the code against an assumption the reader has no reason to make",
