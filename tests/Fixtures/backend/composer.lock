@@ -1,0 +1,38 @@
+{
+    "_readme": "The packages the fixture's stubs stand for, so a rule that applies a package's facts finds them held, as it does in a real project.",
+    "packages": [
+        {
+            "name": "jessegall/concurrent",
+            "version": "1.0.0"
+        },
+        {
+            "name": "jessegall/php-types",
+            "version": "1.0.0"
+        },
+        {
+            "name": "laravel/framework",
+            "version": "v12.0.0"
+        },
+        {
+            "name": "laravel/mcp",
+            "version": "v0.2.0"
+        },
+        {
+            "name": "lorisleiva/laravel-actions",
+            "version": "v2.8.0"
+        },
+        {
+            "name": "phpunit/phpunit",
+            "version": "11.0.0"
+        },
+        {
+            "name": "spatie/laravel-data",
+            "version": "4.0.0"
+        },
+        {
+            "name": "spatie/laravel-event-sourcing",
+            "version": "7.0.0"
+        }
+    ],
+    "packages-dev": []
+}

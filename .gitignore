@@ -5,6 +5,7 @@
 # Composer
 composer.phar
 composer.lock
+!/tests/Fixtures/backend/composer.lock
 
 # PHPUnit
 .phpunit.result.cache
