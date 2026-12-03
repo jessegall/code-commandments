@@ -95,3 +95,7 @@ public static class Resizes
         // @contract role/type-test/pattern -> namedPattern
         name is { Length: > 0 };
 }
+
+// @label refusedBase call
+// @contract role/type/baseCall -> refusedBase
+public sealed class Refused(string said) : System.Exception(said);

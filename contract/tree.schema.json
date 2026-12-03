@@ -1389,6 +1389,7 @@
         "mixins": "[]",
         "typeParameters": "[]",
         "attributes": "[]",
+        "baseCall": "?",
         "writtenMembers": "[]"
       },
       "links": {

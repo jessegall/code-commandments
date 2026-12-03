@@ -17,6 +17,7 @@ and calls inside are still read) or translates with a loss, and why.
 
 | Item | Why |
 |---|---|
+| `role/type/baseCall` | C#'s primary constructor base call; a PHP constructor calls `parent::__construct()` in its body. |
 | `role/pattern/member` | C#'s property pattern `{ Length: > 0 }`; PHP has no pattern that tests a named member. |
 | `role/type-test/pattern` | C#'s `x is { … }`; PHP's `instanceof` names a class, never a pattern. |
 | `fact/*/conversion` | PHP interpolation has no format conversion; `conversion` is Python's `!r`. |

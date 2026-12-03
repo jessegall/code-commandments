@@ -178,7 +178,9 @@ ordered list of zero or more), its links, its facts, and when its parts are eval
 
 - **`type`**: a class, interface, trait, enum, struct, record or object type declaration. `bases[]` (what it
   extends), `interfaces[]` (what it implements), `mixins[]` (PHP traits it uses), `typeParameters[]`,
-  `attributes[]` (`annotation`), `writtenMembers[]` (every member as written, in source order). Links
+  `attributes[]` (`annotation`), `writtenMembers[]` (every member as written, in source order), `baseCall?` (C#'s
+  primary constructor's call of its base, `class Refused(Error e) : Exception(e.Said)`: a `call` whose callee is a
+  `reference` of form `parent`, as a constructor's `: base(...)` is). Links
   `implicitMembers[]` point at the written node an implicit member comes from (a promoted constructor
   parameter, a record's positional parameter); links `satisfies[]` name the interfaces Go satisfies implicitly
   (see *Go*). Facts `name?` (absent for an anonymous class), `symbol`, `form` (`class`, `interface`, `trait`,

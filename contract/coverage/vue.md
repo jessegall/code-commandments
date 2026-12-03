@@ -18,6 +18,7 @@ loss, and why.
 
 | Item | Why |
 |---|---|
+| `role/type/baseCall` | C#'s primary constructor base call; a script calls `super()` in the constructor's body. |
 | `fact/call/form` | The forms are PHP constructs that read as calls: `isset`/`empty` (presence), `clone` (copy), `assert` (assertion) and the pipe `|>`. |
 | `fact/function/capture` | PHP's arrow function copies what it takes at its creation; a closure here captures each variable as itself, so there is no one way to state. |
 | `role/pattern/member` | C#'s property pattern `{ Length: > 0 }`; this language has no pattern that tests a named member. |

@@ -320,6 +320,13 @@ public sealed partial class ContractWriter
                 }
 
                 members.AddRange(declaration.Members.SelectMany(Member));
+
+                if (type.BaseList?.Types.OfType<PrimaryConstructorBaseTypeSyntax>().FirstOrDefault() is { } primaryBase)
+                {
+                    node.Holds("baseCall", Target(New("call", primaryBase.ArgumentList), primaryBase)
+                        .Holds("callee", New("reference", primaryBase.ArgumentList.OpenParenToken).Fact("name", "base").Fact("form", "parent"))
+                        .HoldsAll("arguments", primaryBase.ArgumentList.Arguments.Select(Argument)));
+                }
             }
 
             if (type is EnumDeclarationSyntax @enum)
