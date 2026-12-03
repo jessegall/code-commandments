@@ -30,21 +30,21 @@ func TestADuplicateOfAFrozenFileLeavesTheLiveSiteAlone(t *testing.T) {
 	other := "<?php\n\nfinal class Reading\n{\n    private array $entries = [];\n\n    public function telemetry(): array\n    {\n" + body + "\n    }\n}\n"
 
 	t.Run("the only twin is frozen", func(t *testing.T) {
-		found := findingsIn(t, map[string]string{"Message.php": model, "2026_10_09_104000_backfill.php": migration})
+		found := findingsIn(t, "duplicate-function", map[string]string{"Message.php": model, "2026_10_09_104000_backfill.php": migration})
 		if len(found) != 0 {
 			t.Errorf("the live method is flagged for repeating a frozen one: %v", found)
 		}
 	})
 
 	t.Run("two live copies are still a duplicate", func(t *testing.T) {
-		found := findingsIn(t, map[string]string{"Message.php": model, "Reading.php": other})
+		found := findingsIn(t, "duplicate-function", map[string]string{"Message.php": model, "Reading.php": other})
 		if len(found) != 2 {
 			t.Errorf("two live copies read as %d findings, want 2: %v", len(found), found)
 		}
 	})
 }
 
-func findingsIn(t *testing.T, files map[string]string) []string {
+func findingsIn(t *testing.T, sin string, files map[string]string) []string {
 	t.Helper()
 	root := t.TempDir()
 	for name, source := range files {
@@ -57,7 +57,7 @@ func findingsIn(t *testing.T, files map[string]string) []string {
 		t.Fatal(err)
 	}
 	var found []string
-	for _, match := range shipped(t, "duplicate-function").Find(codebase) {
+	for _, match := range shipped(t, sin).Find(codebase) {
 		found = append(found, match.Location())
 	}
 

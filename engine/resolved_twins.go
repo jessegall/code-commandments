@@ -136,18 +136,38 @@ func (resolvedTwinJudge) ArePolymorphicSiblings(poorer, richer ReachedUnit) bool
 }
 
 func (resolvedTwinJudge) ResultsAreIncomparable(poorer, richer ReachedUnit) bool {
-	one, other := poorer.Match.ReturnType().Named(), richer.Match.ReturnType().Named()
-	if one == "" || other == "" || one == other {
-		return false
-	}
 	types, known := poorer.Match.Types()
 	if !known {
 		return false
 	}
-	_, hasOne := types.Declaration(one)
-	_, hasOther := types.Declaration(other)
+	ones, others := declaredResults(poorer.Match, types), declaredResults(richer.Match, types)
+	if len(ones) == 0 || len(others) == 0 {
+		return false
+	}
 
-	return hasOne && hasOther && !IsA(types, one, other) && !IsA(types, other, one)
+	return !slices.ContainsFunc(ones, func(one string) bool {
+		return slices.ContainsFunc(others, func(other string) bool {
+			return one == other || IsA(types, one, other) || IsA(types, other, one)
+		})
+	})
+}
+
+func declaredResults(function Match, types TypeSystem) []string {
+	returned := function.ReturnType()
+	results := returned.ChildrenIn("members")
+	if len(results) == 0 {
+		results = []Match{returned}
+	}
+	var declared []string
+	for _, result := range results {
+		name := result.Named()
+		if _, held := types.Declaration(name); name == "" || !held {
+			return nil
+		}
+		declared = append(declared, name)
+	}
+
+	return declared
 }
 
 func (judge resolvedTwinJudge) CallersOf(key string) []string {
