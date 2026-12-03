@@ -488,16 +488,6 @@ var order = request.Order ?? throw MissingOrder.In(request);
 var total = pricing.TotalFor(order);
 ```
 
-## In your language
-
-- **Python.** There is no `switch` before `match`; a ladder over one subject becomes a `match`, a dict keyed by the
-  value, or a method on an `Enum`. Indentation is the nesting, so every guard that leaves saves a visible level.
-- **Go.** The error check is the guard: `if err != nil { return … }` first, then the work at the function's own
-  level. Never write the happy path inside `if err == nil { … }`.
-- **PHP.** A dispatch on a value is a `match`, or a method on a backed enum.
-- **C#.** A dispatch on a value is a `switch` expression; a guard that throws can be `ArgumentNullException.ThrowIfNull`.
-- **TypeScript.** A dispatch over a union is a `switch` on its discriminant, or a `Record` keyed by it.
-
 ### single-key-spread
 
 An array spreads a method of its own class that only ever gives one fixed key (`...$this->heading()` where `heading()`
@@ -515,3 +505,27 @@ function printed() { return [heading: this.heading(), dishes: this.dishes] }
 function heading() { return "Menu of " + this.day }
 ```
 
+### chain-switch
+
+A method of a fluent class hands back another fluent class (`kitchen.cook("soup").oven().heat(200)`). Halfway
+through, the chain changes subject: every call after it acts on the oven, and the reader has to know where the switch
+happened. Open the inner subject in a closure that receives it, and return the chain's own subject. A getter that ends
+the chain, handing back a value, a row or a list, is not a switch, nor is a new instance of the class's own type.
+
+```pseudo
+// Bad
+kitchen.cook("soup").oven().heat(200)   // ← the chain is now the oven's
+
+// Good
+kitchen.cook("soup").bake(oven => oven.heat(200))   // ← the kitchen stays the subject
+```
+
+## In your language
+
+- **Python.** There is no `switch` before `match`; a ladder over one subject becomes a `match`, a dict keyed by the
+  value, or a method on an `Enum`. Indentation is the nesting, so every guard that leaves saves a visible level.
+- **Go.** The error check is the guard: `if err != nil { return … }` first, then the work at the function's own
+  level. Never write the happy path inside `if err == nil { … }`.
+- **PHP.** A dispatch on a value is a `match`, or a method on a backed enum.
+- **C#.** A dispatch on a value is a `switch` expression; a guard that throws can be `ArgumentNullException.ThrowIfNull`.
+- **TypeScript.** A dispatch over a union is a `switch` on its discriminant, or a `Record` keyed by it.

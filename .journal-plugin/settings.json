@@ -1192,6 +1192,14 @@
         "help": "a collaborator promoted into a private field by the constructor and never read anywhere in the class — the class asks for something it does not use, and only a search of the whole type says so"
     },
     {
+        "key": "sin_chain-switch",
+        "title": "chain-switch",
+        "type": "flag",
+        "kind": "flag",
+        "default": true,
+        "help": "A method of a fluent class hands back another fluent class, so the chain switches its subject halfway"
+    },
+    {
         "key": "sin_collection-mutated-while-iterated",
         "title": "collection-mutated-while-iterated",
         "type": "flag",

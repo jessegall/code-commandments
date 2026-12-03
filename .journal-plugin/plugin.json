@@ -3059,6 +3059,34 @@
             ],
             "detail": true
         },
+        "sin_chain-switch": {
+            "title": "chain-switch",
+            "help": "A method of a fluent class hands back another fluent class, so the chain switches its subject halfway",
+            "type": "flag",
+            "default": "true",
+            "group": "shared/flow",
+            "when": [
+                {
+                    "language_php": true
+                },
+                {
+                    "language_vue": true
+                },
+                {
+                    "language_ts": true
+                },
+                {
+                    "language_py": true
+                },
+                {
+                    "language_cs": true
+                },
+                {
+                    "language_go": true
+                }
+            ],
+            "detail": true
+        },
         "sin_collection-mutated-while-iterated": {
             "title": "collection-mutated-while-iterated",
             "help": "a `foreach` that adds to or removes from the very collection it walks — the enumerator reads a collection that moved under it, which throws InvalidOperationException",
