@@ -107,9 +107,33 @@
             ],
             "a",
             [
-              "=",
-              "$a.kind",
-              "argument"
+              "and",
+              [
+                "=",
+                "$a.kind",
+                "argument"
+              ],
+              [
+                "or",
+                [
+                  "=",
+                  "$a.value",
+                  "$r"
+                ],
+                [
+                  "and",
+                  [
+                    "=",
+                    "$r.parent.kind",
+                    "access"
+                  ],
+                  [
+                    "=",
+                    "$a.value",
+                    "$r.parent"
+                  ]
+                ]
+              ]
             ]
           ],
           [
