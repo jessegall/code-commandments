@@ -16,7 +16,7 @@
       "python-assembled-template"
     ],
     "skill": "shared/templates",
-    "description": "A multi-line template assembled as an array of line fragments and joined with a newline — the output is unreadable in the source that emits it",
+    "description": "A multi-line template assembled as an array of line fragments and joined with a newline \u2014 the output is unreadable in the source that emits it",
     "rule": "State a fixed multi-line string as one multi-line literal, at its real indentation, and interpolate what varies; never as a list of line fragments joined by a newline.",
     "suggestion": "The language's multi-line string (a heredoc, a triple-quoted or raw string, a template literal), with the computed part as one interpolation."
   },
@@ -133,6 +133,29 @@
             ]
           ],
           3
+        ],
+        [
+          "and",
+          [
+            "<=",
+            [
+              "count",
+              "$c.arguments"
+            ],
+            2
+          ],
+          [
+            "some",
+            [
+              "fragments",
+              "$c"
+            ],
+            "x",
+            [
+              "stanza",
+              "$x"
+            ]
+          ]
         ]
       ]
     ],
@@ -206,8 +229,32 @@
           "reference": [
             "case",
             [
-              "exists",
-              "$x.binding"
+              "and",
+              [
+                "exists",
+                "$x.binding"
+              ],
+              [
+                "none",
+                [
+                  "referrers",
+                  "$x.binding"
+                ],
+                "r",
+                [
+                  "and",
+                  [
+                    "=",
+                    "$r.role",
+                    "targets"
+                  ],
+                  [
+                    "=",
+                    "$r.parent.kind",
+                    "assignment"
+                  ]
+                ]
+              ]
             ],
             {
               "true": [
@@ -289,6 +336,55 @@
         "$x.kind",
         "literal",
         "interpolation"
+      ]
+    },
+    "stanza": {
+      "args": [
+        "x"
+      ],
+      "expr": [
+        "and",
+        [
+          "extended",
+          "$x"
+        ],
+        [
+          ">=",
+          [
+            "count",
+            [
+              "filter",
+              [
+                "referrers",
+                "$x.binding"
+              ],
+              "r",
+              [
+                "and",
+                [
+                  "=",
+                  "$r.parent.kind",
+                  "index"
+                ],
+                [
+                  "=",
+                  "$r.parent.parent.kind",
+                  "assignment"
+                ],
+                [
+                  "some",
+                  "$r.parent.parent.values",
+                  "v",
+                  [
+                    "spelledText",
+                    "$v"
+                  ]
+                ]
+              ]
+            ]
+          ],
+          2
+        ]
       ]
     }
   }
