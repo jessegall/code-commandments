@@ -539,12 +539,38 @@ func (k *keptLines) header() *contract.Header {
 	if err != nil {
 		return nil
 	}
-	var header contract.Header
+	var header keptHeader
 	if json.Unmarshal(k.unmarked(raw), &header) != nil || !header.Bridge.Reads {
 		return nil
 	}
+	if header.Programs && !walk.IsFile(k.programPath()) {
+		return nil
+	}
 
-	return &header
+	return &header.Header
+}
+
+// keptHeader is the header the kept lines stand on, and whether their runs wrote a program line: a line stands on the
+// outside symbols its run wrote there, so without that program no line of the bridge stands and the files are read
+// again.
+type keptHeader struct {
+	contract.Header
+	Programs bool `json:"programs,omitempty"`
+}
+
+// keepProgrammed marks the kept header as standing on a program line, once a run has written one.
+func (k *keptLines) keepProgrammed() {
+	raw, err := os.ReadFile(k.headerPath())
+	if err != nil {
+		return
+	}
+	var header keptHeader
+	if json.Unmarshal(raw, &header) != nil || header.Programs {
+		return
+	}
+	header.Programs = true
+	marked, _ := json.Marshal(header)
+	_ = atomic.Write(k.headerPath(), string(marked))
 }
 
 // standing is the kept header as this run's stream carries it: its own roots, and named for the files it serves.
@@ -607,7 +633,9 @@ func (k *keptLines) program(fresh *contract.Program) *contract.Program {
 	}
 	if fresh != nil {
 		raw, _ := json.Marshal(keptProgram{Program: joined, Loaders: kept.Loaders})
-		_ = atomic.Write(k.programPath(), k.marked(string(raw)))
+		if atomic.Write(k.programPath(), k.marked(string(raw))) == nil {
+			k.keepProgrammed()
+		}
 	}
 	joined.Loader = kept.Loaders[k.packages]
 
