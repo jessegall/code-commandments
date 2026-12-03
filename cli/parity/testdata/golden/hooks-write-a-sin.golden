@@ -1,6 +1,6 @@
 exit: 0
 --- stdout
-{"hookSpecificOutput":{"hookEventName":"PostToolUse","additionalContext":"Code Commandments: judged by the 59 rules that answer from one file, and the 89 that read across files were not asked, because an edit is judged on its own, and the whole tree is read only to judge the changes together, so this is not a clean answer, it is a smaller one. Run `commandments judge --changes` for the whole answer. (src/Order.php)"}}
+{"hookSpecificOutput":{"hookEventName":"PostToolUse","additionalContext":"Code Commandments: judged by the 63 rules that answer from one file, and the 89 that read across files were not asked, because an edit is judged on its own, and the whole tree is read only to judge the changes together, so this is not a clean answer, it is a smaller one. Run `commandments judge --changes` for the whole answer. (src/Order.php)"}}
 
 --- stderr
 

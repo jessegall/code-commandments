@@ -5,7 +5,7 @@ exit: 0
 
   [36mConfig ...............[0m .commandments/config.json (not yet written)
   [36mSource roots .........[0m .
-  [36mPHP detectors ........[0m 41 running  ·  91 available
+  [36mPHP detectors ........[0m 45 running  ·  95 available
   [36mVue detectors ........[0m 18 running  ·  19 available
   [36mPython detectors .....[0m 4 running  ·  4 available
   [36mC# detectors .........[0m 85 running  ·  87 available

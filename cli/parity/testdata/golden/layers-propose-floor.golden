@@ -1,8 +1,8 @@
 exit: 0
 --- stdout
-[1mNamespace layers[0m — 145 namespaces
+[1mNamespace layers[0m — 146 namespaces
 
-  [32m78[0m are depended on but depend on nothing of yours — the floor your stack rests on
+  [32m79[0m are depended on but depend on nothing of yours — the floor your stack rests on
       Shop\Audit\Forwarding
       Shop\Audits
       Shop\Auth\Gates
@@ -15,7 +15,7 @@ exit: 0
       Shop\Concurrent
       Shop\Constants
       Shop\Contracts
-      … and 66 more
+      … and 67 more
 
   [33m35[0m sit in a cycle — declared below as they stand, each permitting the other:
       Shop\Enums  ->  Shop\Shipping
@@ -23,7 +23,7 @@ exit: 0
       Shop\Warranty  ->  Shop\Claims
     [2mrun `vendor/bin/commandments judge --sin=namespace-cycle` for the exact arrows to cut[0m
 
-  Proposed declaration — the floor (78 namespaces):
+  Proposed declaration — the floor (79 namespaces):
 
     "configure": {
         "php/NamespaceDependencyDetector": [
@@ -250,6 +250,11 @@ exit: 0
             {
                 "layer": [
                     "Shop\\Peripherals"
+                ]
+            },
+            {
+                "layer": [
+                    "Shop\\Pickup"
                 ]
             },
             {
