@@ -57,7 +57,7 @@ func TestANameNobodyHasIsRefusedAndSaysWhereToLook(t *testing.T) {
 func TestANameThatCouldMeanSeveralNamesThemAll(t *testing.T) {
 	inAProject(t)
 
-	code, _, warned := toggled("disable", "python-dict")
+	code, _, warned := toggled("disable", "blank-string")
 
 	if code != 2 {
 		t.Errorf("exits %d, want 2", code)

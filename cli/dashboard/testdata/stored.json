@@ -24,8 +24,8 @@
         "scope": "<div>"
     },
     {
-        "sin": "python-dict-bag",
-        "skill": "python/value-objects",
+        "sin": "python-mutable-default",
+        "skill": "shared/fix-at-the-source",
         "path": "/p/app/\u00fcn\u00ef.py",
         "file": "app/\u00fcn\u00ef.py",
         "line": 12,

@@ -215,3 +215,9 @@ func (d Definition) Matches(query string) bool {
 		return strings.Contains(catalog.Normalise(slug), catalog.Normalise(query))
 	})
 }
+
+func (d Definition) Is(query string) bool {
+	return slices.ContainsFunc(d.Slugs(), func(slug string) bool {
+		return catalog.Normalise(slug) == catalog.Normalise(query)
+	})
+}

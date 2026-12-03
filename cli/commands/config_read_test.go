@@ -29,13 +29,13 @@ namespace Shop {
 
     final class ItemFactory extends Factory {
         public function definition(): array { return ['id' => config('item.id')]; }
-        public function limit(): int { return config('item.limit'); }
+        public function limit(int $floor): int { return max($floor, config('item.limit')); }
     }
     final class FromConfig implements InjectsPropertyValue {
         public function resolve(): mixed { return config('item.id'); }
     }
     final class ItemReader {
-        public function resolve(): mixed { return config('item.id'); }
+        public function resolve(string $name): string { return $name . config('item.id'); }
     }
 }
 `,

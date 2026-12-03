@@ -87,10 +87,11 @@ type set struct {
 func selected(query string) ([]set, error) {
 	var sets []set
 
+	named := slices.ContainsFunc(skill.Ordered(), func(teaching skill.Skill) bool { return teaching.Definition().Is(query) })
 	for _, teaching := range skill.Ordered() {
 		definition := teaching.Definition()
 
-		if query != "" && !definition.Matches(query) {
+		if query != "" && !definition.Matches(query) || named && !definition.Is(query) {
 			continue
 		}
 

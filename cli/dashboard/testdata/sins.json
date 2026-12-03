@@ -46,11 +46,11 @@
                                 "open": "sin/duplicate-element"
                             },
                             {
-                                "label": "python-dict-bag",
+                                "label": "python-mutable-default",
                                 "value": 1,
                                 "note": "1 file",
                                 "tone": "danger",
-                                "open": "sin/python-dict-bag"
+                                "open": "sin/python-mutable-default"
                             },
                             {
                                 "label": "not-shipped",
@@ -219,15 +219,15 @@
                 ]
             }
         },
-        "sin/python-dict-bag": {
-            "title": "python-dict-bag",
+        "sin/python-mutable-default": {
+            "title": "python-mutable-default",
             "view": {
                 "type": "stack",
                 "gap": 16,
                 "children": [
                     {
                         "type": "heading",
-                        "text": "python-dict-bag",
+                        "text": "python-mutable-default",
                         "level": 1
                     },
                     {
@@ -237,23 +237,23 @@
                             {
                                 "type": "fact",
                                 "label": "What it is",
-                                "body": "String-indexing (`$arr['key']`) a structured array param instead of giving it a name — the type was never defined."
+                                "body": "a parameter defaulted to a `[]`, `{}` or `set()` — one container, made once, shared by every call that omits it"
                             },
                             {
                                 "type": "fact",
                                 "label": "The rule",
-                                "body": "Give a structured array a typed value object — never read a named field by string key off an `array` param."
+                                "body": "Default a parameter to an immutable value; never to a container, which is built once when the def is defined and outlives every call."
                             },
                             {
                                 "type": "fact",
                                 "label": "How to fix it",
-                                "body": "A Spatie `Data` object built via `::from($array)`."
+                                "body": "Default it to `None` and make the container inside the body, so each call gets its own."
                             }
                         ]
                     },
                     {
                         "type": "code",
-                        "text": "commandments info python-dict-bag"
+                        "text": "commandments info python-mutable-default"
                     },
                     {
                         "type": "table",
@@ -267,22 +267,22 @@
                                     "app/ünï.py",
                                     "1"
                                 ],
-                                "open": "sin/python-dict-bag/app/ünï.py"
+                                "open": "sin/python-mutable-default/app/ünï.py"
                             }
                         ]
                     }
                 ]
             }
         },
-        "sin/python-dict-bag/app/ünï.py": {
-            "title": "python-dict-bag in ünï.py",
+        "sin/python-mutable-default/app/ünï.py": {
+            "title": "python-mutable-default in ünï.py",
             "view": {
                 "type": "stack",
                 "gap": 16,
                 "children": [
                     {
                         "type": "heading",
-                        "text": "python-dict-bag in app/ünï.py",
+                        "text": "python-mutable-default in app/ünï.py",
                         "level": 1
                     },
                     {
@@ -304,23 +304,23 @@
                             {
                                 "type": "fact",
                                 "label": "What it is",
-                                "body": "String-indexing (`$arr['key']`) a structured array param instead of giving it a name — the type was never defined."
+                                "body": "a parameter defaulted to a `[]`, `{}` or `set()` — one container, made once, shared by every call that omits it"
                             },
                             {
                                 "type": "fact",
                                 "label": "The rule",
-                                "body": "Give a structured array a typed value object — never read a named field by string key off an `array` param."
+                                "body": "Default a parameter to an immutable value; never to a container, which is built once when the def is defined and outlives every call."
                             },
                             {
                                 "type": "fact",
                                 "label": "How to fix it",
-                                "body": "A Spatie `Data` object built via `::from($array)`."
+                                "body": "Default it to `None` and make the container inside the body, so each call gets its own."
                             }
                         ]
                     },
                     {
                         "type": "code",
-                        "text": "commandments info python-dict-bag"
+                        "text": "commandments info python-mutable-default"
                     }
                 ]
             }
