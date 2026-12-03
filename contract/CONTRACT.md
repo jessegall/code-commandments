@@ -398,6 +398,10 @@ The engine computes these from the tree, once, for every language. No bridge wri
 
 A resolved or written type is an object, so its structure survives and nothing re-parses a string.
 
+A written type that leaves out a collection's element takes its `resolved` type from the doc comment that names it:
+a PHP property's `@var Collection<int, Line>` and a parameter's `@param array<int, Node> $nodes` (a promoted one
+included) resolve their `declaredType` with that `element` and `origin` `docblock`.
+
 | key | when | what |
 |---|---|---|
 | `text` | always | the canonical spelling, fully qualified where it names a class: `?\Shop\Money`, `str \| None` |

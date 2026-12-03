@@ -8,6 +8,7 @@ Each row is one rule: the sin's id, the symptom its detector flags, and the dete
 - **`data-method-hint-collision`** — `@method` tag that re-declares a real method (names the concrete factory, not the magic `from`/`collect`) — `data-method-hint-collision`
 - **`dto-named-data`** — A Spatie `Dto` whose name ends in `Data` — `dto-named-data`
 - **`hook-missing-computed`** — A get-only property HOOK on a `Data` class lacks `#[Computed]` — Spatie reads the virtual property as a hydration INPUT, expects it in `::from()`, and crashes or silently drops it — `hook-missing-computed`
+- **`leaving-dto`** — A Spatie `Dto` whose values leave the server or are stored — `leaving-dto`
 - **`manual-hydration-loop`** — Collections hydrated with `::from()` per item instead of `#[DataCollectionOf]` + `::collect()` — `manual-hydration-loop`
 - **`manual-input-cast`** — A `Data` value-object property is hand-built at every construction site, instead of a `#[WithCast]` / `Castable` that owns the hydration once — `manual-input-cast`
 - **`mutable-dto-property`** — A property of a Spatie `Dto` that is not `readonly` — `mutable-dto-property`

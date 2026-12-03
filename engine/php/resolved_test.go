@@ -41,3 +41,38 @@ final class Counter
 		}
 	}
 }
+
+func TestAParameterDocumentedAsACollectionResolvesItsElement(t *testing.T) {
+	codebase := phpSource(t, `<?php
+
+namespace Shop;
+
+final class Node {}
+
+final class Tree
+{
+    /**
+     * @param  array<int, Node>  $nodes  by id
+     */
+    public function __construct(public readonly array $nodes, public readonly array $labels) {}
+}
+`)
+
+	parameters := codebase.Where(func(node engine.Match) bool { return node.Kind() == "parameter" }).Get()
+	if len(parameters) != 2 {
+		t.Fatalf("the constructor reads as %d parameters, want 2", len(parameters))
+	}
+	for _, parameter := range parameters {
+		resolved := parameter.Child("declaredType").Node().Resolved
+		switch parameter.Child("binding").Name() {
+		case "nodes":
+			if resolved == nil || resolved.Element == nil || resolved.Element.Name != `Shop\Node` || resolved.Origin != "docblock" {
+				t.Errorf("$nodes, documented as array<int, Node>, resolves to %+v", resolved)
+			}
+		case "labels":
+			if resolved != nil && resolved.Element != nil {
+				t.Errorf("$labels, documented nowhere, resolves an element: %+v", resolved.Element)
+			}
+		}
+	}
+}

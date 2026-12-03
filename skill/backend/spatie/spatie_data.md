@@ -137,6 +137,25 @@ final readonly class StartLocation extends Dto
 }
 ```
 
+### leaving-dto
+
+What a class extends follows where its values go. A `Dto` never leaves the server and is never stored. A value
+that is sent (returned to a page or a client, handed to a JSON response, held by a page object) or stored (a model
+cast, a queued job, a broadcast event) is a `Data`, or a `Resource` when it stands for a model and is sent out
+without ever being read back.
+
+```php
+// Bad
+final class DeliverySlot extends Dto { … }                       // ← sent to the browser below
+
+return new JsonResponse(array_map(DeliverySlot::between(...), $starts, $ends));
+
+// Good
+final class DeliverySlot extends Data { … }
+
+return new JsonResponse(array_map(DeliverySlot::between(...), $starts, $ends));
+```
+
 ### dto-named-data
 
 A `Data` suffix tells the reader the values leave the server or are stored: sent to a page or a client, cast onto a

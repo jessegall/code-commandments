@@ -82,18 +82,16 @@
               "$x.members",
               "m",
               [
-                "coalesce",
-                "$m.name",
-                "$m.resolved.text"
+                "writtenText",
+                "$m"
               ]
             ],
             "|"
           ]
         },
         [
-          "coalesce",
-          "$x.name",
-          "$x.resolved.text"
+          "writtenText",
+          "$x"
         ]
       ]
     },
@@ -214,6 +212,27 @@
               "$b"
             ]
           ]
+        ]
+      ]
+    },
+    "writtenText": {
+      "args": [
+        "x"
+      ],
+      "expr": [
+        "coalesce",
+        "$x.name",
+        [
+          "case",
+          [
+            "=",
+            "$x.resolved.origin",
+            "docblock"
+          ],
+          {
+            "true": ""
+          },
+          "$x.resolved.text"
         ]
       ]
     }

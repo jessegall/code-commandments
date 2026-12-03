@@ -673,7 +673,8 @@ final class Translator
             'obligations' => $function->getAttribute('obligations'),
         ]);
         $parameters = array_map($this->parameter(...), $function->getParams());
-        $parts = ['attributes' => $this->attributes($function->getAttrGroups()), 'parameters' => $parameters];
+        $this->documentedParameters($function, $parameters);
+        $parts =['attributes' => $this->attributes($function->getAttrGroups()), 'parameters' => $parameters];
         $after = $named !== null ? $this->end($function->name) : $this->start($function) + strlen('function');
         if ($function instanceof Expr\Closure) {
             $parts['captures'] = array_map(fn (Node\ClosureUse $use) => $this->binding($use->var), $function->uses);
@@ -1459,7 +1460,38 @@ final class Translator
         if ($doc === null || preg_match('/@(?:(?:phpstan|psalm)-)?var\s+(\S.*?)\s*(?:\*\/|\R|$)/', $doc, $found) !== 1) {
             return;
         }
-        $members = array_map($this->documentedMember(...), self::topLevel(self::docTag('var', $found[1])['type'] ?? '', '|'));
+        $this->documentedElements(self::docTag('var', $found[1])['type'] ?? '', $written);
+    }
+
+    /**
+     * Each parameter's @param type, when it names the element of a collection its written type leaves out
+     * (`@param array<int, Node> $nodes` on `array $nodes`), as a property's @var does.
+     *
+     * @param  list<TreeNode>  $parameters
+     */
+    private function documentedParameters(Node\FunctionLike $function, array $parameters): void
+    {
+        $doc = $function->getDocComment()?->getText();
+        if ($doc === null) {
+            return;
+        }
+        $said = [];
+        foreach (self::docblock($doc)['tags'] as $tag) {
+            if (preg_match('/^(?:(?:phpstan|psalm)-)?param$/', $tag['name']) === 1 && isset($tag['type'], $tag['subject'])) {
+                $said[$tag['subject']] ??= $tag['type'];
+            }
+        }
+        foreach ($parameters as $parameter) {
+            $name = $parameter->parts['binding']->facts['name'] ?? null;
+            if (isset($parameter->parts['declaredType'], $said[$name])) {
+                $this->documentedElements($said[$name], $parameter->parts['declaredType']);
+            }
+        }
+    }
+
+    private function documentedElements(string $type, TreeNode $written): void
+    {
+        $members = array_map($this->documentedMember(...), self::topLevel($type, '|'));
         if (array_filter($members, static fn (array $member): bool => isset($member['element'])) === []) {
             return;
         }

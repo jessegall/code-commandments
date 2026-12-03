@@ -1,0 +1,522 @@
+{
+  "$schema": "commandments:generic-rule/v2",
+  "engine": [
+    "php"
+  ],
+  "sin": {
+    "name": "leaving-dto",
+    "aliases": [
+      "LeavingDto"
+    ],
+    "skill": "php/spatie-data",
+    "description": "A Spatie `Dto` whose values leave the server or are stored",
+    "rule": "A `Dto` never leaves the server and is never stored. A value that goes to a page, to a client or into storage is a `Data`, or a `Resource` when it stands for a model and is never read back.",
+    "suggestion": "Extend `Data` (or `Resource` for a model sent out and never read back) instead of `Dto`.",
+    "requires": {
+      "name": "spatie/laravel-data",
+      "ecosystem": "composer"
+    },
+    "reporting": {
+      "crossFile": true
+    }
+  },
+  "definitions": {
+    "typesIn": {
+      "args": [
+        "x"
+      ],
+      "expr": [
+        "filter",
+        [
+          "map",
+          [
+            "flatten",
+            [
+              "list",
+              [
+                "list",
+                "$x"
+              ],
+              [
+                "ownDescendants",
+                "$x"
+              ]
+            ]
+          ],
+          "d",
+          [
+            "case",
+            [
+              "and",
+              [
+                "=",
+                "$d.kind",
+                "access"
+              ],
+              [
+                "=",
+                "$d.form",
+                "static"
+              ],
+              [
+                "!=",
+                "$d.role",
+                "callee"
+              ]
+            ],
+            {
+              "true": [
+                "returnOf",
+                [
+                  "declarationOf",
+                  "$d.member"
+                ]
+              ]
+            },
+            [
+              "case",
+              [
+                "nonempty",
+                "$d.resolved.name"
+              ],
+              {
+                "true": "$d.resolved.name"
+              },
+              ""
+            ]
+          ]
+        ],
+        "n",
+        [
+          "nonempty",
+          "$n"
+        ]
+      ]
+    },
+    "castTypes": {
+      "args": [
+        "m"
+      ],
+      "expr": [
+        "map",
+        [
+          "filter",
+          [
+            "flatten",
+            [
+              "map",
+              [
+                "filter",
+                "$m.writtenMembers",
+                "x",
+                [
+                  "or",
+                  [
+                    "=",
+                    "$x.name",
+                    "casts"
+                  ],
+                  [
+                    "some",
+                    "$x.declarators",
+                    "d",
+                    [
+                      "=",
+                      "$d.binding.name",
+                      "casts"
+                    ]
+                  ]
+                ]
+              ],
+              "x",
+              [
+                "descendants",
+                "$x",
+                "access"
+              ]
+            ]
+          ],
+          "a",
+          [
+            "and",
+            [
+              "=",
+              "$a.form",
+              "static"
+            ],
+            [
+              "=",
+              "$a.member.name",
+              "class"
+            ],
+            [
+              "nonempty",
+              "$a.subject.refers"
+            ]
+          ]
+        ],
+        "a",
+        "$a.subject.refers"
+      ]
+    },
+    "outputCall": {
+      "args": [
+        "c"
+      ],
+      "expr": [
+        "and",
+        [
+          "=",
+          "$c.callee.kind",
+          "access"
+        ],
+        [
+          "in",
+          "$c.callee.member.name",
+          "toArray",
+          "toJson",
+          "toResponse",
+          "jsonSerialize"
+        ],
+        [
+          "none",
+          [
+            "ancestors",
+            "$c"
+          ],
+          "f",
+          [
+            "and",
+            [
+              "=",
+              "$f.kind",
+              "function"
+            ],
+            [
+              "in",
+              "$f.name",
+              "toArray",
+              "toJson",
+              "toResponse",
+              "jsonSerialize"
+            ]
+          ]
+        ]
+      ]
+    },
+    "returnOf": {
+      "args": [
+        "f"
+      ],
+      "expr": [
+        "case",
+        [
+          "nonempty",
+          [
+            "spatie.soleRefers",
+            "$f.returnType"
+          ]
+        ],
+        {
+          "true": [
+            "spatie.soleRefers",
+            "$f.returnType"
+          ]
+        },
+        "$f.returnType.refers"
+      ]
+    },
+    "heldSlots": {
+      "args": [
+        "t"
+      ],
+      "expr": [
+        "filter",
+        [
+          "spatie.slotsOf",
+          "$t"
+        ],
+        "s",
+        [
+          "none",
+          "$s.attributes",
+          "a",
+          [
+            "=",
+            "$a.refers",
+            "Spatie\\LaravelData\\Attributes\\Hidden"
+          ]
+        ]
+      ]
+    },
+    "heldTypes": {
+      "args": [
+        "t"
+      ],
+      "expr": [
+        "filter",
+        [
+          "flatten",
+          [
+            "map",
+            [
+              "heldSlots",
+              "$t"
+            ],
+            "s",
+            [
+              "list",
+              [
+                "spatie.slotElementType",
+                "$s"
+              ],
+              "$s.declaredType.resolved.element.name"
+            ]
+          ]
+        ],
+        "n",
+        [
+          "proven",
+          [
+            "nonempty",
+            "$n"
+          ]
+        ]
+      ]
+    }
+  },
+  "find": {
+    "relations": {
+      "spatie-held-types": {
+        "from": "type",
+        "as": "t",
+        "pipeline": [
+          {
+            "where": [
+              "or",
+              [
+                "spatie.isFilled",
+                "$t"
+              ],
+              [
+                "spatie.typescript",
+                "$t"
+              ]
+            ]
+          },
+          {
+            "expand": [
+              "heldTypes",
+              "$t"
+            ]
+          },
+          {
+            "project": {
+              "type": "$row"
+            }
+          }
+        ]
+      },
+      "laravel-cast-types": {
+        "from": "type",
+        "as": "m",
+        "pipeline": [
+          {
+            "where": [
+              "assignable",
+              "$m",
+              "model"
+            ]
+          },
+          {
+            "expand": [
+              "castTypes",
+              "$m"
+            ]
+          },
+          {
+            "project": {
+              "type": "$row"
+            }
+          }
+        ]
+      },
+      "laravel-queued-types": {
+        "from": "type",
+        "as": "t",
+        "pipeline": [
+          {
+            "where": [
+              "or",
+              [
+                "assignable",
+                "$t",
+                "should-queue"
+              ],
+              [
+                "assignable",
+                "$t",
+                "should-broadcast"
+              ]
+            ]
+          },
+          {
+            "expand": [
+              "heldTypes",
+              "$t"
+            ]
+          },
+          {
+            "project": {
+              "type": "$row"
+            }
+          }
+        ]
+      },
+      "output-call-types": {
+        "from": "call",
+        "as": "c",
+        "pipeline": [
+          {
+            "where": [
+              "and",
+              [
+                "not",
+                "$c.file.test"
+              ],
+              [
+                "outputCall",
+                "$c"
+              ],
+              [
+                "nonempty",
+                "$c.callee.subject.resolved.name"
+              ]
+            ]
+          },
+          {
+            "project": {
+              "type": "$c.callee.subject.resolved.name"
+            }
+          }
+        ]
+      },
+      "json-response-types": {
+        "from": "construction",
+        "as": "c",
+        "pipeline": [
+          {
+            "where": [
+              "assignable",
+              "$c.resolved",
+              "json-response"
+            ]
+          },
+          {
+            "expand": [
+              "flatten",
+              [
+                "map",
+                "$c.arguments",
+                "a",
+                [
+                  "typesIn",
+                  "$a.value"
+                ]
+              ]
+            ]
+          },
+          {
+            "project": {
+              "type": "$row"
+            }
+          }
+        ]
+      }
+    },
+    "select": "type",
+    "as": "t",
+    "where": [
+      "and",
+      [
+        "not",
+        "$t.file.test"
+      ],
+      [
+        "spatie.isDto",
+        "$t"
+      ]
+    ],
+    "having": [
+      "or",
+      [
+        "spatie.typescript",
+        "$t"
+      ],
+      [
+        "hasRow",
+        "laravel-controller-returns",
+        [
+          "record",
+          "type",
+          "$t.symbol"
+        ]
+      ],
+      [
+        "hasRow",
+        "laravel-response-types",
+        [
+          "record",
+          "type",
+          "$t.symbol"
+        ]
+      ],
+      [
+        "hasRow",
+        "spatie-held-types",
+        [
+          "record",
+          "type",
+          "$t.symbol"
+        ]
+      ],
+      [
+        "hasRow",
+        "laravel-cast-types",
+        [
+          "record",
+          "type",
+          "$t.symbol"
+        ]
+      ],
+      [
+        "hasRow",
+        "laravel-queued-types",
+        [
+          "record",
+          "type",
+          "$t.symbol"
+        ]
+      ],
+      [
+        "hasRow",
+        "output-call-types",
+        [
+          "record",
+          "type",
+          "$t.symbol"
+        ]
+      ],
+      [
+        "hasRow",
+        "json-response-types",
+        [
+          "record",
+          "type",
+          "$t.symbol"
+        ]
+      ]
+    ],
+    "emit": "$t"
+  }
+}

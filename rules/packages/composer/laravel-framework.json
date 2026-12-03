@@ -2635,6 +2635,14 @@
       "type": "Illuminate\\Contracts\\Queue\\ShouldQueue"
     },
     {
+      "name": "should-broadcast",
+      "type": "Illuminate\\Contracts\\Broadcasting\\ShouldBroadcast"
+    },
+    {
+      "name": "json-response",
+      "type": "Illuminate\\Http\\JsonResponse"
+    },
+    {
       "name": "casts-attributes",
       "type": "Illuminate\\Contracts\\Database\\Eloquent\\CastsAttributes"
     },

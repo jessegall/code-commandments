@@ -146,6 +146,25 @@ final readonly class StartLocation extends Dto
 }
 ```
 
+### leaving-dto
+
+What a class extends follows where its values go. A `Dto` never leaves the server and is never stored. A value
+that is sent (returned to a page or a client, handed to a JSON response, held by a page object) or stored (a model
+cast, a queued job, a broadcast event) is a `Data`, or a `Resource` when it stands for a model and is sent out
+without ever being read back.
+
+```php
+// Bad
+final class DeliverySlot extends Dto { … }                       // ← sent to the browser below
+
+return new JsonResponse(array_map(DeliverySlot::between(...), $starts, $ends));
+
+// Good
+final class DeliverySlot extends Data { … }
+
+return new JsonResponse(array_map(DeliverySlot::between(...), $starts, $ends));
+```
+
 ### dto-named-data
 
 A `Data` suffix tells the reader the values leave the server or are stored: sent to a page or a client, cast onto a
@@ -406,7 +425,7 @@ final class CouponData extends Data
 ## Commands
 
 - `{{binary}} judge --skill=php/spatie-data` — find every one of these in the codebase.
-- `{{binary}} info <sin>` — what one rule flags, why it is a sin, and the fix. The sins here: `all-nullable-data`, `all-optional-data`, `data-collection-type`, `data-method-hint-collision`, `dto-named-data`, `hook-missing-computed`, `manual-hydration-loop`, `manual-input-cast`, `mutable-dto-property`, `nested-type-missing-typescript`, `new-data-object`, `non-final-data`, `null-to-optional-map`, `nullable-wire-object`, `prefer-optional-create`, `readonly-data-body-property`.
+- `{{binary}} info <sin>` — what one rule flags, why it is a sin, and the fix. The sins here: `all-nullable-data`, `all-optional-data`, `data-collection-type`, `data-method-hint-collision`, `dto-named-data`, `hook-missing-computed`, `leaving-dto`, `manual-hydration-loop`, `manual-input-cast`, `mutable-dto-property`, `nested-type-missing-typescript`, `new-data-object`, `non-final-data`, `null-to-optional-map`, `nullable-wire-object`, `prefer-optional-create`, `readonly-data-body-property`.
 - `{{binary}} scaffold --sin=<sin>` — generate the helper the fix reaches for, for `null-to-optional-map`.
 - `{{binary}} report --detector=<Detector> --reason="…" --best-design="…" --ref=path:line` — the flagged code is CORRECT under the architecture and the rule is wrong. That is the only thing a report claims: a finding you agree with is yours to fix, however far the fix cascades.
 
