@@ -256,6 +256,14 @@
         "help": "Set-property-then-`save()` at a call site (should be an intention method)"
     },
     {
+        "key": "sin_model-throws-outside-assert",
+        "title": "model-throws-outside-assert",
+        "type": "flag",
+        "kind": "flag",
+        "default": true,
+        "help": "A model method that throws without being an assert method"
+    },
+    {
         "key": "sin_raw-request-input",
         "title": "raw-request-input",
         "type": "flag",
@@ -1342,6 +1350,14 @@
         "kind": "flag",
         "default": true,
         "help": "A `bool` about the object's own state named as a bare verb — `binds()`, `spins()` — where a question belongs"
+    },
+    {
+        "key": "sin_guard-not-named-assert",
+        "title": "guard-not-named-assert",
+        "type": "flag",
+        "kind": "flag",
+        "default": true,
+        "help": "A method whose only job is to throw when something does not hold, named as a requirement or a check (require, ensure, check, guard, refuse, verify) rather than an assertion"
     },
     {
         "key": "sin_narrated-command",

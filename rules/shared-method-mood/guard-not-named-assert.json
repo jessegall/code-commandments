@@ -1,0 +1,181 @@
+{
+  "$schema": "commandments:generic-rule/v2",
+  "engine": [
+    "php"
+  ],
+  "sin": {
+    "name": "guard-not-named-assert",
+    "aliases": [
+      "GuardNotNamedAssert",
+      "ThrowOnlyGuard",
+      "ThrowOnlyGuards"
+    ],
+    "skill": "shared/method-mood",
+    "description": "A method whose only job is to throw when something does not hold, named as a requirement or a check (require, ensure, check, guard, refuse, verify) rather than an assertion",
+    "rule": "A method that only throws when something does not hold is named assert<What>: assertStarted(), not requireStarted() or ensureStarted().",
+    "suggestion": "Rename it assert<What>, after what it holds true."
+  },
+  "definitions": {
+    "guardStatement": {
+      "args": [
+        "s"
+      ],
+      "expr": [
+        "or",
+        [
+          "in",
+          "$s.kind",
+          "throw",
+          "if",
+          "loop",
+          "block"
+        ],
+        [
+          "and",
+          [
+            "=",
+            "$s.kind",
+            "return"
+          ],
+          [
+            "=",
+            [
+              "count",
+              "$s.values"
+            ],
+            0
+          ]
+        ],
+        [
+          "and",
+          [
+            "=",
+            "$s.kind",
+            "expression-statement"
+          ],
+          [
+            "=",
+            "$s.expression.kind",
+            "throw"
+          ]
+        ]
+      ]
+    },
+    "statements": {
+      "args": [
+        "f"
+      ],
+      "expr": [
+        "filter",
+        [
+          "ownDescendants",
+          "$f.body"
+        ],
+        "d",
+        [
+          "is",
+          "$d",
+          "statement"
+        ]
+      ]
+    },
+    "onlyGuards": {
+      "args": [
+        "f"
+      ],
+      "expr": [
+        "and",
+        [
+          "exists",
+          "$f.body"
+        ],
+        [
+          "nonempty",
+          [
+            "statements",
+            "$f"
+          ]
+        ],
+        [
+          "every",
+          [
+            "statements",
+            "$f"
+          ],
+          "s",
+          [
+            "guardStatement",
+            "$s"
+          ]
+        ],
+        [
+          "some",
+          [
+            "ownDescendants",
+            "$f.body"
+          ],
+          "d",
+          [
+            "=",
+            "$d.kind",
+            "throw"
+          ]
+        ],
+        [
+          "some",
+          [
+            "statements",
+            "$f"
+          ],
+          "s",
+          [
+            "in",
+            "$s.kind",
+            "if",
+            "loop"
+          ]
+        ]
+      ]
+    }
+  },
+  "find": {
+    "select": "function",
+    "as": "f",
+    "where": [
+      "and",
+      [
+        "not",
+        "$f.file.test"
+      ],
+      [
+        "tree.method",
+        "$f"
+      ],
+      [
+        "tree.notOverriding",
+        "$f"
+      ],
+      [
+        "=",
+        [
+          "typeCategory",
+          [
+            "typeOf",
+            "$f"
+          ]
+        ],
+        "void"
+      ],
+      [
+        "onlyGuards",
+        "$f"
+      ]
+    ],
+    "having": [
+      "reads",
+      "$f.name",
+      "guard-verb"
+    ],
+    "emit": "$f"
+  }
+}

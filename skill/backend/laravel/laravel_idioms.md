@@ -268,6 +268,37 @@ final class Customer extends Model
 }
 ```
 
+### model-throws-outside-assert
+
+A model method that throws in the middle of its work. The rule the model keeps is hidden inside one mutation, and
+every other method that must keep it writes it again. A model throws only inside a method named `assert<What>`,
+which the methods that need it call.
+
+```php
+// Bad
+public function end(string $returnedOn): void
+{
+    if ($this->ended_on !== null) {
+        throw AgreementEnded::for($this);   // ← the check lives inside the mutation
+    }
+    $this->ended_on = $returnedOn;
+}
+
+// Good
+public function end(string $returnedOn): void
+{
+    $this->assertStillRunning();
+    $this->ended_on = $returnedOn;
+}
+
+private function assertStillRunning(): void
+{
+    if ($this->ended_on !== null) {
+        throw AgreementEnded::for($this);
+    }
+}
+```
+
 ### dead-event-wiring
 
 A listener wired to an event that no code can fire. It reads as live wiring and it never runs. A listener exists to

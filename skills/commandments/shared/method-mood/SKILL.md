@@ -77,10 +77,32 @@ if (job.canRetry()) { … }
   no is still a question: `panel.is_shown`.
 - **C#.** `Hide()`, and a yes-or-no as a property: `IsShown`, `HasParent`, `CanRetry`.
 
+### guard-not-named-assert
+
+A method whose only job is to throw when something does not hold, named as a requirement or a check: `require`,
+`ensure`, `check`, `guard`, `refuse`, `verify`. Its name reads as if it might do or answer something. Name it
+`assert<What>`, after what it holds true, so a caller reads the line as the assertion it is.
+
+```pseudo
+// Bad
+function requireDeposit(paid, asked) {   // ← reads as if it fetches a deposit
+    if (paid < asked) {
+        throw DepositDue(asked)
+    }
+}
+
+// Good
+function assertDepositPaid(paid, asked) {
+    if (paid < asked) {
+        throw DepositDue(asked)
+    }
+}
+```
+
 ## Commands
 
 - `{{binary}} judge --skill=shared/method-mood` — find every one of these in the codebase.
-- `{{binary}} info <sin>` — what one rule flags, why it is a sin, and the fix. The sins here: `bare-state-predicate`, `narrated-command`.
+- `{{binary}} info <sin>` — what one rule flags, why it is a sin, and the fix. The sins here: `bare-state-predicate`, `guard-not-named-assert`, `narrated-command`.
 - `{{binary}} report --detector=<Detector> --reason="…" --best-design="…" --ref=path:line` — the flagged code is CORRECT under the architecture and the rule is wrong. That is the only thing a report claims: a finding you agree with is yours to fix, however far the fix cascades.
 
 ## Reference

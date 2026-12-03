@@ -11,6 +11,7 @@ Each row is one rule: the sin's id, the symptom its detector flags, and the dete
 - **`hard-coded-route-path`** — A path written out by hand where a named route already declares it — `hard-coded-route-path`
 - **`mass-update-at-call-site`** — Bare `$model->update([...])` mass-array update at a call site — `mass-update-at-call-site`
 - **`model-mutation-at-call-site`** — Set-property-then-`save()` at a call site (should be an intention method) — `model-mutation-at-call-site`
+- **`model-throws-outside-assert`** — A model method that throws without being an assert method — `model-throws-outside-assert`
 - **`raw-request-input`** — Raw `->input()/->get()/->query()/->post()` on a Request — `raw-request-input`
 - **`repeated-query-chain`** — One Eloquent query chain written alike at three or more sites outside its model — `repeated-query-chain`
 - **`request-accessor-recast`** — Casting the Stringable returned by a typed request accessor instead of using its `toString()` method. — `request-accessor-recast`

@@ -1,0 +1,85 @@
+{
+  "$schema": "commandments:generic-rule/v2",
+  "engine": [
+    "php"
+  ],
+  "sin": {
+    "name": "model-throws-outside-assert",
+    "aliases": [
+      "ModelThrowsOutsideAssert",
+      "ModelThrows"
+    ],
+    "skill": "php/laravel-idioms",
+    "description": "A model method that throws without being an assert method",
+    "rule": "A model throws only inside a method named assert<What>, which its other methods call.",
+    "suggestion": "Move the check and its throw into an assert method of the model, and call it where the throw stood.",
+    "requires": {
+      "name": "illuminate/support",
+      "ecosystem": "composer"
+    }
+  },
+  "find": {
+    "select": "throw",
+    "as": "t",
+    "where": [
+      "not",
+      "$t.file.test"
+    ],
+    "having": [
+      "some",
+      [
+        "list",
+        [
+          "enclosing",
+          "$t",
+          "type"
+        ]
+      ],
+      "c",
+      [
+        "and",
+        [
+          "proven",
+          [
+            "assignable",
+            "$c",
+            "model"
+          ]
+        ],
+        [
+          "some",
+          [
+            "filter",
+            [
+              "ancestors",
+              "$t"
+            ],
+            "a",
+            [
+              "and",
+              [
+                "=",
+                "$a.kind",
+                "function"
+              ],
+              [
+                "tree.method",
+                "$a"
+              ]
+            ]
+          ],
+          "m",
+          [
+            "not",
+            [
+              "reads",
+              "$m.name",
+              "assertion"
+            ]
+          ]
+        ]
+      ]
+    ],
+    "emit": "$t"
+  }
+}

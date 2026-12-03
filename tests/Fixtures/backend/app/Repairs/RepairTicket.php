@@ -2,6 +2,7 @@
 
 namespace Shop\Repairs;
 
+use JesseGall\CodeCommandments\Testing\Sinful;
 use Illuminate\Database\Eloquent\Model;
 use JesseGall\CodeCommandments\Sins\Backend\GuardBesideTransition;
 use JesseGall\CodeCommandments\Testing\Fixed;
@@ -20,6 +21,7 @@ class RepairTicket extends Model
     }
 
     #[Fixed(GuardBesideTransition::class)]
+    #[Sinful(ModelThrowsOutsideAssert::class)]
     public function closeOpen(): void
     {
         if ($this->state !== RepairState::Open) {

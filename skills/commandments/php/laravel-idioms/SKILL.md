@@ -277,6 +277,37 @@ final class Customer extends Model
 }
 ```
 
+### model-throws-outside-assert
+
+A model method that throws in the middle of its work. The rule the model keeps is hidden inside one mutation, and
+every other method that must keep it writes it again. A model throws only inside a method named `assert<What>`,
+which the methods that need it call.
+
+```php
+// Bad
+public function end(string $returnedOn): void
+{
+    if ($this->ended_on !== null) {
+        throw AgreementEnded::for($this);   // ← the check lives inside the mutation
+    }
+    $this->ended_on = $returnedOn;
+}
+
+// Good
+public function end(string $returnedOn): void
+{
+    $this->assertStillRunning();
+    $this->ended_on = $returnedOn;
+}
+
+private function assertStillRunning(): void
+{
+    if ($this->ended_on !== null) {
+        throw AgreementEnded::for($this);
+    }
+}
+```
+
 ### dead-event-wiring
 
 A listener wired to an event that no code can fire. It reads as live wiring and it never runs. A listener exists to
@@ -295,7 +326,7 @@ protected $listen = [];
 ## Commands
 
 - `{{binary}} judge --skill=php/laravel-idioms` — find every one of these in the codebase.
-- `{{binary}} info <sin>` — what one rule flags, why it is a sin, and the fix. The sins here: `bare-scope-escape`, `config-read`, `dead-config-key`, `dead-event-wiring`, `duplicated-config-default`, `facade-call`, `hard-coded-route-path`, `mass-update-at-call-site`, `model-mutation-at-call-site`, `raw-request-input`, `repeated-query-chain`, `request-accessor-recast`.
+- `{{binary}} info <sin>` — what one rule flags, why it is a sin, and the fix. The sins here: `bare-scope-escape`, `config-read`, `dead-config-key`, `dead-event-wiring`, `duplicated-config-default`, `facade-call`, `hard-coded-route-path`, `mass-update-at-call-site`, `model-mutation-at-call-site`, `model-throws-outside-assert`, `raw-request-input`, `repeated-query-chain`, `request-accessor-recast`.
 - `{{binary}} report --detector=<Detector> --reason="…" --best-design="…" --ref=path:line` — the flagged code is CORRECT under the architecture and the rule is wrong. That is the only thing a report claims: a finding you agree with is yours to fix, however far the fix cascades.
 
 ## Reference
