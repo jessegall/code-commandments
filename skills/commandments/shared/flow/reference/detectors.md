@@ -5,6 +5,7 @@ Each row is one rule: the sin's id, the symptom its detector flags, and the dete
 - **`chain-switch`** — A method of a fluent class hands back another fluent class, so the chain switches its subject halfway — `chain-switch`
 - **`collection-mutated-while-iterated`** — a `foreach` that adds to or removes from the very collection it walks — the enumerator reads a collection that moved under it, which throws InvalidOperationException — `collection-mutated-while-iterated`
 - **`csharp-inline-throw`** — a `?? throw` inside a call's argument or in front of a member call — the check that stops the method is hidden in the middle of the work — `csharp-inline-throw`
+- **`decided-condition`** — A condition that tests again what an early exit above it already decided — `decided-condition`
 - **`deep-nesting`** — A decision sits deep inside other decisions in one function — `deep-nesting`
 - **`duplicated-branch-tail`** — Every branch of an `if`/`else` ends with the same statement: it runs whichever way the condition goes. — `duplicated-branch-tail`
 - **`flattened-subject`** — A method of a fluent class names an inner subject it opens elsewhere in a closure, so the chain does that subject's work under its own name — `flattened-subject`

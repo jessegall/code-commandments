@@ -586,6 +586,22 @@ if (grams > MAX_GRAMS) { throw OutOfRange() }     // ← the same exit again
 if (grams <= 0 || grams > MAX_GRAMS) { throw OutOfRange() }
 ```
 
+### decided-condition
+
+A condition that tests again what an if above it already decided by leaving. After `if (!open) { throw … }`, `open`
+is true for the rest of the block, so `open && …` below carries a part that cannot be false. Drop the part. When
+something between them writes what the test reads, the test is new, and it stays.
+
+```pseudo
+// Bad
+if (!counter.open) { throw Closed() }
+if (counter.open && queue > staff * 4) { return 20 }    // ← open was settled above
+
+// Good
+if (!counter.open) { throw Closed() }
+if (queue > staff * 4) { return 20 }
+```
+
 ## In your language
 
 - **Python.** There is no `switch` before `match`; a ladder over one subject becomes a `match`, a dict keyed by the

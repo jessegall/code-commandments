@@ -1248,6 +1248,14 @@
         "help": "a `?? throw` inside a call's argument or in front of a member call — the check that stops the method is hidden in the middle of the work"
     },
     {
+        "key": "sin_decided-condition",
+        "title": "decided-condition",
+        "type": "flag",
+        "kind": "flag",
+        "default": true,
+        "help": "A condition that tests again what an early exit above it already decided"
+    },
+    {
         "key": "sin_deep-nesting",
         "title": "deep-nesting",
         "type": "flag",

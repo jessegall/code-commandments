@@ -1,0 +1,423 @@
+{
+  "$schema": "commandments:generic-rule/v2",
+  "engine": [
+    "php"
+  ],
+  "sin": {
+    "name": "decided-condition",
+    "aliases": [
+      "DecidedCondition",
+      "DecidedConditions"
+    ],
+    "skill": "shared/flow",
+    "description": "A condition that tests again what an early exit above it already decided",
+    "rule": "Drop the part of a condition that an if above already decided by leaving: after `if (! $a) { return; }`, `$a` is true for the rest of the block.",
+    "suggestion": "Write `if ($b)` for `if ($a && $b)` below `if (! $a) { return; }`."
+  },
+  "definitions": {
+    "exitGuard": {
+      "args": [
+        "g"
+      ],
+      "expr": [
+        "and",
+        [
+          "=",
+          "$g.kind",
+          "if"
+        ],
+        [
+          "not",
+          [
+            "exists",
+            "$g.else"
+          ]
+        ],
+        [
+          "not",
+          [
+            "completes",
+            "$g.then"
+          ]
+        ]
+      ]
+    },
+    "falseAfter": {
+      "args": [
+        "c"
+      ],
+      "expr": [
+        "case",
+        [
+          "and",
+          [
+            "=",
+            "$c.kind",
+            "logical"
+          ],
+          [
+            "=",
+            "$c.operator",
+            "or"
+          ]
+        ],
+        {
+          "true": [
+            "list",
+            "$c",
+            "$c.left",
+            "$c.right"
+          ]
+        },
+        [
+          "list",
+          "$c"
+        ]
+      ]
+    },
+    "negates": {
+      "args": [
+        "x",
+        "y"
+      ],
+      "expr": [
+        "or",
+        [
+          "and",
+          [
+            "=",
+            "$x.kind",
+            "unary"
+          ],
+          [
+            "=",
+            "$x.operator",
+            "not"
+          ],
+          [
+            "equivalent",
+            "$x.operand",
+            "$y",
+            "exact"
+          ]
+        ],
+        [
+          "and",
+          [
+            "=",
+            "$y.kind",
+            "unary"
+          ],
+          [
+            "=",
+            "$y.operator",
+            "not"
+          ],
+          [
+            "equivalent",
+            "$y.operand",
+            "$x",
+            "exact"
+          ]
+        ],
+        [
+          "opposite",
+          "$x",
+          "$y"
+        ]
+      ]
+    },
+    "decides": {
+      "args": [
+        "known",
+        "part"
+      ],
+      "expr": [
+        "or",
+        [
+          "equivalent",
+          "$known",
+          "$part",
+          "exact"
+        ],
+        [
+          "negates",
+          "$known",
+          "$part"
+        ]
+      ]
+    },
+    "touches": {
+      "args": [
+        "l",
+        "t"
+      ],
+      "expr": [
+        "and",
+        [
+          "exists",
+          "$t"
+        ],
+        [
+          "or",
+          [
+            "equivalent",
+            "$l",
+            "$t",
+            "exact"
+          ],
+          [
+            "occurs",
+            "$l",
+            "$t",
+            "exact"
+          ]
+        ]
+      ]
+    },
+    "changes": {
+      "args": [
+        "s",
+        "l"
+      ],
+      "expr": [
+        "some",
+        [
+          "descendants",
+          "$s"
+        ],
+        "x",
+        [
+          "or",
+          [
+            "and",
+            [
+              "=",
+              "$x.kind",
+              "assignment"
+            ],
+            [
+              "some",
+              "$x.targets",
+              "t",
+              [
+                "touches",
+                "$l",
+                "$t"
+              ]
+            ]
+          ],
+          [
+            "and",
+            [
+              "=",
+              "$x.kind",
+              "call"
+            ],
+            [
+              "or",
+              [
+                "touches",
+                "$l",
+                "$x.callee.subject"
+              ],
+              [
+                "some",
+                "$x.arguments",
+                "a",
+                [
+                  "touches",
+                  "$l",
+                  "$a.value"
+                ]
+              ]
+            ]
+          ]
+        ]
+      ]
+    },
+    "opposite": {
+      "args": [
+        "x",
+        "y"
+      ],
+      "expr": [
+        "and",
+        [
+          "=",
+          "$x.kind",
+          "comparison"
+        ],
+        [
+          "=",
+          "$y.kind",
+          "comparison"
+        ],
+        [
+          "some",
+          [
+            "list",
+            [
+              "list",
+              "identical",
+              "not-identical"
+            ],
+            [
+              "list",
+              "not-identical",
+              "identical"
+            ],
+            [
+              "list",
+              "equal",
+              "not-equal"
+            ],
+            [
+              "list",
+              "not-equal",
+              "equal"
+            ]
+          ],
+          "o",
+          [
+            "and",
+            [
+              "=",
+              [
+                "at",
+                "$o",
+                0
+              ],
+              "$x.operator"
+            ],
+            [
+              "=",
+              [
+                "at",
+                "$o",
+                1
+              ],
+              "$y.operator"
+            ]
+          ]
+        ],
+        [
+          "equivalent",
+          "$x.left",
+          "$y.left",
+          "exact"
+        ],
+        [
+          "equivalent",
+          "$x.right",
+          "$y.right",
+          "exact"
+        ]
+      ]
+    }
+  },
+  "find": {
+    "select": "if",
+    "as": "h",
+    "let": [
+      [
+        "parts",
+        [
+          "case",
+          [
+            "=",
+            "$h.condition.kind",
+            "logical"
+          ],
+          {
+            "true": [
+              "leaves",
+              "$h.condition",
+              "logical"
+            ]
+          },
+          [
+            "list",
+            "$h.condition"
+          ]
+        ]
+      ]
+    ],
+    "having": [
+      "some",
+      [
+        "before",
+        "$h"
+      ],
+      "g",
+      [
+        "and",
+        [
+          "exitGuard",
+          "$g"
+        ],
+        [
+          "some",
+          [
+            "falseAfter",
+            "$g.condition"
+          ],
+          "k",
+          [
+            "and",
+            [
+              "some",
+              "$parts",
+              "p",
+              [
+                "decides",
+                "$k",
+                "$p"
+              ]
+            ],
+            [
+              "not",
+              [
+                "some",
+                [
+                  "filter",
+                  [
+                    "before",
+                    "$h"
+                  ],
+                  "s",
+                  [
+                    ">",
+                    [
+                      "position",
+                      "$s"
+                    ],
+                    [
+                      "position",
+                      "$g"
+                    ]
+                  ]
+                ],
+                "s",
+                [
+                  "changes",
+                  "$s",
+                  "$k"
+                ]
+              ]
+            ],
+            [
+              "not",
+              [
+                "changes",
+                "$h.condition",
+                "$k"
+              ]
+            ]
+          ]
+        ]
+      ]
+    ],
+    "emit": "$h"
+  }
+}
