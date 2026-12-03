@@ -1,0 +1,239 @@
+{
+  "$schema": "commandments:generic-rule/v2",
+  "engine": [
+    "php"
+  ],
+  "sin": {
+    "name": "duplicated-branch-head",
+    "aliases": [
+      "DuplicatedBranchHead"
+    ],
+    "skill": "shared/flow",
+    "description": "Every branch of an `if`/`else` starts with the same statement: it runs whichever way the condition goes.",
+    "rule": "A statement every branch starts with belongs before the conditional, written once.",
+    "suggestion": "Move the shared first statement above the `if`/`else`."
+  },
+  "definitions": {
+    "touches": {
+      "args": [
+        "l",
+        "t"
+      ],
+      "expr": [
+        "and",
+        [
+          "exists",
+          "$t"
+        ],
+        [
+          "or",
+          [
+            "equivalent",
+            "$l",
+            "$t",
+            "exact"
+          ],
+          [
+            "occurs",
+            "$l",
+            "$t",
+            "exact"
+          ]
+        ]
+      ]
+    },
+    "changes": {
+      "args": [
+        "s",
+        "l"
+      ],
+      "expr": [
+        "some",
+        [
+          "descendants",
+          "$s"
+        ],
+        "x",
+        [
+          "or",
+          [
+            "and",
+            [
+              "=",
+              "$x.kind",
+              "assignment"
+            ],
+            [
+              "some",
+              "$x.targets",
+              "t",
+              [
+                "touches",
+                "$l",
+                "$t"
+              ]
+            ]
+          ],
+          [
+            "and",
+            [
+              "=",
+              "$x.kind",
+              "call"
+            ],
+            [
+              "or",
+              [
+                "touches",
+                "$l",
+                "$x.callee.subject"
+              ],
+              [
+                "some",
+                "$x.arguments",
+                "a",
+                [
+                  "touches",
+                  "$l",
+                  "$a.value"
+                ]
+              ]
+            ]
+          ]
+        ]
+      ]
+    }
+  },
+  "find": {
+    "select": "if",
+    "as": "b",
+    "where": [
+      "and",
+      [
+        "not",
+        [
+          "tree.continuation",
+          "$b"
+        ]
+      ],
+      [
+        "not",
+        "$b.file.test"
+      ]
+    ],
+    "let": [
+      [
+        "rungs",
+        [
+          "follow",
+          "$b",
+          "else",
+          "if"
+        ]
+      ],
+      [
+        "finalElse",
+        [
+          "at",
+          [
+            "map",
+            [
+              "list",
+              [
+                "last",
+                "$rungs"
+              ]
+            ],
+            "r",
+            "$r.else"
+          ],
+          0
+        ]
+      ],
+      [
+        "arms",
+        [
+          "flatten",
+          [
+            "list",
+            [
+              "map",
+              "$rungs",
+              "r",
+              [
+                "tree.effective",
+                "$r.then"
+              ]
+            ],
+            [
+              "list",
+              [
+                "tree.effective",
+                "$finalElse"
+              ]
+            ]
+          ]
+        ]
+      ],
+      [
+        "head",
+        [
+          "first",
+          [
+            "at",
+            "$arms",
+            0
+          ]
+        ]
+      ]
+    ],
+    "having": [
+      "and",
+      [
+        "exists",
+        "$finalElse"
+      ],
+      [
+        "every",
+        "$arms",
+        "a",
+        [
+          ">",
+          [
+            "count",
+            "$a"
+          ],
+          0
+        ]
+      ],
+      [
+        "every",
+        "$arms",
+        "a",
+        [
+          "equivalent",
+          [
+            "first",
+            "$a"
+          ],
+          "$head",
+          "exact"
+        ]
+      ],
+      [
+        "not",
+        [
+          "some",
+          "$rungs",
+          "r",
+          [
+            "changes",
+            "$head",
+            "$r.condition"
+          ]
+        ]
+      ]
+    ],
+    "emit": "$b"
+  }
+}

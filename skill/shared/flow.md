@@ -346,6 +346,30 @@ if (order.isExpress()) {
 notify(order.customer)   // ← once, after the choice
 ```
 
+### duplicated-branch-head
+
+Every branch starts with the same statement, so it runs whichever way the condition goes. Write it once, before the
+conditional. When the statement changes what a condition reads, it has to run after the test, and it stays.
+
+```pseudo
+// Bad
+if (twoSided) {
+    printer.wake()           // ← the first line of this branch
+    printer.duplex(copies)
+} else {
+    printer.wake()           // ← and of this one
+    printer.batch(copies)
+}
+
+// Good
+printer.wake()               // ← once, before the choice
+if (twoSided) {
+    printer.duplex(copies)
+} else {
+    printer.batch(copies)
+}
+```
+
 ### unreachable-statement
 
 A statement after one that never completes: a `return`, a `throw`, a `break` or `continue`, an `if` whose every arm
