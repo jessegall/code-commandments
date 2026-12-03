@@ -4,16 +4,16 @@
     "php"
   ],
   "sin": {
-    "name": "lone-implementation-named-otherwise",
+    "name": "lone-implementation-named-as-interface",
     "aliases": [
       "SingleImplementation",
-      "SingleImplementations"
+      "SingleImplementations",
+      "LoneImplementationNamedAsInterface"
     ],
     "skill": "shared/dependencies",
-    "description": "The only implementation of an interface carries a name of its own instead of the interface's",
-    "rule": "The only class that implements an interface is what the interface says: give it the interface's name, and import the interface under a Contract alias.",
-    "suggestion": "Rename the class to the interface's name and import the interface as `<Name>Contract`.",
-    "unpublished": true,
+    "description": "The only implementation of an interface carries the interface's own name, or the interface is named as a contract instead of for its role",
+    "rule": "Name an interface for the role it plays and its implementation for how or from what it plays it; never give the two one name, and never name the interface Contract or Interface.",
+    "suggestion": "Rename the interface for its role (`AgentTextRenderer`) and the class for its source (`TranslatorAgentTextRenderer`), and drop the `as XContract` alias.",
     "reporting": {
       "crossFile": true
     }
@@ -200,6 +200,24 @@
           ]
         ]
       ]
+    },
+    "namedAsContract": {
+      "args": [
+        "t"
+      ],
+      "expr": [
+        "or",
+        [
+          "endsWith",
+          "$t.name",
+          "Contract"
+        ],
+        [
+          "endsWith",
+          "$t.name",
+          "Interface"
+        ]
+      ]
     }
   },
   "find": {
@@ -358,10 +376,14 @@
             ]
           ],
           [
-            "not",
+            "or",
             [
               "named",
               "$i",
+              "$t"
+            ],
+            [
+              "namedAsContract",
               "$t"
             ]
           ]

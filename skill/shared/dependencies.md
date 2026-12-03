@@ -133,6 +133,23 @@ module Checkout {
 }
 ```
 
+### lone-implementation-named-as-interface
+
+An interface with one implementation, where the two carry one name (`WineCellar implements WineCellarContract`, the
+interface imported under an alias), or the interface is named for being one (`OvenScheduleContract`,
+`BouquetPricerInterface`). One name for both says nothing about either. Name the interface for the role it plays and
+the implementation for how, or from what, it plays it; no alias is needed then.
+
+```pseudo
+// Bad
+interface Contracts.WineCellar { function bottlesOf(grape): int }
+class WineCellar implements Contracts.WineCellar as WineCellarContract { … }   // ← one name for the role and the way
+
+// Good
+interface Contracts.TastingNotes { function scoreOf(wine): int }
+class StoredTastingNotes implements TastingNotes { … }   // ← the role, and where this one reads it from
+```
+
 ### lone-implementer-interface
 
 An interface with exactly one implementation, in the same module, crossing no boundary. Every reader has to jump

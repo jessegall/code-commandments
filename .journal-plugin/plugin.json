@@ -1715,6 +1715,34 @@
             ],
             "detail": true
         },
+        "sin_lone-implementation-named-as-interface": {
+            "title": "lone-implementation-named-as-interface",
+            "help": "The only implementation of an interface carries the interface's own name, or the interface is named as a contract instead of for its role",
+            "type": "flag",
+            "default": "true",
+            "group": "shared/dependencies",
+            "when": [
+                {
+                    "language_php": true
+                },
+                {
+                    "language_vue": true
+                },
+                {
+                    "language_ts": true
+                },
+                {
+                    "language_py": true
+                },
+                {
+                    "language_cs": true
+                },
+                {
+                    "language_go": true
+                }
+            ],
+            "detail": true
+        },
         "sin_lone-implementer-interface": {
             "title": "lone-implementer-interface",
             "help": "An interface has only one local implementation",
