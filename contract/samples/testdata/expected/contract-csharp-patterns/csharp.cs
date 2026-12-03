@@ -16,6 +16,8 @@ public static class Shapes
         // @label circleTypeExpr type-expression 9
         // @contract fact/pattern/form at 9 = "record"
         // @contract role/pattern/constrainedType at 9 -> circleTypeExpr
+        // @label radiusRef reference 18
+        // @contract role/pattern/member at 18 -> radiusRef
         Circle { Radius: > 10 } => "big",
         // @label dotArm arm
         // @label cBinding binding 16
@@ -87,4 +89,9 @@ public static class Resizes
         // @contract fact/argument/spread at 9 = "keyed"
         // @contract fact/argument/label at 23 = "Radius"
         circle with { Radius = 2 };
+
+    public static bool Named(string? name) =>
+        // @label namedPattern pattern 17
+        // @contract role/type-test/pattern -> namedPattern
+        name is { Length: > 0 };
 }

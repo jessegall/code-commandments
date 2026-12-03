@@ -21,6 +21,8 @@ and calls inside are still read) or translates with a loss, and why.
 
 | Item | Why |
 |---|---|
+| `fact/call/form` | The forms are PHP constructs that read as calls: `isset`/`empty` (presence), `clone` (copy), `assert` (assertion) and the pipe `|>`. |
+| `fact/function/capture` | PHP's arrow function copies what it takes at its creation; a closure here captures each variable as itself, so there is no one way to state. |
 | `fact/*/conversion` | `conversion` is the `!r` of Python's f-string. A C# `{x:F2}` format clause or `{x,10}` alignment is formatting, not a conversion of the value; if you read it as owed, the place is the `InterpolatedStringExpressionSyntax` arm of `Translated()`. |
 | `fact/arm/fallsThrough` | C# forbids falling out of a `case`; stacked labels (`case 1: case 2:`) are one arm with two patterns. |
 | `fact/break/depth` | PHP's `break 2`. |

@@ -17,6 +17,8 @@ and calls inside are still read) or translates with a loss, and why.
 
 | Item | Why |
 |---|---|
+| `role/pattern/member` | C#'s property pattern `{ Length: > 0 }`; PHP has no pattern that tests a named member. |
+| `role/type-test/pattern` | C#'s `x is { … }`; PHP's `instanceof` names a class, never a pattern. |
 | `fact/*/conversion` | PHP interpolation has no format conversion; `conversion` is Python's `!r`. |
 | `fact/argument/passing` | PHP has no call-site `&` (removed in 5.4); by-reference is a parameter fact, which is proven (`flags`). |
 | `fact/call/nullConditional` | PHP's `?->` is on the callee `access`, proven by `selectors`; the call itself has no `?()` form. |
