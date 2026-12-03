@@ -124,11 +124,11 @@ func TestAProjectWithOnlyTheBinaryIsWiredJudgedAndKeepsItsOwnRules(t *testing.T)
 		t.Errorf("sync said\n%s", synced)
 	}
 
-	for _, published := range []string{".agents/skills/commandments/SKILL.md", ".agents/skills/commandments-python-absence/SKILL.md", ".claude/skills/commandments-python-absence/SKILL.md"} {
+	for _, published := range []string{".agents/skills/commandments/SKILL.md", ".agents/skills/commandments-shared-absence/SKILL.md", ".claude/skills/commandments-shared-absence/SKILL.md"} {
 		c.read(published)
 	}
 
-	if mapped := c.read(".agents/skills/commandments/SKILL.md"); !strings.Contains(mapped, "commandments-python-absence") {
+	if mapped := c.read(".agents/skills/commandments/SKILL.md"); !strings.Contains(mapped, "commandments-shared-absence") {
 		t.Error("the map skill does not list the Python disciplines")
 	}
 
