@@ -1,0 +1,376 @@
+{
+  "$schema": "commandments:generic-rule/v2",
+  "engine": [
+    "php"
+  ],
+  "sin": {
+    "name": "lone-implementation-named-otherwise",
+    "aliases": [
+      "SingleImplementation",
+      "SingleImplementations"
+    ],
+    "skill": "shared/dependencies",
+    "description": "The only implementation of an interface carries a name of its own instead of the interface's",
+    "rule": "The only class that implements an interface is what the interface says: give it the interface's name, and import the interface under a Contract alias.",
+    "suggestion": "Rename the class to the interface's name and import the interface as `<Name>Contract`.",
+    "unpublished": true,
+    "reporting": {
+      "crossFile": true
+    }
+  },
+  "definitions": {
+    "module": {
+      "args": [
+        "n"
+      ],
+      "expr": "$n.file.module"
+    },
+    "named": {
+      "args": [
+        "i",
+        "t"
+      ],
+      "expr": [
+        "or",
+        [
+          "=",
+          "$i.name",
+          "$t.name"
+        ],
+        [
+          "=",
+          [
+            "concat",
+            "$i.name",
+            "Interface"
+          ],
+          "$t.name"
+        ],
+        [
+          "=",
+          [
+            "concat",
+            "$i.name",
+            "Contract"
+          ],
+          "$t.name"
+        ]
+      ]
+    },
+    "contract": {
+      "args": [
+        "s"
+      ],
+      "expr": [
+        "some",
+        [
+          "list",
+          [
+            "typeDeclaration",
+            "$s"
+          ]
+        ],
+        "c",
+        [
+          "and",
+          [
+            "=",
+            "$c.form",
+            "interface"
+          ],
+          [
+            "declaresBehaviour",
+            "$c"
+          ]
+        ]
+      ]
+    },
+    "ownContracts": {
+      "args": [
+        "i"
+      ],
+      "expr": [
+        "count",
+        [
+          "filter",
+          [
+            "knownSupertypes",
+            "$i"
+          ],
+          "s",
+          [
+            "proven",
+            [
+              "contract",
+              "$s"
+            ]
+          ]
+        ]
+      ]
+    },
+    "declaresBehaviour": {
+      "args": [
+        "c"
+      ],
+      "expr": [
+        "some",
+        "$c.writtenMembers",
+        "m",
+        [
+          "and",
+          [
+            "=",
+            "$m.kind",
+            "function"
+          ],
+          [
+            "not",
+            [
+              "in",
+              "$m.form",
+              "get",
+              "set"
+            ]
+          ]
+        ]
+      ]
+    },
+    "extendsOutside": {
+      "args": [
+        "i"
+      ],
+      "expr": [
+        "some",
+        "$i.bases",
+        "b",
+        [
+          "not",
+          [
+            "exists",
+            [
+              "typeDeclaration",
+              "$b.resolved.name"
+            ]
+          ]
+        ]
+      ]
+    },
+    "injected": {
+      "args": [
+        "t"
+      ],
+      "expr": [
+        "some",
+        [
+          "referrers",
+          "$t"
+        ],
+        "r",
+        [
+          "some",
+          [
+            "ancestors",
+            "$r"
+          ],
+          "a",
+          [
+            "and",
+            [
+              "=",
+              "$a.kind",
+              "parameter"
+            ],
+            [
+              "some",
+              [
+                "list",
+                [
+                  "enclosing",
+                  "$a",
+                  "function"
+                ]
+              ],
+              "f",
+              [
+                "=",
+                "$f.form",
+                "constructor"
+              ]
+            ]
+          ]
+        ]
+      ]
+    }
+  },
+  "find": {
+    "select": "type",
+    "as": "t",
+    "where": [
+      "and",
+      [
+        "=",
+        "$t.form",
+        "interface"
+      ],
+      [
+        "not",
+        "$t.file.test"
+      ],
+      [
+        "declaresBehaviour",
+        "$t"
+      ],
+      [
+        "injected",
+        "$t"
+      ]
+    ],
+    "let": [
+      [
+        "concrete",
+        [
+          "filter",
+          [
+            "subtypes",
+            "$t"
+          ],
+          "i",
+          [
+            "and",
+            [
+              "not",
+              [
+                "in",
+                "$i.form",
+                "interface",
+                "protocol"
+              ]
+            ],
+            [
+              "not",
+              "$i.file.test"
+            ]
+          ]
+        ]
+      ],
+      [
+        "implementing",
+        [
+          "filter",
+          "$concrete",
+          "i",
+          [
+            "none",
+            "$concrete",
+            "j",
+            [
+              "and",
+              [
+                "!=",
+                "$j.symbol",
+                "$i.symbol"
+              ],
+              [
+                "isSubtype",
+                "$i",
+                "$j.symbol"
+              ]
+            ]
+          ]
+        ]
+      ]
+    ],
+    "having": [
+      "and",
+      [
+        "=",
+        [
+          "count",
+          "$implementing"
+        ],
+        1
+      ],
+      [
+        "every",
+        "$implementing",
+        "i",
+        [
+          "and",
+          [
+            "not",
+            [
+              "extendsOutside",
+              "$i"
+            ]
+          ],
+          [
+            "none",
+            "$i.modifiers",
+            "m",
+            [
+              "=",
+              "$m",
+              "abstract"
+            ]
+          ],
+          [
+            "=",
+            [
+              "count",
+              [
+                "subtypes",
+                "$i"
+              ]
+            ],
+            0
+          ],
+          [
+            "=",
+            [
+              "ownContracts",
+              "$i"
+            ],
+            1
+          ],
+          [
+            "or",
+            [
+              "withinModule",
+              [
+                "module",
+                "$i"
+              ],
+              [
+                "module",
+                "$t"
+              ]
+            ],
+            [
+              "withinModule",
+              [
+                "module",
+                "$t"
+              ],
+              [
+                "module",
+                "$i"
+              ]
+            ]
+          ],
+          [
+            "not",
+            [
+              "named",
+              "$i",
+              "$t"
+            ]
+          ]
+        ]
+      ]
+    ],
+    "emit": [
+      "first",
+      "$implementing"
+    ]
+  }
+}
