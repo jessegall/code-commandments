@@ -2,6 +2,7 @@
 
 namespace Shop\Tills;
 
+use JesseGall\CodeCommandments\Testing\Sinful;
 use JesseGall\CodeCommandments\Sins\Backend\ListMirrorsFolder;
 use JesseGall\CodeCommandments\Testing\Fixed;
 
@@ -11,6 +12,7 @@ use JesseGall\CodeCommandments\Testing\Fixed;
 #[Fixed(ListMirrorsFolder::class)]
 final class TillStepFinder
 {
+    #[Sinful(InlineArgument::class)]
     public function wire(TillSteps $steps): void
     {
         $steps->addAll(array_map(

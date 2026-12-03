@@ -96,6 +96,7 @@ final class WeightAggregator
      */
     #[Fixed(NearDuplicateFunction::class)]
     #[Righteous(NearDuplicateFunction::class)]
+    #[Sinful(InlineArgument::class)]
     public function scoreFrom(int $start, int $weight): int
     {
         return array_reduce(

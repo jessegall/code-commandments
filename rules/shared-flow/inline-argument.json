@@ -1,0 +1,593 @@
+{
+  "$schema": "commandments:generic-rule/v2",
+  "engine": [
+    "php"
+  ],
+  "sin": {
+    "name": "inline-argument",
+    "aliases": [
+      "InlineArgument",
+      "InlineArguments"
+    ],
+    "skill": "shared/flow",
+    "description": "An argument that works something out inline: a call over several lines, a call that builds a string, or work inside an argument of a call spread over several lines",
+    "rule": "An argument is a value already named: work it out in a private method or a local variable, and pass the result.",
+    "suggestion": "Name the work as a private method, or bind it to a local variable, and pass that."
+  },
+  "definitions": {
+    "fixedValue": {
+      "args": [
+        "x"
+      ],
+      "expr": [
+        "every",
+        [
+          "flatten",
+          [
+            "list",
+            [
+              "list",
+              "$x"
+            ],
+            [
+              "ownDescendants",
+              "$x"
+            ]
+          ]
+        ],
+        "n",
+        [
+          "fixedPiece",
+          "$n"
+        ]
+      ]
+    },
+    "construct": {
+      "args": [
+        "x"
+      ],
+      "expr": [
+        "in",
+        "$x.form",
+        "presence",
+        "copy",
+        "assertion",
+        "pipe"
+      ]
+    },
+    "isCall": {
+      "args": [
+        "x"
+      ],
+      "expr": [
+        "and",
+        [
+          "=",
+          "$x.kind",
+          "call"
+        ],
+        [
+          "not",
+          [
+            "construct",
+            "$x"
+          ]
+        ]
+      ]
+    },
+    "spans": {
+      "args": [
+        "x"
+      ],
+      "expr": [
+        ">",
+        "$x.span.endLine",
+        "$x.span.line"
+      ]
+    },
+    "concatenates": {
+      "args": [
+        "x"
+      ],
+      "expr": [
+        "and",
+        [
+          "=",
+          "$x.kind",
+          "binary"
+        ],
+        [
+          "=",
+          "$x.operator",
+          "concatenate"
+        ]
+      ]
+    },
+    "valuesIn": {
+      "args": [
+        "x"
+      ],
+      "expr": [
+        "case",
+        "$x.kind",
+        {
+          "interpolation": [
+            "count",
+            [
+              "filter",
+              "$x.parts",
+              "p",
+              [
+                "!=",
+                "$p.kind",
+                "text"
+              ]
+            ]
+          ],
+          "binary": [
+            "case",
+            "$x.operator",
+            {
+              "concatenate": [
+                "count",
+                [
+                  "filter",
+                  [
+                    "ownDescendants",
+                    "$x"
+                  ],
+                  "d",
+                  [
+                    "and",
+                    [
+                      "concatenates",
+                      "$d.parent"
+                    ],
+                    [
+                      "not",
+                      [
+                        "concatenates",
+                        "$d"
+                      ]
+                    ],
+                    [
+                      "!=",
+                      "$d.kind",
+                      "literal"
+                    ]
+                  ]
+                ]
+              ]
+            },
+            0
+          ]
+        },
+        0
+      ]
+    },
+    "buildsString": {
+      "args": [
+        "x"
+      ],
+      "expr": [
+        "and",
+        [
+          "isCall",
+          "$x"
+        ],
+        [
+          "some",
+          "$x.arguments",
+          "g",
+          [
+            ">=",
+            [
+              "valuesIn",
+              "$g.value"
+            ],
+            2
+          ]
+        ]
+      ]
+    },
+    "nameLine": {
+      "args": [
+        "c"
+      ],
+      "expr": [
+        "case",
+        "$c.kind",
+        {
+          "call": [
+            "case",
+            "$c.callee.kind",
+            {
+              "access": "$c.callee.member.span.line"
+            },
+            "$c.callee.span.endLine"
+          ],
+          "construction": [
+            "case",
+            [
+              "exists",
+              "$c.type"
+            ],
+            {
+              "true": "$c.type.span.endLine"
+            },
+            "$c.span.line"
+          ]
+        },
+        "$c.span.line"
+      ]
+    },
+    "spreads": {
+      "args": [
+        "c"
+      ],
+      "expr": [
+        "and",
+        [
+          ">=",
+          [
+            "count",
+            "$c.arguments"
+          ],
+          2
+        ],
+        [
+          "some",
+          "$c.arguments",
+          "g",
+          [
+            ">",
+            "$g.span.endLine",
+            [
+              "nameLine",
+              "$c"
+            ]
+          ]
+        ]
+      ]
+    },
+    "worksInside": {
+      "args": [
+        "x"
+      ],
+      "expr": [
+        "some",
+        [
+          "flatten",
+          [
+            "list",
+            [
+              "list",
+              "$x"
+            ],
+            [
+              "ownDescendants",
+              "$x"
+            ]
+          ]
+        ],
+        "d",
+        [
+          "and",
+          [
+            "isCall",
+            "$d"
+          ],
+          [
+            "nonempty",
+            "$d.arguments"
+          ],
+          [
+            "not",
+            [
+              "fixedValue",
+              "$d"
+            ]
+          ],
+          [
+            "none",
+            [
+              "ownAncestors",
+              "$d"
+            ],
+            "a",
+            [
+              "and",
+              [
+                "within",
+                "$a",
+                "$x"
+              ],
+              [
+                "in",
+                "$a.kind",
+                "collection",
+                "construction"
+              ]
+            ]
+          ]
+        ]
+      ]
+    },
+    "holdsWork": {
+      "args": [
+        "x"
+      ],
+      "expr": [
+        "and",
+        [
+          "not",
+          [
+            "in",
+            "$x.kind",
+            "function",
+            "collection",
+            "construction"
+          ]
+        ],
+        [
+          "not",
+          [
+            "fixedValue",
+            "$x"
+          ]
+        ],
+        [
+          "worksInside",
+          "$x"
+        ]
+      ]
+    },
+    "exceptionFactory": {
+      "args": [
+        "c"
+      ],
+      "expr": [
+        "and",
+        [
+          "=",
+          "$c.kind",
+          "construction"
+        ],
+        [
+          "some",
+          [
+            "list",
+            [
+              "enclosing",
+              "$c",
+              "type"
+            ]
+          ],
+          "t",
+          [
+            "and",
+            [
+              "=",
+              "$c.type.refers",
+              "$t.symbol"
+            ],
+            [
+              "proven",
+              [
+                "assignable",
+                "$t",
+                "failure-root"
+              ]
+            ]
+          ]
+        ]
+      ]
+    },
+    "fixedReference": {
+      "args": [
+        "r"
+      ],
+      "expr": [
+        "or",
+        [
+          "=",
+          "$r.role",
+          "member"
+        ],
+        [
+          "and",
+          [
+            "=",
+            "$r.role",
+            "callee"
+          ],
+          [
+            "not",
+            [
+              "exists",
+              "$r.binding"
+            ]
+          ]
+        ],
+        [
+          "and",
+          [
+            "=",
+            "$r.role",
+            "subject"
+          ],
+          [
+            "=",
+            "$r.parent.kind",
+            "access"
+          ],
+          [
+            "=",
+            "$r.parent.form",
+            "static"
+          ]
+        ],
+        [
+          "and",
+          [
+            "isSelf",
+            "$r"
+          ],
+          [
+            "=",
+            "$r.role",
+            "subject"
+          ],
+          [
+            "=",
+            "$r.parent.role",
+            "callee"
+          ]
+        ],
+        [
+          "and",
+          [
+            "nonempty",
+            "$r.refers"
+          ],
+          [
+            "not",
+            [
+              "exists",
+              "$r.binding"
+            ]
+          ],
+          [
+            "not",
+            [
+              "isSelf",
+              "$r"
+            ]
+          ]
+        ]
+      ]
+    },
+    "fixedPiece": {
+      "args": [
+        "n"
+      ],
+      "expr": [
+        "case",
+        "$n.kind",
+        {
+          "literal": true,
+          "collection": true,
+          "entry": true,
+          "argument": true,
+          "unary": true,
+          "type-expression": true,
+          "reference": [
+            "fixedReference",
+            "$n"
+          ],
+          "access": [
+            "or",
+            [
+              "=",
+              "$n.form",
+              "static"
+            ],
+            [
+              "and",
+              [
+                "=",
+                "$n.role",
+                "callee"
+              ],
+              [
+                "=",
+                "$n.parent.kind",
+                "call"
+              ]
+            ]
+          ],
+          "call": [
+            "not",
+            [
+              "construct",
+              "$n"
+            ]
+          ],
+          "construction": [
+            "exists",
+            "$n.type"
+          ]
+        },
+        false
+      ]
+    }
+  },
+  "find": {
+    "select": "argument",
+    "as": "a",
+    "where": [
+      "and",
+      [
+        "not",
+        "$a.file.test"
+      ],
+      [
+        "in",
+        "$a.parent.kind",
+        "call",
+        "construction"
+      ],
+      [
+        "not",
+        [
+          "construct",
+          "$a.parent"
+        ]
+      ],
+      [
+        "not",
+        [
+          "exceptionFactory",
+          "$a.parent"
+        ]
+      ],
+      [
+        "not",
+        [
+          "fixedValue",
+          "$a.value"
+        ]
+      ]
+    ],
+    "having": [
+      "or",
+      [
+        "and",
+        [
+          "isCall",
+          "$a.value"
+        ],
+        [
+          "spans",
+          "$a.value"
+        ]
+      ],
+      [
+        "buildsString",
+        "$a.value"
+      ],
+      [
+        "and",
+        [
+          "spreads",
+          "$a.parent"
+        ],
+        [
+          "holdsWork",
+          "$a.value"
+        ]
+      ]
+    ],
+    "emit": "$a.value"
+  }
+}

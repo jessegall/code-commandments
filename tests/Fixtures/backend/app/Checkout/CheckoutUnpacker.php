@@ -29,6 +29,7 @@ final class CheckoutUnpacker
      * adding a field never silently re-numbers what everyone else destructured.
      */
     #[Fixed(PositionalTupleReturn::class)]
+    #[Sinful(InlineArgument::class)]
     public function parse(string $reference): CheckoutReference
     {
         $parts = explode(':', $reference);

@@ -3130,6 +3130,34 @@
             ],
             "detail": true
         },
+        "sin_inline-argument": {
+            "title": "inline-argument",
+            "help": "An argument that works something out inline: a call over several lines, a call that builds a string, or work inside an argument of a call spread over several lines",
+            "type": "flag",
+            "default": "true",
+            "group": "shared/flow",
+            "when": [
+                {
+                    "language_php": true
+                },
+                {
+                    "language_vue": true
+                },
+                {
+                    "language_ts": true
+                },
+                {
+                    "language_py": true
+                },
+                {
+                    "language_cs": true
+                },
+                {
+                    "language_go": true
+                }
+            ],
+            "detail": true
+        },
         "sin_inline-throw": {
             "title": "inline-throw",
             "help": "`?? throw` fed into a call or dereferenced on the same line (inline throw mid-expression)",

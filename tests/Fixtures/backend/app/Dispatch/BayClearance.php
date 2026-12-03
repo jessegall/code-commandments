@@ -32,6 +32,7 @@ final class BayClearance
         }
     }
 
+    #[Sinful(InlineArgument::class)]
     public function summary(): string
     {
         return implode(', ', array_map(

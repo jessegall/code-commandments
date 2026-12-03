@@ -194,6 +194,24 @@ function rateFor(customer, order) {
 }
 ```
 
+### inline-argument
+
+An argument that works something out where it is passed: a call spread over several lines, a call that builds a
+string from several values, or a call with arguments inside an argument of a call whose arguments span several
+lines. An argument is a value already named. Work it out in a private method named for what it gives back, or in
+a local variable, and pass the result. Constants, arrays and new objects list their values and pass.
+
+```pseudo
+// Bad
+return new Sticker(
+    upper(route + "-" + parcel),   // ← work inside an argument
+    DEPOT,
+)
+
+// Good
+return new Sticker(codeOf(parcel, route), DEPOT)
+```
+
 ### ternary-work
 
 A conditional expression with a branch that does work: a call or a construction with arguments. A conditional

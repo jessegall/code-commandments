@@ -17,6 +17,7 @@ final class ProductImporter
      */
     #[Sinful(NewDataObject::class)]
     #[Sinful(QueryInLoop::class)]
+    #[Sinful(InlineArgument::class)]
     public function import(array $rows): void
     {
         foreach ($rows as $row) {

@@ -66,6 +66,7 @@ final class SalesReport
      */
     #[Fixed(ArrayReturnBag::class)]
     #[Righteous(ArrayReturnBag::class)]
+    #[Sinful(InlineArgument::class)]
     public function dailyReport(int $day): DailyReport
     {
         $gross = $this->orders->grossForDay($day);
