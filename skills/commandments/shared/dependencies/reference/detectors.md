@@ -5,7 +5,7 @@ Each row is one rule: the sin's id, the symptom its detector flags, and the dete
 - **`concrete-cross-module-dependency`** — A constructor takes another module's concrete service — `concrete-cross-module-dependency`
 - **`container-reach`** — `app()`, `resolve()` or a container's `make()` reach inside a container-resolved class — `container-reach`
 - **`interface-overlap`** — An interface repeats the signatures of a contract it can reuse. — `interface-overlap`
-- **`lone-implementation-named-as-interface`** — The only implementation of an interface carries the interface's own name, or the interface is named as a contract instead of for its role — `lone-implementation-named-as-interface`
+- **`lone-implementation-named-otherwise`** — The only implementation of an interface carries a name of its own instead of the interface's — `lone-implementation-named-otherwise`
 - **`lone-implementer-interface`** — An interface has only one local implementation — `lone-implementer-interface`
 - **`namespace-cycle`** — Two independent modules import each other — `namespace-cycle`
 - **`namespace-dependency`** — a declared layer references a layer it may not use (the arrow points back up) — `namespace-dependency`

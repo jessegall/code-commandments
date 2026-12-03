@@ -2,13 +2,13 @@
 
 namespace Shop\Tasting;
 
-use JesseGall\CodeCommandments\Testing\Fixed;
+use JesseGall\CodeCommandments\Testing\Sinful;
 use Shop\Tasting\Contracts\TastingNotes;
 
 /**
  * The tasting notes kept from earlier tastings, by wine.
  */
-#[Fixed(LoneImplementationNamedAsInterface::class)]
+#[Sinful(LoneImplementationNamedOtherwise::class)]
 final readonly class StoredTastingNotes implements TastingNotes
 {
     /**

@@ -808,12 +808,12 @@
         "help": "An interface repeats the signatures of a contract it can reuse."
     },
     {
-        "key": "sin_lone-implementation-named-as-interface",
-        "title": "lone-implementation-named-as-interface",
+        "key": "sin_lone-implementation-named-otherwise",
+        "title": "lone-implementation-named-otherwise",
         "type": "flag",
         "kind": "flag",
         "default": true,
-        "help": "The only implementation of an interface carries the interface's own name, or the interface is named as a contract instead of for its role"
+        "help": "The only implementation of an interface carries a name of its own instead of the interface's"
     },
     {
         "key": "sin_lone-implementer-interface",

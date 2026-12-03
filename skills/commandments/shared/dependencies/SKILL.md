@@ -142,21 +142,21 @@ module Checkout {
 }
 ```
 
-### lone-implementation-named-as-interface
+### lone-implementation-named-otherwise
 
-An interface with one implementation, where the two carry one name (`WineCellar implements WineCellarContract`, the
-interface imported under an alias), or the interface is named for being one (`OvenScheduleContract`,
-`BouquetPricerInterface`). One name for both says nothing about either. Name the interface for the role it plays and
-the implementation for how, or from what, it plays it; no alias is needed then.
+The only implementation of an interface carries a name of its own (`StoredTastingNotes implements TastingNotes`).
+With one implementation, the class simply is what the interface says. Give it the interface's name, and import the
+interface under a Contract alias where both meet. A class that implements several such interfaces keeps its own name:
+it cannot carry them all.
 
 ```pseudo
 // Bad
-interface Contracts.WineCellar { function bottlesOf(grape): int }
-class WineCellar implements Contracts.WineCellar as WineCellarContract { … }   // ← one name for the role and the way
+interface Contracts.TastingNotes { function scoreOf(wine): int }
+class StoredTastingNotes implements TastingNotes { … }   // ← the one implementation, under a name of its own
 
 // Good
-interface Contracts.TastingNotes { function scoreOf(wine): int }
-class StoredTastingNotes implements TastingNotes { … }   // ← the role, and where this one reads it from
+import Contracts.TastingNotes as TastingNotesContract
+class TastingNotes implements TastingNotesContract { … }
 ```
 
 ### lone-implementer-interface
@@ -279,7 +279,7 @@ public function label(Sized $shape): string
 ## Commands
 
 - `{{binary}} judge --skill=shared/dependencies` — find every one of these in the codebase.
-- `{{binary}} info <sin>` — what one rule flags, why it is a sin, and the fix. The sins here: `concrete-cross-module-dependency`, `container-reach`, `interface-overlap`, `lone-implementation-named-as-interface`, `lone-implementer-interface`, `namespace-cycle`, `namespace-dependency`, `orphaned-binding`, `undeclared-member`.
+- `{{binary}} info <sin>` — what one rule flags, why it is a sin, and the fix. The sins here: `concrete-cross-module-dependency`, `container-reach`, `interface-overlap`, `lone-implementation-named-otherwise`, `lone-implementer-interface`, `namespace-cycle`, `namespace-dependency`, `orphaned-binding`, `undeclared-member`.
 - `{{binary}} report --detector=<Detector> --reason="…" --best-design="…" --ref=path:line` — the flagged code is CORRECT under the architecture and the rule is wrong. That is the only thing a report claims: a finding you agree with is yours to fix, however far the fix cascades.
 
 ## Reference

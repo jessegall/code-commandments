@@ -1715,9 +1715,9 @@
             ],
             "detail": true
         },
-        "sin_lone-implementation-named-as-interface": {
-            "title": "lone-implementation-named-as-interface",
-            "help": "The only implementation of an interface carries the interface's own name, or the interface is named as a contract instead of for its role",
+        "sin_lone-implementation-named-otherwise": {
+            "title": "lone-implementation-named-otherwise",
+            "help": "The only implementation of an interface carries a name of its own instead of the interface's",
             "type": "flag",
             "default": "true",
             "group": "shared/dependencies",

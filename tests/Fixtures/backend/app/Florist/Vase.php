@@ -9,7 +9,7 @@ use Shop\Florist\Contracts\Vase as VaseContract;
 /**
  * The glass vase of the counter, rinsed every few days.
  */
-#[Righteous(LoneImplementationNamedAsInterface::class)]
+#[Righteous(LoneImplementationNamedOtherwise::class)]
 final readonly class Vase implements VaseContract, Rinsable
 {
     public function __construct(private int $neckStems, private int $rinseDays) {}

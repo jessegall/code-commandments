@@ -2,10 +2,12 @@
 
 namespace Shop\Irrigation;
 
+use JesseGall\CodeCommandments\Testing\Sinful;
 use Illuminate\Database\ConnectionInterface;
 use JesseGall\CodeCommandments\Sins\Backend\ConcreteCrossModuleDependency;
 use JesseGall\CodeCommandments\Testing\Fixed;
 
+#[Sinful(LoneImplementationNamedOtherwise::class)]
 final class WaterSchedule implements WateringCalendar
 {
     public function __construct(private ConnectionInterface $database) {}

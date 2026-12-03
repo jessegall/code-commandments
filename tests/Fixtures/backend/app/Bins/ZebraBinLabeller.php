@@ -2,9 +2,12 @@
 
 namespace Shop\Bins;
 
+use JesseGall\CodeCommandments\Testing\Sinful;
+
 /**
  * Bin labels in the Zebra printer's own language.
  */
+#[Sinful(LoneImplementationNamedOtherwise::class)]
 final class ZebraBinLabeller implements BinLabeller
 {
     public function label(string $bin): string

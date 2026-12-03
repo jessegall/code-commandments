@@ -16,6 +16,7 @@ interface MemberDirectory
     public function byCard(string $card): ?object;
 }
 
+#[Sinful(LoneImplementationNamedOtherwise::class)]
 final class DatabaseMemberDirectory implements MemberDirectory
 {
     public function __construct(private ConnectionInterface $database) {}

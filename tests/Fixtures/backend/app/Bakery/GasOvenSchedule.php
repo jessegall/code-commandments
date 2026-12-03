@@ -8,7 +8,7 @@ use Shop\Bakery\Contracts\OvenScheduleContract;
 /**
  * The gas ovens' hours, each taken for a whole batch.
  */
-#[Sinful(LoneImplementationNamedAsInterface::class)]
+#[Sinful(LoneImplementationNamedOtherwise::class)]
 final readonly class GasOvenSchedule implements OvenScheduleContract
 {
     /**

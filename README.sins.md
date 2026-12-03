@@ -138,7 +138,7 @@ _192 sins across 27 skills._
 | `concrete-cross-module-dependency` | PHP, Vue, TypeScript, Python, C#, Go | A constructor takes another module's concrete service |
 | `container-reach` | PHP, C# | `app()`, `resolve()` or a container's `make()` reach inside a container-resolved class |
 | `interface-overlap` | PHP, Go | An interface repeats the signatures of a contract it can reuse. |
-| `lone-implementation-named-as-interface` | PHP | The only implementation of an interface carries the interface's own name, or the interface is named as a contract instead of for its role |
+| `lone-implementation-named-otherwise` | PHP | The only implementation of an interface carries a name of its own instead of the interface's |
 | `lone-implementer-interface` | PHP, Vue, TypeScript, Python, C#, Go | An interface has only one local implementation |
 | `namespace-cycle` | PHP, Vue, TypeScript, Python, C# | Two independent modules import each other |
 | `namespace-dependency` | PHP, Vue, TypeScript, Python, C#, Go | a declared layer references a layer it may not use (the arrow points back up) |

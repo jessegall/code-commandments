@@ -8,8 +8,8 @@ use Shop\Florist\Contracts\BouquetPricerInterface;
 /**
  * Prices a bouquet from the season's price of each flower, with a wrapping fee per ten stems.
  */
-#[Sinful(LoneImplementationNamedAsInterface::class)]
-final readonly class BouquetPricer implements BouquetPricerInterface
+#[Sinful(LoneImplementationNamedOtherwise::class)]
+final readonly class SeasonalBouquetPricer implements BouquetPricerInterface
 {
     private const int WRAPPING_PER_TEN = 150;
 
