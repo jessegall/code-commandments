@@ -939,7 +939,7 @@ final class Types
             return null;
         }
         $name = $reflection->getName();
-        $methods = [];
+        $methods = self::documentedMethods($reflection->getDocComment());
         foreach ($reflection->getMethods() as $method) {
             if ($method->getDeclaringClass()->getName() === $name) {
                 $methods[strtolower($method->getName())] = ['name' => $method->getName(), 'returns' => $this->reflectedType($method->getReturnType(), null) ?? self::documentedReturn($method->getDocComment()), 'static' => $method->isStatic(), 'abstract' => $method->isAbstract(), 'returnsClassOf' => self::classStringTemplate($method->getDocComment(), array_map(static fn (\ReflectionParameter $parameter): string => $parameter->getName(), $method->getParameters()))];
@@ -1046,7 +1046,34 @@ final class Types
         if ($doc === false || preg_match('/@return\s+((?:[^\s<]|<[^>]*>)+)/', $doc, $found) !== 1) {
             return null;
         }
-        $written = $found[1];
+
+        return self::documentedType($found[1]);
+    }
+
+    /**
+     * The methods a library class's doc comment declares with `@method`, a facade's calls among them, each with the
+     * type the tag documents it to return.
+     *
+     * @return array<string, array<string, mixed>>
+     */
+    private static function documentedMethods(string|false $doc): array
+    {
+        if ($doc === false || preg_match_all('/@method\s+(static\s+)?((?:[^\s(<]|<[^>]*>)+)\s+(\w+)\s*\(/', $doc, $tags, PREG_SET_ORDER) === 0) {
+            return [];
+        }
+        $methods = [];
+        foreach ($tags as [, $static, $returns, $name]) {
+            $methods[strtolower($name)] = ['name' => $name, 'returns' => self::documentedType($returns), 'static' => trim($static) !== '', 'abstract' => false, 'returnsClassOf' => null];
+        }
+
+        return $methods;
+    }
+
+    /**
+     * The type a library docblock writes: a fully qualified class, or the class itself, either one maybe or null.
+     */
+    private static function documentedType(string $written): ?array
+    {
         while (preg_match('/<[^<>]*>/', $written) === 1) {
             $written = (string) preg_replace('/<[^<>]*>/', '', $written);
         }

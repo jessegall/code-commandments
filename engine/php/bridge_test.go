@@ -561,6 +561,33 @@ spl_autoload_register(function (string $class): void {
 	}
 }
 
+func TestACallAFacadeDocumentsWithMethodResolvesAndSoDoesTheCallOnWhatItReturns(t *testing.T) {
+	folder := written(t, map[string]string{
+		"vendor/autoload.php": `<?php
+spl_autoload_register(function (string $class): void {
+    $path = __DIR__.'/src/'.str_replace('\\', '/', $class).'.php';
+    if (is_file($path)) {
+        require $path;
+    }
+});
+`,
+		"vendor/src/Framework/Pending.php": "<?php\nnamespace Framework;\nclass Pending { public function post(string $url): string { return $url; } }\n",
+		"vendor/src/Framework/Http.php":    "<?php\nnamespace Framework;\n/**\n * @method static \\Framework\\Pending timeout(int|float $seconds)\n */\nclass Http { public static function __callStatic(string $name, array $arguments): mixed { return null; } }\n",
+		"app/Ping.php":                     "<?php\nnamespace App;\nuse Framework\\Http;\nclass Ping { public function send(): string { return Http::timeout(2)->post('/ping'); } }\n",
+	})
+	var targets []string
+	for _, file := range bridged(t, filepath.Join(folder, "app")).Files {
+		for node := range file.Nodes() {
+			if node.Target != nil {
+				targets = append(targets, node.Target.Symbol)
+			}
+		}
+	}
+	if !slices.Contains(targets, `Framework\Http::timeout`) || !slices.Contains(targets, `Framework\Pending::post`) {
+		t.Errorf("a facade call documented by @method and the call on what it returns reach %q, not Framework\\Http::timeout and Framework\\Pending::post", targets)
+	}
+}
+
 func TestAMethodATraitDeclaresAbstractIsBoundButOneItWritesIsNot(t *testing.T) {
 	folder := written(t, map[string]string{"Report.php": `<?php
 namespace App;
