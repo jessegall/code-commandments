@@ -3214,6 +3214,34 @@
             ],
             "detail": true
         },
+        "sin_nested-closure": {
+            "title": "nested-closure",
+            "help": "A closure that reads inside out: kept in a local variable, holding another closure, or given to a loop on one side of && or ||",
+            "type": "flag",
+            "default": "true",
+            "group": "shared/flow",
+            "when": [
+                {
+                    "language_php": true
+                },
+                {
+                    "language_vue": true
+                },
+                {
+                    "language_ts": true
+                },
+                {
+                    "language_py": true
+                },
+                {
+                    "language_cs": true
+                },
+                {
+                    "language_go": true
+                }
+            ],
+            "detail": true
+        },
         "sin_nested-ternary": {
             "title": "nested-ternary",
             "help": "A conditional expression (`a ? b : c`, `b if a else c`) with another inside it: several decisions folded into one expression",

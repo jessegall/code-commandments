@@ -203,6 +203,24 @@ function rateFor(customer, order) {
 }
 ```
 
+### nested-closure
+
+A closure that reads inside out: one kept in a local variable to be called or passed on later, one that holds another
+closure, or a loop given a closure as one side of `&&` or `||`. Name the work as a private method, and pass it on as a
+first-class callable where a callable is needed.
+
+```pseudo
+// Bad
+return code != "" && any(codes, fn (known) => known == code)   // ← a loop and its closure inside a condition
+
+// Good
+return code != "" && knows(code)
+
+function knows(code) {
+    return codes.contains(code)
+}
+```
+
 ### inline-argument
 
 An argument that works something out where it is passed: a call spread over several lines, a call that builds a
@@ -476,7 +494,7 @@ var total = pricing.TotalFor(order);
 ## Commands
 
 - `{{binary}} judge --skill=shared/flow` — find every one of these in the codebase.
-- `{{binary}} info <sin>` — what one rule flags, why it is a sin, and the fix. The sins here: `collection-mutated-while-iterated`, `csharp-inline-throw`, `deep-nesting`, `duplicated-branch-tail`, `if-else-ladder`, `inline-argument`, `inline-throw`, `loop-inverted-guard`, `nested-ternary`, `non-counting-for`, `query-in-loop`, `reassigned-parameter`, `redundant-else`, `short-circuit-statement`, `subject-ladder`, `ternary-statement`, `ternary-work`, `unnamed-condition`, `unreachable-statement`.
+- `{{binary}} info <sin>` — what one rule flags, why it is a sin, and the fix. The sins here: `collection-mutated-while-iterated`, `csharp-inline-throw`, `deep-nesting`, `duplicated-branch-tail`, `if-else-ladder`, `inline-argument`, `inline-throw`, `loop-inverted-guard`, `nested-closure`, `nested-ternary`, `non-counting-for`, `query-in-loop`, `reassigned-parameter`, `redundant-else`, `short-circuit-statement`, `subject-ladder`, `ternary-statement`, `ternary-work`, `unnamed-condition`, `unreachable-statement`.
 - `{{binary}} report --detector=<Detector> --reason="…" --best-design="…" --ref=path:line` — the flagged code is CORRECT under the architecture and the rule is wrong. That is the only thing a report claims: a finding you agree with is yours to fix, however far the fix cascades.
 
 ## Reference

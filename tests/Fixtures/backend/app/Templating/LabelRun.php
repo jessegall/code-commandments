@@ -2,6 +2,7 @@
 
 namespace Shop\Templating;
 
+use JesseGall\CodeCommandments\Testing\Sinful;
 use JesseGall\CodeCommandments\Sins\Backend\BlankStringDefault;
 use JesseGall\CodeCommandments\Testing\Righteous;
 
@@ -31,6 +32,7 @@ final class LabelRun
         return $this->buffer;
     }
 
+    #[Sinful(NestedClosure::class)]
     public function display(string $suffix = ''): string
     {
         $heading = static fn (string $suffix): string => $suffix === '' ? 'Labels' : $suffix;

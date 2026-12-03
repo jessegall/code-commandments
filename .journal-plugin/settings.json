@@ -1232,6 +1232,14 @@
         "help": "A loop whose whole body is one `if` (no `else`) around real work: the iteration pushed a level deep behind a condition"
     },
     {
+        "key": "sin_nested-closure",
+        "title": "nested-closure",
+        "type": "flag",
+        "kind": "flag",
+        "default": true,
+        "help": "A closure that reads inside out: kept in a local variable, holding another closure, or given to a loop on one side of && or ||"
+    },
+    {
         "key": "sin_nested-ternary",
         "title": "nested-ternary",
         "type": "flag",

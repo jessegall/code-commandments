@@ -1,0 +1,171 @@
+{
+  "$schema": "commandments:generic-rule/v2",
+  "engine": [
+    "php"
+  ],
+  "sin": {
+    "name": "nested-closure",
+    "aliases": [
+      "NestedClosure",
+      "NestedClosures"
+    ],
+    "skill": "shared/flow",
+    "description": "A closure that reads inside out: kept in a local variable, holding another closure, or given to a loop on one side of && or ||",
+    "rule": "Name the work as a private method and pass it on as a first-class callable, `$this->method(...)`.",
+    "suggestion": "Move the closure's body to a private method named for what it answers, and pass `$this->method(...)` where a callable is needed."
+  },
+  "definitions": {
+    "isClosure": {
+      "args": [
+        "x"
+      ],
+      "expr": [
+        "and",
+        [
+          "=",
+          "$x.kind",
+          "function"
+        ],
+        [
+          "in",
+          "$x.form",
+          "closure",
+          "arrow"
+        ]
+      ]
+    },
+    "kept": {
+      "args": [
+        "f"
+      ],
+      "expr": [
+        "and",
+        [
+          "=",
+          "$f.parent.kind",
+          "assignment"
+        ],
+        [
+          "some",
+          "$f.parent.targets",
+          "t",
+          [
+            "=",
+            "$t.kind",
+            "binding"
+          ]
+        ]
+      ]
+    },
+    "holdsClosure": {
+      "args": [
+        "f"
+      ],
+      "expr": [
+        "some",
+        [
+          "ownDescendants",
+          "$f"
+        ],
+        "d",
+        [
+          "isClosure",
+          "$d"
+        ]
+      ]
+    },
+    "conditionSide": {
+      "args": [
+        "c"
+      ],
+      "expr": [
+        "or",
+        [
+          "=",
+          "$c.parent.kind",
+          "logical"
+        ],
+        [
+          "and",
+          [
+            "=",
+            "$c.parent.kind",
+            "unary"
+          ],
+          [
+            "=",
+            "$c.parent.operator",
+            "not"
+          ],
+          [
+            "=",
+            "$c.parent.parent.kind",
+            "logical"
+          ]
+        ]
+      ]
+    },
+    "loopsInCondition": {
+      "args": [
+        "f"
+      ],
+      "expr": [
+        "and",
+        [
+          "=",
+          "$f.parent.kind",
+          "argument"
+        ],
+        [
+          "in",
+          "$f.parent.parent.kind",
+          "call",
+          "construction"
+        ],
+        [
+          "conditionSide",
+          "$f.parent.parent"
+        ]
+      ]
+    }
+  },
+  "find": {
+    "select": "function",
+    "as": "f",
+    "where": [
+      "and",
+      [
+        "not",
+        "$f.file.test"
+      ],
+      [
+        "isClosure",
+        "$f"
+      ],
+      [
+        "exists",
+        [
+          "enclosing",
+          "$f",
+          "type"
+        ]
+      ]
+    ],
+    "having": [
+      "or",
+      [
+        "kept",
+        "$f"
+      ],
+      [
+        "holdsClosure",
+        "$f"
+      ],
+      [
+        "loopsInCondition",
+        "$f"
+      ]
+    ],
+    "emit": "$f"
+  }
+}
