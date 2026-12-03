@@ -176,14 +176,14 @@
     },
     "assignedFromParameter": {
       "args": [
-        "f",
+        "t",
         "h"
       ],
       "expr": [
         "some",
         [
-          "ownDescendants",
-          "$f"
+          "descendants",
+          "$t"
         ],
         "a",
         [
@@ -231,6 +231,49 @@
                 "$v.binding.parent.kind",
                 "parameter"
               ]
+            ]
+          ]
+        ]
+      ]
+    },
+    "initialisedFromParameter": {
+      "args": [
+        "h"
+      ],
+      "expr": [
+        "some",
+        [
+          "list",
+          [
+            "declarationOf",
+            "$h"
+          ]
+        ],
+        "x",
+        [
+          "some",
+          [
+            "list",
+            "$x",
+            "$x.parent"
+          ],
+          "c",
+          [
+            "and",
+            [
+              "=",
+              "$c.kind",
+              "declarator"
+            ],
+            [
+              "=",
+              "$c.initializer.kind",
+              "reference"
+            ],
+            [
+              "=",
+              "$c.initializer.binding.parent.kind",
+              "parameter"
             ]
           ]
         ]
@@ -423,8 +466,15 @@
           [
             "enclosing",
             "$r",
-            "function"
+            "type"
           ],
+          "$held"
+        ]
+      ],
+      [
+        "not",
+        [
+          "initialisedFromParameter",
           "$held"
         ]
       ],

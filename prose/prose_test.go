@@ -167,3 +167,17 @@ func TestNarrationTellsTheStepsOfTheCode(t *testing.T) {
 		}
 	}
 }
+
+func TestAFixtureMarkerIsTheCommentOrTheAttributeItResolvesTo(t *testing.T) {
+	for words, marks := range map[string]bool{
+		"@sin UnreadCollaborator":                   true,
+		`JesseGall\CodeCommandments\Testing\Sinful`: true,
+		`JesseGall\CodeCommandments\Testing\Fixed`:  true,
+		`App\Testing\Sinful`:                        false,
+		"Sinful":                                    false,
+	} {
+		if IsFixtureMarker(words) != marks {
+			t.Errorf("%q is a fixture marker: %v", words, !marks)
+		}
+	}
+}

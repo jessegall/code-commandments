@@ -56,7 +56,17 @@
                   0
                 ]
               ],
-              "access": "$i.subject"
+              "access": "$i.subject",
+              "construction": [
+                "at",
+                [
+                  "map",
+                  "$i.arguments",
+                  "a",
+                  "$a.value"
+                ],
+                0
+              ]
             },
             "$i"
           ]
@@ -148,17 +158,54 @@
             ]
           ],
           [
-            "in",
+            "or",
             [
-              "tree.kindOf",
+              "in",
               [
-                "last",
-                "$b.statements"
-              ]
+                "tree.kindOf",
+                [
+                  "last",
+                  "$b.statements"
+                ]
+              ],
+              "return",
+              "throw"
             ],
-            "return",
-            "throw",
-            "break"
+            [
+              "and",
+              [
+                "=",
+                [
+                  "tree.kindOf",
+                  [
+                    "last",
+                    "$b.statements"
+                  ]
+                ],
+                "break"
+              ],
+              [
+                "=",
+                [
+                  "at",
+                  [
+                    "filter",
+                    [
+                      "ownAncestors",
+                      "$c"
+                    ],
+                    "x",
+                    [
+                      "=",
+                      "$x.kind",
+                      "loop"
+                    ]
+                  ],
+                  0
+                ],
+                "$l"
+              ]
+            ]
           ]
         ]
       ]

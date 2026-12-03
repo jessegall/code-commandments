@@ -72,7 +72,7 @@ public sealed class Shipping
 
 public sealed class Shipping
 {
-    public string Ship(System.Text.StringBuilder note)
+    public string Ship(Vendor.Ledger.Note note)
     {
         if (note == null)
         {

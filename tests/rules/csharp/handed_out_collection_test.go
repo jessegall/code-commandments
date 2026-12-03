@@ -11,7 +11,9 @@ func TestAHandedOutCollectionIsFoundAndAGuardedOneIsNotCS(t *testing.T) {
 		source string
 		want   int
 	}{
-		"a list handed out by a property": {`namespace Shop;
+		"a list handed out by a property": {`using System.Collections.Generic;
+
+namespace Shop;
 
 public sealed class Desk
 {
@@ -20,7 +22,9 @@ public sealed class Desk
     public List<string> Notes => this.notes;
 }
 `, 1},
-		"a dictionary handed out by a method": {`namespace Shop;
+		"a dictionary handed out by a method": {`using System.Collections.Generic;
+
+namespace Shop;
 
 public sealed class Desk
 {
@@ -32,7 +36,9 @@ public sealed class Desk
     }
 }
 `, 1},
-		"a read-only declaration": {`namespace Shop;
+		"a read-only declaration": {`using System.Collections.Generic;
+
+namespace Shop;
 
 public sealed class Desk
 {
@@ -41,7 +47,9 @@ public sealed class Desk
     public IReadOnlyList<string> Notes => this.notes;
 }
 `, 0},
-		"a copy handed out": {`namespace Shop;
+		"a copy handed out": {`using System.Collections.Generic;
+
+namespace Shop;
 
 public sealed class Desk
 {
@@ -50,7 +58,9 @@ public sealed class Desk
     public List<string> Notes => this.notes.ToList();
 }
 `, 0},
-		"a count, not the collection": {`namespace Shop;
+		"a count, not the collection": {`using System.Collections.Generic;
+
+namespace Shop;
 
 public sealed class Desk
 {
@@ -59,7 +69,9 @@ public sealed class Desk
     public int Waiting => this.notes.Count;
 }
 `, 0},
-		"a chain that builds it": {`namespace Shop;
+		"a chain that builds it": {`using System.Collections.Generic;
+
+namespace Shop;
 
 public sealed class VariableMap
 {
@@ -85,7 +97,9 @@ public sealed class VariableMap
     public Dictionary<string, object> Build() => this.data;
 }
 `, 0},
-		"a collection it was handed": {`namespace Shop;
+		"a collection it was handed": {`using System.Collections.Generic;
+
+namespace Shop;
 
 public sealed class Desk(List<string> notes)
 {

@@ -1,6 +1,7 @@
 package csharp
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/jessegall/code-commandments/engine/csharp/csharptest"
@@ -168,13 +169,14 @@ public static class OperationCatalogQueries
 
 	fired := map[string]bool{}
 	for _, found := range shipped(t, "feature-envy").Find(codebase) {
-		fired[found.Scope()] = true
+		scope := found.Scope()
+		fired[scope[strings.LastIndex(scope, "::")+2:]] = true
 	}
 
 	for scope, want := range map[string]bool{
-		"MethodDeclaration OperationCatalog":          true,
-		"MethodDeclaration AddBrandRidsFilter":        true,
-		"MethodDeclaration AppendChannelRequirements": false,
+		"OperationCatalog":          true,
+		"AddBrandRidsFilter":        true,
+		"AppendChannelRequirements": false,
 	} {
 		if fired[scope] != want {
 			t.Errorf("%s: fired %v, want %v", scope, fired[scope], want)
