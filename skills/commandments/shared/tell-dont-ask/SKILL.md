@@ -201,7 +201,7 @@ cart.add(line)
 ## Commands
 
 - `{{binary}} judge --skill=shared/tell-dont-ask` — find every one of these in the codebase.
-- `{{binary}} info <sin>` — what one rule flags, why it is a sin, and the fix. The sins here: `feature-envy`, `guard-beside-transition`, `handed-out-collection`, `keyed-lookup-envy`, `middle-man`, `train-wreck`.
+- `{{binary}} info <sin>` — what one rule flags, why it is a sin, and the fix. The sins here: `feature-envy`, `guard-beside-transition`, `handed-out-collection`, `middle-man`, `train-wreck`.
 - `{{binary}} report --detector=<Detector> --reason="…" --best-design="…" --ref=path:line` — the flagged code is CORRECT under the architecture and the rule is wrong. That is the only thing a report claims: a finding you agree with is yours to fix, however far the fix cascades.
 
 ## Reference
