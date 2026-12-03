@@ -1,6 +1,6 @@
 exit: 0
 --- stdout
-[32m✓ disabled `array-bag`.[0m
+[32m✓ disabled `python-mutable-default`.[0m
 
 --- stderr
 
@@ -13,7 +13,7 @@ exit: 0
     ],
     "disable": {
         "sins": [
-            "array-bag"
+            "python-mutable-default"
         ]
     }
 }

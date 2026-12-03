@@ -1,35 +1,40 @@
 exit: 0
 --- stdout
-[1mNamespace layers[0m — 109 namespaces
+[1mNamespace layers[0m — 145 namespaces
 
-  [32m53[0m are depended on but depend on nothing of yours — the floor your stack rests on
+  [32m78[0m are depended on but depend on nothing of yours — the floor your stack rests on
       Shop\Audit\Forwarding
+      Shop\Audits
       Shop\Auth\Gates
       Shop\Authoring
+      Shop\Bakery\Contracts
       Shop\Billing
+      Shop\Brewery
       Shop\Catalog\Lookup
       Shop\CompareSelf
       Shop\Concurrent
+      Shop\Constants
       Shop\Contracts
-      Shop\Courier\Manifest
-      Shop\Courier\Printing
-      Shop\Domain
-      Shop\Domain\Factories
-      … and 41 more
+      … and 66 more
 
-  [33m31[0m sit in a cycle — declared below as they stand, each permitting the other:
+  [33m35[0m sit in a cycle — declared below as they stand, each permitting the other:
       Shop\Enums  ->  Shop\Shipping
       Shop\Telemetry  ->  Shop\Diagnostics
       Shop\Warranty  ->  Shop\Claims
     [2mrun `vendor/bin/commandments judge --sin=namespace-cycle` for the exact arrows to cut[0m
 
-  Proposed declaration — today's shape, held (109 namespaces):
+  Proposed declaration — today's shape, held (145 namespaces):
 
     "configure": {
         "php/NamespaceDependencyDetector": [
             {
                 "layer": [
                     "Shop\\Audit\\Forwarding"
+                ]
+            },
+            {
+                "layer": [
+                    "Shop\\Audits"
                 ]
             },
             {
@@ -44,7 +49,17 @@ exit: 0
             },
             {
                 "layer": [
+                    "Shop\\Bakery\\Contracts"
+                ]
+            },
+            {
+                "layer": [
                     "Shop\\Billing"
+                ]
+            },
+            {
+                "layer": [
+                    "Shop\\Brewery"
                 ]
             },
             {
@@ -64,6 +79,11 @@ exit: 0
             },
             {
                 "layer": [
+                    "Shop\\Constants"
+                ]
+            },
+            {
+                "layer": [
                     "Shop\\Contracts"
                 ]
             },
@@ -79,6 +99,21 @@ exit: 0
             },
             {
                 "layer": [
+                    "Shop\\Darkroom"
+                ]
+            },
+            {
+                "layer": [
+                    "Shop\\Database\\Factories"
+                ]
+            },
+            {
+                "layer": [
+                    "Shop\\Deposits"
+                ]
+            },
+            {
+                "layer": [
                     "Shop\\Domain"
                 ]
             },
@@ -89,17 +124,27 @@ exit: 0
             },
             {
                 "layer": [
-                    "Shop\\Events"
-                ]
-            },
-            {
-                "layer": [
                     "Shop\\Exceptions"
                 ]
             },
             {
                 "layer": [
+                    "Shop\\Expedition"
+                ]
+            },
+            {
+                "layer": [
                     "Shop\\Exports"
+                ]
+            },
+            {
+                "layer": [
+                    "Shop\\Ferries"
+                ]
+            },
+            {
+                "layer": [
+                    "Shop\\Florist\\Contracts"
                 ]
             },
             {
@@ -149,7 +194,12 @@ exit: 0
             },
             {
                 "layer": [
-                    "Shop\\Labels"
+                    "Shop\\Kennels"
+                ]
+            },
+            {
+                "layer": [
+                    "Shop\\Kitchen"
                 ]
             },
             {
@@ -159,12 +209,22 @@ exit: 0
             },
             {
                 "layer": [
-                    "Shop\\Lockers"
+                    "Shop\\Lookups"
                 ]
             },
             {
                 "layer": [
-                    "Shop\\Models\\Scopes"
+                    "Shop\\Loyalty\\Stamps"
+                ]
+            },
+            {
+                "layer": [
+                    "Shop\\Mailing"
+                ]
+            },
+            {
+                "layer": [
+                    "Shop\\Mcp\\Arguments"
                 ]
             },
             {
@@ -174,7 +234,37 @@ exit: 0
             },
             {
                 "layer": [
+                    "Shop\\Orchestra"
+                ]
+            },
+            {
+                "layer": [
+                    "Shop\\Outbound"
+                ]
+            },
+            {
+                "layer": [
+                    "Shop\\Parcels"
+                ]
+            },
+            {
+                "layer": [
+                    "Shop\\Peripherals"
+                ]
+            },
+            {
+                "layer": [
+                    "Shop\\Planning"
+                ]
+            },
+            {
+                "layer": [
                     "Shop\\Plugins"
+                ]
+            },
+            {
+                "layer": [
+                    "Shop\\Pricing"
                 ]
             },
             {
@@ -190,6 +280,16 @@ exit: 0
             {
                 "layer": [
                     "Shop\\Realtime"
+                ]
+            },
+            {
+                "layer": [
+                    "Shop\\Recasts"
+                ]
+            },
+            {
+                "layer": [
+                    "Shop\\Records"
                 ]
             },
             {
@@ -215,6 +315,11 @@ exit: 0
             {
                 "layer": [
                     "Shop\\Returns"
+                ]
+            },
+            {
+                "layer": [
+                    "Shop\\Roles\\Support"
                 ]
             },
             {
@@ -254,7 +359,22 @@ exit: 0
             },
             {
                 "layer": [
+                    "Shop\\Steps"
+                ]
+            },
+            {
+                "layer": [
+                    "Shop\\Support\\Concerns"
+                ]
+            },
+            {
+                "layer": [
                     "Shop\\Support\\Text"
+                ]
+            },
+            {
+                "layer": [
+                    "Shop\\Tasting\\Contracts"
                 ]
             },
             {
@@ -265,6 +385,11 @@ exit: 0
             {
                 "layer": [
                     "Shop\\Templating"
+                ]
+            },
+            {
+                "layer": [
+                    "Shop\\Till"
                 ]
             },
             {
@@ -294,6 +419,22 @@ exit: 0
             },
             {
                 "layer": [
+                    "Shop\\Absences",
+                    [
+                        "Shop\\Rentals"
+                    ]
+                ]
+            },
+            {
+                "layer": [
+                    "Shop\\Bakery",
+                    [
+                        "Shop\\Bakery\\Contracts"
+                    ]
+                ]
+            },
+            {
+                "layer": [
                     "Shop\\Bins",
                     [
                         "Shop\\Giftwrap\\Contracts"
@@ -302,19 +443,19 @@ exit: 0
             },
             {
                 "layer": [
-                    "Shop\\Dispatch",
+                    "Shop\\Counter",
                     [
-                        "Shop\\Contracts",
-                        "Shop\\Labels"
+                        "Shop\\Bakery\\Contracts",
+                        "Shop\\Florist\\Contracts",
+                        "Shop\\Tasting\\Contracts"
                     ]
                 ]
             },
             {
                 "layer": [
-                    "Shop\\Docs",
+                    "Shop\\Florist",
                     [
-                        "Shop\\Labels",
-                        "Shop\\Support\\Text"
+                        "Shop\\Florist\\Contracts"
                     ]
                 ]
             },
@@ -345,9 +486,9 @@ exit: 0
             },
             {
                 "layer": [
-                    "Shop\\Mcp",
+                    "Shop\\Labels",
                     [
-                        "Shop\\Labels"
+                        "Shop\\Support\\Concerns"
                     ]
                 ]
             },
@@ -362,9 +503,9 @@ exit: 0
             },
             {
                 "layer": [
-                    "Shop\\Pricing",
+                    "Shop\\Roles\\Commands",
                     [
-                        "Shop\\Events"
+                        "Shop\\Roles\\Support"
                     ]
                 ]
             },
@@ -373,6 +514,14 @@ exit: 0
                     "Shop\\Support",
                     [
                         "Shop\\Exceptions"
+                    ]
+                ]
+            },
+            {
+                "layer": [
+                    "Shop\\Tasting",
+                    [
+                        "Shop\\Tasting\\Contracts"
                     ]
                 ]
             },
@@ -395,10 +544,19 @@ exit: 0
             },
             {
                 "layer": [
-                    "Shop\\Courier\\Adapter",
+                    "Shop\\Dispatch",
                     [
-                        "Shop\\Courier\\Manifest",
-                        "Shop\\Dispatch"
+                        "Shop\\Contracts",
+                        "Shop\\Labels"
+                    ]
+                ]
+            },
+            {
+                "layer": [
+                    "Shop\\Docs",
+                    [
+                        "Shop\\Labels",
+                        "Shop\\Support\\Text"
                     ]
                 ]
             },
@@ -415,6 +573,7 @@ exit: 0
                     "Shop\\Kiosk",
                     [
                         "Shop\\Support",
+                        "Shop\\Support\\Concerns",
                         "Shop\\Support\\Text"
                     ]
                 ]
@@ -429,10 +588,28 @@ exit: 0
             },
             {
                 "layer": [
+                    "Shop\\Mcp",
+                    [
+                        "Shop\\Labels",
+                        "Shop\\Mcp\\Arguments"
+                    ]
+                ]
+            },
+            {
+                "layer": [
                     "Shop\\Ui\\Elements",
                     [
                         "Shop\\Ui\\Shared",
                         "Shop\\Ui\\Tokens"
+                    ]
+                ]
+            },
+            {
+                "layer": [
+                    "Shop\\Courier\\Adapter",
+                    [
+                        "Shop\\Courier\\Manifest",
+                        "Shop\\Dispatch"
                     ]
                 ]
             },
@@ -540,6 +717,14 @@ exit: 0
             },
             {
                 "layer": [
+                    "Shop\\Events",
+                    [
+                        "Shop\\Models"
+                    ]
+                ]
+            },
+            {
+                "layer": [
                     "Shop\\Fulfillment",
                     [
                         "Shop\\Models",
@@ -573,7 +758,8 @@ exit: 0
                 "layer": [
                     "Shop\\Http\\Pages\\Hydration",
                     [
-                        "Shop\\Enums"
+                        "Shop\\Enums",
+                        "Shop\\Rentals"
                     ]
                 ]
             },
@@ -599,7 +785,8 @@ exit: 0
                     "Shop\\Imports",
                     [
                         "Shop\\Imports\\Csv",
-                        "Shop\\Imports\\Xml"
+                        "Shop\\Imports\\Xml",
+                        "Shop\\Vouchers"
                     ]
                 ]
             },
@@ -637,6 +824,22 @@ exit: 0
             },
             {
                 "layer": [
+                    "Shop\\Listeners",
+                    [
+                        "Shop\\Events"
+                    ]
+                ]
+            },
+            {
+                "layer": [
+                    "Shop\\Lockers",
+                    [
+                        "Shop\\Models"
+                    ]
+                ]
+            },
+            {
+                "layer": [
                     "Shop\\Loyalty",
                     [
                         "Shop\\Catalog"
@@ -647,6 +850,7 @@ exit: 0
                 "layer": [
                     "Shop\\Models",
                     [
+                        "Shop\\Database\\Factories",
                         "Shop\\Enums",
                         "Shop\\Models\\Concerns",
                         "Shop\\Tills",
@@ -657,6 +861,14 @@ exit: 0
             {
                 "layer": [
                     "Shop\\Models\\Concerns",
+                    [
+                        "Shop\\Tills"
+                    ]
+                ]
+            },
+            {
+                "layer": [
+                    "Shop\\Models\\Scopes",
                     [
                         "Shop\\Tills"
                     ]
@@ -691,9 +903,18 @@ exit: 0
                         "Shop\\Inertia",
                         "Shop\\Integrations",
                         "Shop\\Legacy",
+                        "Shop\\Listeners",
                         "Shop\\Services",
                         "Shop\\Shipping",
                         "Shop\\Tills"
+                    ]
+                ]
+            },
+            {
+                "layer": [
+                    "Shop\\Reaches",
+                    [
+                        "Shop\\Models"
                     ]
                 ]
             },
@@ -816,15 +1037,14 @@ exit: 0
   [2mre-run with --write to add it to .commandments/config.json, or --floor for just the bottom[0m
 
 --- stderr
-⚠ no class of a package is read: composer.json declares dependencies but vendor/autoload.php is not there: run composer install
-  ↳ a method a package's interface fixes reads as the class's own, so a rule that would excuse it cannot
 
 --- files
 === changed .commandments/config.json
 {
     "$schema": "./config.schema.json",
     "paths": [
-        "app"
+        "app",
+        "app/Roles"
     ],
     "configure": {
         "php/NamespaceDependencyDetector": [

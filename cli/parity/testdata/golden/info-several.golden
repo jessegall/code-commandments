@@ -1,56 +1,79 @@
 exit: 0
 --- stdout
 
-[1marray-bag[0m  [2mphp/value-objects[0m
-  [2malso answers to ArrayBagDetector, ArrayBag, csharp-dictionary-bag, DictionaryBagDetector, DictionaryBag, python-dict-bag, DictBagDetector, DictBag[0m
-  Reading a named field by string key off a loose map or array parameter instead of giving
-  the record a type: the type was never defined.
+[1mblank-string-default[0m  [2mshared/absence[0m
+  [2malso answers to python-blank-string-default, csharp-blank-string-default, BlankStringDefaultDetector, BlankStringDefault[0m
+  A blank string default stands for a missing required value
 
 [33mWhy it is a sin[0m
 
-  Data that travels together is a **thing**, not a loose pile of arrays and primitives.
-  The moment a
-  cluster of values is passed around, returned, or reached into by string keys, it wants a
-  name and a type.
+  A value that might not be there is a decision, and it is made once: where the value is
+  born.
 
 [33mHow to fix it[0m
 
-  Give a structured record a typed value object; never read a named field by string key
-  off a loose map parameter.
-  A value object (a data class, a record, a struct) built once from the incoming map.
+  Require the text or give absence its own type.
+  Require the text or give absence its own type.
+
+[33mExample[0m
+
+  ```pseudo
+  // Bad
+  function invite(email: string, name: string = "") { … }   // ← forget the name and a blank travels on as data
+  
+  // Good
+  function invite(email: string, name: string) { … }
+  ```
 
 [33mCommands[0m
 
-  [36mLearn     [0m load the skill [1mcommandments-php-value-objects[0m
-  [36mFind it   [0m commandments judge --sin=array-bag
-  [36mTurn off  [0m commandments disable array-bag
-  [36mWrong?    [0m commandments report --detector=array-bag --reason="…" --ref=PATH:LINE
+  [36mLearn     [0m load the skill [1mcommandments-shared-absence[0m
+  [36mFind it   [0m commandments judge --sin=blank-string-default
+  [36mTurn off  [0m commandments disable blank-string-default
+  [36mWrong?    [0m commandments report --detector=blank-string-default --reason="…" --ref=PATH:LINE
 
 
-[1marray-return-bag[0m  [2mphp/value-objects[0m
-  [2malso answers to ArrayReturnBagDetector, ArrayReturnBag, csharp-array-return-bag, python-dict-return-bag, DictReturnBagDetector, DictReturnBag[0m
-  Returning a multi-field string-keyed array literal (a bag that should be a value object)
+[1mblank-string-on-the-wire[0m  [2mshared/absence[0m
+  [2malso answers to BlankStringOnTheWireDetector, BlankStringOnTheWire[0m
+  A string sent over the wire that the frontend reads as absent when it is blank.
 
 [33mWhy it is a sin[0m
 
-  Data that travels together is a **thing**, not a loose pile of arrays and primitives.
-  The moment a
-  cluster of values is passed around, returned, or reached into by string keys, it wants a
-  name and a type.
+  A value that might not be there is a decision, and it is made once: where the value is
+  born.
 
 [33mHow to fix it[0m
 
-  Return a typed value object, not a multi-field string-keyed array literal.
-  Return a value object with those fields (a data class, a record, a struct) instead of
-  the keyed literal.
+  A field that crosses the wire says absence in its TYPE; never ship a blank for the far
+  side to decode as missing.
+  `?string $x = null` on the shape, and the reader asks `x == null` — one spelling of
+  absence, agreed by both sides.
+
+[33mExample[0m
+
+  In PHP:
+  
+  ```php
+  // Bad
+  final class ProfileData extends Data
+  {
+      public function __construct(public readonly string $avatarUrl = '') {}
+      // ↑ '' means "no avatar", and only the frontend knows it
+  }
+  
+  // Good
+  final class ProfileData extends Data
+  {
+      public function __construct(public readonly ?string $avatarUrl = null) {}
+  }
+  ```
 
 [33mCommands[0m
 
-  [36mLearn     [0m load the skill [1mcommandments-php-value-objects[0m
-  [36mExempts   [0m commandments exemptions array-return-bag
-  [36mFind it   [0m commandments judge --sin=array-return-bag
-  [36mTurn off  [0m commandments disable array-return-bag
-  [36mWrong?    [0m commandments report --detector=array-return-bag --reason="…" --ref=PATH:LINE
+  [36mLearn     [0m load the skill [1mcommandments-shared-absence[0m
+  [36mFind it   [0m commandments judge --sin=blank-string-on-the-wire
+  [36mTurn off  [0m commandments disable blank-string-on-the-wire
+  [36mWrong?    [0m commandments report --detector=blank-string-on-the-wire --reason="…" --ref=PATH:LINE
 
 
 --- stderr

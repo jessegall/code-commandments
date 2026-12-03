@@ -30,21 +30,21 @@
     "name": "info-python-sin",
     "args": [
       "info",
-      "python-dict-bag"
+      "python-mutable-default"
     ]
   },
   {
     "name": "info-python-detector-name",
     "args": [
       "info",
-      "--detector=DictBagDetector"
+      "--detector=MutableDefaultDetector"
     ]
   },
   {
     "name": "info-python-full",
     "args": [
       "info",
-      "--sin=python-dict-return-bag",
+      "--sin=python-frozen-default",
       "--full"
     ]
   },
@@ -66,7 +66,7 @@
     "name": "info-several",
     "args": [
       "info",
-      "python-dict"
+      "blank-string"
     ]
   },
   {
@@ -77,5 +77,5 @@
     ]
   },
   {"name": "info-backend-sin", "args": ["info", "swallow-catch"]},
-  {"name": "info-backend-detector-name", "args": ["info", "ArrayBagDetector"]}
+  {"name": "info-backend-detector-name", "args": ["info", "FacadeCallDetector"]}
 ]

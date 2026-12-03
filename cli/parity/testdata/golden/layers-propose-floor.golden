@@ -1,35 +1,40 @@
 exit: 0
 --- stdout
-[1mNamespace layers[0m — 109 namespaces
+[1mNamespace layers[0m — 145 namespaces
 
-  [32m53[0m are depended on but depend on nothing of yours — the floor your stack rests on
+  [32m78[0m are depended on but depend on nothing of yours — the floor your stack rests on
       Shop\Audit\Forwarding
+      Shop\Audits
       Shop\Auth\Gates
       Shop\Authoring
+      Shop\Bakery\Contracts
       Shop\Billing
+      Shop\Brewery
       Shop\Catalog\Lookup
       Shop\CompareSelf
       Shop\Concurrent
+      Shop\Constants
       Shop\Contracts
-      Shop\Courier\Manifest
-      Shop\Courier\Printing
-      Shop\Domain
-      Shop\Domain\Factories
-      … and 41 more
+      … and 66 more
 
-  [33m31[0m sit in a cycle — declared below as they stand, each permitting the other:
+  [33m35[0m sit in a cycle — declared below as they stand, each permitting the other:
       Shop\Enums  ->  Shop\Shipping
       Shop\Telemetry  ->  Shop\Diagnostics
       Shop\Warranty  ->  Shop\Claims
     [2mrun `vendor/bin/commandments judge --sin=namespace-cycle` for the exact arrows to cut[0m
 
-  Proposed declaration — the floor (53 namespaces):
+  Proposed declaration — the floor (78 namespaces):
 
     "configure": {
         "php/NamespaceDependencyDetector": [
             {
                 "layer": [
                     "Shop\\Audit\\Forwarding"
+                ]
+            },
+            {
+                "layer": [
+                    "Shop\\Audits"
                 ]
             },
             {
@@ -44,7 +49,17 @@ exit: 0
             },
             {
                 "layer": [
+                    "Shop\\Bakery\\Contracts"
+                ]
+            },
+            {
+                "layer": [
                     "Shop\\Billing"
+                ]
+            },
+            {
+                "layer": [
+                    "Shop\\Brewery"
                 ]
             },
             {
@@ -64,6 +79,11 @@ exit: 0
             },
             {
                 "layer": [
+                    "Shop\\Constants"
+                ]
+            },
+            {
+                "layer": [
                     "Shop\\Contracts"
                 ]
             },
@@ -79,6 +99,21 @@ exit: 0
             },
             {
                 "layer": [
+                    "Shop\\Darkroom"
+                ]
+            },
+            {
+                "layer": [
+                    "Shop\\Database\\Factories"
+                ]
+            },
+            {
+                "layer": [
+                    "Shop\\Deposits"
+                ]
+            },
+            {
+                "layer": [
                     "Shop\\Domain"
                 ]
             },
@@ -89,17 +124,27 @@ exit: 0
             },
             {
                 "layer": [
-                    "Shop\\Events"
-                ]
-            },
-            {
-                "layer": [
                     "Shop\\Exceptions"
                 ]
             },
             {
                 "layer": [
+                    "Shop\\Expedition"
+                ]
+            },
+            {
+                "layer": [
                     "Shop\\Exports"
+                ]
+            },
+            {
+                "layer": [
+                    "Shop\\Ferries"
+                ]
+            },
+            {
+                "layer": [
+                    "Shop\\Florist\\Contracts"
                 ]
             },
             {
@@ -149,7 +194,12 @@ exit: 0
             },
             {
                 "layer": [
-                    "Shop\\Labels"
+                    "Shop\\Kennels"
+                ]
+            },
+            {
+                "layer": [
+                    "Shop\\Kitchen"
                 ]
             },
             {
@@ -159,12 +209,22 @@ exit: 0
             },
             {
                 "layer": [
-                    "Shop\\Lockers"
+                    "Shop\\Lookups"
                 ]
             },
             {
                 "layer": [
-                    "Shop\\Models\\Scopes"
+                    "Shop\\Loyalty\\Stamps"
+                ]
+            },
+            {
+                "layer": [
+                    "Shop\\Mailing"
+                ]
+            },
+            {
+                "layer": [
+                    "Shop\\Mcp\\Arguments"
                 ]
             },
             {
@@ -174,7 +234,37 @@ exit: 0
             },
             {
                 "layer": [
+                    "Shop\\Orchestra"
+                ]
+            },
+            {
+                "layer": [
+                    "Shop\\Outbound"
+                ]
+            },
+            {
+                "layer": [
+                    "Shop\\Parcels"
+                ]
+            },
+            {
+                "layer": [
+                    "Shop\\Peripherals"
+                ]
+            },
+            {
+                "layer": [
+                    "Shop\\Planning"
+                ]
+            },
+            {
+                "layer": [
                     "Shop\\Plugins"
+                ]
+            },
+            {
+                "layer": [
+                    "Shop\\Pricing"
                 ]
             },
             {
@@ -190,6 +280,16 @@ exit: 0
             {
                 "layer": [
                     "Shop\\Realtime"
+                ]
+            },
+            {
+                "layer": [
+                    "Shop\\Recasts"
+                ]
+            },
+            {
+                "layer": [
+                    "Shop\\Records"
                 ]
             },
             {
@@ -215,6 +315,11 @@ exit: 0
             {
                 "layer": [
                     "Shop\\Returns"
+                ]
+            },
+            {
+                "layer": [
+                    "Shop\\Roles\\Support"
                 ]
             },
             {
@@ -254,7 +359,22 @@ exit: 0
             },
             {
                 "layer": [
+                    "Shop\\Steps"
+                ]
+            },
+            {
+                "layer": [
+                    "Shop\\Support\\Concerns"
+                ]
+            },
+            {
+                "layer": [
                     "Shop\\Support\\Text"
+                ]
+            },
+            {
+                "layer": [
+                    "Shop\\Tasting\\Contracts"
                 ]
             },
             {
@@ -265,6 +385,11 @@ exit: 0
             {
                 "layer": [
                     "Shop\\Templating"
+                ]
+            },
+            {
+                "layer": [
+                    "Shop\\Till"
                 ]
             },
             {
@@ -300,15 +425,14 @@ exit: 0
   [2mre-run with --write to add it to .commandments/config.json[0m
 
 --- stderr
-⚠ no class of a package is read: composer.json declares dependencies but vendor/autoload.php is not there: run composer install
-  ↳ a method a package's interface fixes reads as the class's own, so a rule that would excuse it cannot
 
 --- files
 === changed .commandments/config.json
 {
     "$schema": "./config.schema.json",
     "paths": [
-        "app"
+        "app",
+        "app/Roles"
     ],
     "configure": {
         "php/NamespaceDependencyDetector": [

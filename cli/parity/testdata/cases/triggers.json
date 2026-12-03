@@ -17,23 +17,23 @@
     "name": "trigger-eval-one-skill",
     "args": [
       "trigger-eval",
-      "--skill=python/flow",
+      "--skill=php/route-actions",
       "--samples=1"
     ],
     "setup": [
-      "mkdir -p bin && printf '#!/bin/sh\\necho '\"'\"'Consult [\"commandments-python-flow\"]'\"'\"'\\n' > bin/claude && chmod +x bin/claude"
+      "mkdir -p bin && printf '#!/bin/sh\\necho '\"'\"'Consult [\"commandments-php-route-actions\"]'\"'\"'\\n' > bin/claude && chmod +x bin/claude"
     ]
   },
   {
     "name": "trigger-eval-answered-by-another",
     "args": [
       "trigger-eval",
-      "--skill=typescript",
+      "--skill=php/page-objects",
       "--samples=2",
       "--model=fake"
     ],
     "setup": [
-      "mkdir -p bin && printf '#!/bin/sh\\necho '\"'\"'[\"commandments-typescript-absence\"]'\"'\"'\\n' > bin/claude && chmod +x bin/claude"
+      "mkdir -p bin && printf '#!/bin/sh\\necho '\"'\"'[\"commandments-php-laravel-idioms\"]'\"'\"'\\n' > bin/claude && chmod +x bin/claude"
     ]
   },
   {

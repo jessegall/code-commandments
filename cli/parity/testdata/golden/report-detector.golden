@@ -18,8 +18,8 @@ Recorded as reported in reports.json: 1 line, issue 1.
   "note": "The sins this project has reported to code-commandments. A judge reads a sin listed here as reported rather than active, so deleting this file makes every one of them active again and invites a second report of each. The flagged line is kept as a hash, never as text: this file is committed and the issues it names are public.",
   "reports": {
     "<id>": {
-      "detector": "array-bag",
-      "sin": "array-bag",
+      "detector": "python-mutable-default",
+      "sin": "python-mutable-default",
       "file": "src/A.php",
       "line": 5,
       "reason": "The dict is the wire format itself.",
@@ -42,11 +42,11 @@ jessegall/code-commandments
 ----
 --title
 ----
-[detector-report] DictBagDetector
+[detector-report] MutableDefaultDetector
 ----
 --body
 ----
-**Detector:** `DictBagDetector`
+**Detector:** `MutableDefaultDetector`
 
 **Report (why the flagged code is CORRECT and the detector is wrong):**
 The dict is the wire format itself.

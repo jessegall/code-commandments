@@ -1,7 +1,7 @@
 exit: 0
 --- stdout
-[1marray-bag[0m honours no exemptions.
-[1marray-bag-parameter[0m honours no exemptions.
+[1mconfig-read[0m honours:
+  [36mcomposition-root[0m laravel/framework: A provider, a framework construction hook, or a class the framework builds itself (a migration, a hydrated model), which takes config without constructor injection.; spatie/laravel-data: A provider or framework construction hook that wires config into values without constructor injection.
 
 --- stderr
 

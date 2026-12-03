@@ -1,6 +1,6 @@
 exit: 0
 --- stdout
-[1marray-bag[0m honours no exemptions.
+[1mpython-mutable-default[0m honours no exemptions.
 
 --- stderr
 

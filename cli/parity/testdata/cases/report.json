@@ -82,7 +82,7 @@
     "name": "report-detector-hedges",
     "args": [
       "report",
-      "--detector=DictBagDetector",
+      "--detector=MutableDefaultDetector",
       "--reason=Correct, but a fix is for later."
     ],
     "setup": [
@@ -93,7 +93,7 @@
     "name": "report-detector",
     "args": [
       "report",
-      "--detector=DictBagDetector",
+      "--detector=MutableDefaultDetector",
       "--reason=The dict is the wire format itself.",
       "--ref=src/A.php:5"
     ],
@@ -106,7 +106,7 @@
     "name": "report-detector-with-design",
     "args": [
       "report",
-      "--detector=DictBagDetector",
+      "--detector=MutableDefaultDetector",
       "--reason=The dict is the wire format.",
       "--best-design=Keep the dict: it is the payload json.dumps writes."
     ],
@@ -118,7 +118,7 @@
     "name": "report-detector-design-hedges",
     "args": [
       "report",
-      "--detector=DictBagDetector",
+      "--detector=MutableDefaultDetector",
       "--reason=Flat.",
       "--best-design=A dataclass would be good enough"
     ],

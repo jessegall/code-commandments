@@ -1,8 +1,8 @@
 exit: 1
 --- stdout
 
-[1;33mtypescript/absence[0m  (8)
-  [1;36m↳ LOAD the skill `commandments-typescript-absence` before fixing[0m
+[1;33mshared/absence[0m  (8)
+  [1;36m↳ LOAD the skill `commandments-shared-absence` before fixing[0m
   [36mclient/cart-session.ts:15[0m  <project>/client/cart-session.ts#CartSession  [2m[falsely-optional-field][0m
   [36mclient/cart-session.ts:18[0m  <project>/client/cart-session.ts#CartSession  [2m[falsely-optional-field][0m
   [36mclient/label-printer.ts:10[0m  <project>/client/label-printer.ts#LabelPrinter  [2m[falsely-optional-field][0m
@@ -18,6 +18,6 @@ exit: 1
 [1m8 sins[0m across 1 skill.
 
 --- stderr
-· read 159 files in <took> (0 from the cache, 159 by the bridges), judged in <took> (1 rule answers from memory, 317 asked): 8 sins
+· read 161 files in <took> (0 from the cache, 161 by the bridges), judged in <took> (1 rule answers from memory, 321 asked): 8 sins
 
 --- files

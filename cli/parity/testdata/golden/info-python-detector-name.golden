@@ -1,30 +1,51 @@
 exit: 0
 --- stdout
 
-[1marray-bag[0m  [2mphp/value-objects[0m
-  [2malso answers to ArrayBagDetector, ArrayBag, csharp-dictionary-bag, DictionaryBagDetector, DictionaryBag, python-dict-bag, DictBagDetector, DictBag[0m
-  Reading a named field by string key off a loose map or array parameter instead of giving
-  the record a type: the type was never defined.
+[1mpython-mutable-default[0m  [2mshared/fix-at-the-source[0m
+  [2malso answers to MutableDefaultDetector, MutableDefault[0m
+  a parameter defaulted to a `[]`, `{}` or `set()` — one container, made once, shared by
+  every call that omits it
 
 [33mWhy it is a sin[0m
 
-  Data that travels together is a **thing**, not a loose pile of arrays and primitives.
-  The moment a
-  cluster of values is passed around, returned, or reached into by string keys, it wants a
-  name and a type.
+  Every problem has a place where it starts. Fix it there, never where it shows.
 
 [33mHow to fix it[0m
 
-  Give a structured record a typed value object; never read a named field by string key
-  off a loose map parameter.
-  A value object (a data class, a record, a struct) built once from the incoming map.
+  Default a parameter to an immutable value; never to a container, which is built once
+  when the def is defined and outlives every call.
+  Default it to `None` and make the container inside the body, so each call gets its own.
+
+[33mExample[0m
+
+  In Python:
+  
+  ```python
+  # Bad
+  def add_line(line: Line, lines: list[Line] = []) -> list[Line]:   # ← one list, shared by every call
+      lines.append(line)
+      return lines
+  
+  def stamp(order: Order, at: datetime = datetime.now()) -> Order: ...
+  # ↑ worked out once, when the module is imported
+  
+  # Good
+  def add_line(line: Line, lines: list[Line] | None = None) -> list[Line]:
+      lines = [] if lines is None else lines
+      lines.append(line)
+      return lines
+  
+  def stamp(order: Order, at: datetime | None = None) -> Order:
+      at = at or datetime.now()
+      ...
+  ```
 
 [33mCommands[0m
 
-  [36mLearn     [0m load the skill [1mcommandments-php-value-objects[0m
-  [36mFind it   [0m commandments judge --sin=array-bag
-  [36mTurn off  [0m commandments disable array-bag
-  [36mWrong?    [0m commandments report --detector=array-bag --reason="…" --ref=PATH:LINE
+  [36mLearn     [0m load the skill [1mcommandments-shared-fix-at-the-source[0m
+  [36mFind it   [0m commandments judge --sin=python-mutable-default
+  [36mTurn off  [0m commandments disable python-mutable-default
+  [36mWrong?    [0m commandments report --detector=python-mutable-default --reason="…" --ref=PATH:LINE
 
 
 --- stderr

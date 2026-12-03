@@ -10,7 +10,7 @@ exit: 0
     "$schema": "./config.schema.json",
     "disable": {
         "sins": [
-            "python-dict-bag"
+            "python-mutable-default"
         ]
     }
 }

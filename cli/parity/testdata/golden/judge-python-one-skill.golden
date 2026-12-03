@@ -1,7 +1,55 @@
-exit: 2
+exit: 1
 --- stdout
 
+[1;33mshared/absence[0m  (40)
+  [1;36m↳ LOAD the skill `commandments-shared-absence` before fixing[0m
+  [36mshop/attachments.py:12[0m  shop.attachments.Mailer::send  [2m[coalesced-loop-subject][0m
+  [36mshop/basket_codes.py:8[0m  (file)::has_coupon  [2m[cancelled-coalesce][0m
+  [36mshop/bay_roster.py:23[0m  shop.bay_roster.BayRoster::numbered  [2m[de-nulled-finder][0m
+  [36mshop/billing_probe.py:13[0m  shop.billing_probe.BillingProbe  [2m[capability-probe-hub][0m
+  [36mshop/carrier_labels.py:25[0m  (file)::label_size  [2m[match-default-returns-null][0m
+  [36mshop/carrier_rates.py:14[0m  shop.carrier_rates.RateCache::rates  [2m[raw-decoded-array-return][0m
+  [36mshop/categories.py:10[0m  (file)::descendants  [2m[coalesced-loop-subject][0m
+  [36mshop/closing.py:11[0m  (file)::close_till  [2m[nullable-callback][0m
+  [36mshop/crate_registry.py:33[0m  shop.crate_registry.CrateRegistry::find  [2m[de-nulled-finder][0m
+  [36mshop/crate_registry.py:35[0m  shop.crate_registry.CrateRegistry::find  [2m[nullable-registry-lookup][0m
+  [36mshop/dispatch_probe.py:17[0m  shop.dispatch_probe.DispatchProbe  [2m[capability-probe-hub][0m
+  [36mshop/gift_notes.py:10[0m  shop.gift_notes.GiftWrap  [2m[blank-string-default][0m
+  [36mshop/headlines.py:6[0m  (file)::headline  [2m[blank-string-default][0m
+  [36mshop/imports_progress.py:11[0m  shop.imports_progress.StockImport::run  [2m[nullable-callback][0m
+  [36mshop/inventory_probe.py:18[0m  shop.inventory_probe.InventoryProbe  [2m[capability-probe-hub][0m
+  [36mshop/mailer_options.py:8[0m  (file)::notify  [2m[conditional-array-spread][0m
+  [36mshop/markdown_runs.py:19[0m  shop.markdown_runs.MarkdownRun::reduced  [2m[masked-invariant][0m
+  [36mshop/notes.py:12[0m  shop.notes.Order::has_note  [2m[cancelled-coalesce][0m
+  [36mshop/order_cards.py:14[0m  (file)::card_for  [2m[placeholder-filled-data][0m
+  [36mshop/owner_contracts.py:58[0m  shop.owner_contracts.ReceiptHistory::tag  [2m[nullable-registry-lookup][0m
+  [36mshop/payment_icons.py:26[0m  shop.payment_icons.CheckoutView::shows_card_icon  [2m[match-default-returns-null][0m
+  [36mshop/picking_waves.py:18[0m  shop.picking_waves.PickingWave::slip  [2m[masked-invariant][0m
+  [36mshop/price_tags.py:10[0m  shop.price_tags.PriceTag  [2m[phantom-nullable][0m
+  [36mshop/printer_commands.py:12[0m  shop.printer_commands.LabelJob::command  [2m[conditional-array-spread][0m
+  [36mshop/printer_pool.py:24[0m  shop.printer_pool.PrinterRegistry::get  [2m[nullable-registry-lookup][0m
+  [36mshop/product_teasers.py:16[0m  (file)::teaser  [2m[placeholder-filled-data][0m
+  [36mshop/quantities.py:14[0m  (file)::stock_rows  [2m[cancelled-coalesce][0m
+  [36mshop/queue_tickets.py:8[0m  shop.queue_tickets.QueueTicket::__init__  [2m[phantom-nullable][0m
+  [36mshop/retries.py:7[0m  (file)::with_retries  [2m[nullable-callback][0m
+  [36mshop/run_ledger.py:29[0m  shop.run_ledger.RunLedger::referenced  [2m[de-nulled-finder][0m
+  [36mshop/scale_readers.py:11[0m  shop.scale_readers.ScaleReader  [2m[phantom-nullable][0m
+  [36mshop/shipments.py:10[0m  (file)::pack  [2m[coalesced-loop-subject][0m
+  [36mshop/shipping_notices.py:20[0m  shop.shipping_notices.Notifier::notify  [2m[placeholder-filled-data][0m
+  [36mshop/stock_alerts.py:25[0m  (file)::channel  [2m[match-default-returns-null][0m
+  [36mshop/store_settings.py:15[0m  shop.store_settings.SettingsFile::read  [2m[raw-decoded-array-return][0m
+  [36mshop/supplier_feed.py:9[0m  (file)::fetch_prices  [2m[raw-decoded-array-return][0m
+  [36mshop/tax_bands.py:17[0m  shop.tax_bands.TaxTable::band_for  [2m[nullable-registry-lookup][0m
+  [36mshop/till_sessions.py:17[0m  shop.till_sessions.TillSession::receipt_footer  [2m[masked-invariant][0m
+  [36mshop/voucher_book.py:18[0m  shop.voucher_book.VoucherBook::voucher  [2m[nullable-registry-lookup][0m
+  [36mshop/webhook_payloads.py:8[0m  (file)::payload  [2m[conditional-array-spread][0m
+
+[2m↳ the rule above all: trace each sin to where the value is BORN and fix it THERE — read fix-at-the-source.[0m
+[2m↳ don't recognise a rule above? `commandments info <sin>` — what it flags, why it is a sin, the fix, an example.[0m
+
+[1m40 sins[0m across 1 skill.
+
 --- stderr
-✗ No detector matched --skill=python-absence --sin= --tag=
+· read 328 files in <took> (0 from the cache, 328 by the bridges), judged in <took> (104 rule answers from memory, 7112 asked): 40 sins
 
 --- files

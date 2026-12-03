@@ -8,15 +8,32 @@ exit: 0
 
 [33mWhy it is a sin[0m
 
-  Three forms of one rule: **a chunk of template that repeats, that reaches deep into
-  data, or that is one case of a dispatch rendering a whole view, is a component trying to
-  get out.** Pull it into its own file, pass it what it needs as props, and use it by
-  name.
+  A part of a template that repeats, reaches deep into data, nests too deep or does a job
+  of its own is a component that has not been extracted yet.
 
 [33mHow to fix it[0m
 
   Don't thread a prop through a component that doesn't use it; provide/inject it, or give
   the child the data directly.
+
+[33mExample[0m
+
+  ```vue
+  <!-- Bad -->
+  <OrderPage :currency="currency" />
+    <!-- OrderPage: -->   <OrderLineList :currency="currency" />     <!-- ← only passes it on -->
+    <!-- OrderLineList: --> <OrderLine :currency="currency" />       <!-- ← only passes it on -->
+    <!-- OrderLine reads it -->
+  
+  <!-- Good -->
+  <script setup lang="ts">
+  // OrderPage.vue
+  provide(currencyKey, currency)
+  
+  // OrderLine.vue
+  const currency = inject(currencyKey)
+  </script>
+  ```
 
 [33mCommands[0m
 

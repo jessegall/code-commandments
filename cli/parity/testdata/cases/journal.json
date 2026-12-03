@@ -47,7 +47,7 @@
    "mkdir -p src lib"
   ],
   "env": {
-   "JOURNAL_SETTINGS": "{\"language_py\": \"false\", \"language_php\": \"true\", \"sin_array-bag\": \"false\", \"sin_narrated-command\": \"true\", \"folders_judged\": \"src\\nlib\\n\", \"folders_skipped\": \"src/Generated\"}"
+   "JOURNAL_SETTINGS": "{\"language_py\": \"false\", \"language_php\": \"true\", \"sin_config-read\": \"false\", \"sin_narrated-command\": \"true\", \"folders_judged\": \"src\\nlib\\n\", \"folders_skipped\": \"src/Generated\"}"
   }
  }
 ]

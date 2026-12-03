@@ -1,65 +1,85 @@
 exit: 0
 --- stdout
 ↻ composer post-install/post-update now call `commandments sync`.
-↻ code-commandments synced — 10 skills published to .agents/skills, read by Claude Code, Codex.
+↻ code-commandments synced — 19 skills published to .agents/skills, read by Claude Code, Codex.
 
 --- stderr
 
 --- files
 === created .agents/skills/commandments-shared-absence/SKILL.md
-sha256 8f011acf687abe9212f814b1ac78eff23e2bd92232d028e69a49a5fa86ba3d53
+sha256 cbc7251eeff328ac743e3830291048e5e77298efc5b39508c73b0a4eea4e631c
 === created .agents/skills/commandments-shared-absence/reference/detectors.md
-sha256 7cfd679c50d1a4acd0f1730d0250756514c854332238c5ad14e6c6e5fb8d546a
-=== created .agents/skills/commandments-shared-absence/reference/examples.md
-sha256 07e5d22328d88c1f7db4048a73b1c1b293c5b3e242fe8257b48400deb40ac300
-=== created .agents/skills/commandments-shared-arguments/SKILL.md
-sha256 1414630477aa3fcff8a792bdb6d6304679de7484b45e30a02a6265b47ec1d4b4
-=== created .agents/skills/commandments-shared-arguments/reference/detectors.md
-sha256 0e982d399b39f63776f979974bf473f92b2d3d5bb70649e2f65e176ad9b732cd
-=== created .agents/skills/commandments-shared-arguments/reference/examples.md
-sha256 7b79cd19f20487d0a12d8c7efa9be4a7d0fc00910ae15fb8c0ebb730a13136a8
+sha256 b01fa9c456b7969f960e6c9b469914685c84b94f8483ca78d3abc9b3c4f27dd4
+=== created .agents/skills/commandments-shared-behaviour-per-method/SKILL.md
+sha256 1bc4535637ca92ad99fee967f23944dc022d07c4eff3677e12100bdf6804bffc
+=== created .agents/skills/commandments-shared-behaviour-per-method/reference/detectors.md
+sha256 0168f4cca842346e47cc83fdde87611be3058245e05552c68ab7c49a170af96b
+=== created .agents/skills/commandments-shared-class-layout/SKILL.md
+sha256 093ab37e4d032207d8ecba3f30f90c47aa1d0be2635fae30f3b69b810421cee8
+=== created .agents/skills/commandments-shared-class-layout/reference/detectors.md
+sha256 3eee901e696a50202ee427a78ccd41d62ded812225e70b02a06e84459727a071
 === created .agents/skills/commandments-shared-dependencies/SKILL.md
-sha256 bed8612188166a770d884f96d680f4d7e0b398044e39795a5fc83ddb84ae498b
+sha256 98cb5eb5ab92fc50a7af5000bc1c25a52582e9c627f92fc12df2234b90e31489
 === created .agents/skills/commandments-shared-dependencies/reference/detectors.md
-sha256 f064e9f7e6267fe3a8894492742e48084e863b5ab058fcd3a43a4bcc4d30c250
-=== created .agents/skills/commandments-shared-dependencies/reference/examples.md
-sha256 e413e7b3eb3b38c50384594c1fa36f7917080f3250fd194fc50b7d1e761cf386
+sha256 35dee28692453787f0f59af19a1b6ab5c98c4d8f3147bf125bc9347906552977
 === created .agents/skills/commandments-shared-documentation/SKILL.md
-sha256 57bcaa965f27fdb2be09701f1c9431dd0134aa057483195ea6321c2da98612ef
+sha256 85a8abacc6f47fa6114c032ee831586826d76a952e10dd4818b12a1b758a8c86
 === created .agents/skills/commandments-shared-documentation/reference/detectors.md
-sha256 fabe87464e32b017e451de6b0e5c9d31bcd868dbbb583c0f6e83c9ac22e4d2a6
-=== created .agents/skills/commandments-shared-documentation/reference/examples.md
-sha256 55901189738e26f337fdfb9d99f080c8d551a8963a2d1a3476848aa3502dd7fb
+sha256 34974bbd823aa2ead6cc1af2b34de0620e06293753d5e9aa8cf23875b377199e
 === created .agents/skills/commandments-shared-duplication/SKILL.md
-sha256 62370b6e5a3f626c9d16c1b2fc6184b20ec37d44333f8712b4e0f0cd1099f533
+sha256 c6c07f11b47db61e0ba6f63b2c74a6d91da119b8c5df2ff364002ae8bed41298
 === created .agents/skills/commandments-shared-duplication/reference/detectors.md
-sha256 252119f21e0951cb75b68b718464ebf1edcf96f965549ed6f7fe8f278d01222d
-=== created .agents/skills/commandments-shared-duplication/reference/examples.md
-sha256 78c648796c9f2c43a9e26890aa6450413a7769c40744cfc52e1680520b47d0e8
+sha256 3f0c02b8e8d5f5540c4b41185d4b7d0c08c3737c0ab92ffe95378bb8c406f0b1
 === created .agents/skills/commandments-shared-enums/SKILL.md
-sha256 1e0ed709d1a54a7e5c6e4cd7f25c0d4beae0b9cb777c3153f6594762857b201f
+sha256 6ffd90d926fe11b401a99e66ab35736ce9c880688c16218537beeb31302bf035
 === created .agents/skills/commandments-shared-enums/reference/detectors.md
-sha256 6bf4860d74fad294905883a8134472c4dca8e59b6073e18ba912b1cd25a67a91
-=== created .agents/skills/commandments-shared-enums/reference/examples.md
-sha256 0eb131301962b9a2d5b9694fef5d3afe2d1a5d5d4265dcc3359c1b3bed08f3fe
+sha256 027d413bc62236c543c6abb0e28d32d04e36f86574cfc5f7daa46301f31a02f3
 === created .agents/skills/commandments-shared-exceptions/SKILL.md
-sha256 7c51d7561f4eae4a7bbcc2f4c0b1fd258d2b7a64ec98b672f9c259433d7a03f0
+sha256 ac42827c5f49088a274ba2bce5447692f00382a34b9dc0ae021e128704a63087
 === created .agents/skills/commandments-shared-exceptions/reference/detectors.md
-sha256 f497e79e5727056fe7438a3ec9ab5a5e5dbd3944c46fda6ba3192b465d355ffb
-=== created .agents/skills/commandments-shared-exceptions/reference/examples.md
-sha256 3fbf97aec1691f4602fde6b6cadace4526c22704f9286094fda1e260b40ed74a
+sha256 40d50dbfa6a1d5a05d4fff0daa95687ca494832795b7d7804cbf929f22165bf6
+=== created .agents/skills/commandments-shared-fix-at-the-source/SKILL.md
+sha256 daab84aeb7ff0cf50020c618c9b3137017e316bed2cdaf512602fe7a9d7867d7
+=== created .agents/skills/commandments-shared-fix-at-the-source/reference/detectors.md
+sha256 f3fbffbd734ca7dbc26b2ccccfc44cd0cfeb1afd4dcaeff800bee0496c982d0a
 === created .agents/skills/commandments-shared-flow/SKILL.md
-sha256 1f6a667f741a84629feded2cc1dc994768fdb58060e4b7a3663a5028f348cd38
+sha256 77b6db3a531e44ffc99f5ef03373d87b0fb70b417ffab01a9224888a87e05d0c
 === created .agents/skills/commandments-shared-flow/reference/detectors.md
-sha256 33d1c5c261d37af6a5ed480c73c3d98c3bc84f2cfbb61f7a556a599149ad783b
-=== created .agents/skills/commandments-shared-flow/reference/examples.md
-sha256 3b9b0878085dbcf3516b3e80ac2463367a8106c9139317b36e45170683b13ed4
+sha256 fc39b303bd649388ca799a52376ef3e1665b12e9608a99bbc3fa695d73ad6c6b
+=== created .agents/skills/commandments-shared-method-mood/SKILL.md
+sha256 eb78a0047be05f563919c2238d3d5943f0c8eeb44b7b0852cca8449abff33abe
+=== created .agents/skills/commandments-shared-method-mood/reference/detectors.md
+sha256 bb902f12f267d323f8faf299d082ec856c378f12ed6bbbac6514c321877bdf83
+=== created .agents/skills/commandments-shared-pass-the-object/SKILL.md
+sha256 0e9c7a6bd2287f658a6ba6b258fadb9713935b27a91023333fcad88876bcb52c
+=== created .agents/skills/commandments-shared-pass-the-object/reference/detectors.md
+sha256 25be89884341592aeda31771b9fb690bffdbe671979aea76e5f54b2af8ea48ee
+=== created .agents/skills/commandments-shared-role-vocabulary/SKILL.md
+sha256 f1e2a6a4082b6be0db5f8a97f554528074cc5dc1d9e7403b3c94607202abfd9b
+=== created .agents/skills/commandments-shared-role-vocabulary/reference/detectors.md
+sha256 76ddd7d5317531fa08e80f4000f7c762cede3a6ff2e456d5bad0a1d239a0206d
+=== created .agents/skills/commandments-shared-tell-dont-ask/SKILL.md
+sha256 3a574edebd25e2d948d2c39e6a7085c747aa834546de0e43e11290c25d88415e
+=== created .agents/skills/commandments-shared-tell-dont-ask/reference/detectors.md
+sha256 7fb614edb5bac08a4233935ad7458653176f34cc1b0f56dc84a7fa809770389e
+=== created .agents/skills/commandments-shared-templates/SKILL.md
+sha256 1f356cbe84ae7a8a6d6f9525b19c8a1756866c16a65d5f09a96e847dd9e8f421
+=== created .agents/skills/commandments-shared-templates/reference/detectors.md
+sha256 acdca2c955262ad96d428d92f98f3d9019d459929d3e76bbe59f522d661d0ff2
+=== created .agents/skills/commandments-shared-type-honesty/SKILL.md
+sha256 fe1848528e6f496cf42979bdbae15f634c3bc86bcfc9307eeae9cf910fa60b5f
+=== created .agents/skills/commandments-shared-type-honesty/reference/detectors.md
+sha256 c05b2d9824d04047dce93c66dea3cb5d6f4999314ea0496579c6c7891567a00d
+=== created .agents/skills/commandments-shared-value-objects/SKILL.md
+sha256 6bb6c5d1b62c2e88cf62169ad5e72c65a4e6c607ad15f796f5009a5d31d80d89
+=== created .agents/skills/commandments-shared-value-objects/reference/detectors.md
+sha256 bc0fd6f38bd9a2b230da934b2283adf0208360cd692d6e20ceeb73ba6b6bc606
 === created .agents/skills/commandments-writing-detectors/SKILL.md
-sha256 88974efa1383f90b8aa79ec28ed1d8fb30fbbfa17c99d4c56b65b5b3cc4c1c81
+sha256 b8dd9dbefbca78b3bcceb9b580472ccd0119a8290468f50d92c675e313d44a9d
 === created .agents/skills/commandments-writing-detectors/reference/examples.md
-sha256 14844f8a9dd8b14be050a5e64c6cba491c210a91f7e994c738368edc8e7a1563
+sha256 3a2c2c5de44b4d8bfc31a8b02426525192a8b423ad533b5170c95c4f06d56a6a
 === created .agents/skills/commandments/SKILL.md
-sha256 9a447fde5b9e89fc7914b4df71e9a47c406b74c115aea24ff291d0129fad752d
+sha256 aba5adae2e380614c6c027376b3633fe3e9bb182bbb17066d09bab237fc52a3c
 === changed .agents/skills/mine/SKILL.md
 sha256 3fd30542fe3f61b14bd4a4b2dc0b6fb30fa6f63ebce52dd1778aaa8c4dc02cff
 === created .claude/settings.json
@@ -143,19 +163,28 @@ Safe to delete — the conversion simply runs again on the next `composer update
 }
 
 === created .commandments/config.schema.json
-sha256 fc89a455d9255a7c883e14bc60fd63ed200a3a0b9e9e0362c82bd81e0e8dd800
+sha256 bccc88a2c8f18326d095fe8fcbf64faf94935901b42a9ec52dedf0cc6e346765
 === created .commandments/published-skills
 # The skills code-commandments published here, so it can retire its own and leave yours
 # alone. Regenerated on every sync; deleting it only means a retired skill lingers.
 commandments
+commandments-shared-fix-at-the-source
 commandments-shared-flow
 commandments-shared-absence
 commandments-shared-exceptions
 commandments-shared-duplication
 commandments-shared-documentation
+commandments-shared-value-objects
 commandments-shared-enums
-commandments-shared-arguments
+commandments-shared-class-layout
+commandments-shared-method-mood
+commandments-shared-role-vocabulary
+commandments-shared-tell-dont-ask
+commandments-shared-type-honesty
+commandments-shared-pass-the-object
+commandments-shared-templates
 commandments-shared-dependencies
+commandments-shared-behaviour-per-method
 commandments-writing-detectors
 
 === changed .gitignore
@@ -172,7 +201,16 @@ vendor/
 
 Keep this.
 
-<!-- BEGIN: code-commandments briefing (auto-generated, run `composer update`) -->
+Read `COMMANDMENTS.md` before you write code here: it holds the disciplines this project's code is judged by.
+
+=== created CLAUDE.md
+# CLAUDE
+
+@COMMANDMENTS.md
+
+=== created COMMANDMENTS.md
+<!-- Written whole by `commandments sync` on every run: change nothing here. -->
+
 ## Code Commandments — the disciplines in force here
 
 This project's architecture is judged by code-commandments: each discipline is a skill in
@@ -190,7 +228,7 @@ THERE, never where it surfaces. A finding is a symptom, so before you change a l
 where the bad value, missing type or wrong shape is BORN. Do NOT silence it: a `?? default`, a
 cast, a null-check, a wrapper, a try/catch, or dropping a type to satisfy a detector launders the
 problem and grows the code. If the honest fix touches many call sites, touch them — that breadth
-IS the bug surfacing. Load `commandments-php-fix-at-the-source` before your first edit.
+IS the bug surfacing. Load `commandments-shared-fix-at-the-source` before your first edit.
 
 **Finding and fixing sins.** Run `vendor/bin/commandments judge` ONCE, scoped — `--changes` for your
 uncommitted work, `--branch` for what differs from main, or a path to judge that tree. A full scan is
@@ -211,13 +249,7 @@ is how a finding gets "fixed" by silencing it.
 
 **Leave it cleaner than you found it.** A finding on code you touch, or read past while working, is
 yours to resolve at its source.
-<!-- END: code-commandments briefing -->
 
-=== created CLAUDE.md
-# CLAUDE
-
-<!-- BEGIN: code-commandments skills (auto-generated, run `composer update`) -->
-@AGENTS.md
 
 ## Working here as Claude Code
 
@@ -225,7 +257,7 @@ The briefing above is the canon, shared with every agent. These are the parts of
 that have a specific name in this harness:
 
 - **Load a skill with the Skill tool**, by the exact id in the briefing's bullets —
-  e.g. `commandments-php-absence`. The published skills are linked into
+  e.g. `commandments-shared-absence`. The published skills are linked into
   `.claude/skills/`, so they also autocomplete as `/`-commands.
 
 **The disciplines here are ENFORCED, not just written down.** Hooks are wired into
@@ -233,7 +265,6 @@ that have a specific name in this harness:
 before risky commands and on stop. That is a property of this agent alone — under an
 agent with no hook protocol the same disciplines are documents you are asked to follow,
 and nothing checks that you did.
-<!-- END: code-commandments skills -->
 
 === changed composer.json
 {

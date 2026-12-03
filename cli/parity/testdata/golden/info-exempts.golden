@@ -1,30 +1,55 @@
 exit: 0
 --- stdout
 
-[1marray-bag[0m  [2mphp/value-objects[0m
-  [2malso answers to ArrayBagDetector, ArrayBag, csharp-dictionary-bag, DictionaryBagDetector, DictionaryBag, python-dict-bag, DictBagDetector, DictBag[0m
-  Reading a named field by string key off a loose map or array parameter instead of giving
-  the record a type: the type was never defined.
+[1mconfig-read[0m  [2mphp/laravel-idioms[0m
+  [2malso answers to ConfigReadDetector, ConfigRead[0m
+  `config('…')` read inside a class
 
 [33mWhy it is a sin[0m
 
-  Data that travels together is a **thing**, not a loose pile of arrays and primitives.
-  The moment a
-  cluster of values is passed around, returned, or reached into by string keys, it wants a
-  name and a type.
+  Laravel already hands you typed input, injected dependencies, named routes, query scopes
+  and a model to put behaviour on. Use those, and do not rebuild them by hand at each call
+  site.
 
 [33mHow to fix it[0m
 
-  Give a structured record a typed value object; never read a named field by string key
-  off a loose map parameter.
-  A value object (a data class, a record, a struct) built once from the incoming map.
+  Inject a typed config object; never read `config('…')` inside a class.
+  Inject a typed config value object.
+
+[33mExample[0m
+
+  ```php
+  // Bad
+  final class InvoiceNumberer
+  {
+      public function next(): string
+      {
+          return config('billing.prefix').$this->sequence->next();   // ← a hidden dependency on a string key
+      }
+  }
+  
+  // Good
+  final class InvoiceNumberer
+  {
+      public function __construct(
+          private readonly BillingSettings $settings,
+          private readonly Sequence $sequence,
+      ) {}
+  
+      public function next(): string
+      {
+          return $this->settings->prefix.$this->sequence->next();
+      }
+  }
+  ```
 
 [33mCommands[0m
 
-  [36mLearn     [0m load the skill [1mcommandments-php-value-objects[0m
-  [36mFind it   [0m commandments judge --sin=array-bag
-  [36mTurn off  [0m commandments disable array-bag
-  [36mWrong?    [0m commandments report --detector=array-bag --reason="…" --ref=PATH:LINE
+  [36mLearn     [0m load the skill [1mcommandments-php-laravel-idioms[0m
+  [36mExempts   [0m commandments exemptions config-read
+  [36mFind it   [0m commandments judge --sin=config-read
+  [36mTurn off  [0m commandments disable config-read
+  [36mWrong?    [0m commandments report --detector=config-read --reason="…" --ref=PATH:LINE
 
 
 --- stderr

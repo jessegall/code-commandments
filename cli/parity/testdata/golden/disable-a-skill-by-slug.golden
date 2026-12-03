@@ -1,6 +1,6 @@
 exit: 0
 --- stdout
-[32m✓ disabled skill `python/absence`.[0m
+[32m✓ disabled skill `shared/absence`.[0m
 
 --- stderr
 
@@ -13,7 +13,7 @@ exit: 0
     ],
     "disable": {
         "skills": [
-            "python/absence"
+            "shared/absence"
         ]
     }
 }

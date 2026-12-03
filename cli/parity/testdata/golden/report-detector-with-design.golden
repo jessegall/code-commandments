@@ -21,11 +21,11 @@ jessegall/code-commandments
 ----
 --title
 ----
-[detector-report] DictBagDetector
+[detector-report] MutableDefaultDetector
 ----
 --body
 ----
-**Detector:** `DictBagDetector`
+**Detector:** `MutableDefaultDetector`
 
 **Report (why the flagged code is CORRECT and the detector is wrong):**
 The dict is the wire format.

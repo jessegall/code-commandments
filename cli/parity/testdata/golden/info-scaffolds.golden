@@ -8,16 +8,32 @@ exit: 0
 
 [33mWhy it is a sin[0m
 
-  A `v-if="status === 'paid'"` / `v-else-if="status === 'pending'"` / `v-else` chain
-  is a `switch` in disguise: one subject (`status`), tested case by case. Each
-  `v-else-if` restates the subject and reads as a fresh, independent decision when
-  there is really only one — *which case is this value?*
+  In a template, a choice among the values of one thing is a dispatch, and structure
+  (`v-if`, `v-for`) is kept apart from the element it controls.
 
 [33mHow to fix it[0m
 
   A `<SwitchCase>` slot already knows which case it is; a `v-if` on the same value inside
   it is a second, drifting copy of the dispatch.
   Give each value its own slot (`#paid`, `#refunded`) and drop the inner test.
+
+[33mExample[0m
+
+  ```vue
+  <!-- Bad -->
+  <SwitchCase :value="request.reason">
+    <template #damaged>
+      <template v-if="request.reason === 'damaged'">   <!-- ← the slot already says so -->
+        <p>{{ request.photos }} photos attached</p>
+      </template>
+    </template>
+  </SwitchCase>
+  
+  <!-- Good -->
+  <SwitchCase :value="request.reason">
+    <template #damaged><ReturnDamagedNote :photos="request.photos" /></template>
+  </SwitchCase>
+  ```
 
 [33mCommands[0m
 
@@ -33,16 +49,28 @@ exit: 0
 
 [33mWhy it is a sin[0m
 
-  A `v-if="status === 'paid'"` / `v-else-if="status === 'pending'"` / `v-else` chain
-  is a `switch` in disguise: one subject (`status`), tested case by case. Each
-  `v-else-if` restates the subject and reads as a fresh, independent decision when
-  there is really only one — *which case is this value?*
+  In a template, a choice among the values of one thing is a dispatch, and structure
+  (`v-if`, `v-for`) is kept apart from the element it controls.
 
 [33mHow to fix it[0m
 
   Dispatch on a value with `<SwitchCase :value>` (a slot per case); never a
   `v-if`/`v-else-if` chain re-testing the same subject.
   the `<SwitchCase :value>` component: `commandments scaffold --sin=switch-case`.
+
+[33mExample[0m
+
+  ```vue
+  <!-- Bad -->
+  <template v-if="payment.method === 'card'"><CardForm /></template>
+  <template v-else-if="payment.method === 'ideal'"><BankPicker /></template>   <!-- ← payment.method, compared again -->
+  
+  <!-- Good -->
+  <SwitchCase :value="payment.method">
+    <template #card><CardForm /></template>
+    <template #ideal><BankPicker /></template>
+  </SwitchCase>
+  ```
 
 [33mCommands[0m
 

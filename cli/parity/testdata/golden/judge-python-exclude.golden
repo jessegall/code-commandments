@@ -1,7 +1,58 @@
-exit: 2
+exit: 1
 --- stdout
 
+[1;33mshared/duplication[0m  (43)
+  [1;36m↳ LOAD the skill `commandments-shared-duplication` before fixing[0m
+  [36mshop/alerts.py:5[0m  (file)::register  [2m[near-duplicate-function][0m
+  [36mshop/cart_lines.py:15[0m  (file)::mark_gift  [2m[repeated-named-call][0m
+  [36mshop/cart_lines.py:20[0m  (file)::mark_sample  [2m[repeated-named-call][0m
+  [36mshop/cli.py:11[0m  (file)::load_config  [2m[duplicate-function][0m
+  [36mshop/couponsource_catalog.py:30[0m  (file)::all_types  [2m[list-mirrors-folder][0m
+  [36mshop/courier_pickups.py:8[0m  (file)::load  [2m[repeated-guard][0m
+  [36mshop/csv_tokens.py:28[0m  shop.csv_tokens.PriceListReader::field_end  [2m[unnamed-vocabulary-literal][0m
+  [36mshop/digests.py:6[0m  (file)::register  [2m[near-duplicate-function][0m
+  [36mshop/documents.py:9[0m  shop.documents.PackingSlip::rows  [2m[duplicate-function][0m
+  [36mshop/documents.py:20[0m  shop.documents.InvoiceSheet::line_items  [2m[duplicate-function][0m
+  [36mshop/drop_slots.py:27[0m  (file)::evening_drop  [2m[unnamed-vocabulary-literal][0m
+  [36mshop/encoders.py:11[0m  (file)::encode_text  [2m[near-duplicate-function][0m
+  [36mshop/encoders.py:20[0m  (file)::encode_html  [2m[near-duplicate-function][0m
+  [36mshop/escalations.py:12[0m  shop.escalations.EscalationPolicy::escalate  [2m[repeated-named-call][0m
+  [36mshop/giftwrapsize_catalog.py:30[0m  (file)::all_types  [2m[list-mirrors-folder][0m
+  [36mshop/holds.py:9[0m  (file)::hold_order  [2m[near-duplicate-function][0m
+  [36mshop/holds.py:16[0m  (file)::release_order  [2m[near-duplicate-function][0m
+  [36mshop/label_archive.py:9[0m  (file)::archive_label  [2m[repeated-folder-path][0m
+  [36mshop/label_purge.py:10[0m  (file)::purge_labels  [2m[repeated-folder-path][0m
+  [36mshop/label_reprint.py:7[0m  (file)::reprint_labels  [2m[repeated-folder-path][0m
+  [36mshop/label_sizes.py:21[0m  (file)::promo_label  [2m[unnamed-vocabulary-literal][0m
+  [36mshop/ledger_dump.py:10[0m  (file)::dump  [2m[converted-argument][0m
+  [36mshop/ledger_posting.py:12[0m  shop.ledger_posting.Posting::post  [2m[converted-argument][0m
+  [36mshop/loyalty_points.py:15[0m  (file)::redeem  [2m[repeated-guard][0m
+  [36mshop/loyalty_points.py:23[0m  (file)::preview  [2m[repeated-guard][0m
+  [36mshop/parcel_weighing.py:17[0m  (file)::labels  [2m[converted-argument][0m
+  [36mshop/parcel_weighing.py:22[0m  (file)::heaviest_label  [2m[converted-argument][0m
+  [36mshop/parcelnotice_catalog.py:30[0m  (file)::all_types  [2m[list-mirrors-folder][0m
+  [36mshop/payment_events.py:24[0m  (file)::challenge_url  [2m[repeated-type-guard][0m
+  [36mshop/payment_events.py:31[0m  (file)::notify_customer  [2m[repeated-type-guard][0m
+  [36mshop/photo_archive.py:9[0m  (file)::archive_photos  [2m[divergent-twin][0m
+  [36mshop/photo_archive.py:20[0m  (file)::archive_thumbnails  [2m[divergent-twin][0m
+  [36mshop/price_export.py:9[0m  (file)::export_prices  [2m[divergent-twin][0m
+  [36mshop/receipt_signing.py:10[0m  (file)::signature_matches  [2m[divergent-twin][0m
+  [36mshop/receipt_signing.py:18[0m  (file)::refund_signature_matches  [2m[divergent-twin][0m
+  [36mshop/refund_events.py:7[0m  (file)::refund_cents  [2m[repeated-type-guard][0m
+  [36mshop/report_cells.py:18[0m  shop.report_cells.ReportRenderer::render  [2m[repeated-type-guard][0m
+  [36mshop/report_cells.py:24[0m  shop.report_cells.ReportRenderer::export  [2m[repeated-type-guard][0m
+  [36mshop/settings.py:12[0m  (file)::read_settings  [2m[duplicate-function][0m
+  [36mshop/stock_export.py:9[0m  (file)::export_stock  [2m[divergent-twin][0m
+  [36mshop/support_desk.py:7[0m  (file)::raise_level  [2m[repeated-named-call][0m
+  [36mshop/tip_cents.py:24[0m  (file)::ring_up  [2m[converted-argument][0m
+  [36mshop/tip_cents.py:30[0m  (file)::ring_up_all  [2m[converted-argument][0m
+
+[2m↳ the rule above all: trace each sin to where the value is BORN and fix it THERE — read fix-at-the-source.[0m
+[2m↳ don't recognise a rule above? `commandments info <sin>` — what it flags, why it is a sin, the fix, an example.[0m
+
+[1m43 sins[0m across 1 skill.
+
 --- stderr
-✗ No detector matched --skill=python-duplication --sin= --tag=
+· read 328 files in <took> (0 from the cache, 328 by the bridges), judged in <took> (0 rule answers from memory, 4264 asked): 43 sins
 
 --- files

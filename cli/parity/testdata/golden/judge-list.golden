@@ -1,108 +1,54 @@
 exit: 0
 --- stdout
-[1;33mcsharp/absence[0m
-  csharp-null-forgiven
-[1;33mcsharp/fix-at-the-source[0m
-  csharp-blocked-await
-[1;33mcsharp/flow[0m
-  csharp-inline-throw
-[1;33mphp/absence[0m
-  blank-string-on-the-wire
-  erased-null-object
-  false-for-nothing
-  option-as-nullable
-[1;33mphp/behaviour-per-method[0m
-  flag-argument
-[1;33mphp/class-layout[0m
-  member-after-method
-  member-out-of-order
-[1;33mphp/dependency-direction[0m
-  namespace-dependency
-[1;33mphp/documentation[0m
-  inline-docblock
-[1;33mphp/enums-with-behaviour[0m
-  compare-self
-  enum-value-match
-[1;33mphp/fix-at-the-source[0m
-  constructor-side-effect
-  mutable-static-state
-  unread-collaborator
-[1;33mphp/guard-clauses-and-flow[0m
-  if-else-ladder
-  inline-throw
-[1;33mphp/laravel-idioms[0m
-  handed-out-collection
-  query-in-loop
-[1;33mphp/method-mood[0m
-  bare-state-predicate
-  narrated-command
-[1;33mphp/pass-the-object[0m
-  computed-boolean-argument
-  derived-argument
-  param-resolved-from-param
-[1;33mphp/repeated-call-helper[0m
-  repeated-named-call
-[1;33mphp/role-vocabulary[0m
-  hand-rolled-registry
-[1;33mphp/tell-dont-ask[0m
-  feature-envy
-  guard-beside-transition
-  keyed-lookup-envy
-  middle-man
-  train-wreck
-[1;33mphp/templates[0m
-  assembled-template
-[1;33mphp/type-honesty[0m
-  filled-parameter
-  impossible-guard
-  refused-bequest
-  scratch-state-restore
-  unused-parameter
-  unused-private-member
-  useless-property-hook
-[1;33mphp/value-objects[0m
-  array-bag
-  array-bag-parameter
-  array-return-bag
-  coupled-fields
-  hand-rolled-wither
-  mutable-value-object
-  positional-tuple-return
-[1;33mpython/fix-at-the-source[0m
-  python-blocked-await
-  python-frozen-default
-  python-mutable-default
-[1;33mpython/type-honesty[0m
-  python-constant-property
 [1;33mshared/absence[0m
   blank-string-default
+  blank-string-on-the-wire
   cancelled-coalesce
   capability-probe-hub
+  checked-then-read
   coalesced-loop-subject
+  coalesced-past-default
   conditional-array-spread
+  csharp-null-forgiven
   de-nulled-finder
+  defended-certain-field
+  erased-null-object
+  false-for-nothing
+  falsely-optional-field
+  made-null-then-checked
   manufactured-fake-fill
   masked-invariant
+  match-default-returns-null
   nullable-callback
   nullable-registry-lookup
+  option-as-nullable
   phantom-nullable
   placeholder-filled-data
   raw-decoded-array-return
-[1;33mshared/arguments[0m
-  data-clump
-  match-default-returns-null
-  redundant-arrow-return-type
+[1;33mshared/behaviour-per-method[0m
+  constant-argument
+  flag-argument
+[1;33mshared/class-layout[0m
+  member-after-method
+  member-out-of-order
 [1;33mshared/dependencies[0m
   concrete-cross-module-dependency
+  hand-built-request
   interface-overlap
+  lone-implementation-named-otherwise
   lone-implementer-interface
   namespace-cycle
+  namespace-dependency
+  shared-request-method
   undeclared-member
 [1;33mshared/documentation[0m
   archaeology-comment
   bloated-docblock
   ceremony-docblock
   dangling-doc-reference
+  inline-docblock
+  long-comment
+  narrated-steps
   negative-space-comment
   restated-comment
   stacked-docblock
@@ -112,14 +58,19 @@ exit: 0
   duplicate-function
   list-mirrors-folder
   near-duplicate-function
+  recast-result
   repeated-folder-path
   repeated-guard
+  repeated-named-call
+  repeated-record-shape
   repeated-static-factory
   repeated-type-guard
   unnamed-vocabulary-literal
 [1;33mshared/enums[0m
+  compare-self
   const-class-enum
   enum-case-or-chain
+  enum-value-match
   in-array-mirrors-enum
   side-table-trait
   string-match-mirrors-enum
@@ -130,23 +81,75 @@ exit: 0
   rethrown-unchanged
   swallow-catch
   wrapping-without-cause
+[1;33mshared/fix-at-the-source[0m
+  constructor-side-effect
+  csharp-blocked-await
+  mutable-static-state
+  python-blocked-await
+  python-frozen-default
+  python-mutable-default
+  unread-collaborator
 [1;33mshared/flow[0m
+  chain-switch
   collection-mutated-while-iterated
+  csharp-inline-throw
   deep-nesting
   duplicated-branch-tail
+  flattened-subject
+  if-else-ladder
+  inline-argument
+  inline-throw
   loop-inverted-guard
+  negated-condition
+  nested-call
+  nested-closure
   nested-ternary
   non-counting-for
+  query-in-loop
   reassigned-parameter
   redundant-else
   short-circuit-statement
+  single-key-spread
   subject-ladder
   ternary-statement
+  ternary-work
   unnamed-condition
   unreachable-statement
-[1;33mtypescript/absence[0m
-  defended-certain-field
-  falsely-optional-field
+[1;33mshared/method-mood[0m
+  bare-state-predicate
+  guard-not-named-assert
+  narrated-command
+[1;33mshared/pass-the-object[0m
+  computed-boolean-argument
+  derived-argument
+  param-resolved-from-param
+[1;33mshared/role-vocabulary[0m
+  hand-rolled-registry
+  name-repeats-context
+[1;33mshared/tell-dont-ask[0m
+  feature-envy
+  guard-beside-transition
+  handed-out-collection
+  middle-man
+  train-wreck
+[1;33mshared/templates[0m
+  assembled-template
+[1;33mshared/type-honesty[0m
+  filled-parameter
+  impossible-guard
+  python-constant-property
+  refused-bequest
+  scratch-state-restore
+  untyped-class-constant
+  unused-parameter
+  unused-private-member
+  useless-property-hook
+[1;33mshared/value-objects[0m
+  coupled-fields
+  data-clump
+  hand-rolled-wither
+  mutable-value-object
+  positional-tuple-return
 [1;33mvue/server-calls[0m
   hard-coded-server-url
   raw-fetch-in-component

@@ -1,56 +1,112 @@
 exit: 0
 --- stdout
 
-[1marray-return-bag[0m  [2mphp/value-objects[0m
-  [2malso answers to ArrayReturnBagDetector, ArrayReturnBag, csharp-array-return-bag, python-dict-return-bag, DictReturnBagDetector, DictReturnBag[0m
-  Returning a multi-field string-keyed array literal (a bag that should be a value object)
+[1mpython-frozen-default[0m  [2mshared/fix-at-the-source[0m
+  [2malso answers to FrozenDefaultDetector, FrozenDefault[0m
+  a parameter defaulted to `datetime.now()`, `uuid4()` or another call that answers
+  differently each time — it runs once when the def is defined, so every call that omits
+  it gets the moment the module was imported
 
 [33mWhy it is a sin[0m
 
-  Data that travels together is a **thing**, not a loose pile of arrays and primitives.
-  The moment a
-  cluster of values is passed around, returned, or reached into by string keys, it wants a
-  name and a type.
+  Every problem has a place where it starts. Fix it there, never where it shows.
   
-  Data that travels together is a **thing**, not a loose pile of arrays and primitives.
-  The moment a cluster
-  of values is passed around, returned, or reached into by string keys, it wants a name
-  and a type — the type
-  IS the documentation, the validation, and the contract, all enforced by the compiler
-  instead of by every
-  reader's memory.
+  **A finding is a symptom. Walk back to where the bad value, missing type or wrong shape
+  is born, and fix it there.**
   
-  Reach for a type when you: pass or return an `array<string, mixed>` bag whose keys are
-  an undocumented
-  contract; pass three or more values that always travel together (a data clump); reach
-  into a structured array
-  by string key (`$entry['title']`) instead of a typed object; keep adding parameters to
-  an already-crowded
-  signature instead of grouping them; or pass a bare primitive that is really a concept
-  — a `string $email`, a
-  `string $currency` + `int $amount`, a `string $key` with format rules — that wants a
-  value object owning its
-  own validation.
+  The place a problem surfaces is almost never the place it was made. A null check in a
+  consumer, a default at a read,
+  a nullable field "to be safe", a suppressed finding: each one makes the symptom quiet
+  and leaves the cause in place, so
+  the next consumer needs the same patch. The code grows and the types lie more with every
+  round.
   
-  Introduce the type at the boundary that first receives the data, or the method that
-  first assembles it — not
-  several steps later, after it has been passed around as a loose array. A value object
-  introduced late just relabels data everyone already mishandled. This is
-  fix-at-the-source applied to shape.
+  Before you change a line:
+  
+  1. **Name the symptom.** What are you about to write: a null check, a default, a
+  nullable field, a second copy of a
+     validation, an exemption?
+  2. **Find where the value is born.** Walk upstream: the boundary that parsed it, the
+  method that returned it, the
+     constructor that built it. Keep going for as long as it stays loose.
+  3. **Ask at the origin: could this have been made certain here?** Could the boundary
+  have thrown on the missing
+     field, or parsed into a type where the case you are guarding cannot exist?
+  4. **Fix it there, and delete the symptom.** The downstream checks have nothing left to
+  guard.
+  5. **If the honest fix touches many call sites, touch them.** That breadth is the bug
+  surfacing, not a reason to
+     stop it at one boundary.
+  
+  A value stays optional only when it is optional in the domain, decided at its source.
+  "Optional" is never a way to
+  make a check go quiet.
+  
+  ```pseudo
+  // Bad: the decoder checks nothing, so every handler defends itself
+  class RawCommand {
+      kind: string?
+      target: string?
+      label: string?
+  }
+  
+  function move(command: RawCommand) {
+      if (command.target == null) { return }   // ← every handler repeats this check
+  
+      board.move(command.target, command.label ?? "")
+  }
+  
+  // Good: the boundary makes the value certain, once
+  function decode(payload): MoveCommand {
+      return MoveCommand(
+          target: payload["target"] ?? throw CommandWithoutTarget.in(payload),   // ←
+  decided here, once
+          label: Label.from(payload["label"]),
+      )
+  }
+  
+  function move(command: MoveCommand) {
+      board.move(command.target, command.label)
+  }
+  ```
 
 [33mHow to fix it[0m
 
-  Return a typed value object, not a multi-field string-keyed array literal.
-  Return a value object with those fields (a data class, a record, a struct) instead of
-  the keyed literal.
+  A default is a value, not a computation: anything that must be worked out per call is
+  worked out in the body.
+  Default it to `None` and call it inside the body, so each call gets its own answer. It
+  is the container default's twin and takes the same repair.
+
+[33mExample[0m
+
+  In Python:
+  
+  ```python
+  # Bad
+  def add_line(line: Line, lines: list[Line] = []) -> list[Line]:   # ← one list, shared by every call
+      lines.append(line)
+      return lines
+  
+  def stamp(order: Order, at: datetime = datetime.now()) -> Order: ...
+  # ↑ worked out once, when the module is imported
+  
+  # Good
+  def add_line(line: Line, lines: list[Line] | None = None) -> list[Line]:
+      lines = [] if lines is None else lines
+      lines.append(line)
+      return lines
+  
+  def stamp(order: Order, at: datetime | None = None) -> Order:
+      at = at or datetime.now()
+      ...
+  ```
 
 [33mCommands[0m
 
-  [36mLearn     [0m load the skill [1mcommandments-php-value-objects[0m
-  [36mExempts   [0m commandments exemptions array-return-bag
-  [36mFind it   [0m commandments judge --sin=array-return-bag
-  [36mTurn off  [0m commandments disable array-return-bag
-  [36mWrong?    [0m commandments report --detector=array-return-bag --reason="…" --ref=PATH:LINE
+  [36mLearn     [0m load the skill [1mcommandments-shared-fix-at-the-source[0m
+  [36mFind it   [0m commandments judge --sin=python-frozen-default
+  [36mTurn off  [0m commandments disable python-frozen-default
+  [36mWrong?    [0m commandments report --detector=python-frozen-default --reason="…" --ref=PATH:LINE
 
 
 --- stderr

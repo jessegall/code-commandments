@@ -2,6 +2,6 @@ exit: 2
 --- stdout
 
 --- stderr
-"python-dict" matches more than one: array-bag, array-return-bag. Name the one you mean.
+"blank-string" matches more than one: blank-string-default, blank-string-on-the-wire. Name the one you mean.
 
 --- files

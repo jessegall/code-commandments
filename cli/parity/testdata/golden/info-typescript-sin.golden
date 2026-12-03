@@ -7,13 +7,32 @@ exit: 0
 
 [33mWhy it is a sin[0m
 
-  Code that represents one decision, mechanism or folder should say what it means in one
-  place.
+  One piece of knowledge has one home. A second copy is not a convenience: it is the place
+  the next change will be forgotten.
 
 [33mHow to fix it[0m
 
   Write a shared function and call it from the places that need it.
   Move the copied body to one owner and delegate to it from each caller.
+
+[33mExample[0m
+
+  ```pseudo
+  // Bad
+  class InvoiceMailer {
+      function footer() { return company.name + " · " + company.vatNumber + " · " + company.address }
+  }
+  
+  class QuoteMailer {
+      function footer() { return company.name + " · " + company.vatNumber + " · " + company.address }
+      // ↑ the same body as InvoiceMailer.footer()
+  }
+  
+  // Good
+  class Company {
+      function letterFooter() { return this.name + " · " + this.vatNumber + " · " + this.address }
+  }
+  ```
 
 [33mCommands[0m
 
@@ -29,13 +48,34 @@ exit: 0
 
 [33mWhy it is a sin[0m
 
-  Code that represents one decision, mechanism or folder should say what it means in one
-  place.
+  One piece of knowledge has one home. A second copy is not a convenience: it is the place
+  the next change will be forgotten.
 
 [33mHow to fix it[0m
 
   Share the body and pass what differs as parameters.
   Extract the common function and give its varying inputs names.
+
+[33mExample[0m
+
+  ```pseudo
+  // Bad
+  function exportOrders() {
+      rows = orders.all().map(order => order.toRow())
+      file.write("exports/orders.csv", csv(rows))
+  }
+  
+  function exportInvoices() {
+      rows = invoices.all().map(invoice => invoice.toRow())
+      file.write("exports/invoices.csv", csv(rows))   // ← the same steps; only the name and the records differ
+  }
+  
+  // Good
+  function export(name: string, records: Exportable[]) {
+      rows = records.map(record => record.toRow())
+      file.write("exports/" + name + ".csv", csv(rows))
+  }
+  ```
 
 [33mCommands[0m
 

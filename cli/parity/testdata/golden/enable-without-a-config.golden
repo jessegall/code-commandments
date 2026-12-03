@@ -1,6 +1,6 @@
 exit: 0
 --- stdout
-[2m`array-bag` was not disabled — nothing to do.[0m
+[2m`python-mutable-default` was not disabled — nothing to do.[0m
 
 --- stderr
 

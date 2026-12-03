@@ -16,14 +16,14 @@
     "name": "exemptions-one-detector",
     "args": [
       "exemptions",
-      "array-bag"
+      "config-read"
     ]
   },
   {
     "name": "exemptions-honours-none",
     "args": [
       "exemptions",
-      "python-dict-bag"
+      "python-mutable-default"
     ]
   },
   {
@@ -37,7 +37,7 @@
     "name": "info-exempts",
     "args": [
       "info",
-      "ArrayBagDetector"
+      "ConfigReadDetector"
     ]
   }
 ]

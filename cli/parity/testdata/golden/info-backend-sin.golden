@@ -8,11 +8,7 @@ exit: 0
 
 [33mWhy it is a sin[0m
 
-  A failure is loud, named and carries its cause. Code that catches a failure does
-  something about it,
-  or does not catch it at all. These rules hold the same in every language, so every
-  language is judged
-  by them the same way.
+  A failure should be loud, have a name, and carry where it started.
 
 [33mHow to fix it[0m
 
@@ -20,6 +16,28 @@ exit: 0
   empty body or an absent value.
   Rethrow it wrapped with the caught failure as its cause, or catch, log and skip at one
   named boundary.
+
+[33mExample[0m
+
+  ```pseudo
+  // Bad
+  function rate(currency): Rate? {
+      try {
+          return exchange.fetch(currency)
+      } catch (failure) {
+          return null   // ← the failure now looks like "no rate"
+      }
+  }
+  
+  // Good
+  function rate(currency): Rate {
+      try {
+          return exchange.fetch(currency)
+      } catch (failure: ExchangeDown) {
+          throw RateUnavailable.for(currency, cause: failure)
+      }
+  }
+  ```
 
 [33mCommands[0m
 

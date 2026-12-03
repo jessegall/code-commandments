@@ -38,6 +38,10 @@ Options:
   --benchmark                    time each detector and print the slowest
   --profile=FILE                 write a CPU profile of the whole judging, the read included, to
                                  FILE, read with `go tool pprof`
+  --rule-profile=FILE            time each detector as --benchmark does, ask every rule in full, no
+                                 remembered answer, and write each rule's checks to FILE as
+                                 tab-separated lines: how often each was asked, its own and total
+                                 time, and how it answered
 
   With no [path], judge scans the source roots declared under "paths" in .commandments/config.json
   — auto-detected on first run from your composer.json PSR-4 map (plus app/src), so scaffolding
@@ -52,10 +56,9 @@ Options:
   because a run missing a rule has not judged what that rule judges. A bridge that stops partway is
   treated the same: the files it read and every other language are judged, and the run names it.
 
-  In a project whose agent journal has this plugin installed, a judge typed in a terminal runs in
-  the journal's queue (`journal plugin queue code-commandments --kind judge`) and prints the queued
-  run's output as it comes, ending with its exit code. A judge the journal itself started runs at
-  once, and one the journal will not queue runs here.
+  A judge typed in a terminal runs at once and draws what it is doing from its first moment, also in
+  a project whose agent journal has this plugin installed: only the runs that journal's agents start
+  wait their turn in its queue.
 
   Judge writes a Markdown checklist into your session folder (the run prints the exact path). A full
   scan is slow, so judge ONCE and work that file line-by-line, deleting each line as you fix its
