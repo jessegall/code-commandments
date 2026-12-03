@@ -125,6 +125,27 @@ class Slugger {
 	}
 }
 
+func TestAnExactFingerprintTellsAnAssignmentFromAFallbackAssignment(t *testing.T) {
+	codebase := phpSource(t, `<?php
+namespace App;
+class Table {
+    private ?string $name = null;
+    public function name(string $given): void {
+        $this->name = $given;
+        $this->name ??= $given;
+    }
+}
+`)
+	var written []string
+	for _, assignment := range codebase.WhereKind("assignment").Get() {
+		fingerprint, _ := assignment.FingerprintAs(engine.Fingerprinting{Mode: "exact"})
+		written = append(written, fingerprint)
+	}
+	if len(written) != 2 || written[0] == written[1] {
+		t.Errorf("an assignment and a fallback assignment of the same value fingerprint the same: %v", written)
+	}
+}
+
 func TestANullsafeCallIsTypedAsNullable(t *testing.T) {
 	codebase := phpSource(t, `<?php
 namespace App;

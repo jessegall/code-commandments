@@ -3311,6 +3311,34 @@
             ],
             "detail": true
         },
+        "sin_duplicated-branch-head": {
+            "title": "duplicated-branch-head",
+            "help": "Every branch of an `if`/`else` starts with the same statement: it runs whichever way the condition goes.",
+            "type": "flag",
+            "default": "true",
+            "group": "shared/flow",
+            "when": [
+                {
+                    "language_php": true
+                },
+                {
+                    "language_vue": true
+                },
+                {
+                    "language_ts": true
+                },
+                {
+                    "language_py": true
+                },
+                {
+                    "language_cs": true
+                },
+                {
+                    "language_go": true
+                }
+            ],
+            "detail": true
+        },
         "sin_duplicated-branch-tail": {
             "title": "duplicated-branch-tail",
             "help": "Every branch of an `if`/`else` ends with the same statement: it runs whichever way the condition goes.",

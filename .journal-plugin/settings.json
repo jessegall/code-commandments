@@ -1264,6 +1264,14 @@
         "help": "A decision sits deep inside other decisions in one function"
     },
     {
+        "key": "sin_duplicated-branch-head",
+        "title": "duplicated-branch-head",
+        "type": "flag",
+        "kind": "flag",
+        "default": true,
+        "help": "Every branch of an `if`/`else` starts with the same statement: it runs whichever way the condition goes."
+    },
+    {
         "key": "sin_duplicated-branch-tail",
         "title": "duplicated-branch-tail",
         "type": "flag",

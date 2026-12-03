@@ -200,6 +200,9 @@ func (w *fingerprintWalk) write(out *strings.Builder, m Match) {
 		out.WriteString("|" + node.Refers)
 	}
 	out.WriteString("|" + node.Operator + "|" + form + "|" + strings.Join(node.Modifiers, " ") + "|" + flagsOf(node))
+	if node.Mode != "" {
+		out.WriteString("|" + node.Mode)
+	}
 	if w.how.Commutative && slices.Contains(orderFree, node.Operator) {
 		var children []string
 		for _, child := range m.statedChildren() {

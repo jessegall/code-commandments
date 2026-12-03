@@ -355,6 +355,30 @@ if (order.isExpress()) {
 notify(order.customer)   // ← once, after the choice
 ```
 
+### duplicated-branch-head
+
+Every branch starts with the same statement, so it runs whichever way the condition goes. Write it once, before the
+conditional. When the statement changes what a condition reads, it has to run after the test, and it stays.
+
+```pseudo
+// Bad
+if (twoSided) {
+    printer.wake()           // ← the first line of this branch
+    printer.duplex(copies)
+} else {
+    printer.wake()           // ← and of this one
+    printer.batch(copies)
+}
+
+// Good
+printer.wake()               // ← once, before the choice
+if (twoSided) {
+    printer.duplex(copies)
+} else {
+    printer.batch(copies)
+}
+```
+
 ### unreachable-statement
 
 A statement after one that never completes: a `return`, a `throw`, a `break` or `continue`, an `if` whose every arm
@@ -624,7 +648,7 @@ if (queue > staff * 4) { return 20 }
 ## Commands
 
 - `{{binary}} judge --skill=shared/flow` — find every one of these in the codebase.
-- `{{binary}} info <sin>` — what one rule flags, why it is a sin, and the fix. The sins here: `chain-switch`, `collection-mutated-while-iterated`, `csharp-inline-throw`, `decided-condition`, `deep-nesting`, `duplicated-branch-tail`, `flattened-subject`, `if-else-ladder`, `inline-argument`, `inline-throw`, `loop-inverted-guard`, `negated-condition`, `nested-call`, `nested-closure`, `nested-ternary`, `non-counting-for`, `query-in-loop`, `reassigned-parameter`, `redundant-else`, `repeated-if-body`, `repeated-leading-condition`, `short-circuit-statement`, `single-key-spread`, `subject-ladder`, `ternary-statement`, `ternary-work`, `unnamed-condition`, `unreachable-statement`.
+- `{{binary}} info <sin>` — what one rule flags, why it is a sin, and the fix. The sins here: `chain-switch`, `collection-mutated-while-iterated`, `csharp-inline-throw`, `decided-condition`, `deep-nesting`, `duplicated-branch-head`, `duplicated-branch-tail`, `flattened-subject`, `if-else-ladder`, `inline-argument`, `inline-throw`, `loop-inverted-guard`, `negated-condition`, `nested-call`, `nested-closure`, `nested-ternary`, `non-counting-for`, `query-in-loop`, `reassigned-parameter`, `redundant-else`, `repeated-if-body`, `repeated-leading-condition`, `short-circuit-statement`, `single-key-spread`, `subject-ladder`, `ternary-statement`, `ternary-work`, `unnamed-condition`, `unreachable-statement`.
 - `{{binary}} report --detector=<Detector> --reason="…" --best-design="…" --ref=path:line` — the flagged code is CORRECT under the architecture and the rule is wrong. That is the only thing a report claims: a finding you agree with is yours to fix, however far the fix cascades.
 
 ## Reference
