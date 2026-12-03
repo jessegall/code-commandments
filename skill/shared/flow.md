@@ -571,6 +571,21 @@ if (!locker.online) {
 }
 ```
 
+### repeated-if-body
+
+Adjacent ifs that leave the same way: the same throw, the same return, the same continue, each under its own
+condition. They are one decision written twice, and the next reason to leave gets a third copy. Join the conditions
+with an or and write the body once.
+
+```pseudo
+// Bad
+if (grams <= 0) { throw OutOfRange() }
+if (grams > MAX_GRAMS) { throw OutOfRange() }     // ← the same exit again
+
+// Good
+if (grams <= 0 || grams > MAX_GRAMS) { throw OutOfRange() }
+```
+
 ## In your language
 
 - **Python.** There is no `switch` before `match`; a ladder over one subject becomes a `match`, a dict keyed by the

@@ -17,6 +17,7 @@ final class CategoryGuard
         private readonly string $fallback = 'apparel',
     ) {}
 
+    #[Sinful(RepeatedIfBody::class)]
     public function isValid(string $name, string $category, int $price): bool
     {
         if ($name === '') {

@@ -1368,6 +1368,14 @@
         "help": "An `else` after an `if` branch that already left (it returns, throws, breaks or continues): it indents the rest for nothing"
     },
     {
+        "key": "sin_repeated-if-body",
+        "title": "repeated-if-body",
+        "type": "flag",
+        "kind": "flag",
+        "default": true,
+        "help": "Adjacent ifs that leave the same way, each under its own condition"
+    },
+    {
         "key": "sin_repeated-leading-condition",
         "title": "repeated-leading-condition",
         "type": "flag",

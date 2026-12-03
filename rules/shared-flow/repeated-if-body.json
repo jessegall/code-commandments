@@ -1,0 +1,100 @@
+{
+  "$schema": "commandments:generic-rule/v2",
+  "engine": [
+    "php"
+  ],
+  "sin": {
+    "name": "repeated-if-body",
+    "aliases": [
+      "RepeatedIfBody",
+      "RepeatedIfBodies"
+    ],
+    "skill": "shared/flow",
+    "description": "Adjacent ifs that leave the same way, each under its own condition",
+    "rule": "Write adjacent ifs that do the same thing and leave as one if, with their conditions joined by ||.",
+    "suggestion": "Write `if (a || b) { throw X::missing(); }` for `if (a) { throw X::missing(); } if (b) { throw X::missing(); }`."
+  },
+  "definitions": {
+    "plainIf": {
+      "args": [
+        "i"
+      ],
+      "expr": [
+        "and",
+        [
+          "=",
+          "$i.kind",
+          "if"
+        ],
+        [
+          "not",
+          [
+            "exists",
+            "$i.else"
+          ]
+        ]
+      ]
+    },
+    "sameExit": {
+      "args": [
+        "a",
+        "b"
+      ],
+      "expr": [
+        "and",
+        [
+          "plainIf",
+          "$a"
+        ],
+        [
+          "plainIf",
+          "$b"
+        ],
+        [
+          "not",
+          [
+            "completes",
+            "$a.then"
+          ]
+        ],
+        [
+          "equivalent",
+          "$a.then",
+          "$b.then",
+          "exact"
+        ]
+      ]
+    }
+  },
+  "find": {
+    "select": "if",
+    "as": "b",
+    "where": [
+      "plainIf",
+      "$b"
+    ],
+    "having": [
+      "and",
+      [
+        "sameExit",
+        "$b",
+        [
+          "next",
+          "$b"
+        ]
+      ],
+      [
+        "not",
+        [
+          "sameExit",
+          [
+            "previous",
+            "$b"
+          ],
+          "$b"
+        ]
+      ]
+    ],
+    "emit": "$b"
+  }
+}

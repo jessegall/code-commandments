@@ -39,6 +39,7 @@ final class PriceResolver
      */
     #[Fixed(DeepNesting::class)]
     #[Righteous(DeepNesting::class)]
+    #[Sinful(RepeatedIfBody::class)]
     public function resolveFlat(Product $product, array $overrides, string $region): int
     {
         if (! array_key_exists($region, $overrides)) {
