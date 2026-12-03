@@ -2361,6 +2361,258 @@
       "name": "limit",
       "effect": "takes-count",
       "execution": "call"
+    },
+    {
+      "type": "Illuminate\\Database\\Eloquent\\Builder",
+      "name": "find",
+      "effect": "reads-one-row",
+      "execution": "call"
+    },
+    {
+      "type": "Illuminate\\Database\\Eloquent\\Builder",
+      "name": "findOr",
+      "effect": "reads-one-row",
+      "execution": "call"
+    },
+    {
+      "type": "Illuminate\\Database\\Eloquent\\Builder",
+      "name": "findOrFail",
+      "effect": "reads-one-row",
+      "execution": "call"
+    },
+    {
+      "type": "Illuminate\\Database\\Eloquent\\Builder",
+      "name": "first",
+      "effect": "reads-one-row",
+      "execution": "call"
+    },
+    {
+      "type": "Illuminate\\Database\\Eloquent\\Builder",
+      "name": "firstOr",
+      "effect": "reads-one-row",
+      "execution": "call"
+    },
+    {
+      "type": "Illuminate\\Database\\Eloquent\\Builder",
+      "name": "firstOrFail",
+      "effect": "reads-one-row",
+      "execution": "call"
+    },
+    {
+      "type": "Illuminate\\Database\\Eloquent\\Builder",
+      "name": "sole",
+      "effect": "reads-one-row",
+      "execution": "call"
+    },
+    {
+      "type": "Illuminate\\Database\\Query\\Builder",
+      "name": "find",
+      "effect": "reads-one-row",
+      "execution": "call"
+    },
+    {
+      "type": "Illuminate\\Database\\Query\\Builder",
+      "name": "findOr",
+      "effect": "reads-one-row",
+      "execution": "call"
+    },
+    {
+      "type": "Illuminate\\Database\\Query\\Builder",
+      "name": "findOrFail",
+      "effect": "reads-one-row",
+      "execution": "call"
+    },
+    {
+      "type": "Illuminate\\Database\\Query\\Builder",
+      "name": "first",
+      "effect": "reads-one-row",
+      "execution": "call"
+    },
+    {
+      "type": "Illuminate\\Database\\Query\\Builder",
+      "name": "firstOr",
+      "effect": "reads-one-row",
+      "execution": "call"
+    },
+    {
+      "type": "Illuminate\\Database\\Query\\Builder",
+      "name": "firstOrFail",
+      "effect": "reads-one-row",
+      "execution": "call"
+    },
+    {
+      "type": "Illuminate\\Database\\Query\\Builder",
+      "name": "sole",
+      "effect": "reads-one-row",
+      "execution": "call"
+    },
+    {
+      "type": "Illuminate\\Database\\Eloquent\\Relations\\Relation",
+      "name": "find",
+      "effect": "reads-one-row",
+      "execution": "call"
+    },
+    {
+      "type": "Illuminate\\Database\\Eloquent\\Relations\\Relation",
+      "name": "findOr",
+      "effect": "reads-one-row",
+      "execution": "call"
+    },
+    {
+      "type": "Illuminate\\Database\\Eloquent\\Relations\\Relation",
+      "name": "findOrFail",
+      "effect": "reads-one-row",
+      "execution": "call"
+    },
+    {
+      "type": "Illuminate\\Database\\Eloquent\\Relations\\Relation",
+      "name": "first",
+      "effect": "reads-one-row",
+      "execution": "call"
+    },
+    {
+      "type": "Illuminate\\Database\\Eloquent\\Relations\\Relation",
+      "name": "firstOr",
+      "effect": "reads-one-row",
+      "execution": "call"
+    },
+    {
+      "type": "Illuminate\\Database\\Eloquent\\Relations\\Relation",
+      "name": "firstOrFail",
+      "effect": "reads-one-row",
+      "execution": "call"
+    },
+    {
+      "type": "Illuminate\\Database\\Eloquent\\Relations\\Relation",
+      "name": "sole",
+      "effect": "reads-one-row",
+      "execution": "call"
+    },
+    {
+      "type": "Illuminate\\Database\\Eloquent\\Relations\\HasMany",
+      "name": "find",
+      "effect": "reads-one-row",
+      "execution": "call"
+    },
+    {
+      "type": "Illuminate\\Database\\Eloquent\\Relations\\HasMany",
+      "name": "findOr",
+      "effect": "reads-one-row",
+      "execution": "call"
+    },
+    {
+      "type": "Illuminate\\Database\\Eloquent\\Relations\\HasMany",
+      "name": "findOrFail",
+      "effect": "reads-one-row",
+      "execution": "call"
+    },
+    {
+      "type": "Illuminate\\Database\\Eloquent\\Relations\\HasMany",
+      "name": "first",
+      "effect": "reads-one-row",
+      "execution": "call"
+    },
+    {
+      "type": "Illuminate\\Database\\Eloquent\\Relations\\HasMany",
+      "name": "firstOr",
+      "effect": "reads-one-row",
+      "execution": "call"
+    },
+    {
+      "type": "Illuminate\\Database\\Eloquent\\Relations\\HasMany",
+      "name": "firstOrFail",
+      "effect": "reads-one-row",
+      "execution": "call"
+    },
+    {
+      "type": "Illuminate\\Database\\Eloquent\\Relations\\HasMany",
+      "name": "sole",
+      "effect": "reads-one-row",
+      "execution": "call"
+    },
+    {
+      "type": "Illuminate\\Database\\Eloquent\\Relations\\BelongsTo",
+      "name": "find",
+      "effect": "reads-one-row",
+      "execution": "call"
+    },
+    {
+      "type": "Illuminate\\Database\\Eloquent\\Relations\\BelongsTo",
+      "name": "findOr",
+      "effect": "reads-one-row",
+      "execution": "call"
+    },
+    {
+      "type": "Illuminate\\Database\\Eloquent\\Relations\\BelongsTo",
+      "name": "findOrFail",
+      "effect": "reads-one-row",
+      "execution": "call"
+    },
+    {
+      "type": "Illuminate\\Database\\Eloquent\\Relations\\BelongsTo",
+      "name": "first",
+      "effect": "reads-one-row",
+      "execution": "call"
+    },
+    {
+      "type": "Illuminate\\Database\\Eloquent\\Relations\\BelongsTo",
+      "name": "firstOr",
+      "effect": "reads-one-row",
+      "execution": "call"
+    },
+    {
+      "type": "Illuminate\\Database\\Eloquent\\Relations\\BelongsTo",
+      "name": "firstOrFail",
+      "effect": "reads-one-row",
+      "execution": "call"
+    },
+    {
+      "type": "Illuminate\\Database\\Eloquent\\Relations\\BelongsTo",
+      "name": "sole",
+      "effect": "reads-one-row",
+      "execution": "call"
+    },
+    {
+      "type": "Illuminate\\Database\\Eloquent\\Relations\\BelongsToMany",
+      "name": "find",
+      "effect": "reads-one-row",
+      "execution": "call"
+    },
+    {
+      "type": "Illuminate\\Database\\Eloquent\\Relations\\BelongsToMany",
+      "name": "findOr",
+      "effect": "reads-one-row",
+      "execution": "call"
+    },
+    {
+      "type": "Illuminate\\Database\\Eloquent\\Relations\\BelongsToMany",
+      "name": "findOrFail",
+      "effect": "reads-one-row",
+      "execution": "call"
+    },
+    {
+      "type": "Illuminate\\Database\\Eloquent\\Relations\\BelongsToMany",
+      "name": "first",
+      "effect": "reads-one-row",
+      "execution": "call"
+    },
+    {
+      "type": "Illuminate\\Database\\Eloquent\\Relations\\BelongsToMany",
+      "name": "firstOr",
+      "effect": "reads-one-row",
+      "execution": "call"
+    },
+    {
+      "type": "Illuminate\\Database\\Eloquent\\Relations\\BelongsToMany",
+      "name": "firstOrFail",
+      "effect": "reads-one-row",
+      "execution": "call"
+    },
+    {
+      "type": "Illuminate\\Database\\Eloquent\\Relations\\BelongsToMany",
+      "name": "sole",
+      "effect": "reads-one-row",
+      "execution": "call"
     }
   ],
   "exemptions": [
@@ -3253,6 +3505,14 @@
     {
       "name": "attribute-accessor",
       "type": "Illuminate\\Database\\Eloquent\\Casts\\Attribute"
+    },
+    {
+      "name": "query-builder",
+      "type": "Illuminate\\Database\\Eloquent\\Builder"
+    },
+    {
+      "name": "query-builder",
+      "type": "Illuminate\\Database\\Query\\Builder"
     }
   ],
   "forwards": [

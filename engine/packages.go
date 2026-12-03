@@ -48,8 +48,8 @@ type PackageForward struct {
 }
 
 // PackageEntry is one effect of one method: the type that declares it, its name, the effect (database-read,
-// deferred-query, executes-query, cast-result-type, returns-empty-collection) and when it runs (call, iteration,
-// first-read).
+// reads-one-row, deferred-query, executes-query, cast-result-type, returns-empty-collection) and when it runs (call,
+// iteration, first-read).
 type PackageEntry struct {
 	Type      string `json:"type"`
 	Name      string `json:"name"`
