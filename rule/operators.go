@@ -116,6 +116,7 @@ var operators = map[string]operator{
 	"typeDeclaration":     {operands: []valueType{text}, gives: node, says: "the project's declaration of the type a symbol or resolved name names; none when the project declares no such type"},
 	"position":            {operands: []valueType{node}, gives: number, says: "the node's place among the nodes in the same role of its parent, counted from 0"},
 	"programEnums":        {operands: []valueType{}, gives: list, says: "the case values of every enum the program declares, one list per enum of two or more cases"},
+	"programTypeNames":    {operands: []valueType{}, gives: list, says: "the name of every type the program declares, each once, in lower case"},
 	"siblings":            {operands: []valueType{node}, gives: list, says: "every node in the same role of the node's parent, the node too, in order; empty for no node, unknown under a parent the parser recovered from"},
 	"before":              {operands: []valueType{node}, gives: list, says: "the siblings ahead of the node, in order"},
 	"ownAncestors":        {operands: []valueType{node}, gives: list, says: "every node above the node, nearest first, up to the function it is written in"},

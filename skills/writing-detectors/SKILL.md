@@ -263,6 +263,7 @@ judged.
 | `previous` | node | node | the node right before the node in the same role of its parent; none at the start |
 | `programEnums` |  | list | the case values of every enum the program declares, one list per enum of two or more cases |
 | `programTexts` |  | list | the value of every string literal the program writes, once each |
+| `programTypeNames` |  | list | the name of every type the program declares, each once, in lower case |
 | `proven` | truth | truth | true only when the truth is proven true: an unknown reads as false, for an exclusion that must not hide what it cannot prove |
 | `range` | number, number | list | the whole numbers from the first up to the second, both included |
 | `reachable` | node | truth | whether some path from the start of its function reaches the node: false after a statement that never completes, and in the arm of an if whose condition is a literal that rules it out |

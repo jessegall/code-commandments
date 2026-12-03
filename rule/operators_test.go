@@ -165,6 +165,9 @@ func TestTheTreeOperatorsWalkAndCompareTheSampleTrees(t *testing.T) {
 		{"selectors", "php", `{"select":"loop","as":"l","let":[["f",["enclosing","$l","function"]]],"having":["sameSymbol","$l.iterable",["last","$f.parameters"]]}`, 1},
 		{"selectors", "python", `{"select":"loop","as":"l","let":[["f",["enclosing","$l","function"]]],"having":["sameSymbol","$l.iterable",["last","$f.parameters"]]}`, 1},
 		{"selectors", "php", `{"select":"loop","as":"l","let":[["f",["enclosing","$l","function"]]],"having":["sameSymbol","$l.body",["last","$f.parameters"]]}`, 0},
+		{"selectors", "php", `{"select":"type","as":"t","where":["not",["has",["programTypeNames"],["lower","$t.name"]]]}`, 0},
+		{"selectors", "php", `{"select":"type","as":"t","where":["has",["programTypeNames"],"no-type-is-named-this"]}`, 0},
+		{"selectors", "php", `{"select":"type","as":"t","where":["=",["count",["programTypeNames"]],0]}`, 0},
 	} {
 		if got := found(t, each.sample, each.tree, each.find); got != each.wanted {
 			t.Errorf("%s/%s: %s found %d, where %d is right", each.sample, each.tree, each.find, got, each.wanted)

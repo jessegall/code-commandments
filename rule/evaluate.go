@@ -454,6 +454,8 @@ func (e evaluation) apply(expression Expr, bound bindings) value {
 		return unknown
 	case "programEnums":
 		return known(programEnums(e.codebase))
+	case "programTypeNames":
+		return known(programTypeNames(e.codebase))
 	case "programTexts":
 		return known(programTexts(e.codebase))
 	case "reverse":
@@ -1308,6 +1310,25 @@ func leaves(site engine.Match, kind, role string) []value {
 	}
 
 	return found
+}
+
+// programTypeNames is the name of every type the program declares, each once, in lower case: what a rule asks to
+// know whether words of a name spell a type of the project.
+func programTypeNames(codebase *engine.Codebase) []value {
+	return engine.Analysis(codebase, "rule-program-type-names", func(codebase *engine.Codebase) []value {
+		seen := map[string]bool{}
+		var names []value
+		for _, declared := range codebase.WhereKind("type").Get() {
+			name := strings.ToLower(declared.Name())
+			if name == "" || seen[name] {
+				continue
+			}
+			seen[name] = true
+			names = append(names, known(name))
+		}
+
+		return names
+	})
 }
 
 // programEnums is the case values of every enum the program declares, one list per enum: a case's literal value, or
