@@ -36,6 +36,7 @@ final class SalesDigest
     }
 
     #[Sinful(UnusedPrivateMember::class)]
+    #[Sinful(TernaryWork::class)]
     private function average(): float
     {
         return $this->sales === [] ? 0.0 : $this->total() / count($this->sales);

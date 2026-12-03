@@ -10,6 +10,7 @@ use JesseGall\CodeCommandments\Testing\Sinful;
  */
 final class ShiftSummary
 {
+    #[Sinful(TernaryWork::class)]
     public function line(AuditedDepot $depot): string
     {
         return $depot->name === '' ? $this->fallbackLine($depot) : 'counted at ' . $depot->name;

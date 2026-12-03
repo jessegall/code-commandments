@@ -15,6 +15,7 @@ final class GradeCalculator
     private int $threshold = 60;
 
     #[Sinful(NegativeSpaceComment::class)]
+    #[Sinful(TernaryWork::class)]
     public function summarise(int $score): string
     {
         // not arbitrary — 60 is the configured pass mark

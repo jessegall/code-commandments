@@ -16,6 +16,7 @@ use JesseGall\CodeCommandments\Testing\Sinful;
 final class ParcelManifest
 {
     #[Sinful(FlagArgument::class)]
+    #[Sinful(TernaryWork::class)]
     public function write(array $lines, bool $palletised): string
     {
         return $palletised ? $this->asPallet($lines) : $this->asParcel($lines);

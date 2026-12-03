@@ -39,6 +39,7 @@ final class PlacementFactory
 
     #[Sinful(NullToOptionalMap::class)]
     #[Sinful(PreferOptionalCreate::class)]
+    #[Sinful(TernaryWork::class)]
     public function one(?array $raw): OptRange|Optional
     {
         return $raw !== null ? OptRange::from($raw) : new Optional();

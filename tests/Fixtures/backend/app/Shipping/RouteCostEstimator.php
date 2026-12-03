@@ -28,6 +28,7 @@ final class RouteCostEstimator
         return $clone;
     }
 
+    #[Sinful(TernaryWork::class)]
     public function describe(): string
     {
         $hops = count($this->entries);

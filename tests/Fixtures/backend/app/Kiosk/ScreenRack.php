@@ -18,6 +18,7 @@ final class ScreenRack
         $this->screens[strtolower($slug)] = $screen;
     }
 
+    #[Sinful(TernaryWork::class)]
     public function open(string $slug, KioskSession $session): ?KioskScreen
     {
         if (! isset($this->screens[strtolower($slug)])) {

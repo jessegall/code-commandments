@@ -12,6 +12,7 @@ final class ReturnLabelPrinter
     public function __construct(private readonly LabelSheet $sheet) {}
 
     #[Sinful(MadeNullThenChecked::class)]
+    #[Sinful(TernaryWork::class)]
     public function print(Shipment $shipment): void
     {
         $barcode = $shipment->carrier instanceof BarcodeCarrier ? $shipment->carrier->barcodeFor($shipment->number) : null;

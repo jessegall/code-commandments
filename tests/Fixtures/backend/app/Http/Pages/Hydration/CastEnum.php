@@ -35,6 +35,7 @@ final class OrderStateBuilder
         return OrderState::from(['state' => $code, 'caption' => $this->captionFor($code)]);
     }
 
+    #[Sinful(TernaryWork::class)]
     private function captionFor(string $code): string
     {
         return $code === '' ? 'Unknown' : ucfirst($code);

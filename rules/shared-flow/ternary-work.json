@@ -1,0 +1,104 @@
+{
+  "$schema": "commandments:generic-rule/v2",
+  "engine": [
+    "php"
+  ],
+  "sin": {
+    "name": "ternary-work",
+    "aliases": [
+      "TernaryWork"
+    ],
+    "skill": "shared/flow",
+    "description": "A conditional expression with a branch that does work (a call with arguments)",
+    "rule": "A conditional expression chooses between plain values; a choice that does work is a small function that returns one branch early and then the other.",
+    "suggestion": "Move it to a private method: an `if` that returns one branch, then a `return` of the other."
+  },
+  "definitions": {
+    "works": {
+      "args": [
+        "x"
+      ],
+      "expr": [
+        "and",
+        [
+          "!=",
+          "$x.kind",
+          "function"
+        ],
+        [
+          "some",
+          [
+            "flatten",
+            [
+              "list",
+              [
+                "list",
+                "$x"
+              ],
+              [
+                "ownDescendants",
+                "$x"
+              ]
+            ]
+          ],
+          "d",
+          [
+            "and",
+            [
+              "in",
+              "$d.kind",
+              "call",
+              "construction"
+            ],
+            [
+              "!=",
+              "$d.form",
+              "copy"
+            ],
+            [
+              "nonempty",
+              "$d.arguments"
+            ]
+          ]
+        ]
+      ]
+    }
+  },
+  "find": {
+    "select": "conditional",
+    "as": "c",
+    "where": [
+      "and",
+      [
+        "not",
+        "$c.file.test"
+      ],
+      [
+        "exists",
+        [
+          "enclosing",
+          "$c",
+          "function"
+        ]
+      ]
+    ],
+    "having": [
+      "or",
+      [
+        "proven",
+        [
+          "works",
+          "$c.consequent"
+        ]
+      ],
+      [
+        "proven",
+        [
+          "works",
+          "$c.alternative"
+        ]
+      ]
+    ],
+    "emit": "$c"
+  }
+}

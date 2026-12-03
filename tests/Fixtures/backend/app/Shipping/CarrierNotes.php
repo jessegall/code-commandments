@@ -2,6 +2,7 @@
 
 namespace Shop\Shipping;
 
+use JesseGall\CodeCommandments\Testing\Sinful;
 use JesseGall\CodeCommandments\Sins\Backend\NullableRegistryLookup;
 use JesseGall\CodeCommandments\Testing\Righteous;
 
@@ -24,6 +25,7 @@ final class CarrierNotes
         return $this->notes[$carrier] ?? null;
     }
 
+    #[Sinful(TernaryWork::class)]
     public function hasNote(string $carrier, bool $asked): bool
     {
         $note = $asked ? $this->noteFor($carrier) : null;

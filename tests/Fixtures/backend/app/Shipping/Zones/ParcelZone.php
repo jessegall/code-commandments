@@ -14,6 +14,7 @@ enum ParcelZone: string
     case Abroad = 'abroad';
 
     #[Sinful(UnusedParameter::class)]
+    #[Sinful(TernaryWork::class)]
     public function surchargeCents(int $grams, string $currency): int
     {
         return $this === self::Abroad ? intdiv($grams, 100) * 15 : 0;

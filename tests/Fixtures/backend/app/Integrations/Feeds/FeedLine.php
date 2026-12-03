@@ -17,6 +17,7 @@ final class FeedLine
     public function __construct(private readonly mixed $handle) {}
 
     #[Sinful(FalseForNothing::class)]
+    #[Sinful(TernaryWork::class)]
     public function next(): string|false
     {
         $line = fgets($this->handle);

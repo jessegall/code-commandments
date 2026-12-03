@@ -41,6 +41,7 @@ final class TariffSheet
      */
     public function __construct(private readonly array $cents) {}
 
+    #[Sinful(TernaryWork::class)]
     public function priceOf(string $sku, int $quantity): int
     {
         $unit = $this->cents[$sku] ?? 0;

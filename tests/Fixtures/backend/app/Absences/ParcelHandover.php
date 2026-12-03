@@ -14,6 +14,7 @@ final class ParcelHandover
 
     #[Sinful(MadeNullThenChecked::class)]
     #[Sinful(UnnamedCondition::class)]
+    #[Sinful(TernaryWork::class)]
     public function handOver(Parcel $parcel): void
     {
         $courier = $parcel->isReady() ? $this->desk->courierFor($parcel->route) : null;

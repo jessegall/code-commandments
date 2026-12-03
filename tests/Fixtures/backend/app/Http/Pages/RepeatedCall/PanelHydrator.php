@@ -26,6 +26,7 @@ final class PanelHydrator
     }
 
     #[Sinful(ReassignedParameter::class)]
+    #[Sinful(TernaryWork::class)]
     private function normalise(?string $heading): string
     {
         $heading = trim((string) $heading);

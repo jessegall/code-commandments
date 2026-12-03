@@ -39,6 +39,7 @@ final class ReturnAddress extends Dto
         public readonly string $country,
     ) {}
 
+    #[Sinful(TernaryWork::class)]
     public function label(): string
     {
         $postcode = strtoupper(str_replace(' ', '', $this->postcode));

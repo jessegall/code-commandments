@@ -1288,6 +1288,14 @@
         "help": "A bare conditional expression as a statement (`cond ? doThis() : doThat()`): its value is never read, so it chooses an action, not a value"
     },
     {
+        "key": "sin_ternary-work",
+        "title": "ternary-work",
+        "type": "flag",
+        "kind": "flag",
+        "default": true,
+        "help": "A conditional expression with a branch that does work (a call with arguments)"
+    },
+    {
         "key": "sin_unnamed-condition",
         "title": "unnamed-condition",
         "type": "flag",

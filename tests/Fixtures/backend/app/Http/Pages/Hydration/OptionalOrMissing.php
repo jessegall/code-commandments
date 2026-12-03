@@ -2,6 +2,7 @@
 
 namespace Shop\Http\Pages\Hydration;
 
+use JesseGall\CodeCommandments\Testing\Sinful;
 use JesseGall\CodeCommandments\Sins\Backend\Spatie\NullToOptionalMap;
 use JesseGall\CodeCommandments\Testing\Righteous;
 use Spatie\LaravelData\Optional;
@@ -18,6 +19,7 @@ use JesseGall\CodeCommandments\Testing\Fixed;
 #[Fixed(NullToOptionalMap::class)]
 trait OptionalOrMissing
 {
+    #[Sinful(TernaryWork::class)]
     public static function optionalOrMissing(mixed $payload): static|Optional
     {
         return $payload === null ? Optional::create() : static::from($payload);

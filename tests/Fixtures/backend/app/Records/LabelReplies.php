@@ -7,6 +7,7 @@ use JesseGall\CodeCommandments\Testing\Sinful;
 final class LabelReplies
 {
     #[Sinful(RepeatedRecordShape::class)]
+    #[Sinful(TernaryWork::class)]
     public static function printed(CallInput $call, ?string $label): ReplyData
     {
         $status = $label === null ? 'missing' : 'printed';

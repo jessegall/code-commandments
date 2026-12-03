@@ -2,6 +2,7 @@
 
 namespace Shop\Tills;
 
+use JesseGall\CodeCommandments\Testing\Sinful;
 use JesseGall\CodeCommandments\Sins\Backend\UndeclaredMember;
 use JesseGall\CodeCommandments\Testing\Righteous;
 
@@ -39,6 +40,7 @@ final class TillModules
      * @return list<string>
      */
     #[Righteous(UndeclaredMember::class)]
+    #[Sinful(TernaryWork::class)]
     public function signedLines(TillModule $module, array $lines): array
     {
         return $module instanceof ReceiptPrinter

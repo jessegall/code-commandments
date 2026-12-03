@@ -24,6 +24,7 @@ final class AbsentTagProbe
     }
 
     #[Sinful(NullToOptionalMap::class)]
+    #[Sinful(TernaryWork::class)]
     public function build(?array $raw): OptCoords|Optional
     {
         return $raw === null ? Optional::create() : OptCoords::from($raw);

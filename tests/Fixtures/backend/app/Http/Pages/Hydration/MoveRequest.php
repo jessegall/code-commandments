@@ -23,6 +23,7 @@ final class MoveRequest
 
     #[Sinful(NullToOptionalMap::class)]
     #[Sinful(PreferOptionalCreate::class)]
+    #[Sinful(TernaryWork::class)]
     public function position(): OptCoords|Optional
     {
         return $this->rawPosition === null ? new Optional : OptCoords::from($this->rawPosition);

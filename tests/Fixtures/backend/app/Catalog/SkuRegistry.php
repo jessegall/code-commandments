@@ -35,6 +35,7 @@ final class SkuRegistry
      * @return list<string>
      */
     #[Righteous(KeyedLookupEnvy::class)]
+    #[Sinful(TernaryWork::class)]
     public function reservedSkusFor(CatalogItem $item): array
     {
         return $this->has($item->code)

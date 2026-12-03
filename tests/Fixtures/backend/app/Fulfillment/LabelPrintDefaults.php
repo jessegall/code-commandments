@@ -30,6 +30,7 @@ final class LabelPrintDefaults
         return $this->printerId;
     }
 
+    #[Sinful(TernaryWork::class)]
     public function copiesFor(int $parcels): int
     {
         return $this->duplex ? (int) ceil($parcels / 2) : $parcels;

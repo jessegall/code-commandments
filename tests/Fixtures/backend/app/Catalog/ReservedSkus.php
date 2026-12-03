@@ -22,6 +22,7 @@ final class ReservedSkus
      */
     #[Sinful(CheckedThenRead::class)]
     #[Sinful(KeyedLookupEnvy::class)]
+    #[Sinful(TernaryWork::class)]
     public function forItem(CatalogItem $item): array
     {
         return $this->registry->has($item->code)

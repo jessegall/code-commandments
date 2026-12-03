@@ -19,6 +19,7 @@ final class ShelfCollapse
      * @return array<int, string>
      */
     #[Sinful(TernaryStatement::class)]
+    #[Sinful(TernaryWork::class)]
     public function collapsed(string $id, array $below): array
     {
         $gone = [];

@@ -13,6 +13,7 @@ use JesseGall\CodeCommandments\Testing\Sinful;
 final class BadgeToggle
 {
     #[Sinful(TernaryStatement::class)]
+    #[Sinful(TernaryWork::class)]
     public function toggle(string $member): void
     {
         $this->awarded($member) ? $this->revoke($member) : $this->award($member);

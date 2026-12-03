@@ -32,6 +32,7 @@ final class ShelfScale implements FloorDevice
         $this->samples = array_slice([...$this->samples, $grams], -5);
     }
 
+    #[Sinful(TernaryWork::class)]
     public function reading(): float
     {
         return $this->samples === [] ? 0.0 : round(array_sum($this->samples) / count($this->samples), 1);

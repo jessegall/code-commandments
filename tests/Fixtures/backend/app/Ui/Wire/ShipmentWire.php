@@ -2,6 +2,7 @@
 
 namespace Shop\Ui\Wire;
 
+use JesseGall\CodeCommandments\Testing\Sinful;
 use JesseGall\CodeCommandments\Sins\Backend\ArrayReturnBag;
 
 use JesseGall\CodeCommandments\Testing\Righteous;
@@ -31,6 +32,7 @@ final class ShipmentWire
      * @return array<string, mixed>
      */
     #[Righteous(ArrayReturnBag::class)]
+    #[Sinful(TernaryWork::class)]
     public function toWire(): array
     {
         return [

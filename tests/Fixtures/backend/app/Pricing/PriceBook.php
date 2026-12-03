@@ -22,6 +22,7 @@ final class PriceBook
         $this->prices[strtoupper($sku)] = $cents;
     }
 
+    #[Sinful(TernaryWork::class)]
     public function cheapest(): ?int
     {
         return $this->prices === [] ? null : min($this->prices);

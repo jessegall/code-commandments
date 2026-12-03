@@ -25,6 +25,7 @@ final readonly class CredentialField
         return $this->secret === '';
     }
 
+    #[Sinful(TernaryWork::class)]
     public function display(): string
     {
         return $this->masked ? str_repeat('*', 8) : $this->secret;

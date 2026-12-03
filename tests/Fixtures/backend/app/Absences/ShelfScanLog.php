@@ -16,6 +16,7 @@ final class ShelfScanLog
     public function __construct(private readonly array $scans) {}
 
     #[Sinful(MadeNullThenChecked::class)]
+    #[Sinful(TernaryWork::class)]
     public function newestCount(): int
     {
         $newest = $this->scans === [] ? null : $this->scans[array_key_last($this->scans)];
@@ -28,6 +29,7 @@ final class ShelfScanLog
     }
 
     #[Righteous(MadeNullThenChecked::class)]
+    #[Sinful(TernaryWork::class)]
     public function summary(): ShelfSummary
     {
         $newest = $this->scans === [] ? null : $this->scans[array_key_last($this->scans)];

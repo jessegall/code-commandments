@@ -2,6 +2,7 @@
 
 namespace Shop\Casts;
 
+use JesseGall\CodeCommandments\Testing\Sinful;
 use Illuminate\Contracts\Database\Eloquent\CastsAttributes;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Crypt;
@@ -25,6 +26,7 @@ final class EncryptedNote implements CastsAttributes
         return Crypt::decryptString($value) . " — {$owner}";
     }
 
+    #[Sinful(TernaryWork::class)]
     public function set(Model $model, string $key, mixed $value, array $attributes): ?string
     {
         return is_string($value) ? Crypt::encryptString($value) : null;

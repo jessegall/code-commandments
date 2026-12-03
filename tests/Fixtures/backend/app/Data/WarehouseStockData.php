@@ -22,6 +22,7 @@ final class WarehouseStockData extends Data
         public readonly int $onHand,
     ) {}
 
+    #[Sinful(TernaryWork::class)]
     public static function collect(iterable $items, ?string $into = null): array|Collection
     {
         return is_array($items) ? (array) $items : Collection::make($items);

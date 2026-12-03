@@ -194,6 +194,28 @@ function rateFor(customer, order) {
 }
 ```
 
+### ternary-work
+
+A conditional expression with a branch that does work: a call or a construction with arguments. A conditional
+expression chooses between plain values; a choice that does work is a small function, named for what it gives back,
+that returns one branch early and then the other.
+
+```pseudo
+// Bad
+target = number == null ? null : messages.inInbox(inbox).withNumber(number).first()   // ← work in a branch
+
+// Good
+target = targetFor(number)
+
+function targetFor(number) {
+    if (number == null) {
+        return null
+    }
+
+    return messages.inInbox(inbox).withNumber(number).first()
+}
+```
+
 ### ternary-statement
 
 A conditional expression used as a statement. Nothing reads its value, so it is choosing an action, and an action is

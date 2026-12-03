@@ -3410,6 +3410,34 @@
             ],
             "detail": true
         },
+        "sin_ternary-work": {
+            "title": "ternary-work",
+            "help": "A conditional expression with a branch that does work (a call with arguments)",
+            "type": "flag",
+            "default": "true",
+            "group": "shared/flow",
+            "when": [
+                {
+                    "language_php": true
+                },
+                {
+                    "language_vue": true
+                },
+                {
+                    "language_ts": true
+                },
+                {
+                    "language_py": true
+                },
+                {
+                    "language_cs": true
+                },
+                {
+                    "language_go": true
+                }
+            ],
+            "detail": true
+        },
         "sin_unnamed-condition": {
             "title": "unnamed-condition",
             "help": "A condition of three or more parts over two or more objects whose decision has no name",

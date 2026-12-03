@@ -23,6 +23,7 @@ final class SkuIndex
     }
 
     #[Fixed(FalseForNothing::class)]
+    #[Sinful(TernaryWork::class)]
     public function slotOf(string $sku): int
     {
         $position = array_search($sku, $this->skus, true);

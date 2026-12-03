@@ -11,6 +11,7 @@ final class PayoutReplay
      * @return list<string>
      */
     #[Sinful(RepeatedFolderPath::class)]
+    #[Sinful(TernaryWork::class)]
     public function newestLines(): array
     {
         $folder = storage_path() . '/exports/payouts/';

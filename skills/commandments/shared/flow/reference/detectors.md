@@ -17,5 +17,6 @@ Each row is one rule: the sin's id, the symptom its detector flags, and the dete
 - **`short-circuit-statement`** — A bare `a && b()` or `a || b()` statement: a short-circuit whose value nothing reads, so the operator is an `if` in disguise — `short-circuit-statement`
 - **`subject-ladder`** — An `if`/`else if` chain of four or more rungs that each test the same subject for equality with a constant: a dispatch written as a ladder — `subject-ladder`
 - **`ternary-statement`** — A bare conditional expression as a statement (`cond ? doThis() : doThat()`): its value is never read, so it chooses an action, not a value — `ternary-statement`
+- **`ternary-work`** — A conditional expression with a branch that does work (a call with arguments) — `ternary-work`
 - **`unnamed-condition`** — A condition of three or more parts over two or more objects whose decision has no name — `unnamed-condition`
 - **`unreachable-statement`** — A statement after one that never completes (a return, throw, break or continue, an if whose every arm leaves, a loop that never ends): it can never run. — `unreachable-statement`
