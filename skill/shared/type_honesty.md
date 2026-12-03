@@ -207,3 +207,17 @@ class Parcel:
   guard.
 - **Go.** There is no inheritance to refuse, but an interface method implemented only to panic is the same sin:
   split the interface.
+
+### untyped-class-constant — in PHP
+
+A class constant declared without a type. From PHP 8.3 a constant states its type like a property does, so a reader,
+a subclass that overrides it and the type checker all know what it holds. Write the type after `const`.
+
+```php
+// Bad
+private const ATTEMPTS = 5;        // ← what it holds is left to the reader
+
+// Good
+private const int ATTEMPTS = 5;
+```
+

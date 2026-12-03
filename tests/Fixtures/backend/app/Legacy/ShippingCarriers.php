@@ -9,6 +9,7 @@ use JesseGall\CodeCommandments\Testing\Sinful;
 /**
  * Carrier ids as integers, mirroring the rows in the old `carriers` table.
  */
+#[Sinful(UntypedClassConstant::class)]
 #[Sinful(ConstClassEnum::class)]
 final class ShippingCarriers
 {

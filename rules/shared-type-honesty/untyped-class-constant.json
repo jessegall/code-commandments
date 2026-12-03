@@ -1,0 +1,49 @@
+{
+  "$schema": "commandments:generic-rule/v2",
+  "engine": [
+    "php"
+  ],
+  "sin": {
+    "name": "untyped-class-constant",
+    "aliases": [
+      "UntypedClassConstant",
+      "TypedClassConstant"
+    ],
+    "skill": "shared/type-honesty",
+    "description": "A class constant declared without a type",
+    "rule": "Every class constant declares its type: `public const int MOST = 5;`, never `public const MOST = 5;`.",
+    "suggestion": "Write the constant's type after `const`: the type of the value it holds.",
+    "requires": {
+      "name": "php",
+      "ecosystem": "composer",
+      "version": "8.3"
+    }
+  },
+  "find": {
+    "select": "constant",
+    "as": "k",
+    "where": [
+      "and",
+      [
+        "not",
+        "$k.file.test"
+      ],
+      [
+        "exists",
+        [
+          "enclosing",
+          "$k",
+          "type"
+        ]
+      ]
+    ],
+    "having": [
+      "not",
+      [
+        "exists",
+        "$k.declaredType"
+      ]
+    ],
+    "emit": "$k"
+  }
+}

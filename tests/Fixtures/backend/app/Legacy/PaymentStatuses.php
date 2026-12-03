@@ -9,6 +9,7 @@ use JesseGall\CodeCommandments\Testing\Sinful;
 /**
  * Payment states as loose string constants — a closed set that should be a backed enum.
  */
+#[Sinful(UntypedClassConstant::class)]
 #[Sinful(ConstClassEnum::class)]
 final class PaymentStatuses
 {

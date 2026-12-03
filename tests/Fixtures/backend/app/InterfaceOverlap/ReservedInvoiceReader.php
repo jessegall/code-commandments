@@ -13,6 +13,7 @@ interface ReservedInvoiceReader
     public function total(int $invoice): int;
 }
 
+#[Sinful(UntypedClassConstant::class)]
 #[Righteous(InterfaceOverlap::class)]
 interface WholesaleInvoiceReader
 {

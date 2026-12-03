@@ -11,6 +11,7 @@ use JesseGall\CodeCommandments\Testing\Sinful;
 /**
  * VAT rates kept as floating-point constants instead of a typed TaxBand enum.
  */
+#[Sinful(UntypedClassConstant::class)]
 #[Sinful(ConstClassEnum::class)]
 final class TaxBands
 {

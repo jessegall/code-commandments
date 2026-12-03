@@ -10,6 +10,7 @@ use Shop\Contracts\HttpClient;
  * Says when a failed export is tried again: a doubling back-off, capped, with the last
  * attempt given up on. The client the constructor asks for takes no part in any of it.
  */
+#[Sinful(UntypedClassConstant::class)]
 final class ExportRetryPolicy
 {
     private const CEILING = 60;

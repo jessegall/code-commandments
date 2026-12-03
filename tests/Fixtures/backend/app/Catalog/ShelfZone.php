@@ -9,6 +9,7 @@ use JesseGall\CodeCommandments\Testing\Sinful;
  * Which zones are refrigerated is a constant naming them, read back through a match arm. A zone
  * added tomorrow is quietly ambient, and the enum gives it nowhere to say otherwise.
  */
+#[Sinful(UntypedClassConstant::class)]
 #[Sinful(SideTableTrait::class)]
 enum ShelfZone: string
 {

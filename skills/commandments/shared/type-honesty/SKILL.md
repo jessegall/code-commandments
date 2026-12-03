@@ -217,10 +217,23 @@ class Parcel:
 - **Go.** There is no inheritance to refuse, but an interface method implemented only to panic is the same sin:
   split the interface.
 
+### untyped-class-constant — in PHP
+
+A class constant declared without a type. From PHP 8.3 a constant states its type like a property does, so a reader,
+a subclass that overrides it and the type checker all know what it holds. Write the type after `const`.
+
+```php
+// Bad
+private const ATTEMPTS = 5;        // ← what it holds is left to the reader
+
+// Good
+private const int ATTEMPTS = 5;
+```
+
 ## Commands
 
 - `{{binary}} judge --skill=shared/type-honesty` — find every one of these in the codebase.
-- `{{binary}} info <sin>` — what one rule flags, why it is a sin, and the fix. The sins here: `filled-parameter`, `impossible-guard`, `python-constant-property`, `refused-bequest`, `scratch-state-restore`, `unused-parameter`, `unused-private-member`, `useless-property-hook`.
+- `{{binary}} info <sin>` — what one rule flags, why it is a sin, and the fix. The sins here: `filled-parameter`, `impossible-guard`, `python-constant-property`, `refused-bequest`, `scratch-state-restore`, `untyped-class-constant`, `unused-parameter`, `unused-private-member`, `useless-property-hook`.
 - `{{binary}} report --detector=<Detector> --reason="…" --best-design="…" --ref=path:line` — the flagged code is CORRECT under the architecture and the rule is wrong. That is the only thing a report claims: a finding you agree with is yours to fix, however far the fix cascades.
 
 ## Reference

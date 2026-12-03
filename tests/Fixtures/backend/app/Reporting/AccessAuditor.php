@@ -8,6 +8,7 @@ use JesseGall\CodeCommandments\Testing\Fixed;
 use JesseGall\CodeCommandments\Testing\Righteous;
 use JesseGall\CodeCommandments\Testing\Sinful;
 
+#[Sinful(UntypedClassConstant::class)]
 final class AccessAuditor
 {
     public const SEPARATOR = '/';

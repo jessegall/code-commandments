@@ -6,6 +6,7 @@ use JesseGall\CodeCommandments\Sins\Backend\MemberOutOfOrder;
 use JesseGall\CodeCommandments\Testing\Sinful;
 use Shop\Support\Concerns\HasUuid;
 
+#[Sinful(UntypedClassConstant::class)]
 #[Sinful(MemberOutOfOrder::class)]
 final class KioskTheme
 {

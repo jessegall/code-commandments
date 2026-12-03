@@ -4095,6 +4095,34 @@
             ],
             "detail": true
         },
+        "sin_untyped-class-constant": {
+            "title": "untyped-class-constant",
+            "help": "A class constant declared without a type",
+            "type": "flag",
+            "default": "true",
+            "group": "shared/type-honesty",
+            "when": [
+                {
+                    "language_php": true
+                },
+                {
+                    "language_vue": true
+                },
+                {
+                    "language_ts": true
+                },
+                {
+                    "language_py": true
+                },
+                {
+                    "language_cs": true
+                },
+                {
+                    "language_go": true
+                }
+            ],
+            "detail": true
+        },
         "sin_unused-parameter": {
             "title": "unused-parameter",
             "help": "A parameter of a method no subclass can override that its body never reads: every caller must pass a value nothing uses.",

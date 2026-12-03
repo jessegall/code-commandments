@@ -1488,6 +1488,14 @@
         "help": "Scratch state on the object: a method saves one of its own fields to a local and restores it later, the field really a per-call input."
     },
     {
+        "key": "sin_untyped-class-constant",
+        "title": "untyped-class-constant",
+        "type": "flag",
+        "kind": "flag",
+        "default": true,
+        "help": "A class constant declared without a type"
+    },
+    {
         "key": "sin_unused-parameter",
         "title": "unused-parameter",
         "type": "flag",

@@ -36,6 +36,7 @@ final class StickerRefused extends RuntimeException
 /**
  * The desk that prints the stickers of a depot's parcels.
  */
+#[Righteous(UntypedClassConstant::class)]
 final class ParcelStickerDesk
 {
     private const string DEPOT = 'north';

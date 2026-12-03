@@ -10,6 +10,7 @@ use JesseGall\CodeCommandments\Testing\Sinful;
  * Which entries a correction may reverse is a constant listing them, asked by a static method
  * rather than by the entry itself. The kind cannot answer for its own reversibility.
  */
+#[Sinful(UntypedClassConstant::class)]
 #[Sinful(SideTableTrait::class)]
 enum LedgerEntry: string
 {

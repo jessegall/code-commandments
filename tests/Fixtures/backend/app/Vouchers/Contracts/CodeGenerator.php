@@ -8,6 +8,7 @@ use JesseGall\CodeCommandments\Testing\Sinful;
 /**
  * Makes the code printed on a new voucher.
  */
+#[Sinful(UntypedClassConstant::class)]
 #[Sinful(LoneImplementerInterface::class)]
 interface CodeGenerator
 {
