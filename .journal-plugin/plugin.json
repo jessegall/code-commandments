@@ -2779,6 +2779,34 @@
             ],
             "detail": true
         },
+        "sin_sentence-assertion": {
+            "title": "sentence-assertion",
+            "help": "A test pins a failure's message to a sentence written out in the test",
+            "type": "flag",
+            "default": "true",
+            "group": "shared/exceptions",
+            "when": [
+                {
+                    "language_php": true
+                },
+                {
+                    "language_vue": true
+                },
+                {
+                    "language_ts": true
+                },
+                {
+                    "language_py": true
+                },
+                {
+                    "language_cs": true
+                },
+                {
+                    "language_go": true
+                }
+            ],
+            "detail": true
+        },
         "sin_swallow-catch": {
             "title": "swallow-catch",
             "help": "A `catch` whose body is empty, or only returns `null`/`false`/an empty value or moves on: the failure becomes something that looks like an answer",

@@ -1112,6 +1112,14 @@
         "help": "A `catch` whose whole body throws back the failure it caught: it adds nothing, which is what writing no clause does"
     },
     {
+        "key": "sin_sentence-assertion",
+        "title": "sentence-assertion",
+        "type": "flag",
+        "kind": "flag",
+        "default": true,
+        "help": "A test pins a failure's message to a sentence written out in the test"
+    },
+    {
         "key": "sin_swallow-catch",
         "title": "swallow-catch",
         "type": "flag",

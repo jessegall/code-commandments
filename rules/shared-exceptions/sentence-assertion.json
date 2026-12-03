@@ -1,0 +1,274 @@
+{
+  "$schema": "commandments:generic-rule/v2",
+  "engine": [
+    "php"
+  ],
+  "sin": {
+    "name": "sentence-assertion",
+    "aliases": [
+      "SentenceAssertion",
+      "LiteralSentenceAssertion"
+    ],
+    "skill": "shared/exceptions",
+    "description": "A test pins a failure's message to a sentence written out in the test",
+    "rule": "Assert the failure's class and the fields it carries; never the sentence its message reads.",
+    "suggestion": "Replace expectExceptionMessage or an assertion on getMessage() with the failure's class and the values it carries.",
+    "requires": {
+      "name": "phpunit/phpunit",
+      "ecosystem": "composer"
+    },
+    "reporting": {
+      "crossFile": true
+    }
+  },
+  "definitions": {
+    "assertionCall": {
+      "args": [
+        "c"
+      ],
+      "expr": [
+        "and",
+        [
+          "=",
+          "$c.kind",
+          "call"
+        ],
+        [
+          "proven",
+          [
+            "hasEffect",
+            "$c",
+            "compares-expected"
+          ]
+        ]
+      ]
+    },
+    "failureMessage": {
+      "args": [
+        "g"
+      ],
+      "expr": [
+        "or",
+        [
+          "=",
+          "$g.name",
+          "message"
+        ],
+        [
+          "some",
+          [
+            "list",
+            [
+              "at",
+              [
+                "outsideParameters",
+                "$g.parent"
+              ],
+              [
+                "indexOf",
+                "$g.parent.arguments",
+                "$g"
+              ]
+            ]
+          ],
+          "q",
+          [
+            "and",
+            [
+              "=",
+              [
+                "get",
+                "$q",
+                "name"
+              ],
+              "message"
+            ],
+            [
+              "=",
+              [
+                "get",
+                "$q",
+                "optional"
+              ],
+              true
+            ]
+          ]
+        ]
+      ]
+    },
+    "textPiece": {
+      "args": [
+        "n"
+      ],
+      "expr": [
+        "or",
+        [
+          "literalIs",
+          "$n",
+          "string"
+        ],
+        [
+          "=",
+          "$n.kind",
+          "binary"
+        ]
+      ]
+    },
+    "sentence": {
+      "args": [
+        "v"
+      ],
+      "expr": [
+        "and",
+        [
+          "every",
+          [
+            "flatten",
+            [
+              "list",
+              [
+                "list",
+                "$v"
+              ],
+              [
+                "descendants",
+                "$v"
+              ]
+            ]
+          ],
+          "n",
+          [
+            "textPiece",
+            "$n"
+          ]
+        ],
+        [
+          "some",
+          [
+            "flatten",
+            [
+              "list",
+              [
+                "list",
+                "$v"
+              ],
+              [
+                "descendants",
+                "$v"
+              ]
+            ]
+          ],
+          "n",
+          [
+            "and",
+            [
+              "literalIs",
+              "$n",
+              "string"
+            ],
+            [
+              "matchesText",
+              "$n.value",
+              "\\S\\s+\\S"
+            ]
+          ]
+        ]
+      ]
+    },
+    "failureMessageRead": {
+      "args": [
+        "v"
+      ],
+      "expr": [
+        "and",
+        [
+          "=",
+          "$v.kind",
+          "call"
+        ],
+        [
+          "=",
+          "$v.callee.kind",
+          "access"
+        ],
+        [
+          "proven",
+          [
+            "assignable",
+            [
+              "typeOf",
+              "$v.callee.subject"
+            ],
+            "failure-root"
+          ]
+        ]
+      ]
+    },
+    "againstAFailureMessage": {
+      "args": [
+        "c"
+      ],
+      "expr": [
+        "or",
+        [
+          "proven",
+          [
+            "hasEffect",
+            "$c",
+            "expects-failure-message"
+          ]
+        ],
+        [
+          "and",
+          [
+            "proven",
+            [
+              "hasEffect",
+              "$c",
+              "compares-expected"
+            ]
+          ],
+          [
+            "some",
+            "$c.arguments",
+            "a",
+            [
+              "failureMessageRead",
+              "$a.value"
+            ]
+          ]
+        ]
+      ]
+    }
+  },
+  "find": {
+    "select": "argument",
+    "as": "g",
+    "where": [
+      "and",
+      "$g.file.test",
+      [
+        "sentence",
+        "$g.value"
+      ]
+    ],
+    "having": [
+      "and",
+      [
+        "againstAFailureMessage",
+        "$g.parent"
+      ],
+      [
+        "not",
+        [
+          "proven",
+          [
+            "failureMessage",
+            "$g"
+          ]
+        ]
+      ]
+    ],
+    "emit": "$g"
+  }
+}

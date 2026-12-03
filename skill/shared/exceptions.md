@@ -150,6 +150,21 @@ class OrderNotFound extends Failure {
 }
 ```
 
+### sentence-assertion
+
+A test pins a failure's message to a sentence written out in the test. Rewording the message then breaks a test
+that was right, and the test says nothing about which failure it was or what it carried. Assert the failure's type
+and the values it holds, or compare with the message the failure's own constructor builds.
+
+```pseudo
+// Bad
+expectMessage("Order 7 was not found.")   // ← breaks when the sentence is reworded
+
+// Good
+expectFailure(OrderNotFound)
+assertSame(7, failure.orderId)
+```
+
 ## In your language
 
 - **PHP.** Named constructors are static factories (`OrderNotFound::withId($id)`); the cause is `previous: $e`.

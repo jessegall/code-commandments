@@ -1,0 +1,122 @@
+{
+  "package": "phpunit/phpunit",
+  "ecosystem": "composer",
+  "versions": ">=9",
+  "provenance": "PHPUnit's assertions that compare a value with the one a test expects are declared on PHPUnit\\Framework\\Assert; the message a test expects of an exception is stated on PHPUnit\\Framework\\TestCase",
+  "entries": [
+    {
+      "type": "PHPUnit\\Framework\\Assert",
+      "name": "assertSame",
+      "effect": "compares-expected",
+      "execution": "call"
+    },
+    {
+      "type": "PHPUnit\\Framework\\Assert",
+      "name": "assertNotSame",
+      "effect": "compares-expected",
+      "execution": "call"
+    },
+    {
+      "type": "PHPUnit\\Framework\\Assert",
+      "name": "assertEquals",
+      "effect": "compares-expected",
+      "execution": "call"
+    },
+    {
+      "type": "PHPUnit\\Framework\\Assert",
+      "name": "assertNotEquals",
+      "effect": "compares-expected",
+      "execution": "call"
+    },
+    {
+      "type": "PHPUnit\\Framework\\Assert",
+      "name": "assertEqualsIgnoringCase",
+      "effect": "compares-expected",
+      "execution": "call"
+    },
+    {
+      "type": "PHPUnit\\Framework\\Assert",
+      "name": "assertNotEqualsIgnoringCase",
+      "effect": "compares-expected",
+      "execution": "call"
+    },
+    {
+      "type": "PHPUnit\\Framework\\Assert",
+      "name": "assertStringContainsString",
+      "effect": "compares-expected",
+      "execution": "call"
+    },
+    {
+      "type": "PHPUnit\\Framework\\Assert",
+      "name": "assertStringNotContainsString",
+      "effect": "compares-expected",
+      "execution": "call"
+    },
+    {
+      "type": "PHPUnit\\Framework\\Assert",
+      "name": "assertStringContainsStringIgnoringCase",
+      "effect": "compares-expected",
+      "execution": "call"
+    },
+    {
+      "type": "PHPUnit\\Framework\\Assert",
+      "name": "assertStringNotContainsStringIgnoringCase",
+      "effect": "compares-expected",
+      "execution": "call"
+    },
+    {
+      "type": "PHPUnit\\Framework\\Assert",
+      "name": "assertStringStartsWith",
+      "effect": "compares-expected",
+      "execution": "call"
+    },
+    {
+      "type": "PHPUnit\\Framework\\Assert",
+      "name": "assertStringStartsNotWith",
+      "effect": "compares-expected",
+      "execution": "call"
+    },
+    {
+      "type": "PHPUnit\\Framework\\Assert",
+      "name": "assertStringEndsWith",
+      "effect": "compares-expected",
+      "execution": "call"
+    },
+    {
+      "type": "PHPUnit\\Framework\\Assert",
+      "name": "assertStringEndsNotWith",
+      "effect": "compares-expected",
+      "execution": "call"
+    },
+    {
+      "type": "PHPUnit\\Framework\\Assert",
+      "name": "assertContains",
+      "effect": "compares-expected",
+      "execution": "call"
+    },
+    {
+      "type": "PHPUnit\\Framework\\Assert",
+      "name": "assertNotContains",
+      "effect": "compares-expected",
+      "execution": "call"
+    },
+    {
+      "type": "PHPUnit\\Framework\\Assert",
+      "name": "assertContainsEquals",
+      "effect": "compares-expected",
+      "execution": "call"
+    },
+    {
+      "type": "PHPUnit\\Framework\\Assert",
+      "name": "assertNotContainsEquals",
+      "effect": "compares-expected",
+      "execution": "call"
+    },
+    {
+      "type": "PHPUnit\\Framework\\TestCase",
+      "name": "expectExceptionMessage",
+      "effect": "expects-failure-message",
+      "execution": "call"
+    }
+  ]
+}
