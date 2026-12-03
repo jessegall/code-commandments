@@ -4,9 +4,7 @@ namespace Shop\Support;
 
 use JesseGall\CodeCommandments\Sins\Backend\BareStatePredicate;
 use JesseGall\CodeCommandments\Sins\Backend\InlineDocblock;
-use JesseGall\CodeCommandments\Sins\Backend\RedundantArrowReturnType;
 
-use JesseGall\CodeCommandments\Testing\Fixed;
 use JesseGall\CodeCommandments\Testing\Sinful;
 
 /**
@@ -33,7 +31,6 @@ final class FeatureGate
     /**
      * A construction spells the class it builds; the annotation repeats it.
      */
-    #[Sinful(RedundantArrowReturnType::class)]
     public function factory(): callable
     {
         return fn (): FeatureGate => new FeatureGate($this->environment);
@@ -43,7 +40,6 @@ final class FeatureGate
      * The FIX: the arrow's one expression already proves the type, so the `: array` comes off —
      * `fn () => $this->overrides` says everything the annotation did.
      */
-    #[Fixed(RedundantArrowReturnType::class)]
     public function overridesReader(): callable
     {
         return fn () => $this->overrides;

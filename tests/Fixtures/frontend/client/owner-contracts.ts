@@ -95,10 +95,8 @@ interface DiscountShape {
     cents: number
 }
 
-// @righteous RedundantArrowReturnType
 export const stableDiscount = (cents: number): DiscountShape => ({ cents })
 
-// @fixed RedundantArrowReturnType
 export const netDiscount = (price: number) => price - 1
 
 export function receiptStage(state: DispatchStage): string {

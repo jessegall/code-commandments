@@ -82,5 +82,4 @@ export function assignGateNotice(kind: IntakeStage, waiting: bigint[], label: st
     }
 }
 
-// @sin RedundantArrowReturnType
 export const waitInSeconds = (hours: number, minutes: number): number => (hours * 60 + minutes) * 60

@@ -169,7 +169,6 @@ export function ticketSeal(batch: TicketReferenceTreeBatch, count: number, accep
     return true
 }
 
-// @sin RedundantArrowReturnType
 export const ticketScore = (customer: string, count: number): string => `${count} tickets for ${customer}`
 
 export function ticketStageCaption(stage: TicketReferenceTreeStage, printed: number): number | null {

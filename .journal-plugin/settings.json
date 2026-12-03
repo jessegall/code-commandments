@@ -888,14 +888,6 @@
         "help": "A comment defends the code against an assumption the reader has no reason to make"
     },
     {
-        "key": "sin_redundant-arrow-return-type",
-        "title": "redundant-arrow-return-type",
-        "type": "flag",
-        "kind": "flag",
-        "default": true,
-        "help": "An arrow repeats the type already inferred from its expression"
-    },
-    {
         "key": "sin_restated-comment",
         "title": "restated-comment",
         "type": "flag",

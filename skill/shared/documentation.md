@@ -162,19 +162,6 @@ function rate(country)
 function rate(country)
 ```
 
-### redundant-arrow-return-type
-
-A one-expression function that annotates the return type its expression already has. It is the type-level form of
-a restated comment: the reader sees the same fact twice. Let the expression supply the type.
-
-```pseudo
-// Bad
-names = users.map((user): string => user.name)   // ← user.name already is a string
-
-// Good
-names = users.map(user => user.name)
-```
-
 ### inline-docblock — in PHP
 
 A docblock whose delimiter shares a line with its text: a one-liner, or a block that opens or closes next to

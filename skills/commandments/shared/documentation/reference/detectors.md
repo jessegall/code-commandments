@@ -8,6 +8,5 @@ Each row is one rule: the sin's id, the symptom its detector flags, and the dete
 - **`dangling-doc-reference`** — A document reference points at a declaration the project does not have — `dangling-doc-reference`
 - **`inline-docblock`** — A docblock whose delimiter shares a line with its text — a one-liner, or a block that opens or closes next to content — `inline-docblock`
 - **`negative-space-comment`** — A comment defends the code against an assumption the reader has no reason to make — `negative-space-comment`
-- **`redundant-arrow-return-type`** — An arrow repeats the type already inferred from its expression — `redundant-arrow-return-type`
 - **`restated-comment`** — A comment repeats the words of the statement it documents — `restated-comment`
 - **`stacked-docblock`** — Several doc comments describe one declaration — `stacked-docblock`

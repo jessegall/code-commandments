@@ -169,7 +169,6 @@ export function packingSeal(queue: PackingReferenceTreeBatch[], audit: (index: n
     return sealed
 }
 
-// @sin RedundantArrowReturnType
 export const canPackLooseItems = (boxes: number, loose: number): boolean => boxes * 12 >= loose
 
 export function packingStageCaption(stage: PackingReferenceTreeStage, labels: string[]): string[] | null {

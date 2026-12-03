@@ -171,19 +171,6 @@ function rate(country)
 function rate(country)
 ```
 
-### redundant-arrow-return-type
-
-A one-expression function that annotates the return type its expression already has. It is the type-level form of
-a restated comment: the reader sees the same fact twice. Let the expression supply the type.
-
-```pseudo
-// Bad
-names = users.map((user): string => user.name)   // ← user.name already is a string
-
-// Good
-names = users.map(user => user.name)
-```
-
 ### inline-docblock — in PHP
 
 A docblock whose delimiter shares a line with its text: a one-liner, or a block that opens or closes next to
@@ -213,7 +200,7 @@ public function total(): Money
 ## Commands
 
 - `{{binary}} judge --skill=shared/documentation` — find every one of these in the codebase.
-- `{{binary}} info <sin>` — what one rule flags, why it is a sin, and the fix. The sins here: `archaeology-comment`, `bloated-docblock`, `ceremony-docblock`, `dangling-doc-reference`, `inline-docblock`, `negative-space-comment`, `redundant-arrow-return-type`, `restated-comment`, `stacked-docblock`.
+- `{{binary}} info <sin>` — what one rule flags, why it is a sin, and the fix. The sins here: `archaeology-comment`, `bloated-docblock`, `ceremony-docblock`, `dangling-doc-reference`, `inline-docblock`, `negative-space-comment`, `restated-comment`, `stacked-docblock`.
 - `{{binary}} report --detector=<Detector> --reason="…" --best-design="…" --ref=path:line` — the flagged code is CORRECT under the architecture and the rule is wrong. That is the only thing a report claims: a finding you agree with is yours to fix, however far the fix cascades.
 
 ## Reference

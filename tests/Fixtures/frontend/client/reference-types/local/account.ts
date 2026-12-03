@@ -129,7 +129,6 @@ export function accountSeal(batch: AccountReferenceTreeBatch): void {
     batch.seal()
 }
 
-// @sin RedundantArrowReturnType
 export const accountScore = (value: number): number => value - 2
 
 export function accountStageCaption(stage: AccountReferenceTreeStage): string | null {

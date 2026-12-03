@@ -2010,34 +2010,6 @@
             ],
             "detail": true
         },
-        "sin_redundant-arrow-return-type": {
-            "title": "redundant-arrow-return-type",
-            "help": "An arrow repeats the type already inferred from its expression",
-            "type": "flag",
-            "default": "true",
-            "group": "shared/documentation",
-            "when": [
-                {
-                    "language_php": true
-                },
-                {
-                    "language_vue": true
-                },
-                {
-                    "language_ts": true
-                },
-                {
-                    "language_py": true
-                },
-                {
-                    "language_cs": true
-                },
-                {
-                    "language_go": true
-                }
-            ],
-            "detail": true
-        },
         "sin_restated-comment": {
             "title": "restated-comment",
             "help": "A comment repeats the words of the statement it documents",

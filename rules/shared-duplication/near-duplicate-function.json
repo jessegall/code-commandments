@@ -391,6 +391,81 @@
           ]
         ]
       ]
+    },
+    "guardedSole": {
+      "args": [
+        "f"
+      ],
+      "expr": [
+        "and",
+        [
+          "=",
+          [
+            "count",
+            [
+              "effective",
+              "$f.body"
+            ]
+          ],
+          2
+        ],
+        [
+          "some",
+          [
+            "list",
+            [
+              "first",
+              [
+                "effective",
+                "$f.body"
+              ]
+            ]
+          ],
+          "g",
+          [
+            "and",
+            [
+              "=",
+              "$g.kind",
+              "if"
+            ],
+            [
+              "not",
+              [
+                "exists",
+                "$g.else"
+              ]
+            ],
+            [
+              "not",
+              [
+                "completes",
+                "$g.then"
+              ]
+            ]
+          ]
+        ],
+        [
+          "some",
+          [
+            "list",
+            [
+              "last",
+              [
+                "effective",
+                "$f.body"
+              ]
+            ]
+          ],
+          "s",
+          [
+            "in",
+            "$s.kind",
+            "return",
+            "expression-statement"
+          ]
+        ]
+      ]
     }
   },
   "find": {
@@ -456,9 +531,27 @@
             "$f.body"
           ],
           "key": [
-            "fingerprint",
-            "$f.body",
-            "normalized"
+            "case",
+            [
+              "guardedSole",
+              "$f"
+            ],
+            {
+              "true": [
+                "fingerprint",
+                "$f.body",
+                "exact",
+                [
+                  "list",
+                  "literals"
+                ]
+              ]
+            },
+            [
+              "fingerprint",
+              "$f.body",
+              "normalized"
+            ]
           ],
           "exact": [
             "fingerprint",
