@@ -16,12 +16,15 @@
       "python-mutable-static-state"
     ],
     "skill": "shared/fix-at-the-source",
-    "description": "A write to a static property — really a global variable with a namespace attached — where whichever write happens last wins, so the order code runs in changes the result.",
+    "description": "A write to a static property \u2014 really a global variable with a namespace attached \u2014 where whichever write happens last wins, so the order code runs in changes the result.",
     "rule": "Hold changing state on an INSTANCE someone owns and passes; never write a static property.",
     "suggestion": "Constructor-inject the state as a collaborator, so who holds it (and who may change it) is written down."
   },
   "find": {
-    "select": "assignment",
+    "select": [
+      "assignment",
+      "call"
+    ],
     "as": "a",
     "where": [
       "and",
@@ -36,6 +39,29 @@
       [
         "not",
         "$a.file.test"
+      ],
+      [
+        "case",
+        "$a.kind",
+        {
+          "call": [
+            "and",
+            [
+              "=",
+              "$a.callee.kind",
+              "access"
+            ],
+            [
+              "proven",
+              [
+                "hasEffect",
+                "$a",
+                "mutates-receiver"
+              ]
+            ]
+          ]
+        },
+        true
       ]
     ],
     "let": [
@@ -50,9 +76,16 @@
       [
         "target",
         [
-          "at",
-          "$a.targets",
-          0
+          "case",
+          "$a.kind",
+          {
+            "assignment": [
+              "at",
+              "$a.targets",
+              0
+            ]
+          },
+          "$a.callee.subject"
         ]
       ],
       [
@@ -92,6 +125,39 @@
     ],
     "having": [
       "and",
+      [
+        "not",
+        [
+          "and",
+          [
+            "=",
+            "$a.kind",
+            "assignment"
+          ],
+          [
+            "=",
+            "$target.kind",
+            "access"
+          ],
+          [
+            "=",
+            "$target.form",
+            "instance"
+          ],
+          [
+            "!=",
+            "$fn.effective.static",
+            true
+          ]
+        ]
+      ],
+      [
+        "not",
+        [
+          "assignedPerInstance",
+          "$root"
+        ]
+      ],
       [
         "or",
         [
@@ -581,6 +647,93 @@
         ]
       ],
       "kept": true
+    },
+    "assignedPerInstance": {
+      "args": [
+        "r"
+      ],
+      "expr": [
+        "and",
+        [
+          "=",
+          "$r.kind",
+          "access"
+        ],
+        [
+          "some",
+          [
+            "list",
+            [
+              "enclosing",
+              "$r",
+              "type"
+            ]
+          ],
+          "t",
+          [
+            "some",
+            "$t.writtenMembers",
+            "m",
+            [
+              "and",
+              [
+                "=",
+                "$m.kind",
+                "function"
+              ],
+              [
+                "=",
+                "$m.form",
+                "constructor"
+              ],
+              [
+                "some",
+                [
+                  "descendants",
+                  "$m"
+                ],
+                "b",
+                [
+                  "and",
+                  [
+                    "=",
+                    "$b.kind",
+                    "assignment"
+                  ],
+                  [
+                    "=",
+                    "$b.mode",
+                    "assign"
+                  ],
+                  [
+                    "some",
+                    "$b.targets",
+                    "x",
+                    [
+                      "and",
+                      [
+                        "=",
+                        "$x.kind",
+                        "access"
+                      ],
+                      [
+                        "=",
+                        "$x.form",
+                        "instance"
+                      ],
+                      [
+                        "=",
+                        "$x.member.name",
+                        "$r.member.name"
+                      ]
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          ]
+        ]
+      ]
     }
   }
 }

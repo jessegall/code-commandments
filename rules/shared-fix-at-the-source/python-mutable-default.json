@@ -31,6 +31,26 @@
       [
         "exists",
         "$p.parent.body"
+      ],
+      [
+        "not",
+        [
+          "some",
+          [
+            "list",
+            [
+              "enclosing",
+              "$p",
+              "type"
+            ]
+          ],
+          "t",
+          [
+            "=",
+            "$t.form",
+            "interface"
+          ]
+        ]
       ]
     ],
     "having": [

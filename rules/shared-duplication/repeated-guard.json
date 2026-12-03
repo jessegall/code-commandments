@@ -315,20 +315,67 @@
         "project": {
           "anchor": "$l",
           "key": [
-            "sort",
+            "list",
             [
-              "map",
+              "sort",
               [
-                "leaves",
-                "$l",
-                "logical"
-              ],
-              "p",
-              [
-                "fingerprint",
-                "$p",
-                "inlined"
+                "map",
+                [
+                  "leaves",
+                  "$l",
+                  "logical"
+                ],
+                "p",
+                [
+                  "fingerprint",
+                  "$p",
+                  "inlined"
+                ]
               ]
+            ],
+            [
+              "case",
+              [
+                "some",
+                [
+                  "descendants",
+                  "$l"
+                ],
+                "y",
+                [
+                  "and",
+                  [
+                    "=",
+                    "$y.kind",
+                    "reference"
+                  ],
+                  [
+                    "=",
+                    "$y.form",
+                    "self"
+                  ]
+                ]
+              ],
+              {
+                "true": [
+                  "at",
+                  [
+                    "map",
+                    [
+                      "list",
+                      [
+                        "enclosing",
+                        "$l",
+                        "type"
+                      ]
+                    ],
+                    "t",
+                    "$t.symbol"
+                  ],
+                  0
+                ]
+              },
+              ""
             ]
           ]
         }

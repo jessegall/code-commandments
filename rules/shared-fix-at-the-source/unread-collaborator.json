@@ -404,18 +404,65 @@
           [
             "or",
             [
-              "has",
-              "$t.modifiers",
-              "partial"
+              "or",
+              [
+                "has",
+                "$t.modifiers",
+                "partial"
+              ],
+              [
+                "some",
+                "$t.writtenMembers",
+                "m",
+                [
+                  "=",
+                  "$m.kind",
+                  "type"
+                ]
+              ]
             ],
             [
               "some",
               "$t.writtenMembers",
               "m",
               [
-                "=",
-                "$m.kind",
-                "type"
+                "and",
+                [
+                  "=",
+                  "$m.kind",
+                  "function"
+                ],
+                [
+                  "has",
+                  [
+                    "identities",
+                    "dynamic-member-reader"
+                  ],
+                  "$m.name"
+                ]
+              ]
+            ],
+            [
+              "some",
+              [
+                "descendants",
+                "$t"
+              ],
+              "x",
+              [
+                "and",
+                [
+                  "tree.selfField",
+                  "$x"
+                ],
+                [
+                  "has",
+                  [
+                    "identities",
+                    "members-view"
+                  ],
+                  "$x.member.name"
+                ]
               ]
             ]
           ]

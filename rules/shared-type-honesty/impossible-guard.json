@@ -14,7 +14,7 @@
       "python-impossible-guard"
     ],
     "skill": "shared/type-honesty",
-    "description": "`if ($order === null)` where `$order` is typed `Order`, with no `?` — one of the two is wrong, and both are worth knowing",
+    "description": "`if ($order === null)` where `$order` is typed `Order`, with no `?` \u2014 one of the two is wrong, and both are worth knowing",
     "rule": "A guard answers a question the type leaves open: if the type says the value is there, delete the guard; if the value really can be missing, say so in the type.",
     "suggestion": "Delete the check when the type is right. When callers really do pass null, type the parameter `?Order` and let the reader see it, then decide absence once where the value is born.",
     "reporting": {
@@ -112,48 +112,75 @@
       "expr": [
         "flatten",
         [
-          "map",
+          "list",
           [
-            "filter",
+            "flatten",
             [
-              "ownDescendants",
-              "$fn.body"
-            ],
-            "a",
-            [
-              "and",
+              "map",
               [
-                "=",
-                "$a.kind",
-                "assignment"
-              ],
-              [
-                "some",
-                "$a.values",
-                "v",
+                "filter",
                 [
-                  "nullLiteral",
-                  "$v"
+                  "ownDescendants",
+                  "$fn.body"
+                ],
+                "a",
+                [
+                  "and",
+                  [
+                    "=",
+                    "$a.kind",
+                    "assignment"
+                  ],
+                  [
+                    "some",
+                    "$a.values",
+                    "v",
+                    [
+                      "nullLiteral",
+                      "$v"
+                    ]
+                  ]
                 ]
+              ],
+              "a",
+              [
+                "map",
+                [
+                  "filter",
+                  "$a.targets",
+                  "t",
+                  [
+                    "in",
+                    "$t.kind",
+                    "reference",
+                    "binding"
+                  ]
+                ],
+                "t",
+                "$t.name"
               ]
             ]
           ],
-          "a",
           [
             "map",
             [
               "filter",
-              "$a.targets",
-              "t",
+              "$fn.parameters",
+              "p",
               [
-                "in",
-                "$t.kind",
-                "reference",
-                "binding"
+                "and",
+                [
+                  "exists",
+                  "$p.default"
+                ],
+                [
+                  "nullLiteral",
+                  "$p.default"
+                ]
               ]
             ],
-            "t",
-            "$t.name"
+            "p",
+            "$p.binding.name"
           ]
         ]
       ]

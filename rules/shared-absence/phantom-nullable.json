@@ -798,10 +798,94 @@
             ]
           ]
         ]
+      ],
+      [
+        "cleared",
+        [
+          "some",
+          [
+            "flatten",
+            [
+              "map",
+              [
+                "flatten",
+                [
+                  "list",
+                  "$owner.writtenMembers",
+                  "$owner.implicitMembers"
+                ]
+              ],
+              "m",
+              [
+                "descendants",
+                "$m.body"
+              ]
+            ]
+          ],
+          "x",
+          [
+            "or",
+            [
+              "and",
+              [
+                "=",
+                "$x.kind",
+                "argument"
+              ],
+              [
+                "=",
+                "$x.label",
+                "$named"
+              ],
+              [
+                "tree.nullish",
+                "$x.value"
+              ]
+            ],
+            [
+              "and",
+              [
+                "=",
+                "$x.kind",
+                "assignment"
+              ],
+              [
+                "some",
+                "$x.values",
+                "v",
+                [
+                  "tree.nullish",
+                  "$v"
+                ]
+              ],
+              [
+                "some",
+                "$x.targets",
+                "t",
+                [
+                  "and",
+                  [
+                    "tree.selfField",
+                    "$t"
+                  ],
+                  [
+                    "=",
+                    "$t.member.name",
+                    "$named"
+                  ]
+                ]
+              ]
+            ]
+          ]
+        ]
       ]
     ],
     "having": [
       "and",
+      [
+        "not",
+        "$cleared"
+      ],
       [
         "=",
         [

@@ -2,12 +2,20 @@
   "package": "python",
   "ecosystem": "standard",
   "versions": "",
-  "provenance": "Python's own data model: the method that answers an attribute read no attribute declares",
+  "provenance": "Python's own data model: the methods that answer an attribute read no attribute declares, and the view of every attribute an object holds",
   "entries": [],
   "identities": [
     {
       "name": "dynamic-member-reader",
       "type": "__getattr__"
+    },
+    {
+      "name": "dynamic-member-reader",
+      "type": "__getattribute__"
+    },
+    {
+      "name": "members-view",
+      "type": "__dict__"
     },
     {
       "name": "serialization-hook",

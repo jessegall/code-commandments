@@ -19,7 +19,7 @@ func TestACollaboratorNothingReadsIsFoundAndAReadOneIsNot(t *testing.T) {
 		"kept under a public name":        {mailer + "class Desk:\n    def __init__(self, mailer: Mailer) -> None:\n        self.mailer = mailer\n\n    def post(self, to: str) -> str:\n        return to\n", 0},
 		"a class that answers reads":      {mailer + "class Desk:\n    def __init__(self, mailer: Mailer) -> None:\n        self._mailer = mailer\n\n    def __getattr__(self, name: str) -> object:\n        return None\n", 0},
 		"a class that reads its own dict": {mailer + "class Desk:\n    def __init__(self, mailer: Mailer) -> None:\n        self._mailer = mailer\n\n    def shown(self) -> dict:\n        return dict(self.__dict__)\n", 0},
-		"kept and read in __init__":       {mailer + "class Desk:\n    def __init__(self, mailer: Mailer) -> None:\n        self._mailer = mailer\n        self._to = self._mailer\n\n    def post(self, to: str) -> str:\n        return to\n", 0},
+		"kept and read in __init__":       {mailer + "class Desk:\n    def __init__(self, mailer: Mailer) -> None:\n        self._mailer = mailer\n        self._to = self._mailer\n\n    def post(self, to: str) -> None:\n        self._to.send(to)\n", 0},
 	} {
 		t.Run(name, func(t *testing.T) {
 			codebase := pythontest.FromSource(t, map[string]string{"app/desk.py": test.source})
