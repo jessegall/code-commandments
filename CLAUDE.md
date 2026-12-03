@@ -328,3 +328,6 @@ checkout is visible only through `--mount` (read-only). Without docker it fails;
 is no host fallback. Anything in `scripts/` or a hook that runs Go calls `scripts/dev`.
 
 @JOURNAL.md
+
+@AGENTS.md
+

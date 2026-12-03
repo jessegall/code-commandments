@@ -552,6 +552,25 @@ if (count >= limit) { … }
 if (label == null || label == "") { … }
 ```
 
+### repeated-leading-condition
+
+Adjacent ifs whose conditions start with the same check (`a && b`, then `a && c`). The check runs once per if, and
+the reader compares each condition to see that they share it. Lift it into one outer if and nest the rest of each
+condition inside, so the shared case reads as one case. When the first body changes what the check reads, the two
+are not the same check, and they stay apart.
+
+```pseudo
+// Bad
+if (!locker.online && !locker.keypad) { throw Offline() }     // ← the same check starts both
+if (!locker.online && locker.keypadCode == code) { return true }
+
+// Good
+if (!locker.online) {
+    if (!locker.keypad) { throw Offline() }
+    if (locker.keypadCode == code) { return true }
+}
+```
+
 ## In your language
 
 - **Python.** There is no `switch` before `match`; a ladder over one subject becomes a `match`, a dict keyed by the

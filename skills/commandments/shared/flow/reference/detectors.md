@@ -20,6 +20,7 @@ Each row is one rule: the sin's id, the symptom its detector flags, and the dete
 - **`query-in-loop`** — a query run inside a loop — one query per turn, so the work grows with the data while the code reads as though it were one call — `query-in-loop`
 - **`reassigned-parameter`** — A parameter overwritten inside its function, so one name holds the value the caller passed and later a different one. — `reassigned-parameter`
 - **`redundant-else`** — An `else` after an `if` branch that already left (it returns, throws, breaks or continues): it indents the rest for nothing — `redundant-else`
+- **`repeated-leading-condition`** — Adjacent ifs whose && conditions start with the same check — `repeated-leading-condition`
 - **`short-circuit-statement`** — A bare `a && b()` or `a || b()` statement: a short-circuit whose value nothing reads, so the operator is an `if` in disguise — `short-circuit-statement`
 - **`single-key-spread`** — An array spreads a method of its own class that only ever gives one fixed key — `single-key-spread`
 - **`subject-ladder`** — An `if`/`else if` chain of four or more rungs that each test the same subject for equality with a constant: a dispatch written as a ladder — `subject-ladder`

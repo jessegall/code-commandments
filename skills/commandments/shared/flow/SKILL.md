@@ -561,6 +561,25 @@ if (count >= limit) { … }
 if (label == null || label == "") { … }
 ```
 
+### repeated-leading-condition
+
+Adjacent ifs whose conditions start with the same check (`a && b`, then `a && c`). The check runs once per if, and
+the reader compares each condition to see that they share it. Lift it into one outer if and nest the rest of each
+condition inside, so the shared case reads as one case. When the first body changes what the check reads, the two
+are not the same check, and they stay apart.
+
+```pseudo
+// Bad
+if (!locker.online && !locker.keypad) { throw Offline() }     // ← the same check starts both
+if (!locker.online && locker.keypadCode == code) { return true }
+
+// Good
+if (!locker.online) {
+    if (!locker.keypad) { throw Offline() }
+    if (locker.keypadCode == code) { return true }
+}
+```
+
 ## In your language
 
 - **Python.** There is no `switch` before `match`; a ladder over one subject becomes a `match`, a dict keyed by the
@@ -574,7 +593,7 @@ if (label == null || label == "") { … }
 ## Commands
 
 - `{{binary}} judge --skill=shared/flow` — find every one of these in the codebase.
-- `{{binary}} info <sin>` — what one rule flags, why it is a sin, and the fix. The sins here: `chain-switch`, `collection-mutated-while-iterated`, `csharp-inline-throw`, `deep-nesting`, `duplicated-branch-tail`, `flattened-subject`, `if-else-ladder`, `inline-argument`, `inline-throw`, `loop-inverted-guard`, `negated-condition`, `nested-call`, `nested-closure`, `nested-ternary`, `non-counting-for`, `query-in-loop`, `reassigned-parameter`, `redundant-else`, `short-circuit-statement`, `single-key-spread`, `subject-ladder`, `ternary-statement`, `ternary-work`, `unnamed-condition`, `unreachable-statement`.
+- `{{binary}} info <sin>` — what one rule flags, why it is a sin, and the fix. The sins here: `chain-switch`, `collection-mutated-while-iterated`, `csharp-inline-throw`, `deep-nesting`, `duplicated-branch-tail`, `flattened-subject`, `if-else-ladder`, `inline-argument`, `inline-throw`, `loop-inverted-guard`, `negated-condition`, `nested-call`, `nested-closure`, `nested-ternary`, `non-counting-for`, `query-in-loop`, `reassigned-parameter`, `redundant-else`, `repeated-leading-condition`, `short-circuit-statement`, `single-key-spread`, `subject-ladder`, `ternary-statement`, `ternary-work`, `unnamed-condition`, `unreachable-statement`.
 - `{{binary}} report --detector=<Detector> --reason="…" --best-design="…" --ref=path:line` — the flagged code is CORRECT under the architecture and the rule is wrong. That is the only thing a report claims: a finding you agree with is yours to fix, however far the fix cascades.
 
 ## Reference

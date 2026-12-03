@@ -1,0 +1,245 @@
+{
+  "$schema": "commandments:generic-rule/v2",
+  "engine": [
+    "php"
+  ],
+  "sin": {
+    "name": "repeated-leading-condition",
+    "aliases": [
+      "RepeatedLeadingCondition",
+      "RepeatedLeadingConditions"
+    ],
+    "skill": "shared/flow",
+    "description": "Adjacent ifs whose && conditions start with the same check",
+    "rule": "Test a check that several adjacent ifs start with once: lift it into one outer if and nest the rest of each condition inside it.",
+    "suggestion": "Write `if (a) { if (b) { … } if (c) { … } }` for `if (a && b) { … } if (a && c) { … }`."
+  },
+  "definitions": {
+    "andIf": {
+      "args": [
+        "i"
+      ],
+      "expr": [
+        "and",
+        [
+          "=",
+          "$i.kind",
+          "if"
+        ],
+        [
+          "not",
+          [
+            "exists",
+            "$i.else"
+          ]
+        ],
+        [
+          "=",
+          "$i.condition.kind",
+          "logical"
+        ],
+        [
+          "=",
+          "$i.condition.operator",
+          "and"
+        ]
+      ]
+    },
+    "lead": {
+      "args": [
+        "i"
+      ],
+      "expr": [
+        "first",
+        [
+          "filter",
+          [
+            "map",
+            [
+              "follow",
+              "$i.condition",
+              "left",
+              "logical"
+            ],
+            "n",
+            "$n.left"
+          ],
+          "x",
+          [
+            "not",
+            [
+              "and",
+              [
+                "=",
+                "$x.kind",
+                "logical"
+              ],
+              [
+                "=",
+                "$x.operator",
+                "and"
+              ]
+            ]
+          ]
+        ]
+      ]
+    },
+    "touches": {
+      "args": [
+        "l",
+        "t"
+      ],
+      "expr": [
+        "and",
+        [
+          "exists",
+          "$t"
+        ],
+        [
+          "or",
+          [
+            "equivalent",
+            "$l",
+            "$t",
+            "exact"
+          ],
+          [
+            "occurs",
+            "$l",
+            "$t",
+            "exact"
+          ]
+        ]
+      ]
+    },
+    "changes": {
+      "args": [
+        "body",
+        "l"
+      ],
+      "expr": [
+        "some",
+        [
+          "ownDescendants",
+          "$body"
+        ],
+        "x",
+        [
+          "or",
+          [
+            "and",
+            [
+              "=",
+              "$x.kind",
+              "assignment"
+            ],
+            [
+              "some",
+              "$x.targets",
+              "t",
+              [
+                "touches",
+                "$l",
+                "$t"
+              ]
+            ]
+          ],
+          [
+            "and",
+            [
+              "=",
+              "$x.kind",
+              "call"
+            ],
+            [
+              "touches",
+              "$l",
+              "$x.callee.subject"
+            ]
+          ]
+        ]
+      ]
+    },
+    "shares": {
+      "args": [
+        "a",
+        "b"
+      ],
+      "expr": [
+        "and",
+        [
+          "andIf",
+          "$a"
+        ],
+        [
+          "andIf",
+          "$b"
+        ],
+        [
+          "equivalent",
+          [
+            "lead",
+            "$a"
+          ],
+          [
+            "lead",
+            "$b"
+          ],
+          "exact"
+        ],
+        [
+          "or",
+          [
+            "not",
+            [
+              "completes",
+              "$a.then"
+            ]
+          ],
+          [
+            "not",
+            [
+              "changes",
+              "$a.then",
+              [
+                "lead",
+                "$a"
+              ]
+            ]
+          ]
+        ]
+      ]
+    }
+  },
+  "find": {
+    "select": "if",
+    "as": "b",
+    "where": [
+      "andIf",
+      "$b"
+    ],
+    "having": [
+      "and",
+      [
+        "shares",
+        "$b",
+        [
+          "next",
+          "$b"
+        ]
+      ],
+      [
+        "not",
+        [
+          "shares",
+          [
+            "previous",
+            "$b"
+          ],
+          "$b"
+        ]
+      ]
+    ],
+    "emit": "$b"
+  }
+}

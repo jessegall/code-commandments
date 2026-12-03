@@ -3675,6 +3675,34 @@
             ],
             "detail": true
         },
+        "sin_repeated-leading-condition": {
+            "title": "repeated-leading-condition",
+            "help": "Adjacent ifs whose && conditions start with the same check",
+            "type": "flag",
+            "default": "true",
+            "group": "shared/flow",
+            "when": [
+                {
+                    "language_php": true
+                },
+                {
+                    "language_vue": true
+                },
+                {
+                    "language_ts": true
+                },
+                {
+                    "language_py": true
+                },
+                {
+                    "language_cs": true
+                },
+                {
+                    "language_go": true
+                }
+            ],
+            "detail": true
+        },
         "sin_short-circuit-statement": {
             "title": "short-circuit-statement",
             "help": "A bare `a && b()` or `a || b()` statement: a short-circuit whose value nothing reads, so the operator is an `if` in disguise",
