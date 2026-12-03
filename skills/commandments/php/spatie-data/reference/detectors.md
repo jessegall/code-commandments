@@ -6,6 +6,7 @@ Each row is one rule: the sin's id, the symptom its detector flags, and the dete
 - **`all-optional-data`** — Every field of a `Data` object is `T|Optional` — the type promises nothing is ever present; the absence belongs on the CONTAINER field where it's used — `all-optional-data`
 - **`data-collection-type`** — A `Data` property is TYPED as `DataCollection` — it should be `array` (or `Collection`) with `#[DataCollectionOf(X)]`; the `DataCollection` type emits malformed TypeScript and skips element-typed hydration — `data-collection-type`
 - **`data-method-hint-collision`** — `@method` tag that re-declares a real method (names the concrete factory, not the magic `from`/`collect`) — `data-method-hint-collision`
+- **`dto-named-data`** — A Spatie `Dto` whose name ends in `Data` — `dto-named-data`
 - **`hook-missing-computed`** — A get-only property HOOK on a `Data` class lacks `#[Computed]` — Spatie reads the virtual property as a hydration INPUT, expects it in `::from()`, and crashes or silently drops it — `hook-missing-computed`
 - **`manual-hydration-loop`** — Collections hydrated with `::from()` per item instead of `#[DataCollectionOf]` + `::collect()` — `manual-hydration-loop`
 - **`manual-input-cast`** — A `Data` value-object property is hand-built at every construction site, instead of a `#[WithCast]` / `Castable` that owns the hydration once — `manual-input-cast`

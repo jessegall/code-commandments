@@ -24,7 +24,9 @@
 
    A class where every field is nullable, or every field is `Optional`, promises nothing. When a whole sub-object
    may be absent, put the `Optional` on the field that holds it and keep its own fields concrete.
-3. **`::from` builds it.** Never `new`: `::from` runs the casts, the mapping and the validation. A collection is
+3. **`::from` builds a `Data`.** Never `new`: `::from` runs the casts, the mapping and the validation. How a class
+   is built never decides what it extends; where its values go does. A `Data` or `Resource` leaves the server or is
+   stored, and a `Dto`, which does neither, may be built with `new`. A collection is
    typed `array` with `#[DataCollectionOf]` and built with `::collect`. A value object is built by a cast that is
    written once, not by hand at every caller.
 4. **What goes to the frontend is generated.** A `#[TypeScript]` class needs every nested Data class to be
@@ -110,9 +112,10 @@ final class ReadyState
 
 ### mutable-dto-property
 
-A class that extends `Spatie\LaravelData\Dto` is a value built with `new` and never changed afterwards. Every one
-of its properties is `readonly`: the promoted constructor parameters and the properties declared in the body alike.
-A `readonly class` says it once for all of them.
+A class that extends `Spatie\LaravelData\Dto` is a value that never leaves the server and is never stored, such as
+incoming input. It may be built with `new` or with `from()`, and it is never changed afterwards. Every one of its
+properties is `readonly`: the promoted constructor parameters and the properties declared in the body alike. A
+`readonly class` says it once for all of them.
 
 ```php
 // Bad
@@ -131,6 +134,26 @@ final readonly class StartLocation extends Dto
         public string $path,
         public string $branch,
     ) {}
+}
+```
+
+### dto-named-data
+
+A `Data` suffix tells the reader the values leave the server or are stored: sent to a page or a client, cast onto a
+model, queued or broadcast. A `Dto` does neither, so a `Dto` named `…Data` says the opposite of what it is. Name
+it for what it holds, or make it a `Data` if its values do leave.
+
+```php
+// Bad
+final readonly class ProblemViewData extends Dto   // ← the name promises values that leave
+{
+    public function __construct(public string $title) {}
+}
+
+// Good
+final readonly class ProblemView extends Dto
+{
+    public function __construct(public string $title) {}
 }
 ```
 

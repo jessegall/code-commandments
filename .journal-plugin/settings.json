@@ -400,6 +400,14 @@
         "help": "`@method` tag that re-declares a real method (names the concrete factory, not the magic `from`/`collect`)"
     },
     {
+        "key": "sin_dto-named-data",
+        "title": "dto-named-data",
+        "type": "flag",
+        "kind": "flag",
+        "default": true,
+        "help": "A Spatie `Dto` whose name ends in `Data`"
+    },
+    {
         "key": "sin_hook-missing-computed",
         "title": "hook-missing-computed",
         "type": "flag",

@@ -19,6 +19,8 @@ description: "How to write a PAGE OBJECT — the composed Spatie `Data` a contro
 
 - **It is typed for the frontend.** `#[TypeScript]` on the class, so the page binds to a generated type and a
   changed field is a compile error in the `.vue` file.
+- **A slot that stands for a model is a `Resource`.** `OrderResource extends Resource`, made from the model; only
+  the page object itself and values that stand for no model are `Data`.
 - **Each slot is described in place.** A value worked out from the page's inputs is a `#[Computed]` property hook
   that says what it is. The constructor does not fill slots one after another.
 - **Collaborators are injected and hidden.** A service the page object needs is a constructor property marked
@@ -33,7 +35,7 @@ description: "How to write a PAGE OBJECT — the composed Spatie `Data` a contro
 final class OrderPage extends Data
 {
     public function __construct(
-        public readonly OrderData $order,
+        public readonly OrderResource $order,
         #[Hidden]
         #[FromContainer(ShippingQuotes::class)]
         public readonly ShippingQuotes $quotes,
@@ -69,7 +71,7 @@ constructor to learn what the slot holds. Describe the slot in a `#[Computed]` h
 // Bad
 public array $shippingOptions;
 
-public function __construct(public readonly OrderData $order, ShippingQuotes $quotes)
+public function __construct(public readonly OrderResource $order, ShippingQuotes $quotes)
 {
     $this->shippingOptions = $quotes->for($order);   // ← filled here, declared somewhere else
 }
@@ -91,7 +93,7 @@ public array $shippingOptions { get => app(ShippingQuotes::class)->for($this->or
 
 // Good
 public function __construct(
-    public readonly OrderData $order,
+    public readonly OrderResource $order,
     #[Hidden]
     #[FromContainer(ShippingQuotes::class)]
     public readonly ShippingQuotes $quotes,

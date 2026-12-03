@@ -1,0 +1,46 @@
+{
+  "$schema": "commandments:generic-rule/v2",
+  "engine": [
+    "php"
+  ],
+  "sin": {
+    "name": "dto-named-data",
+    "aliases": [
+      "DtoNamedData"
+    ],
+    "skill": "php/spatie-data",
+    "description": "A Spatie `Dto` whose name ends in `Data`",
+    "rule": "A `Data` suffix says the values leave the server or are stored; a `Dto` does neither, so its name never ends in `Data`.",
+    "suggestion": "Name the Dto for what it holds (`ProblemView`, not `ProblemViewData`), or make it a `Data` if its values do leave.",
+    "requires": {
+      "name": "spatie/laravel-data",
+      "ecosystem": "composer"
+    }
+  },
+  "find": {
+    "select": "type",
+    "as": "t",
+    "where": [
+      "and",
+      [
+        "not",
+        "$t.file.test"
+      ],
+      [
+        "endsWith",
+        "$t.name",
+        "Data"
+      ],
+      [
+        "!=",
+        "$t.name",
+        "Data"
+      ]
+    ],
+    "having": [
+      "spatie.isDto",
+      "$t"
+    ],
+    "emit": "$t"
+  }
+}

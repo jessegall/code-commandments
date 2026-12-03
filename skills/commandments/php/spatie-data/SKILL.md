@@ -33,7 +33,9 @@ description: "How to write and construct a Spatie Data class — final, public r
 
    A class where every field is nullable, or every field is `Optional`, promises nothing. When a whole sub-object
    may be absent, put the `Optional` on the field that holds it and keep its own fields concrete.
-3. **`::from` builds it.** Never `new`: `::from` runs the casts, the mapping and the validation. A collection is
+3. **`::from` builds a `Data`.** Never `new`: `::from` runs the casts, the mapping and the validation. How a class
+   is built never decides what it extends; where its values go does. A `Data` or `Resource` leaves the server or is
+   stored, and a `Dto`, which does neither, may be built with `new`. A collection is
    typed `array` with `#[DataCollectionOf]` and built with `::collect`. A value object is built by a cast that is
    written once, not by hand at every caller.
 4. **What goes to the frontend is generated.** A `#[TypeScript]` class needs every nested Data class to be
@@ -119,9 +121,10 @@ final class ReadyState
 
 ### mutable-dto-property
 
-A class that extends `Spatie\LaravelData\Dto` is a value built with `new` and never changed afterwards. Every one
-of its properties is `readonly`: the promoted constructor parameters and the properties declared in the body alike.
-A `readonly class` says it once for all of them.
+A class that extends `Spatie\LaravelData\Dto` is a value that never leaves the server and is never stored, such as
+incoming input. It may be built with `new` or with `from()`, and it is never changed afterwards. Every one of its
+properties is `readonly`: the promoted constructor parameters and the properties declared in the body alike. A
+`readonly class` says it once for all of them.
 
 ```php
 // Bad
@@ -140,6 +143,26 @@ final readonly class StartLocation extends Dto
         public string $path,
         public string $branch,
     ) {}
+}
+```
+
+### dto-named-data
+
+A `Data` suffix tells the reader the values leave the server or are stored: sent to a page or a client, cast onto a
+model, queued or broadcast. A `Dto` does neither, so a `Dto` named `…Data` says the opposite of what it is. Name
+it for what it holds, or make it a `Data` if its values do leave.
+
+```php
+// Bad
+final readonly class ProblemViewData extends Dto   // ← the name promises values that leave
+{
+    public function __construct(public string $title) {}
+}
+
+// Good
+final readonly class ProblemView extends Dto
+{
+    public function __construct(public string $title) {}
 }
 ```
 
@@ -383,7 +406,7 @@ final class CouponData extends Data
 ## Commands
 
 - `{{binary}} judge --skill=php/spatie-data` — find every one of these in the codebase.
-- `{{binary}} info <sin>` — what one rule flags, why it is a sin, and the fix. The sins here: `all-nullable-data`, `all-optional-data`, `data-collection-type`, `data-method-hint-collision`, `hook-missing-computed`, `manual-hydration-loop`, `manual-input-cast`, `mutable-dto-property`, `nested-type-missing-typescript`, `new-data-object`, `non-final-data`, `null-to-optional-map`, `nullable-wire-object`, `prefer-optional-create`, `readonly-data-body-property`.
+- `{{binary}} info <sin>` — what one rule flags, why it is a sin, and the fix. The sins here: `all-nullable-data`, `all-optional-data`, `data-collection-type`, `data-method-hint-collision`, `dto-named-data`, `hook-missing-computed`, `manual-hydration-loop`, `manual-input-cast`, `mutable-dto-property`, `nested-type-missing-typescript`, `new-data-object`, `non-final-data`, `null-to-optional-map`, `nullable-wire-object`, `prefer-optional-create`, `readonly-data-body-property`.
 - `{{binary}} scaffold --sin=<sin>` — generate the helper the fix reaches for, for `null-to-optional-map`.
 - `{{binary}} report --detector=<Detector> --reason="…" --best-design="…" --ref=path:line` — the flagged code is CORRECT under the architecture and the rule is wrong. That is the only thing a report claims: a finding you agree with is yours to fix, however far the fix cascades.
 

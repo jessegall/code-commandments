@@ -10,7 +10,7 @@
     ],
     "skill": "php/spatie-data",
     "description": "A property of a Spatie `Dto` that is not `readonly`",
-    "rule": "A `Dto` is a value built with `new` and never changed: every property, promoted or declared in the body, is `readonly`.",
+    "rule": "A `Dto` never leaves the server and is never changed: every property, promoted or declared in the body, is `readonly`.",
     "suggestion": "Mark the property `readonly`, or the whole class `readonly`.",
     "requires": {
       "name": "spatie/laravel-data",
