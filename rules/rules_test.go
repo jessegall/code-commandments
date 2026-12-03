@@ -9,6 +9,7 @@ import (
 
 	"github.com/jessegall/code-commandments/rule"
 	"github.com/jessegall/code-commandments/rules"
+	"github.com/jessegall/code-commandments/skill"
 )
 
 func TestInstalledRulesAllLoad(t *testing.T) {
@@ -99,5 +100,21 @@ func TestAnInstalledRulesFolderIsTheWholeCatalogueSoARemovedRuleIsGone(t *testin
 	}
 	if !named(rules.LoadInstalled(t.TempDir())) {
 		t.Errorf("a folder that holds no catalogue does not fall back to the embedded rules")
+	}
+}
+
+func TestTheDocumentsNameNoUnpublishedRule(t *testing.T) {
+	published := map[string]bool{}
+	for _, sin := range rules.Sins() {
+		published[sin.Definition().Name] = true
+	}
+	described := rule.Describe(rules.Sources(), skill.Slugged)
+	for _, each := range described {
+		if each.Unpublished && published[each.Sin.Definition().Name] {
+			t.Errorf("%s is unpublished, yet the documents name it", each.Sin.Definition().Name)
+		}
+	}
+	if len(rules.Named()) != len(described) {
+		t.Errorf("a marker is checked against %d names of %d rule files", len(rules.Named()), len(described))
 	}
 }

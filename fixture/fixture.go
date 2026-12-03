@@ -137,7 +137,7 @@ func (f Fixture) UnknownResolutions() []string {
 	for _, detector := range known {
 		names = append(names, keys(detector)...)
 	}
-	for _, sin := range rules.Sins() {
+	for _, sin := range rules.Named() {
 		names = append(names, append(catalog.Names(sin), sin.Definition().Name)...)
 	}
 	var unknown []string

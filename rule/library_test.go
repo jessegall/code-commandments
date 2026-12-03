@@ -88,13 +88,13 @@ func TestAmbiguousReferenceNamesBothFiles(t *testing.T) {
 	}
 }
 
-func TestAnUnpublishedRuleIsNamedInNoListOrDocument(t *testing.T) {
+func TestDescribeSaysWhichRuleIsUnpublished(t *testing.T) {
 	published := named(Installed, "rules/shared-exceptions/empty.json", "empty", `"find":{"select":"handler","as":"site"}`)
 	unpublished := named(Installed, "rules/shared-exceptions/draft.json", "draft", `"find":{"select":"handler","as":"site"}`)
 	unpublished.Text = []byte(strings.Replace(string(unpublished.Text), `"name":"draft"`, `"name":"draft","unpublished":true`, 1))
 
 	described := Describe([]Source{published, unpublished}, anySkill)
-	if len(described) != 1 || described[0].Sin.Definition().Name != "empty" {
-		t.Errorf("the documents name %d rules, want only the published one: %+v", len(described), described)
+	if len(described) != 2 || described[0].Unpublished || !described[1].Unpublished {
+		t.Errorf("Describe read %+v, want the published rule and the draft marked unpublished", described)
 	}
 }

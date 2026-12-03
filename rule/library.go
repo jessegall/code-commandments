@@ -322,17 +322,18 @@ func renamed(expression Expr, prefix string, own map[string]definition) Expr {
 // Described is what a rule file says of itself, whether its find is written yet or not: the sin it names and the
 // engines it judges.
 type Described struct {
-	Sin     sins.Sin
-	Engines []catalog.Engine
+	Sin         sins.Sin
+	Engines     []catalog.Engine
+	Unpublished bool
 }
 
-// Describe reads the metadata block of every published rule file, a stub's too, for the lists, documents and
-// commands that name rules; a file whose block cannot be read is left out, and Load reports it.
+// Describe reads the metadata block of every rule file, a stub's and an unpublished one's too, for the lists,
+// documents and commands that name rules; a file whose block cannot be read is left out, and Load reports it.
 func Describe(sources []Source, skills Skills) []Described {
 	var described []Described
 	for _, each := range sources {
 		read, err := decoded(each)
-		if err != nil || read.Sin.Unpublished {
+		if err != nil {
 			continue
 		}
 		judges, err := enginesOf(read.Engine)
@@ -340,7 +341,7 @@ func Describe(sources []Source, skills Skills) []Described {
 		if err != nil || !found {
 			continue
 		}
-		described = append(described, Described{read.Sin.sin(taught), judges})
+		described = append(described, Described{read.Sin.sin(taught), judges, read.Sin.Unpublished})
 	}
 
 	return described

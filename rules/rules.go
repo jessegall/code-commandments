@@ -215,9 +215,22 @@ func EnginesOf(asked rule.Detector) []catalog.Engine {
 
 var described = rule.Describe(Sources(), skill.Slugged)
 
-// Sins is the sin of every rule file the tool ships, its find written or not yet, in file order: what every list,
-// document and command naming a rule reads.
+// Sins is the sin of every published rule file the tool ships, its find written or not yet, in file order: what
+// every list, document and command naming a rule reads.
 func Sins() []sins.Sin {
+	var named []sins.Sin
+	for _, each := range described {
+		if !each.Unpublished {
+			named = append(named, each.Sin)
+		}
+	}
+
+	return named
+}
+
+// Named is the sin of every rule file the tool ships, an unpublished one's too: what a name a marker writes is
+// checked against.
+func Named() []sins.Sin {
 	var named []sins.Sin
 	for _, each := range described {
 		named = append(named, each.Sin)
@@ -226,11 +239,11 @@ func Sins() []sins.Sin {
 	return named
 }
 
-// SinsOf is the sin of every shipped rule file that judges the engine.
+// SinsOf is the sin of every published rule file that judges the engine.
 func SinsOf(engine catalog.Engine) []sins.Sin {
 	var named []sins.Sin
 	for _, each := range described {
-		if slices.Contains(each.Engines, engine) {
+		if !each.Unpublished && slices.Contains(each.Engines, engine) {
 			named = append(named, each.Sin)
 		}
 	}
