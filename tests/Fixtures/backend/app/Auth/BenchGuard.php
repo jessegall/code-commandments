@@ -2,6 +2,7 @@
 
 namespace Shop\Auth;
 
+use JesseGall\CodeCommandments\Testing\Sinful;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Contracts\Auth\Guard;
 use JesseGall\CodeCommandments\Sins\Backend\DeNulledFinder;
@@ -22,11 +23,13 @@ final class BenchGuard implements Guard
         return null;
     }
 
+    #[Sinful(NestedCall::class)]
     public function id(): string | null
     {
         return $this->user()?->getAuthIdentifier();
     }
 
+    #[Sinful(NestedCall::class)]
     public function label(): string
     {
         return $this->user()?->getAuthIdentifier() ?? 'anonymous';

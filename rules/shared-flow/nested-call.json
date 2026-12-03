@@ -1,0 +1,286 @@
+{
+  "$schema": "commandments:generic-rule/v2",
+  "engine": [
+    "php"
+  ],
+  "sin": {
+    "name": "nested-call",
+    "aliases": [
+      "NestedCall",
+      "NestedCalls"
+    ],
+    "skill": "shared/flow",
+    "description": "A call nested on another call's result: a null-safe call on a call, a call on a row read in the same expression, or a row read passed straight into another call",
+    "rule": "Bind a call's result before using it: a row read to a variable, and a result that may be missing to a variable you leave early on.",
+    "suggestion": "Bind the inner call's result to a variable first; for a row and its action together, name the pair as a method that takes the id."
+  },
+  "definitions": {
+    "construct": {
+      "args": [
+        "x"
+      ],
+      "expr": [
+        "in",
+        "$x.form",
+        "presence",
+        "copy",
+        "assertion",
+        "pipe"
+      ]
+    },
+    "readsRows": {
+      "args": [
+        "x"
+      ],
+      "expr": [
+        "and",
+        [
+          "=",
+          "$x.kind",
+          "call"
+        ],
+        [
+          "proven",
+          [
+            "hasEffect",
+            "$x",
+            "database-read"
+          ]
+        ],
+        [
+          "not",
+          [
+            "ownRead",
+            "$x"
+          ]
+        ]
+      ]
+    },
+    "readsOneRow": {
+      "args": [
+        "x"
+      ],
+      "expr": [
+        "and",
+        [
+          "=",
+          "$x.kind",
+          "call"
+        ],
+        [
+          "or",
+          [
+            "proven",
+            [
+              "hasEffect",
+              "$x",
+              "reads-one-row"
+            ]
+          ],
+          [
+            "and",
+            [
+              "proven",
+              [
+                "assignable",
+                "$x",
+                "model"
+              ]
+            ],
+            [
+              "some",
+              [
+                "list",
+                [
+                  "declarationOf",
+                  "$x.callee.member"
+                ]
+              ],
+              "m",
+              [
+                "some",
+                [
+                  "ownDescendants",
+                  "$m.body"
+                ],
+                "d",
+                [
+                  "proven",
+                  [
+                    "hasEffect",
+                    "$d",
+                    "reads-one-row"
+                  ]
+                ]
+              ]
+            ]
+          ]
+        ]
+      ]
+    },
+    "nullSafeOnCall": {
+      "args": [
+        "c"
+      ],
+      "expr": [
+        "and",
+        [
+          "=",
+          "$c.callee.kind",
+          "access"
+        ],
+        [
+          "=",
+          "$c.callee.nullConditional",
+          true
+        ],
+        [
+          "=",
+          "$c.callee.subject.kind",
+          "call"
+        ],
+        [
+          "not",
+          [
+            "construct",
+            "$c.callee.subject"
+          ]
+        ]
+      ]
+    },
+    "callOnRowRead": {
+      "args": [
+        "c"
+      ],
+      "expr": [
+        "and",
+        [
+          "=",
+          "$c.callee.kind",
+          "access"
+        ],
+        [
+          "not",
+          [
+            "=",
+            "$c.callee.nullConditional",
+            true
+          ]
+        ],
+        [
+          "readsOneRow",
+          "$c.callee.subject"
+        ]
+      ]
+    },
+    "rowReadPassed": {
+      "args": [
+        "c"
+      ],
+      "expr": [
+        "and",
+        [
+          "=",
+          "$c.parent.kind",
+          "argument"
+        ],
+        [
+          "or",
+          [
+            "=",
+            "$c.parent.parent.kind",
+            "construction"
+          ],
+          [
+            "and",
+            [
+              "=",
+              "$c.parent.parent.kind",
+              "call"
+            ],
+            [
+              "=",
+              "$c.parent.parent.callee.kind",
+              "access"
+            ]
+          ]
+        ],
+        [
+          "readsRows",
+          "$c"
+        ]
+      ]
+    },
+    "ownRead": {
+      "args": [
+        "x"
+      ],
+      "expr": [
+        "and",
+        [
+          "=",
+          "$x.callee.kind",
+          "access"
+        ],
+        [
+          "isSelf",
+          "$x.callee.subject"
+        ],
+        [
+          "some",
+          [
+            "list",
+            [
+              "enclosing",
+              "$x",
+              "type"
+            ]
+          ],
+          "t",
+          [
+            "proven",
+            [
+              "assignable",
+              "$t",
+              "query-builder"
+            ]
+          ]
+        ]
+      ]
+    }
+  },
+  "find": {
+    "select": "call",
+    "as": "c",
+    "where": [
+      "and",
+      [
+        "not",
+        "$c.file.test"
+      ],
+      [
+        "not",
+        [
+          "construct",
+          "$c"
+        ]
+      ]
+    ],
+    "having": [
+      "or",
+      [
+        "nullSafeOnCall",
+        "$c"
+      ],
+      [
+        "callOnRowRead",
+        "$c"
+      ],
+      [
+        "rowReadPassed",
+        "$c"
+      ]
+    ],
+    "emit": "$c"
+  }
+}

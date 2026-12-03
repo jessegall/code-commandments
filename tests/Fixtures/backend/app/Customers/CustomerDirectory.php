@@ -29,6 +29,7 @@ final class CustomerDirectory
      * @return Option<Customer>
      */
     #[Sinful(RepeatedQueryChain::class)]
+    #[Sinful(NestedCall::class)]
     public function search(string $email): Option
     {
         return Option::fromNullable(Customer::query()->where('email', $email)->first());

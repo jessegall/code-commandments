@@ -203,6 +203,22 @@ function rateFor(customer, order) {
 }
 ```
 
+### nested-call
+
+A call nested on another call's result: a null-safe call on a call, a call on a row read in the same expression, or
+a row read passed straight into another call. Bind the result first: a row read to a variable, and a result that may
+be missing to a variable you leave early on. A row and the action on it together are one method that takes the id.
+
+```pseudo
+// Bad
+ship(parcels.query().findOrFail(id))   // ← the read hides inside the call
+parcels.find(id)?.label()              // ← a missing parcel and a label in one expression
+
+// Good
+parcel = parcels.query().findOrFail(id)
+ship(parcel)
+```
+
 ### nested-closure
 
 A closure that reads inside out: one kept in a local variable to be called or passed on later, one that holds another
@@ -494,7 +510,7 @@ var total = pricing.TotalFor(order);
 ## Commands
 
 - `{{binary}} judge --skill=shared/flow` — find every one of these in the codebase.
-- `{{binary}} info <sin>` — what one rule flags, why it is a sin, and the fix. The sins here: `collection-mutated-while-iterated`, `csharp-inline-throw`, `deep-nesting`, `duplicated-branch-tail`, `if-else-ladder`, `inline-argument`, `inline-throw`, `loop-inverted-guard`, `nested-closure`, `nested-ternary`, `non-counting-for`, `query-in-loop`, `reassigned-parameter`, `redundant-else`, `short-circuit-statement`, `subject-ladder`, `ternary-statement`, `ternary-work`, `unnamed-condition`, `unreachable-statement`.
+- `{{binary}} info <sin>` — what one rule flags, why it is a sin, and the fix. The sins here: `collection-mutated-while-iterated`, `csharp-inline-throw`, `deep-nesting`, `duplicated-branch-tail`, `if-else-ladder`, `inline-argument`, `inline-throw`, `loop-inverted-guard`, `nested-call`, `nested-closure`, `nested-ternary`, `non-counting-for`, `query-in-loop`, `reassigned-parameter`, `redundant-else`, `short-circuit-statement`, `subject-ladder`, `ternary-statement`, `ternary-work`, `unnamed-condition`, `unreachable-statement`.
 - `{{binary}} report --detector=<Detector> --reason="…" --best-design="…" --ref=path:line` — the flagged code is CORRECT under the architecture and the rule is wrong. That is the only thing a report claims: a finding you agree with is yours to fix, however far the fix cascades.
 
 ## Reference

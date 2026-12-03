@@ -10,6 +10,7 @@ Each row is one rule: the sin's id, the symptom its detector flags, and the dete
 - **`inline-argument`** — An argument that works something out inline: a call over several lines, a call that builds a string, or work inside an argument of a call spread over several lines — `inline-argument`
 - **`inline-throw`** — `?? throw` fed into a call or dereferenced on the same line (inline throw mid-expression) — `inline-throw`
 - **`loop-inverted-guard`** — A loop whose whole body is one `if` (no `else`) around real work: the iteration pushed a level deep behind a condition — `loop-inverted-guard`
+- **`nested-call`** — A call nested on another call's result: a null-safe call on a call, a call on a row read in the same expression, or a row read passed straight into another call — `nested-call`
 - **`nested-closure`** — A closure that reads inside out: kept in a local variable, holding another closure, or given to a loop on one side of && or || — `nested-closure`
 - **`nested-ternary`** — A conditional expression (`a ? b : c`, `b if a else c`) with another inside it: several decisions folded into one expression — `nested-ternary`
 - **`non-counting-for`** — A `for` loop whose step assigns the next item instead of moving a counter: a walk written as a count — `non-counting-for`

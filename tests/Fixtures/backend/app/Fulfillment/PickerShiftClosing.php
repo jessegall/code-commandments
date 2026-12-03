@@ -2,6 +2,7 @@
 
 namespace Shop\Fulfillment;
 
+use JesseGall\CodeCommandments\Testing\Sinful;
 use Illuminate\Database\ConnectionInterface;
 use JesseGall\CodeCommandments\Sins\Backend\Laravel\QueryInLoop;
 use JesseGall\CodeCommandments\Testing\Righteous;
@@ -19,6 +20,7 @@ final class PickerShiftClosing
      * @param  list<int>  $pickerIds
      */
     #[Righteous(QueryInLoop::class)]
+    #[Sinful(NestedCall::class)]
     public function close(array $pickerIds): void
     {
         foreach ($pickerIds as $pickerId) {

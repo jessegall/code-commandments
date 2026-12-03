@@ -194,6 +194,22 @@ function rateFor(customer, order) {
 }
 ```
 
+### nested-call
+
+A call nested on another call's result: a null-safe call on a call, a call on a row read in the same expression, or
+a row read passed straight into another call. Bind the result first: a row read to a variable, and a result that may
+be missing to a variable you leave early on. A row and the action on it together are one method that takes the id.
+
+```pseudo
+// Bad
+ship(parcels.query().findOrFail(id))   // ← the read hides inside the call
+parcels.find(id)?.label()              // ← a missing parcel and a label in one expression
+
+// Good
+parcel = parcels.query().findOrFail(id)
+ship(parcel)
+```
+
 ### nested-closure
 
 A closure that reads inside out: one kept in a local variable to be called or passed on later, one that holds another

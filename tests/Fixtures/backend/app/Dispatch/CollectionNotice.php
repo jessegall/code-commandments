@@ -19,6 +19,7 @@ final class CollectionNotice
     private array $lines = [];
 
     #[Sinful(TrainWreck::class)]
+    #[Sinful(NestedCall::class)]
     public function collectFrom(ParcelSlip $slip): ?string
     {
         return $slip->run?->depot()?->address()?->postcode;

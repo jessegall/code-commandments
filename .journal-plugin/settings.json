@@ -1232,6 +1232,14 @@
         "help": "A loop whose whole body is one `if` (no `else`) around real work: the iteration pushed a level deep behind a condition"
     },
     {
+        "key": "sin_nested-call",
+        "title": "nested-call",
+        "type": "flag",
+        "kind": "flag",
+        "default": true,
+        "help": "A call nested on another call's result: a null-safe call on a call, a call on a row read in the same expression, or a row read passed straight into another call"
+    },
+    {
         "key": "sin_nested-closure",
         "title": "nested-closure",
         "type": "flag",

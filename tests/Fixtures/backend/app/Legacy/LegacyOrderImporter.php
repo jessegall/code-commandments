@@ -62,6 +62,7 @@ final class LegacyOrderImporter
      * @param  array<int, array<string, mixed>>  $rows
      */
     #[Fixed(ManufacturedFakeFill::class)]
+    #[Sinful(NestedCall::class)]
     public function importStrictly(array $rows): void
     {
         foreach ($rows as $row) {
