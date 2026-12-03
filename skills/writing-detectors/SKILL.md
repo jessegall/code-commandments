@@ -136,6 +136,7 @@ judged.
 | `consumer` | node | value | how an expression's value is used, as a record of use and node: discarded, returned, assigned, argument, receiver, null-safe-receiver, called, condition, compared-to-nothing, coalesced, asserted-present, thrown, yielded or operand |
 | `contains` | text, text | truth | whether a text holds another |
 | `contentWords` | text | list | the stems of a text's content words, the small words left out |
+| `contracts` | value | list | the symbols of every interface a type declaration honours: those it and its ancestors implement, and what those extend, through the declarations the codebase holds |
 | `count` | list | number | how many items a list holds; unknown when the list is |
 | `countOf` | text, value | number | how many rows of one of the find's relations have fields equal to a record's |
 | `declarationBySymbol` | text | node | the project's declaration, of any kind, whose symbol is the text; none when the project declares none |

@@ -47,6 +47,7 @@ func init() {
 		"components":        {operands: []valueType{list}, gives: list, says: "the cycles of a graph of edges, each a list of the values that reach one another, a value alone only when it has an edge to itself"},
 		"inCycle":           {operands: []valueType{list, anyValue}, gives: truth, says: "whether a value lies on a cycle of the edges"},
 		"supertypes":        {operands: []valueType{anyValue}, gives: list, says: "the symbols of every type a type declaration extends, implements or mixes in, nearest first, through the declarations the codebase holds"},
+		"contracts":         {operands: []valueType{anyValue}, gives: list, says: "the symbols of every interface a type declaration honours: those it and its ancestors implement, and what those extend, through the declarations the codebase holds"},
 		"knownSupertypes":   {operands: []valueType{anyValue}, gives: list, says: "the symbols of every type a type declaration extends, implements or mixes in, nearest first, as far as the codebase declares them: a type it does not declare is listed and not walked past"},
 		"subtypes":          {operands: []valueType{anyValue}, gives: list, says: "every type declaration of the codebase that extends, implements or mixes in the type, at any depth"},
 		"isSubtype":         {operands: []valueType{anyValue, anyValue}, gives: truth, says: "whether the first type is the second or reaches it through what it extends, implements or mixes in; unknown past a type the codebase does not declare"},
@@ -298,6 +299,14 @@ func init() {
 			}
 
 			return known(textValues(found))
+		},
+		"contracts": func(e evaluation, operands []value) value {
+			declared, read := e.typeDeclared(operands[0])
+			if !read {
+				return unknown
+			}
+
+			return known(textValues(declared.Contracts()))
 		},
 		"knownSupertypes": func(e evaluation, operands []value) value {
 			declared, read := e.typeDeclared(operands[0])

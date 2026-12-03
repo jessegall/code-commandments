@@ -3,24 +3,22 @@ package rule
 import (
 	"slices"
 
-	"github.com/jessegall/code-commandments/contract"
 	"github.com/jessegall/code-commandments/engine"
 )
 
 // programRelations are the relations every find may read without defining them: rows built once from the whole
 // program, each row carrying the file it lies in, whether that file is a test, and whether it is held for report.
 var programRelations = map[string]func(*engine.Codebase) []value{
-	importsSource:    importRecords,
-	"declarations":   declarationRecords,
-	"references":     referenceRecords,
-	"calls":          callRecords,
-	"inherits":       inheritRecords,
-	"overrides":      overrideRecords,
-	"files":          fileRecords,
-	"divergentTwins": twinRecords,
+	importsSource:  importRecords,
+	"declarations": declarationRecords,
+	"references":   referenceRecords,
+	"calls":        callRecords,
+	"inherits":     inheritRecords,
+	"overrides":    overrideRecords,
+	"files":        fileRecords,
 }
 
-var builtPerPart = map[string]bool{"divergentTwins": true, "files": true}
+var builtPerPart = map[string]bool{"files": true}
 
 func programRows(codebase *engine.Codebase, name string, program func(*engine.Codebase) []value) []value {
 	whole := codebase.Whole()
@@ -183,30 +181,3 @@ func fileRecords(codebase *engine.Codebase) []value {
 
 // twinRecords are the functions of each language found to do one job twice, the poorer of a pair missing a step
 // the richer takes: one row per function, with the pair it belongs to as its group.
-func twinRecords(codebase *engine.Codebase) []value {
-	var records []value
-	var languages []contract.Language
-	for _, file := range codebase.Files() {
-		if !slices.Contains(languages, file.Language()) {
-			languages = append(languages, file.Language())
-		}
-	}
-	for _, language := range languages {
-		twins := engine.ResolvedTwinPairs(codebase.Of(language))
-		byKey := map[string]engine.Match{}
-		for _, unit := range twins.Units {
-			byKey[unit.Key] = unit.Match
-		}
-		for _, pair := range twins.Pairs {
-			group := engine.PairOf(twins.Pairs, pair.Poorer)
-			for _, key := range []string{pair.Poorer, pair.Richer} {
-				if function, found := byKey[key]; found {
-					records = append(records, placed(function, record{"function": known(function), "group": known(group),
-						"poorer": known(key == pair.Poorer), "missing": known(textValues(pair.Missing))}))
-				}
-			}
-		}
-	}
-
-	return records
-}

@@ -160,7 +160,7 @@ for a check that must not hide what it cannot prove.
 
 **Program relations (`rule/program.go`)** — whole-program rows built once per codebase, read
 by a pipeline (`"from": "imports"`): `imports`, `declarations`, `references`, `calls`,
-`inherits`, `overrides`, `files`, `divergentTwins`.
+`inherits`, `overrides`, `files`.
 
 **Shared definitions (`rules/definitions/`).** `tree.json` holds the `tree.*` reads every rule
 calls (`tree.effective`, `tree.nullish`, `tree.kindOf`, …); a package's own checks live beside
@@ -172,9 +172,8 @@ a tag (`boundary`, `contract-method`, …), read by a rule through `exemptedBy` 
 when the judged project holds the package.
 
 **Cross-cutting analyses in `engine/`** — each the SINGLE home of its concept, memoised per
-codebase: `engine.Recurring`/`NearCopies` (a recurrence across sites), `engine.DivergentTwins`,
-the syntax hash (`engine.SyntaxHash`, with each language's `HashRules`), `engine.Layers` (a
-declared layer stack). `published` carries the facts one engine publishes for another's rules
+codebase: `engine.Recurring`/`NearCopies` (a recurrence across sites), the syntax hash
+(`engine.SyntaxHash`, with each language's `HashRules`), `engine.Layers` (a declared layer stack). `published` carries the facts one engine publishes for another's rules
 (a server type the frontend mirrors).
 
 **No automatic fixes in version 8.** The scribes and `repent` are gone: an agent writes the fix

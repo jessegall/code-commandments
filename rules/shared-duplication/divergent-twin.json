@@ -7,6 +7,33 @@
     "python",
     "typescript"
   ],
+  "parameters": {
+    "share": {
+      "type": "number",
+      "default": 0.01,
+      "description": "The largest share of the functions that may reach a step for it to count as rare."
+    },
+    "minShared": {
+      "type": "number",
+      "default": 4,
+      "description": "How many rare steps two functions share, at least, to be one job."
+    },
+    "minCoreVerbs": {
+      "type": "number",
+      "default": 2,
+      "description": "How many of the shared steps are calls, at least."
+    },
+    "maxMissing": {
+      "type": "number",
+      "default": 3,
+      "description": "How many steps the poorer function misses, at most."
+    },
+    "maxExtra": {
+      "type": "number",
+      "default": 1,
+      "description": "How many steps only the poorer function takes, at most."
+    }
+  },
   "sin": {
     "name": "divergent-twin",
     "aliases": [
@@ -22,29 +49,1195 @@
       "crossFile": true
     }
   },
+  "definitions": {
+    "oneCollection": {
+      "args": [
+        "f"
+      ],
+      "expr": [
+        "and",
+        [
+          "=",
+          [
+            "count",
+            "$f.body.statements"
+          ],
+          1
+        ],
+        [
+          "=",
+          [
+            "get",
+            [
+              "at",
+              "$f.body.statements",
+              0
+            ],
+            "kind"
+          ],
+          "return"
+        ],
+        [
+          "=",
+          [
+            "count",
+            [
+              "get",
+              [
+                "at",
+                "$f.body.statements",
+                0
+              ],
+              "values"
+            ]
+          ],
+          1
+        ],
+        [
+          "=",
+          [
+            "get",
+            [
+              "at",
+              [
+                "get",
+                [
+                  "at",
+                  "$f.body.statements",
+                  0
+                ],
+                "values"
+              ],
+              0
+            ],
+            "kind"
+          ],
+          "collection"
+        ]
+      ]
+    },
+    "eligible": {
+      "args": [
+        "f"
+      ],
+      "expr": [
+        "and",
+        [
+          "=",
+          "$f.kind",
+          "function"
+        ],
+        [
+          "!=",
+          [
+            "coalesce",
+            "$f.symbol",
+            ""
+          ],
+          ""
+        ],
+        [
+          "exists",
+          "$f.body"
+        ],
+        [
+          "not",
+          "$f.file.test"
+        ],
+        [
+          "reportable",
+          "$f"
+        ],
+        [
+          "not",
+          [
+            "oneCollection",
+            "$f"
+          ]
+        ]
+      ],
+      "kept": true
+    },
+    "resourceOf": {
+      "args": [
+        "n",
+        "f"
+      ],
+      "expr": [
+        "case",
+        "$n.kind",
+        {
+          "construction": [
+            "case",
+            [
+              "!=",
+              [
+                "coalesce",
+                "$n.target.type",
+                ""
+              ],
+              ""
+            ],
+            {
+              "true": [
+                "concat",
+                "type:",
+                "$n.target.type"
+              ]
+            },
+            null
+          ],
+          "call": [
+            "case",
+            [
+              "and",
+              [
+                "!=",
+                [
+                  "coalesce",
+                  "$n.target.symbol",
+                  ""
+                ],
+                ""
+              ],
+              [
+                "!=",
+                "$n.target.symbol",
+                "$f.symbol"
+              ]
+            ],
+            {
+              "true": [
+                "concat",
+                "call:",
+                [
+                  "case",
+                  [
+                    "and",
+                    [
+                      "!=",
+                      [
+                        "coalesce",
+                        "$n.target.type",
+                        ""
+                      ],
+                      ""
+                    ],
+                    [
+                      "!=",
+                      [
+                        "coalesce",
+                        "$n.target.name",
+                        ""
+                      ],
+                      ""
+                    ]
+                  ],
+                  {
+                    "true": [
+                      "concat",
+                      "$n.target.type",
+                      ".",
+                      "$n.target.name"
+                    ]
+                  },
+                  "$n.target.symbol"
+                ]
+              ]
+            },
+            null
+          ]
+        },
+        null
+      ]
+    },
+    "reach": {
+      "args": [
+        "f"
+      ],
+      "expr": [
+        "distinct",
+        [
+          "filter",
+          [
+            "map",
+            [
+              "ownDescendants",
+              "$f"
+            ],
+            "n",
+            [
+              "resourceOf",
+              "$n",
+              "$f"
+            ]
+          ],
+          "x",
+          [
+            "exists",
+            "$x"
+          ]
+        ]
+      ],
+      "kept": true
+    },
+    "ident": {
+      "args": [
+        "c"
+      ],
+      "expr": [
+        "case",
+        [
+          "!=",
+          [
+            "coalesce",
+            "$c.symbol",
+            ""
+          ],
+          ""
+        ],
+        {
+          "true": "$c.symbol"
+        },
+        [
+          "coalesce",
+          "$c.name",
+          ""
+        ]
+      ]
+    },
+    "callerNodes": {
+      "args": [
+        "f"
+      ],
+      "expr": [
+        "distinctBy",
+        [
+          "filter",
+          [
+            "map",
+            [
+              "referrers",
+              "$f"
+            ],
+            "r",
+            [
+              "first",
+              [
+                "filter",
+                [
+                  "ancestors",
+                  "$r"
+                ],
+                "a",
+                [
+                  "and",
+                  [
+                    "=",
+                    "$a.kind",
+                    "function"
+                  ],
+                  [
+                    "!=",
+                    [
+                      "coalesce",
+                      "$a.name",
+                      ""
+                    ],
+                    ""
+                  ]
+                ]
+              ]
+            ]
+          ],
+          "c",
+          [
+            "exists",
+            "$c"
+          ]
+        ],
+        "c",
+        [
+          "ident",
+          "$c"
+        ]
+      ],
+      "kept": true
+    },
+    "callerIds": {
+      "args": [
+        "f"
+      ],
+      "expr": [
+        "map",
+        [
+          "callerNodes",
+          "$f"
+        ],
+        "c",
+        [
+          "ident",
+          "$c"
+        ]
+      ],
+      "kept": true
+    },
+    "reachedCallers": {
+      "args": [
+        "f"
+      ],
+      "expr": [
+        "flatten",
+        [
+          "list",
+          [
+            "callerIds",
+            "$f"
+          ],
+          [
+            "flatten",
+            [
+              "map",
+              [
+                "filter",
+                [
+                  "callerNodes",
+                  "$f"
+                ],
+                "c",
+                [
+                  "eligible",
+                  "$c"
+                ]
+              ],
+              "c",
+              [
+                "callerIds",
+                "$c"
+              ]
+            ]
+          ]
+        ]
+      ],
+      "kept": true
+    },
+    "routesThrough": {
+      "args": [
+        "caller",
+        "callee"
+      ],
+      "expr": [
+        "some",
+        [
+          "reachedCallers",
+          "$callee"
+        ],
+        "c",
+        [
+          "=",
+          "$c",
+          "$caller.symbol"
+        ]
+      ]
+    },
+    "shareACaller": {
+      "args": [
+        "p",
+        "r"
+      ],
+      "expr": [
+        "nonempty",
+        [
+          "intersect",
+          [
+            "callerIds",
+            "$p"
+          ],
+          [
+            "callerIds",
+            "$r"
+          ]
+        ]
+      ]
+    },
+    "override": {
+      "args": [
+        "f"
+      ],
+      "expr": [
+        "some",
+        [
+          "functionRole",
+          "$f"
+        ],
+        "x",
+        [
+          "=",
+          "$x",
+          "override"
+        ]
+      ]
+    },
+    "polySiblings": {
+      "args": [
+        "p",
+        "r"
+      ],
+      "expr": [
+        "and",
+        [
+          "=",
+          "$p.name",
+          "$r.name"
+        ],
+        [
+          "or",
+          [
+            "and",
+            [
+              "override",
+              "$p"
+            ],
+            [
+              "override",
+              "$r"
+            ]
+          ],
+          [
+            "and",
+            [
+              "exists",
+              [
+                "enclosing",
+                "$p",
+                "type"
+              ]
+            ],
+            [
+              "exists",
+              [
+                "enclosing",
+                "$r",
+                "type"
+              ]
+            ],
+            [
+              "!=",
+              [
+                "get",
+                [
+                  "enclosing",
+                  "$p",
+                  "type"
+                ],
+                "symbol"
+              ],
+              [
+                "get",
+                [
+                  "enclosing",
+                  "$r",
+                  "type"
+                ],
+                "symbol"
+              ]
+            ],
+            [
+              "proven",
+              [
+                "nonempty",
+                [
+                  "intersect",
+                  [
+                    "contracts",
+                    [
+                      "enclosing",
+                      "$p",
+                      "type"
+                    ]
+                  ],
+                  [
+                    "contracts",
+                    [
+                      "enclosing",
+                      "$r",
+                      "type"
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          ]
+        ]
+      ]
+    },
+    "resultNodes": {
+      "args": [
+        "f"
+      ],
+      "expr": [
+        "case",
+        [
+          "nonempty",
+          "$f.returnType.members"
+        ],
+        {
+          "true": "$f.returnType.members"
+        },
+        [
+          "filter",
+          [
+            "list",
+            "$f.returnType"
+          ],
+          "x",
+          [
+            "exists",
+            "$x"
+          ]
+        ]
+      ]
+    },
+    "results": {
+      "args": [
+        "f"
+      ],
+      "expr": [
+        "case",
+        [
+          "and",
+          [
+            "nonempty",
+            [
+              "resultNodes",
+              "$f"
+            ]
+          ],
+          [
+            "every",
+            [
+              "resultNodes",
+              "$f"
+            ],
+            "x",
+            [
+              "proven",
+              [
+                "exists",
+                [
+                  "declarationBySymbol",
+                  [
+                    "symbolOf",
+                    "$x"
+                  ]
+                ]
+              ]
+            ]
+          ]
+        ],
+        {
+          "true": [
+            "map",
+            [
+              "resultNodes",
+              "$f"
+            ],
+            "x",
+            [
+              "symbolOf",
+              "$x"
+            ]
+          ]
+        },
+        [
+          "list"
+        ]
+      ]
+    },
+    "isA": {
+      "args": [
+        "a",
+        "b"
+      ],
+      "expr": [
+        "or",
+        [
+          "=",
+          "$a",
+          "$b"
+        ],
+        [
+          "some",
+          [
+            "knownSupertypes",
+            "$a"
+          ],
+          "s",
+          [
+            "=",
+            "$s",
+            "$b"
+          ]
+        ]
+      ]
+    },
+    "incomparable": {
+      "args": [
+        "p",
+        "r"
+      ],
+      "expr": [
+        "and",
+        [
+          "nonempty",
+          [
+            "results",
+            "$p"
+          ]
+        ],
+        [
+          "nonempty",
+          [
+            "results",
+            "$r"
+          ]
+        ],
+        [
+          "none",
+          [
+            "results",
+            "$p"
+          ],
+          "o",
+          [
+            "some",
+            [
+              "results",
+              "$r"
+            ],
+            "x",
+            [
+              "or",
+              [
+                "isA",
+                "$o",
+                "$x"
+              ],
+              [
+                "isA",
+                "$x",
+                "$o"
+              ]
+            ]
+          ]
+        ]
+      ]
+    },
+    "verbs": {
+      "args": [
+        "l"
+      ],
+      "expr": [
+        "filter",
+        "$l",
+        "x",
+        [
+          "not",
+          [
+            "startsWith",
+            "$x",
+            "type:"
+          ]
+        ]
+      ]
+    }
+  },
   "find": {
-    "from": "divergentTwins",
-    "as": "t",
+    "from": "declarations",
+    "as": "d",
     "pipeline": [
       {
         "where": [
-          "and",
+          "eligible",
+          "$d.node"
+        ]
+      },
+      {
+        "project": {
+          "fn": "$d.node",
+          "unitKey": "$d.symbol",
+          "lang": "$d.node.file.language",
+          "reach": [
+            "reach",
+            "$d.node"
+          ]
+        }
+      },
+      {
+        "groupBy": "$lang"
+      },
+      {
+        "project": {
+          "total": [
+            "count",
+            "$rows"
+          ]
+        }
+      },
+      {
+        "expand": [
+          "zip",
+          "$rows",
           [
-            "not",
-            "$t.test"
-          ],
-          [
-            "not",
+            "range",
+            0,
             [
-              "tree.tableEntry",
-              "$t.function"
+              "subtract",
+              [
+                "count",
+                "$rows"
+              ],
+              1
             ]
           ]
         ]
       },
       {
-        "emit": "$t.function",
-        "group": "$t.group"
+        "project": {
+          "fn": "$row.left.fn",
+          "unitKey": "$row.left.unitKey",
+          "reach": "$row.left.reach",
+          "idx": "$row.right"
+        }
+      },
+      {
+        "expand": "$reach"
+      },
+      {
+        "project": {
+          "resource": "$row"
+        }
+      },
+      {
+        "groupBy": [
+          "list",
+          "$lang",
+          "$resource"
+        ]
+      },
+      {
+        "project": {
+          "holders": [
+            "count",
+            "$rows"
+          ]
+        }
+      },
+      {
+        "expand": "$rows"
+      },
+      {
+        "where": [
+          "<=",
+          "$holders",
+          [
+            "max",
+            [
+              "list",
+              2,
+              [
+                "ceil",
+                [
+                  "multiply",
+                  "$param.share",
+                  "$total"
+                ]
+              ]
+            ]
+          ]
+        ]
+      },
+      {
+        "groupBy": [
+          "list",
+          "$lang",
+          "$unitKey"
+        ]
+      },
+      {
+        "project": {
+          "unit": [
+            "at",
+            "$rows",
+            0
+          ],
+          "rare": [
+            "map",
+            [
+              "sortBy",
+              [
+                "sortBy",
+                "$rows",
+                "r",
+                "$r.resource"
+              ],
+              "r",
+              "$r.holders"
+            ],
+            "r",
+            "$r.resource"
+          ]
+        }
+      },
+      {
+        "where": [
+          ">=",
+          [
+            "count",
+            "$rare"
+          ],
+          "$param.minShared"
+        ]
+      },
+      {
+        "project": {
+          "fn": "$unit.fn",
+          "unitKey": "$unit.unitKey",
+          "idx": "$unit.idx",
+          "lang": "$unit.lang",
+          "rare": "$rare"
+        }
+      },
+      {
+        "expand": "$rare"
+      },
+      {
+        "project": {
+          "resource": "$row"
+        }
+      },
+      {
+        "groupBy": [
+          "list",
+          "$lang",
+          "$resource"
+        ]
+      },
+      {
+        "project": {
+          "holders": [
+            "sortBy",
+            "$rows",
+            "h",
+            "$h.idx"
+          ]
+        }
+      },
+      {
+        "expand": [
+          "flatten",
+          [
+            "map",
+            [
+              "zip",
+              "$holders",
+              [
+                "range",
+                0,
+                [
+                  "subtract",
+                  [
+                    "count",
+                    "$holders"
+                  ],
+                  1
+                ]
+              ]
+            ],
+            "a",
+            [
+              "map",
+              [
+                "drop",
+                "$holders",
+                [
+                  "add",
+                  "$a.right",
+                  1
+                ]
+              ],
+              "b",
+              [
+                "case",
+                [
+                  "lexLess",
+                  "$a.left.unitKey",
+                  "$b.unitKey"
+                ],
+                {
+                  "true": [
+                    "record",
+                    "one",
+                    "$a.left",
+                    "other",
+                    "$b"
+                  ]
+                },
+                [
+                  "record",
+                  "one",
+                  "$b",
+                  "other",
+                  "$a.left"
+                ]
+              ]
+            ]
+          ]
+        ]
+      },
+      {
+        "groupBy": [
+          "concat",
+          "$row.one.unitKey",
+          "|",
+          "$row.other.unitKey"
+        ]
+      },
+      {
+        "project": {
+          "shared": [
+            "count",
+            "$rows"
+          ],
+          "one": [
+            "get",
+            [
+              "get",
+              [
+                "at",
+                "$rows",
+                0
+              ],
+              "row"
+            ],
+            "one"
+          ],
+          "other": [
+            "get",
+            [
+              "get",
+              [
+                "at",
+                "$rows",
+                0
+              ],
+              "row"
+            ],
+            "other"
+          ]
+        }
+      },
+      {
+        "where": [
+          ">=",
+          "$shared",
+          "$param.minShared"
+        ]
+      },
+      {
+        "project": {
+          "poorer": [
+            "case",
+            [
+              ">",
+              [
+                "count",
+                "$one.rare"
+              ],
+              [
+                "count",
+                "$other.rare"
+              ]
+            ],
+            {
+              "true": "$other"
+            },
+            "$one"
+          ],
+          "richer": [
+            "case",
+            [
+              ">",
+              [
+                "count",
+                "$one.rare"
+              ],
+              [
+                "count",
+                "$other.rare"
+              ]
+            ],
+            {
+              "true": "$one"
+            },
+            "$other"
+          ]
+        }
+      },
+      {
+        "project": {
+          "core": [
+            "intersect",
+            "$poorer.rare",
+            "$richer.rare"
+          ],
+          "missing": [
+            "difference",
+            "$richer.rare",
+            "$poorer.rare"
+          ],
+          "extra": [
+            "difference",
+            "$poorer.rare",
+            "$richer.rare"
+          ]
+        }
+      },
+      {
+        "where": [
+          "and",
+          [
+            ">=",
+            [
+              "count",
+              "$core"
+            ],
+            "$param.minShared"
+          ],
+          [
+            ">=",
+            [
+              "count",
+              [
+                "verbs",
+                "$core"
+              ]
+            ],
+            "$param.minCoreVerbs"
+          ],
+          [
+            ">=",
+            [
+              "count",
+              "$missing"
+            ],
+            1
+          ],
+          [
+            "<=",
+            [
+              "count",
+              "$missing"
+            ],
+            "$param.maxMissing"
+          ],
+          [
+            "<=",
+            [
+              "count",
+              "$extra"
+            ],
+            "$param.maxExtra"
+          ],
+          [
+            ">=",
+            [
+              "count",
+              [
+                "verbs",
+                "$missing"
+              ]
+            ],
+            1
+          ]
+        ]
+      },
+      {
+        "where": [
+          "not",
+          [
+            "or",
+            [
+              "polySiblings",
+              "$poorer.fn",
+              "$richer.fn"
+            ],
+            [
+              "incomparable",
+              "$poorer.fn",
+              "$richer.fn"
+            ],
+            [
+              "routesThrough",
+              "$poorer.fn",
+              "$richer.fn"
+            ],
+            [
+              "routesThrough",
+              "$richer.fn",
+              "$poorer.fn"
+            ],
+            [
+              "shareACaller",
+              "$poorer.fn",
+              "$richer.fn"
+            ]
+          ]
+        ]
+      },
+      {
+        "orderBy": [
+          [
+            "subtract",
+            0,
+            "$shared"
+          ]
+        ]
+      },
+      {
+        "firstBy": [
+          "$poorer.unitKey"
+        ]
+      },
+      {
+        "project": {
+          "group": [
+            "concat",
+            "$one.unitKey",
+            "|",
+            "$other.unitKey"
+          ]
+        }
+      },
+      {
+        "expand": [
+          "list",
+          "$poorer.fn",
+          "$richer.fn"
+        ]
+      },
+      {
+        "where": [
+          "not",
+          [
+            "tree.tableEntry",
+            "$row"
+          ]
+        ]
+      },
+      {
+        "emit": "$row",
+        "group": "$group"
       }
     ]
   }

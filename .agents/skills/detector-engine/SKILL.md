@@ -42,8 +42,7 @@ schema` prints every operator: logic (`and`, `or`, `not`, `case`), lists (`some`
    `spatie.json`), never written into a general rule.
 3. **A whole-program question** reads a program relation through a pipeline: `"from": "imports"` with
    `"pipeline": [{ "where": … }, { "groupBy": … }, { "join": … }]`. The relations are built once per codebase
-   in `rule/program.go`: `imports`, `declarations`, `references`, `calls`, `inherits`, `overrides`, `files`,
-   `divergentTwins`.
+   in `rule/program.go`: `imports`, `declarations`, `references`, `calls`, `inherits`, `overrides`, `files`.
 4. **A fact the tree does not carry** (a resolved type, an outside symbol, a doc comment's tags) is added to
    the bridge that parses the language and to the contract. A language supplies plain facts only; it never
    decides a rule, and a rule never guesses a fact back from text.
