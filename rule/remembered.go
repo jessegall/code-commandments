@@ -1,6 +1,10 @@
 package rule
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
+	"io"
+	"os"
 	"reflect"
 	"slices"
 	"strings"
@@ -117,13 +121,31 @@ func remembers(detector Detector) bool {
 }
 
 func identified(detector Detector) string {
-	identity := IdentityOf(detector)
+	identity := IdentityOf(detector) + "\x00" + judgingBuild()
 	if fingerprinted, is := detector.(Fingerprinted); is {
 		identity += "\x00" + fingerprinted.Fingerprint()
 	}
 
 	return identity
 }
+
+var judgingBuild = sync.OnceValue(func() string {
+	executable, err := os.Executable()
+	if err != nil {
+		return ""
+	}
+	file, err := os.Open(executable)
+	if err != nil {
+		return ""
+	}
+	defer file.Close()
+	digest := sha256.New()
+	if _, err := io.Copy(digest, file); err != nil {
+		return ""
+	}
+
+	return hex.EncodeToString(digest.Sum(nil))
+})
 
 func (m *Memories) Of(identity string) *engine.Remembered {
 	m.mu.Lock()

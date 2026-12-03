@@ -97,3 +97,15 @@ func TestAChangedDefinitionStartsAFreshMemory(t *testing.T) {
 		t.Error("a changed definition must not reach the old memory")
 	}
 }
+
+func TestAnotherBuildOfTheEngineStartsAFreshMemory(t *testing.T) {
+	running := judgingBuild
+	t.Cleanup(func() { judgingBuild = running })
+	before := EveryMemory().Of(identified(plainDetector{}))
+
+	judgingBuild = func() string { return "another build" }
+
+	if EveryMemory().Of(identified(plainDetector{})) == before {
+		t.Error("an answer the old engine worked out must not stand for a new one")
+	}
+}
