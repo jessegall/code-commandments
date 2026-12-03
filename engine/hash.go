@@ -101,7 +101,7 @@ func aliased(name, refers string) bool {
 	if name == "" || refers == "" {
 		return false
 	}
-	last := refers[strings.LastIndexAny(refers, `\.:/`)+1:]
+	last := strings.TrimPrefix(refers[strings.LastIndexAny(refers, `\.:/`)+1:], "$")
 
-	return !strings.EqualFold(last, name)
+	return !strings.EqualFold(last, strings.TrimPrefix(name, "$"))
 }

@@ -11,6 +11,8 @@ func TestANameIsAnAliasOnlyWhereItIsNotTheLastSegmentOfWhatItNames(t *testing.T)
 		{"AgentDriver", `App\Wizards\AgentDriver`, false},
 		{"agentdriver", `App\Wizards\AgentDriver`, false},
 		{"fmt", "shop.text.fmt", false},
+		{"entries", `Shop\Message::$entries`, false},
+		{"$total", `Shop\Cart::$total`, false},
 		{"Wizard", "", false},
 	} {
 		if aliased(each.name, each.refers) != each.alias {
