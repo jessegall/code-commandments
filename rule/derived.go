@@ -78,7 +78,7 @@ type commentWords struct {
 }
 
 func (commentWords) names() []string {
-	return []string{"text", "raw", "description", "tags", "words", "paragraphs", "codeWords", "docsOnOwner"}
+	return []string{"text", "raw", "description", "tags", "words", "paragraphs", "proseLines", "codeWords", "docsOnOwner"}
 }
 
 func (words commentWords) field(name string) (value, bool) {
@@ -96,6 +96,8 @@ func (words commentWords) field(name string) (value, bool) {
 		return known(texts(comment.Words())), true
 	case "paragraphs":
 		return known(float64(prose.Paragraphs(prose.WithoutFencedExamples(comment.Description()), func(line string) bool { return line != "" }))), true
+	case "proseLines":
+		return known(float64(prose.ProseLines(comment.Description()))), true
 	case "codeWords":
 		return known(texts(words.documented.CodeWords())), true
 	case "docsOnOwner":

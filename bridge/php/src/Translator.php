@@ -1319,7 +1319,7 @@ final class Translator
             } elseif ($tags !== []) {
                 $tags[array_key_last($tags)]['text'] = trim(($tags[array_key_last($tags)]['text'] ?? '').' '.trim($line));
             } else {
-                $description[] = trim($line);
+                $description[] = trim($line) === '' ? '' : $line;
             }
         }
         while ($description !== [] && $description[0] === '') {

@@ -23,6 +23,16 @@ var history = []phrase{
 	{pattern: words(`was previously (?:started|attempted|tried|done)`)},
 	{pattern: words(`happens here any ?more`)},
 	{pattern: words(`equivalent of the old`)},
+	{pattern: words(`the (?:old|former) (?:code|way|implementation)`)},
+	{pattern: words(`(?:this|it|the (?:class|method|function|helper|file|module)) was renamed`)},
+	{pattern: words(`before this change|kept for now|until the cutover`)},
+}
+
+var narration = []phrase{
+	{pattern: regexp.MustCompile(`(?:^|[.!?:]\s+)(?:First|Finally),`)},
+	{pattern: regexp.MustCompile(`(?:^|[.!?:]\s+)(?:Then|Next),? we\b`)},
+	{pattern: regexp.MustCompile(`(?:^|[.!?:]\s+)(?:Loops|Iterates) over\b`)},
+	{pattern: words(`(?:we|it|this) (?:loop|iterate)s? over`)},
 }
 
 var filler = []string{
@@ -210,6 +220,23 @@ func clauseBefore(text string, offset int) string {
 	return clauseBreak.ReplaceAllString(text[:offset], "")
 }
 
+func ProseLines(lines []string) int {
+	written := make([]string, len(lines))
+	for at, line := range lines {
+		if !strings.HasPrefix(line, "  ") && !strings.HasPrefix(line, "\t") {
+			written[at] = line
+		}
+	}
+	count := 0
+	for _, line := range WithoutFencedExamples(written) {
+		if line != "" {
+			count++
+		}
+	}
+
+	return count
+}
+
 func Paragraphs(lines []string, isProse func(string) bool) int {
 	paragraphs, inParagraph := 0, false
 	for _, line := range lines {
@@ -265,6 +292,10 @@ func fenceMarker(line string) string {
 
 func History(text string) bool {
 	return slices.ContainsFunc(history, func(narration phrase) bool { return len(narration.starts(text)) > 0 })
+}
+
+func NarratesSteps(text string) bool {
+	return slices.ContainsFunc(narration, func(step phrase) bool { return len(step.starts(text)) > 0 })
 }
 
 func Strawman(text string) bool {

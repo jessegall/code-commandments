@@ -122,7 +122,7 @@ var operators = map[string]operator{
 	"ownAncestors":        {operands: []valueType{node}, gives: list, says: "every node above the node, nearest first, up to the function it is written in"},
 	"trailingCount":       {operands: []valueType{list, iteratorName, truth}, gives: number, says: "how many items at the end of the list the body holds for, back to the first it does not"},
 	"flatten":             {operands: []valueType{list}, gives: list, says: "the items of a list of lists, as one list"},
-	"reads":               {operands: []valueType{text, text}, gives: truth, says: "whether a name or text reads as the judgement named: third-person, question, assertion, guard-verb, bare-state, bare-verb, relational-compound, history, strawman, fixture-marker, non-entity (a word that names no thing of its own)"},
+	"reads":               {operands: []valueType{text, text}, gives: truth, says: "whether a name or text reads as the judgement named: third-person, question, assertion, guard-verb, bare-state, bare-verb, relational-compound, history, narration, strawman, fixture-marker, non-entity (a word that names no thing of its own)"},
 	"startsWith":          {operands: []valueType{text, text}, gives: truth, says: "whether a text begins with another"},
 	"hasStartingWith":     {operands: []valueType{list, text}, gives: truth, says: "whether a list holds a text that begins with the one given"},
 	"prefixes":            {operands: []valueType{text, text}, gives: list, says: "each part of a text that ends before one of its separators, shortest first: a.b.c with . reads a and a.b"},

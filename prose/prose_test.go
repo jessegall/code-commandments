@@ -30,6 +30,10 @@ func TestHistoryIsToldFromARuntimeCondition(t *testing.T) {
 		"Drops a session that is no longer a member of the pool.":                                false,
 		"// code below is no longer relevant.":                                                   true,
 		"Skips a token that is no longer needed by any reader.":                                  false,
+		"Kept beside the old code until the cutover.":                                            true,
+		"The helper was renamed when the queue moved.":                                           true,
+		"Reports whether the file was renamed by the upload.":                                    false,
+		"Reads the old version a draft replaced.":                                                false,
 	} {
 		if NarratesHistory(text) != narrates {
 			t.Errorf("%q narrates history: %v", text, !narrates)
@@ -136,6 +140,30 @@ func TestANameOpensWithAGuardVerbOnlyWhenItsFirstWordIsOne(t *testing.T) {
 	} {
 		if OpensWithGuardVerb(name) != guard {
 			t.Errorf("%q opens with a guard verb: %v", name, !guard)
+		}
+	}
+}
+
+func TestProseLinesLeaveOutBlankLinesAndExamples(t *testing.T) {
+	lines := []string{"Two lines of prose", "above an example.", "", "  composer test", "```", "fenced", "```", "And one more."}
+	if counted := ProseLines(lines); counted != 3 {
+		t.Errorf("the description holds 3 lines of prose, not %d", counted)
+	}
+}
+
+func TestNarrationTellsTheStepsOfTheCode(t *testing.T) {
+	for text, narrates := range map[string]bool{
+		"First, the rows are read. Then we sort them.":             true,
+		"Loops over every order and refunds it.":                   true,
+		"Here we loop over the lines once.":                        true,
+		"Two loops over the same basket, one collecting answers.":  false,
+		"A brew a brewer writes down step by step.":                false,
+		"The first row a reader sees, and the last it may change.": false,
+		"Finally settled orders, the ones no refund can reach.":    false,
+		"The steps a recipe takes, in the order it takes them.":    false,
+	} {
+		if NarratesSteps(text) != narrates {
+			t.Errorf("%q narrates the code's steps: %v", text, !narrates)
 		}
 	}
 }
