@@ -1493,7 +1493,7 @@ final class Translator
     private function documentedElements(string $type, TreeNode $written): void
     {
         $members = array_map($this->documentedMember(...), self::topLevel($type, '|'));
-        if (array_filter($members, static fn (array $member): bool => isset($member['element'])) === []) {
+        if (array_filter($members, static fn (array $member): bool => isset($member['element']) || ($member['kind'] ?? null) === 'function') === []) {
             return;
         }
         $said = implode('|', array_map(static fn (array $member): string => $member['text'], $members));
@@ -1529,6 +1529,16 @@ final class Translator
         $listed = self::documentedType($said);
         if ($listed !== null) {
             return isset($listed['element']) ? ['element' => $this->documentedName($listed['element'])] + $listed : $listed;
+        }
+        if (preg_match('/^\\\\?(?:Closure|callable)\s*\((.*)\)\s*(?::\s*(.+))?$/is', $said, $signature) === 1) {
+            return array_filter([
+                'text' => $said,
+                'kind' => 'function',
+                'name' => 'Closure',
+                'origin' => 'docblock',
+                'parameters' => array_map(fn (string $parameter): array => $this->documentedMember((string) preg_replace('/\s*\.{0,3}\$\w+$/', '', $parameter)), self::topLevel($signature[1], ',')),
+                'returns' => isset($signature[2]) ? $this->documentedMember($signature[2]) : null,
+            ], static fn (mixed $value): bool => $value !== null);
         }
         if (preg_match('/^(\\\\?[A-Za-z_][\\\\\w]*)<(.+)>$/s', $said, $generic) === 1) {
             $args = array_map(fn (string $arg): array => $this->documentedName(self::documentedElement($arg)), self::topLevel($generic[2], ','));
@@ -1649,7 +1659,7 @@ final class Translator
         if (preg_match('/^(?:(?:phpstan|psalm)-)?(param|var|return|returns|property|property-read|property-write|throws)$/', $name) !== 1) {
             return $tag;
         }
-        if (preg_match('/^((?:[^\s<({]|<[^>]*>|\([^)]*\)|\{[^}]*\})+)\s*(\$\w+)?\s*(.*)$/s', trim($rest), $typed) === 1 && ! str_starts_with($typed[1], '$')) {
+        if (preg_match('/^((?:[^\s<({]|<[^>]*>|\([^)]*\)(?:\s*:\s*\??[\w\\\\]+(?:<[^>]*>)?)?|\{[^}]*\})+)\s*(\$\w+)?\s*(.*)$/s', trim($rest), $typed) === 1 && ! str_starts_with($typed[1], '$')) {
             $tag['type'] = $typed[1];
             $tag['subject'] = isset($typed[2]) ? ltrim($typed[2], '$') : '';
             $tag['text'] = trim($typed[3] ?? '');

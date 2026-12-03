@@ -77,6 +77,34 @@ final class Tree
 	}
 }
 
+func TestAClosureParameterDocumentedWithASignatureResolvesWhatItReceives(t *testing.T) {
+	codebase := phpSource(t, `<?php
+
+namespace Shop;
+
+use Closure;
+
+final class Host {}
+
+final class Journal
+{
+    /**
+     * @param  Closure(Host, int): mixed  $scope
+     */
+    public function onHost(Closure $scope): self
+    {
+        return $this;
+    }
+}
+`)
+
+	parameter := codebase.Where(func(node engine.Match) bool { return node.Kind() == "parameter" }).Get()[0]
+	resolved := parameter.Child("declaredType").Node().Resolved
+	if resolved == nil || resolved.Kind != "function" || len(resolved.Parameters) != 2 || resolved.Parameters[0].Name != `Shop\Host` || resolved.Returns == nil || resolved.Returns.Name != "mixed" {
+		t.Errorf("$scope, documented as Closure(Host, int): mixed, resolves to %+v", resolved)
+	}
+}
+
 func TestACloneIsACallOfTheFormCopy(t *testing.T) {
 	codebase := phpSource(t, `<?php
 
