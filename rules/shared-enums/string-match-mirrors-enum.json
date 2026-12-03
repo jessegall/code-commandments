@@ -183,7 +183,16 @@
             ]
           ],
           "x",
-          "$x.operands"
+          [
+            "filter",
+            "$x.operands",
+            "o",
+            [
+              "!=",
+              "$o.kind",
+              "collection"
+            ]
+          ]
         ]
       ]
     },
@@ -259,38 +268,122 @@
       ],
       "expr": [
         "case",
-        "$d.kind",
+        [
+          "onConditions",
+          "$d"
+        ],
         {
-          "dispatch": [
-            "list",
-            "$d.subject"
+          "true": [
+            "filter",
+            [
+              "compared",
+              "$d"
+            ],
+            "x",
+            [
+              "!=",
+              "$x.kind",
+              "literal"
+            ]
           ]
         },
         [
-          "filter",
-          [
+          "list",
+          "$d.subject"
+        ]
+      ]
+    },
+    "onConditions": {
+      "args": [
+        "d"
+      ],
+      "expr": [
+        "or",
+        [
+          "=",
+          "$d.kind",
+          "if"
+        ],
+        [
+          "=",
+          "$d.subject.kind",
+          "literal"
+        ]
+      ]
+    },
+    "conditions": {
+      "args": [
+        "d"
+      ],
+      "expr": [
+        "case",
+        "$d.kind",
+        {
+          "dispatch": [
             "flatten",
             [
               "map",
-              [
-                "follow",
-                "$d",
-                "else",
-                "if"
-              ],
-              "r",
-              [
-                "comparedIn",
-                "$r.condition"
-              ]
+              "$d.arms",
+              "a",
+              "$a.patterns"
             ]
-          ],
-          "x",
-          [
-            "!=",
-            "$x.kind",
-            "literal"
           ]
+        },
+        [
+          "map",
+          [
+            "follow",
+            "$d",
+            "else",
+            "if"
+          ],
+          "r",
+          "$r.condition"
+        ]
+      ]
+    },
+    "compared": {
+      "args": [
+        "d"
+      ],
+      "expr": [
+        "flatten",
+        [
+          "map",
+          [
+            "conditions",
+            "$d"
+          ],
+          "c",
+          [
+            "comparedIn",
+            "$c"
+          ]
+        ]
+      ]
+    },
+    "comparedWords": {
+      "args": [
+        "d"
+      ],
+      "expr": [
+        "case",
+        [
+          "onConditions",
+          "$d"
+        ],
+        {
+          "true": [
+            "texts",
+            [
+              "compared",
+              "$d"
+            ]
+          ]
+        },
+        [
+          "armTexts",
+          "$d"
         ]
       ]
     }
@@ -336,34 +429,8 @@
       [
         "mirrors",
         [
-          "case",
-          "$d.kind",
-          {
-            "dispatch": [
-              "armTexts",
-              "$d"
-            ]
-          },
-          [
-            "flatten",
-            [
-              "map",
-              [
-                "follow",
-                "$d",
-                "else",
-                "if"
-              ],
-              "r",
-              [
-                "texts",
-                [
-                  "comparedIn",
-                  "$r.condition"
-                ]
-              ]
-            ]
-          ]
+          "comparedWords",
+          "$d"
         ]
       ],
       [
