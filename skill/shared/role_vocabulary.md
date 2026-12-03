@@ -72,3 +72,23 @@ class PaymentHandlerRegistry extends Registry<string, PaymentHandler> {
 - **TypeScript.** `class PaymentHandlerRegistry extends Registry<Method, PaymentHandler>`; a `Map` exported from a
   module is the hand-rolled form.
 - **Go.** A generic `Registry[K comparable, V any]` struct embedded in the concrete type.
+
+### name-repeats-context
+
+A parameter's name opens with a word its class or method name already says: `GreenhouseClimate::keepWarm($greenhouseNightCelsius)`.
+The context says whose value it is; the parameter says only what the value is. Drop the leading word where the shorter
+name is still two words and free in the method. A name whose first two words spell a type of the project, or the type
+the parameter holds, keeps them.
+
+```pseudo
+// Bad
+class GreenhouseClimate {
+    function keepWarm(greenhouseNightCelsius: int)   // ← the class already says greenhouse
+}
+
+// Good
+class GreenhouseClimate {
+    function keepWarm(nightCelsius: int)
+}
+```
+

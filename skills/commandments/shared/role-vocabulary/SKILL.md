@@ -82,10 +82,29 @@ class PaymentHandlerRegistry extends Registry<string, PaymentHandler> {
   module is the hand-rolled form.
 - **Go.** A generic `Registry[K comparable, V any]` struct embedded in the concrete type.
 
+### name-repeats-context
+
+A parameter's name opens with a word its class or method name already says: `GreenhouseClimate::keepWarm($greenhouseNightCelsius)`.
+The context says whose value it is; the parameter says only what the value is. Drop the leading word where the shorter
+name is still two words and free in the method. A name whose first two words spell a type of the project, or the type
+the parameter holds, keeps them.
+
+```pseudo
+// Bad
+class GreenhouseClimate {
+    function keepWarm(greenhouseNightCelsius: int)   // ← the class already says greenhouse
+}
+
+// Good
+class GreenhouseClimate {
+    function keepWarm(nightCelsius: int)
+}
+```
+
 ## Commands
 
 - `{{binary}} judge --skill=shared/role-vocabulary` — find every one of these in the codebase.
-- `{{binary}} info <sin>` — what one rule flags, why it is a sin, and the fix. The sins here: `hand-rolled-registry`.
+- `{{binary}} info <sin>` — what one rule flags, why it is a sin, and the fix. The sins here: `hand-rolled-registry`, `name-repeats-context`.
 - `{{binary}} report --detector=<Detector> --reason="…" --best-design="…" --ref=path:line` — the flagged code is CORRECT under the architecture and the rule is wrong. That is the only thing a report claims: a finding you agree with is yours to fix, however far the fix cascades.
 
 ## Reference

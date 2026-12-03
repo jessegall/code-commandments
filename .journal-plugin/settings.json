@@ -1416,6 +1416,14 @@
         "help": "A class writes its own keyed store (fill under a key, throw on a missing key) instead of extending the one Registry base"
     },
     {
+        "key": "sin_name-repeats-context",
+        "title": "name-repeats-context",
+        "type": "flag",
+        "kind": "flag",
+        "default": true,
+        "help": "A parameter's name opens with a word its class or method already says"
+    },
+    {
         "key": "sin_feature-envy",
         "title": "feature-envy",
         "type": "flag",

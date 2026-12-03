@@ -3843,6 +3843,34 @@
             ],
             "detail": true
         },
+        "sin_name-repeats-context": {
+            "title": "name-repeats-context",
+            "help": "A parameter's name opens with a word its class or method already says",
+            "type": "flag",
+            "default": "true",
+            "group": "shared/role-vocabulary",
+            "when": [
+                {
+                    "language_php": true
+                },
+                {
+                    "language_vue": true
+                },
+                {
+                    "language_ts": true
+                },
+                {
+                    "language_py": true
+                },
+                {
+                    "language_cs": true
+                },
+                {
+                    "language_go": true
+                }
+            ],
+            "detail": true
+        },
         "sin_feature-envy": {
             "title": "feature-envy",
             "help": "Exiled behaviour / feature envy — a method operating on ONE other owned object's internals that belongs ON that object",

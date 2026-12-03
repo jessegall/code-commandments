@@ -1,0 +1,486 @@
+{
+  "$schema": "commandments:generic-rule/v2",
+  "engine": [
+    "php"
+  ],
+  "sin": {
+    "name": "name-repeats-context",
+    "aliases": [
+      "NameRepeatsContext",
+      "SharedPrefixName",
+      "SharedPrefixNames"
+    ],
+    "skill": "shared/role-vocabulary",
+    "description": "A parameter's name opens with a word its class or method already says",
+    "rule": "Leave out of a parameter's name the word its class or method name already says: `GreenhouseClimate::keepWarm($nightCelsius)`, not `$greenhouseNightCelsius`.",
+    "suggestion": "Drop the leading word the context already says, where the shorter name is free in the method."
+  },
+  "definitions": {
+    "nameOf": {
+      "args": [
+        "p"
+      ],
+      "expr": "$p.binding.name"
+    },
+    "lead": {
+      "args": [
+        "name"
+      ],
+      "expr": [
+        "first",
+        [
+          "words",
+          "$name"
+        ]
+      ]
+    },
+    "shortened": {
+      "args": [
+        "name"
+      ],
+      "expr": [
+        "toCase",
+        [
+          "stripPrefix",
+          "$name",
+          [
+            "lead",
+            "$name"
+          ]
+        ],
+        "camel"
+      ]
+    },
+    "contextSays": {
+      "args": [
+        "word",
+        "f"
+      ],
+      "expr": [
+        "or",
+        [
+          "some",
+          [
+            "list",
+            [
+              "enclosing",
+              "$f",
+              "type"
+            ]
+          ],
+          "t",
+          [
+            "has",
+            [
+              "words",
+              "$t.name"
+            ],
+            "$word"
+          ]
+        ],
+        [
+          "has",
+          [
+            "words",
+            "$f.name"
+          ],
+          "$word"
+        ]
+      ]
+    },
+    "namesIn": {
+      "args": [
+        "f"
+      ],
+      "kept": true,
+      "expr": [
+        "map",
+        [
+          "filter",
+          [
+            "descendants",
+            "$f"
+          ],
+          "b",
+          [
+            "=",
+            "$b.kind",
+            "binding"
+          ]
+        ],
+        "b",
+        "$b.name"
+      ]
+    },
+    "shortenings": {
+      "args": [
+        "f"
+      ],
+      "kept": true,
+      "expr": [
+        "map",
+        "$f.parameters",
+        "q",
+        [
+          "shortened",
+          [
+            "nameOf",
+            "$q"
+          ]
+        ]
+      ]
+    },
+    "compound": {
+      "args": [
+        "name"
+      ],
+      "expr": [
+        "concat",
+        "_",
+        [
+          "at",
+          [
+            "words",
+            "$name"
+          ],
+          0
+        ],
+        "_",
+        [
+          "at",
+          [
+            "words",
+            "$name"
+          ],
+          1
+        ],
+        "_"
+      ]
+    },
+    "says": {
+      "args": [
+        "context",
+        "name"
+      ],
+      "expr": [
+        "contains",
+        [
+          "concat",
+          "_",
+          [
+            "lower",
+            [
+              "toCase",
+              "$context",
+              "snake"
+            ]
+          ],
+          "_"
+        ],
+        [
+          "compound",
+          "$name"
+        ]
+      ]
+    },
+    "contextSaysCompound": {
+      "args": [
+        "name",
+        "f"
+      ],
+      "expr": [
+        "or",
+        [
+          "some",
+          [
+            "list",
+            [
+              "enclosing",
+              "$f",
+              "type"
+            ]
+          ],
+          "t",
+          [
+            "says",
+            "$t.name",
+            "$name"
+          ]
+        ],
+        [
+          "says",
+          "$f.name",
+          "$name"
+        ]
+      ]
+    },
+    "namedForItsType": {
+      "args": [
+        "p"
+      ],
+      "expr": [
+        "some",
+        [
+          "flatten",
+          [
+            "list",
+            [
+              "list",
+              "$p.declaredType"
+            ],
+            [
+              "descendants",
+              "$p.declaredType"
+            ]
+          ]
+        ],
+        "y",
+        [
+          "endsWith",
+          [
+            "lower",
+            "$y.name"
+          ],
+          [
+            "lower",
+            [
+              "nameOf",
+              "$p"
+            ]
+          ]
+        ]
+      ]
+    },
+    "opensWithContent": {
+      "args": [
+        "name"
+      ],
+      "expr": [
+        "has",
+        [
+          "contentWords",
+          "$name"
+        ],
+        [
+          "stem",
+          [
+            "lead",
+            "$name"
+          ]
+        ]
+      ]
+    },
+    "namesAType": {
+      "args": [
+        "name"
+      ],
+      "expr": [
+        "has",
+        [
+          "programTypeNames"
+        ],
+        [
+          "concat",
+          [
+            "at",
+            [
+              "words",
+              "$name"
+            ],
+            0
+          ],
+          [
+            "at",
+            [
+              "words",
+              "$name"
+            ],
+            1
+          ]
+        ]
+      ]
+    }
+  },
+  "find": {
+    "select": "parameter",
+    "as": "p",
+    "where": [
+      "and",
+      [
+        "not",
+        "$p.file.test"
+      ],
+      [
+        "exists",
+        "$p.binding"
+      ]
+    ],
+    "let": [
+      [
+        "f",
+        [
+          "enclosing",
+          "$p",
+          "function"
+        ]
+      ],
+      [
+        "name",
+        [
+          "nameOf",
+          "$p"
+        ]
+      ]
+    ],
+    "having": [
+      "and",
+      [
+        "tree.method",
+        "$f"
+      ],
+      [
+        "!=",
+        "$f.form",
+        "constructor"
+      ],
+      [
+        "tree.notOverriding",
+        "$f"
+      ],
+      [
+        "exists",
+        "$f.body"
+      ],
+      [
+        ">=",
+        [
+          "count",
+          [
+            "words",
+            "$name"
+          ]
+        ],
+        3
+      ],
+      [
+        "not",
+        [
+          "reads",
+          "$name",
+          "question"
+        ]
+      ],
+      [
+        "not",
+        [
+          "proven",
+          [
+            "in",
+            [
+              "mood",
+              "$name"
+            ],
+            "question",
+            "non-entity"
+          ]
+        ]
+      ],
+      [
+        "not",
+        [
+          "contextSaysCompound",
+          "$name",
+          "$f"
+        ]
+      ],
+      [
+        "contextSays",
+        [
+          "lead",
+          "$name"
+        ],
+        "$f"
+      ],
+      [
+        "not",
+        [
+          "has",
+          [
+            "namesIn",
+            "$f"
+          ],
+          [
+            "shortened",
+            "$name"
+          ]
+        ]
+      ],
+      [
+        "=",
+        [
+          "count",
+          [
+            "filter",
+            [
+              "shortenings",
+              "$f"
+            ],
+            "s",
+            [
+              "=",
+              "$s",
+              [
+                "shortened",
+                "$name"
+              ]
+            ]
+          ]
+        ],
+        1
+      ],
+      [
+        "not",
+        [
+          "proven",
+          [
+            "namedForItsType",
+            "$p"
+          ]
+        ]
+      ],
+      [
+        "not",
+        [
+          "proven",
+          [
+            "in",
+            [
+              "mood",
+              [
+                "shortened",
+                "$name"
+              ]
+            ],
+            "question",
+            "non-entity"
+          ]
+        ]
+      ],
+      [
+        "opensWithContent",
+        [
+          "shortened",
+          "$name"
+        ]
+      ],
+      [
+        "not",
+        [
+          "namesAType",
+          "$name"
+        ]
+      ]
+    ],
+    "emit": "$p"
+  }
+}
