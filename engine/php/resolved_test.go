@@ -123,3 +123,28 @@ final class Slug
 		t.Errorf("__NAMESPACE__ reads as %d references; want one that refers to Shop\\Labels", len(namespaces))
 	}
 }
+
+func TestACaughtFailureHasTheTypeItsCatchNames(t *testing.T) {
+	codebase := phpSource(t, `<?php
+
+namespace Shop;
+
+final class TillClosed extends \RuntimeException {}
+
+final class Till
+{
+    public function close(): string
+    {
+        try {
+            throw new TillClosed('closed');
+        } catch (TillClosed $closed) {
+            return $closed->getMessage();
+        }
+    }
+}
+`)
+
+	if resolved := resolvedAt(t, codebase, "$closed").Node().Resolved; resolved == nil || resolved.Name != `Shop\TillClosed` {
+		t.Errorf("the variable a catch binds reads as %+v, not the TillClosed it catches", resolved)
+	}
+}

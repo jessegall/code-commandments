@@ -353,6 +353,10 @@ final class Types
                 if ($node instanceof Stmt\ClassMethod && $this->class !== null) {
                     $node->setAttribute('obligations', $this->types->obligations($this->class, $node->name->toString()));
                 }
+                if ($node instanceof Stmt\Catch_ && $node->var instanceof Expr\Variable && is_string($node->var->name)) {
+                    $caught = count($node->types) === 1 ? $node->types[0] : new Node\UnionType($node->types);
+                    $this->scopes[array_key_last($this->scopes)]['variables'][$node->var->name] = $this->types->written($caught, $this->class);
+                }
                 if ($node instanceof Stmt\Foreach_ && $node->valueVar instanceof Expr\Variable && is_string($node->valueVar->name)) {
                     $this->scopes[array_key_last($this->scopes)]['variables'][$node->valueVar->name] = null;
                     $node->expr->setAttribute('iteratedInto', $node->valueVar->name);
