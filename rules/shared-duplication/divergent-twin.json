@@ -158,118 +158,46 @@
       ],
       "kept": true
     },
-    "resourceOf": {
-      "args": [
-        "n",
-        "f"
-      ],
-      "expr": [
-        "case",
-        "$n.kind",
-        {
-          "construction": [
-            "case",
-            [
-              "!=",
-              [
-                "coalesce",
-                "$n.target.type",
-                ""
-              ],
-              ""
-            ],
-            {
-              "true": [
-                "concat",
-                "type:",
-                "$n.target.type"
-              ]
-            },
-            null
-          ],
-          "call": [
-            "case",
-            [
-              "and",
-              [
-                "!=",
-                [
-                  "coalesce",
-                  "$n.target.symbol",
-                  ""
-                ],
-                ""
-              ],
-              [
-                "!=",
-                "$n.target.symbol",
-                "$f.symbol"
-              ]
-            ],
-            {
-              "true": [
-                "concat",
-                "call:",
-                [
-                  "case",
-                  [
-                    "and",
-                    [
-                      "!=",
-                      [
-                        "coalesce",
-                        "$n.target.type",
-                        ""
-                      ],
-                      ""
-                    ],
-                    [
-                      "!=",
-                      [
-                        "coalesce",
-                        "$n.target.name",
-                        ""
-                      ],
-                      ""
-                    ]
-                  ],
-                  {
-                    "true": [
-                      "concat",
-                      "$n.target.type",
-                      ".",
-                      "$n.target.name"
-                    ]
-                  },
-                  "$n.target.symbol"
-                ]
-              ]
-            },
-            null
-          ]
-        },
-        null
-      ]
-    },
     "reach": {
       "args": [
         "f"
       ],
+      "kept": true,
       "expr": [
         "distinct",
         [
           "filter",
           [
-            "map",
+            "flatten",
             [
-              "ownDescendants",
-              "$f"
-            ],
-            "n",
-            [
-              "resourceOf",
-              "$n",
-              "$f"
+              "list",
+              [
+                "map",
+                [
+                  "ownDescendants",
+                  "$f",
+                  "construction"
+                ],
+                "n",
+                [
+                  "typeStep",
+                  "$n"
+                ]
+              ],
+              [
+                "map",
+                [
+                  "ownDescendants",
+                  "$f",
+                  "call"
+                ],
+                "n",
+                [
+                  "callStep",
+                  "$n",
+                  "$f"
+                ]
+              ]
             ]
           ],
           "x",
@@ -278,8 +206,7 @@
             "$x"
           ]
         ]
-      ],
-      "kept": true
+      ]
     },
     "ident": {
       "args": [
@@ -750,6 +677,97 @@
           ]
         ]
       ]
+    },
+    "typeStep": {
+      "args": [
+        "n"
+      ],
+      "expr": [
+        "case",
+        [
+          "!=",
+          [
+            "coalesce",
+            "$n.target.type",
+            ""
+          ],
+          ""
+        ],
+        {
+          "true": [
+            "concat",
+            "type:",
+            "$n.target.type"
+          ]
+        },
+        null
+      ]
+    },
+    "callStep": {
+      "args": [
+        "n",
+        "f"
+      ],
+      "expr": [
+        "case",
+        [
+          "and",
+          [
+            "!=",
+            [
+              "coalesce",
+              "$n.target.symbol",
+              ""
+            ],
+            ""
+          ],
+          [
+            "!=",
+            "$n.target.symbol",
+            "$f.symbol"
+          ]
+        ],
+        {
+          "true": [
+            "concat",
+            "call:",
+            [
+              "case",
+              [
+                "and",
+                [
+                  "!=",
+                  [
+                    "coalesce",
+                    "$n.target.type",
+                    ""
+                  ],
+                  ""
+                ],
+                [
+                  "!=",
+                  [
+                    "coalesce",
+                    "$n.target.name",
+                    ""
+                  ],
+                  ""
+                ]
+              ],
+              {
+                "true": [
+                  "concat",
+                  "$n.target.type",
+                  ".",
+                  "$n.target.name"
+                ]
+              },
+              "$n.target.symbol"
+            ]
+          ]
+        },
+        null
+      ]
     }
   },
   "find": {
@@ -758,8 +776,16 @@
     "pipeline": [
       {
         "where": [
-          "eligible",
-          "$d.node"
+          "and",
+          [
+            "=",
+            "$d.kind",
+            "function"
+          ],
+          [
+            "eligible",
+            "$d.node"
+          ]
         ]
       },
       {
@@ -785,30 +811,7 @@
         }
       },
       {
-        "expand": [
-          "zip",
-          "$rows",
-          [
-            "range",
-            0,
-            [
-              "subtract",
-              [
-                "count",
-                "$rows"
-              ],
-              1
-            ]
-          ]
-        ]
-      },
-      {
-        "project": {
-          "fn": "$row.left.fn",
-          "unitKey": "$row.left.unitKey",
-          "reach": "$row.left.reach",
-          "idx": "$row.right"
-        }
+        "expand": "$rows"
       },
       {
         "expand": "$reach"
@@ -903,7 +906,6 @@
         "project": {
           "fn": "$unit.fn",
           "unitKey": "$unit.unitKey",
-          "idx": "$unit.idx",
           "lang": "$unit.lang",
           "rare": "$rare"
         }
@@ -925,12 +927,7 @@
       },
       {
         "project": {
-          "holders": [
-            "sortBy",
-            "$rows",
-            "h",
-            "$h.idx"
-          ]
+          "holders": "$rows"
         }
       },
       {
