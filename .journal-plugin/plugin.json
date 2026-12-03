@@ -1855,6 +1855,34 @@
             ],
             "detail": true
         },
+        "sin_shared-request-method": {
+            "title": "shared-request-method",
+            "help": "One method sends several outgoing HTTP requests",
+            "type": "flag",
+            "default": "true",
+            "group": "shared/dependencies",
+            "when": [
+                {
+                    "language_php": true
+                },
+                {
+                    "language_vue": true
+                },
+                {
+                    "language_ts": true
+                },
+                {
+                    "language_py": true
+                },
+                {
+                    "language_cs": true
+                },
+                {
+                    "language_go": true
+                }
+            ],
+            "detail": true
+        },
         "sin_undeclared-member": {
             "title": "undeclared-member",
             "help": "A member access the receiver's declared type neither declares nor inherits",

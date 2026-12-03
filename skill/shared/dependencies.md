@@ -231,6 +231,25 @@ container.bind(LegacyExporter, CsvLegacyExporter)   // ← no constructor and no
 // Good: the line is deleted
 ```
 
+### shared-request-method
+
+One method sends several outgoing HTTP requests. Each request is a call to a service with its own address, payload,
+failure and retry, and inside a shared method none of them has a name a reader or a test can point at. Give each
+request a method of its own, named for the call, and let the caller put them together.
+
+```pseudo
+// Bad
+function replace(sku, count) {
+    http.delete("stock/" + sku)
+    http.post("stock", { sku, count })   // ← a second request in the same method
+}
+
+// Good
+function replace(sku, count) { withdraw(sku); offer(sku, count) }
+function withdraw(sku) { http.delete("stock/" + sku) }
+function offer(sku, count) { return http.post("stock", { sku, count }) }
+```
+
 ### undeclared-member — in PHP
 
 A member access that the receiver's declared type neither declares nor inherits. It works today because the object

@@ -1,0 +1,131 @@
+{
+  "$schema": "commandments:generic-rule/v2",
+  "engine": [
+    "php"
+  ],
+  "sin": {
+    "name": "shared-request-method",
+    "aliases": [
+      "HttpRequests",
+      "SharedRequestMethod"
+    ],
+    "skill": "shared/dependencies",
+    "description": "One method sends several outgoing HTTP requests",
+    "rule": "Build and send each outgoing request in a method of its own, named for the call.",
+    "suggestion": "Move each request into a method named for the call it makes, and call those methods."
+  },
+  "definitions": {
+    "sends": {
+      "args": [
+        "c"
+      ],
+      "expr": [
+        "and",
+        [
+          "=",
+          "$c.kind",
+          "call"
+        ],
+        [
+          "proven",
+          [
+            "hasEffect",
+            "$c",
+            "sends-request"
+          ]
+        ]
+      ]
+    },
+    "owner": {
+      "args": [
+        "c"
+      ],
+      "expr": [
+        "first",
+        [
+          "filter",
+          [
+            "ancestors",
+            "$c"
+          ],
+          "a",
+          [
+            "and",
+            [
+              "=",
+              "$a.kind",
+              "function"
+            ],
+            [
+              "!=",
+              "$a.form",
+              "lambda"
+            ]
+          ]
+        ]
+      ]
+    },
+    "sendsIn": {
+      "kept": true,
+      "args": [
+        "f"
+      ],
+      "expr": [
+        "filter",
+        [
+          "descendants",
+          "$f",
+          "call"
+        ],
+        "c",
+        [
+          "sends",
+          "$c"
+        ]
+      ]
+    }
+  },
+  "find": {
+    "select": "call",
+    "as": "c",
+    "where": [
+      "and",
+      [
+        "not",
+        "$c.file.test"
+      ],
+      [
+        "sends",
+        "$c"
+      ]
+    ],
+    "let": [
+      [
+        "f",
+        [
+          "owner",
+          "$c"
+        ]
+      ]
+    ],
+    "having": [
+      "and",
+      [
+        "exists",
+        "$f"
+      ],
+      [
+        ">=",
+        [
+          "count",
+          [
+            "sendsIn",
+            "$f"
+          ]
+        ],
+        2
+      ]
+    ],
+    "emit": "$c"
+  }
+}

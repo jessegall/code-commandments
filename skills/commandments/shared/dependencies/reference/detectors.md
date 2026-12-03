@@ -10,4 +10,5 @@ Each row is one rule: the sin's id, the symptom its detector flags, and the dete
 - **`namespace-cycle`** — Two independent modules import each other — `namespace-cycle`
 - **`namespace-dependency`** — a declared layer references a layer it may not use (the arrow points back up) — `namespace-dependency`
 - **`orphaned-binding`** — A container binding whose abstract nothing ever resolves — dead wiring that reads as load-bearing and survives every refactor — `orphaned-binding`
+- **`shared-request-method`** — One method sends several outgoing HTTP requests — `shared-request-method`
 - **`undeclared-member`** — A member access the receiver's declared type neither declares nor inherits — `undeclared-member`

@@ -2757,6 +2757,168 @@
       "name": "when",
       "effect": "builds-mutable",
       "execution": "call"
+    },
+    {
+      "type": "Illuminate\\Http\\Client\\PendingRequest",
+      "name": "get",
+      "effect": "sends-request",
+      "execution": "call"
+    },
+    {
+      "type": "Illuminate\\Http\\Client\\PendingRequest",
+      "name": "post",
+      "effect": "sends-request",
+      "execution": "call"
+    },
+    {
+      "type": "Illuminate\\Http\\Client\\PendingRequest",
+      "name": "put",
+      "effect": "sends-request",
+      "execution": "call"
+    },
+    {
+      "type": "Illuminate\\Http\\Client\\PendingRequest",
+      "name": "patch",
+      "effect": "sends-request",
+      "execution": "call"
+    },
+    {
+      "type": "Illuminate\\Http\\Client\\PendingRequest",
+      "name": "delete",
+      "effect": "sends-request",
+      "execution": "call"
+    },
+    {
+      "type": "Illuminate\\Http\\Client\\PendingRequest",
+      "name": "head",
+      "effect": "sends-request",
+      "execution": "call"
+    },
+    {
+      "type": "Illuminate\\Http\\Client\\PendingRequest",
+      "name": "send",
+      "effect": "sends-request",
+      "execution": "call"
+    },
+    {
+      "type": "Illuminate\\Http\\Client\\Factory",
+      "name": "get",
+      "effect": "sends-request",
+      "execution": "call"
+    },
+    {
+      "type": "Illuminate\\Http\\Client\\Factory",
+      "name": "post",
+      "effect": "sends-request",
+      "execution": "call"
+    },
+    {
+      "type": "Illuminate\\Http\\Client\\Factory",
+      "name": "put",
+      "effect": "sends-request",
+      "execution": "call"
+    },
+    {
+      "type": "Illuminate\\Http\\Client\\Factory",
+      "name": "patch",
+      "effect": "sends-request",
+      "execution": "call"
+    },
+    {
+      "type": "Illuminate\\Http\\Client\\Factory",
+      "name": "delete",
+      "effect": "sends-request",
+      "execution": "call"
+    },
+    {
+      "type": "Illuminate\\Http\\Client\\Factory",
+      "name": "head",
+      "effect": "sends-request",
+      "execution": "call"
+    },
+    {
+      "type": "Illuminate\\Http\\Client\\Factory",
+      "name": "send",
+      "effect": "sends-request",
+      "execution": "call"
+    },
+    {
+      "type": "Illuminate\\Support\\Facades\\Http",
+      "name": "get",
+      "effect": "sends-request",
+      "execution": "call"
+    },
+    {
+      "type": "Illuminate\\Support\\Facades\\Http",
+      "name": "post",
+      "effect": "sends-request",
+      "execution": "call"
+    },
+    {
+      "type": "Illuminate\\Support\\Facades\\Http",
+      "name": "put",
+      "effect": "sends-request",
+      "execution": "call"
+    },
+    {
+      "type": "Illuminate\\Support\\Facades\\Http",
+      "name": "patch",
+      "effect": "sends-request",
+      "execution": "call"
+    },
+    {
+      "type": "Illuminate\\Support\\Facades\\Http",
+      "name": "delete",
+      "effect": "sends-request",
+      "execution": "call"
+    },
+    {
+      "type": "Illuminate\\Support\\Facades\\Http",
+      "name": "head",
+      "effect": "sends-request",
+      "execution": "call"
+    },
+    {
+      "type": "Illuminate\\Support\\Facades\\Http",
+      "name": "send",
+      "effect": "sends-request",
+      "execution": "call"
+    },
+    {
+      "type": "Illuminate\\Http\\Client\\Response",
+      "name": "throw",
+      "effect": "raises-on-failure",
+      "execution": "call"
+    },
+    {
+      "type": "Illuminate\\Http\\Client\\Response",
+      "name": "throwIf",
+      "effect": "raises-on-failure",
+      "execution": "call"
+    },
+    {
+      "type": "Illuminate\\Http\\Client\\Response",
+      "name": "throwUnless",
+      "effect": "raises-on-failure",
+      "execution": "call"
+    },
+    {
+      "type": "Illuminate\\Http\\Client\\PendingRequest",
+      "name": "throw",
+      "effect": "raises-on-failure",
+      "execution": "call"
+    },
+    {
+      "type": "Illuminate\\Http\\Client\\PendingRequest",
+      "name": "throwIf",
+      "effect": "raises-on-failure",
+      "execution": "call"
+    },
+    {
+      "type": "Illuminate\\Http\\Client\\PendingRequest",
+      "name": "throwUnless",
+      "effect": "raises-on-failure",
+      "execution": "call"
     }
   ],
   "exemptions": [

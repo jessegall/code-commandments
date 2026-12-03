@@ -21,6 +21,7 @@ final class DailyReportPinger
     }
 
     #[Righteous(HardCodedRoutePath::class)]
+    #[Sinful(SharedRequestMethod::class)]
     public function healthy(): bool
     {
         return $this->http->get('/healthz')->successful() && $this->http->get('/reports/daily/archive')->successful();

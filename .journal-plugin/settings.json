@@ -848,6 +848,14 @@
         "help": "A container binding whose abstract nothing ever resolves — dead wiring that reads as load-bearing and survives every refactor"
     },
     {
+        "key": "sin_shared-request-method",
+        "title": "shared-request-method",
+        "type": "flag",
+        "kind": "flag",
+        "default": true,
+        "help": "One method sends several outgoing HTTP requests"
+    },
+    {
         "key": "sin_undeclared-member",
         "title": "undeclared-member",
         "type": "flag",
