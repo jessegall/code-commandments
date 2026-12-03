@@ -1025,7 +1025,7 @@ final class Translator
             $expression instanceof Expr\Empty_ => $this->construct('empty', $expression, [$expression->expr], 'presence'),
             $expression instanceof Expr\Exit_ => $this->construct('exit', $expression, $expression->expr !== null ? [$expression->expr] : []),
             $expression instanceof Expr\Print_ => $this->construct('print', $expression, [$expression->expr]),
-            $expression instanceof Expr\Clone_ => $this->construct('clone', $expression, [$expression->expr]),
+            $expression instanceof Expr\Clone_ => $this->construct('clone', $expression, [$expression->expr], 'copy'),
             $expression instanceof Expr\Eval_ => $this->construct('eval', $expression, [$expression->expr]),
             $expression instanceof Expr\Include_ => $this->construct('include', $expression, [$expression->expr]),
             default => $this->unsupported($expression),
@@ -1175,10 +1175,10 @@ final class Translator
      *
      * @param  list<Expr>  $values
      */
-    private function construct(string $keyword, Node $node, array $values, ?string $presenceForm = null): TreeNode
+    private function construct(string $keyword, Node $node, array $values, ?string $form = null): TreeNode
     {
         $start = $this->start($node);
-        $made = $this->made('call', $start, $node instanceof Stmt ? $this->end($node) - 1 : $this->end($node), ['form' => $presenceForm]);
+        $made = $this->made('call', $start, $node instanceof Stmt ? $this->end($node) - 1 : $this->end($node), ['form' => $form]);
         $made->parts = [
             'callee' => $this->made('reference', $start, $start + strlen($keyword), ['name' => $keyword, 'form' => 'name']),
             'arguments' => array_map(function (Expr $value): TreeNode {

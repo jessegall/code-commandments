@@ -76,3 +76,21 @@ final class Tree
 		}
 	}
 }
+
+func TestACloneIsACallOfTheFormCopy(t *testing.T) {
+	codebase := phpSource(t, `<?php
+
+final class Cart
+{
+    public function copied(Cart $cart): Cart
+    {
+        return clone $cart;
+    }
+}
+`)
+
+	calls := codebase.Where(func(node engine.Match) bool { return node.Kind() == "call" }).Get()
+	if len(calls) != 1 || calls[0].Node().Form != "copy" {
+		t.Fatalf("clone reads as %d calls, the first of form %q; want one call of form copy", len(calls), calls[0].Node().Form)
+	}
+}
