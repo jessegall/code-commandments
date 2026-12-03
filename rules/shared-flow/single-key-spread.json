@@ -1,0 +1,543 @@
+{
+  "$schema": "commandments:generic-rule/v2",
+  "engine": [
+    "php"
+  ],
+  "sin": {
+    "name": "single-key-spread",
+    "aliases": [
+      "SingleKeySpread",
+      "SingleKeySpreads"
+    ],
+    "skill": "shared/flow",
+    "description": "An array spreads a method of its own class that only ever gives one fixed key",
+    "rule": "Name the key where the array is built and have the class's own method return its value; never spread a method of the class that gives one fixed key.",
+    "suggestion": "Write `'title' => $this->title()` in the array, and have `title()` return the value instead of `['title' => \u2026]`."
+  },
+  "definitions": {
+    "returnsOf": {
+      "args": [
+        "m"
+      ],
+      "kept": true,
+      "expr": [
+        "filter",
+        [
+          "ownDescendants",
+          "$m.body"
+        ],
+        "r",
+        [
+          "=",
+          "$r.kind",
+          "return"
+        ]
+      ]
+    },
+    "assignmentsOf": {
+      "args": [
+        "m"
+      ],
+      "kept": true,
+      "expr": [
+        "filter",
+        [
+          "ownDescendants",
+          "$m.body"
+        ],
+        "a",
+        [
+          "=",
+          "$a.kind",
+          "assignment"
+        ]
+      ]
+    },
+    "keyText": {
+      "args": [
+        "e"
+      ],
+      "expr": "$e.key.text"
+    },
+    "returned": {
+      "args": [
+        "r"
+      ],
+      "expr": [
+        "first",
+        "$r.values"
+      ]
+    },
+    "oneLiteralKey": {
+      "args": [
+        "v"
+      ],
+      "expr": [
+        "and",
+        [
+          "=",
+          "$v.kind",
+          "collection"
+        ],
+        [
+          "=",
+          [
+            "count",
+            "$v.entries"
+          ],
+          1
+        ],
+        [
+          "every",
+          "$v.entries",
+          "e",
+          [
+            "and",
+            [
+              "not",
+              [
+                "in",
+                "$e.expansion",
+                "positional",
+                "keyed"
+              ]
+            ],
+            [
+              "=",
+              "$e.key.kind",
+              "literal"
+            ]
+          ]
+        ]
+      ]
+    },
+    "startsLocal": {
+      "args": [
+        "a",
+        "name"
+      ],
+      "expr": [
+        "some",
+        "$a.targets",
+        "t",
+        [
+          "and",
+          [
+            "=",
+            "$t.kind",
+            "binding"
+          ],
+          [
+            "=",
+            "$t.name",
+            "$name"
+          ]
+        ]
+      ]
+    },
+    "fillsLocal": {
+      "args": [
+        "a",
+        "name"
+      ],
+      "expr": [
+        "some",
+        "$a.targets",
+        "t",
+        [
+          "and",
+          [
+            "=",
+            "$t.kind",
+            "index"
+          ],
+          [
+            "=",
+            "$t.subject.name",
+            "$name"
+          ]
+        ]
+      ]
+    },
+    "emptyStart": {
+      "args": [
+        "a"
+      ],
+      "expr": [
+        "every",
+        "$a.values",
+        "v",
+        [
+          "and",
+          [
+            "=",
+            "$v.kind",
+            "collection"
+          ],
+          [
+            "=",
+            [
+              "count",
+              "$v.entries"
+            ],
+            0
+          ]
+        ]
+      ]
+    },
+    "filledKeys": {
+      "args": [
+        "m",
+        "name"
+      ],
+      "expr": [
+        "map",
+        [
+          "filter",
+          [
+            "assignmentsOf",
+            "$m"
+          ],
+          "a",
+          [
+            "fillsLocal",
+            "$a",
+            "$name"
+          ]
+        ],
+        "a",
+        [
+          "first",
+          [
+            "map",
+            "$a.targets",
+            "t",
+            "$t.key"
+          ]
+        ]
+      ]
+    },
+    "filledOnce": {
+      "args": [
+        "m",
+        "name"
+      ],
+      "expr": [
+        "and",
+        [
+          "every",
+          [
+            "filter",
+            [
+              "assignmentsOf",
+              "$m"
+            ],
+            "a",
+            [
+              "startsLocal",
+              "$a",
+              "$name"
+            ]
+          ],
+          "a",
+          [
+            "emptyStart",
+            "$a"
+          ]
+        ],
+        [
+          "nonempty",
+          [
+            "filledKeys",
+            "$m",
+            "$name"
+          ]
+        ],
+        [
+          "every",
+          [
+            "filledKeys",
+            "$m",
+            "$name"
+          ],
+          "k",
+          [
+            "and",
+            [
+              "=",
+              "$k.kind",
+              "literal"
+            ],
+            [
+              "=",
+              "$k.text",
+              [
+                "firstText",
+                [
+                  "filledKeys",
+                  "$m",
+                  "$name"
+                ]
+              ]
+            ]
+          ]
+        ]
+      ]
+    },
+    "firstText": {
+      "args": [
+        "keys"
+      ],
+      "expr": [
+        "first",
+        [
+          "map",
+          "$keys",
+          "k",
+          "$k.text"
+        ]
+      ]
+    },
+    "givesOneKey": {
+      "args": [
+        "r",
+        "m"
+      ],
+      "expr": [
+        "some",
+        [
+          "list",
+          [
+            "returned",
+            "$r"
+          ]
+        ],
+        "v",
+        [
+          "or",
+          [
+            "oneLiteralKey",
+            "$v"
+          ],
+          [
+            "and",
+            [
+              "=",
+              "$v.kind",
+              "reference"
+            ],
+            [
+              "filledOnce",
+              "$m",
+              "$v.name"
+            ]
+          ]
+        ]
+      ]
+    },
+    "keyOf": {
+      "args": [
+        "r",
+        "m"
+      ],
+      "expr": [
+        "first",
+        [
+          "map",
+          [
+            "list",
+            [
+              "returned",
+              "$r"
+            ]
+          ],
+          "v",
+          [
+            "case",
+            [
+              "oneLiteralKey",
+              "$v"
+            ],
+            {
+              "true": [
+                "keyText",
+                [
+                  "first",
+                  "$v.entries"
+                ]
+              ]
+            },
+            [
+              "firstText",
+              [
+                "filledKeys",
+                "$m",
+                "$v.name"
+              ]
+            ]
+          ]
+        ]
+      ]
+    },
+    "singleKey": {
+      "args": [
+        "m"
+      ],
+      "kept": true,
+      "expr": [
+        "and",
+        [
+          "nonempty",
+          [
+            "returnsOf",
+            "$m"
+          ]
+        ],
+        [
+          "every",
+          [
+            "returnsOf",
+            "$m"
+          ],
+          "r",
+          [
+            "givesOneKey",
+            "$r",
+            "$m"
+          ]
+        ],
+        [
+          "every",
+          [
+            "returnsOf",
+            "$m"
+          ],
+          "r",
+          [
+            "=",
+            [
+              "keyOf",
+              "$r",
+              "$m"
+            ],
+            [
+              "keyOf",
+              [
+                "first",
+                [
+                  "returnsOf",
+                  "$m"
+                ]
+              ],
+              "$m"
+            ]
+          ]
+        ]
+      ]
+    },
+    "ownCall": {
+      "args": [
+        "c"
+      ],
+      "expr": [
+        "and",
+        [
+          "=",
+          "$c.kind",
+          "call"
+        ],
+        [
+          "=",
+          "$c.callee.kind",
+          "access"
+        ],
+        [
+          "isSelf",
+          "$c.callee.subject"
+        ]
+      ]
+    },
+    "sameOwner": {
+      "args": [
+        "a",
+        "b"
+      ],
+      "expr": [
+        "some",
+        [
+          "list",
+          [
+            "enclosing",
+            "$a",
+            "type"
+          ]
+        ],
+        "x",
+        [
+          "some",
+          [
+            "list",
+            [
+              "enclosing",
+              "$b",
+              "type"
+            ]
+          ],
+          "y",
+          [
+            "=",
+            "$x.symbol",
+            "$y.symbol"
+          ]
+        ]
+      ]
+    }
+  },
+  "find": {
+    "select": "entry",
+    "as": "e",
+    "where": [
+      "and",
+      [
+        "not",
+        "$e.file.test"
+      ],
+      [
+        "=",
+        "$e.expansion",
+        "positional"
+      ],
+      [
+        "ownCall",
+        "$e.value"
+      ]
+    ],
+    "having": [
+      "some",
+      [
+        "list",
+        [
+          "declarationOf",
+          "$e.value.callee.member"
+        ]
+      ],
+      "m",
+      [
+        "and",
+        [
+          "sameOwner",
+          "$m",
+          "$e"
+        ],
+        [
+          "proven",
+          [
+            "singleKey",
+            "$m"
+          ]
+        ]
+      ]
+    ],
+    "emit": "$e"
+  }
+}

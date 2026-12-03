@@ -3479,6 +3479,34 @@
             ],
             "detail": true
         },
+        "sin_single-key-spread": {
+            "title": "single-key-spread",
+            "help": "An array spreads a method of its own class that only ever gives one fixed key",
+            "type": "flag",
+            "default": "true",
+            "group": "shared/flow",
+            "when": [
+                {
+                    "language_php": true
+                },
+                {
+                    "language_vue": true
+                },
+                {
+                    "language_ts": true
+                },
+                {
+                    "language_py": true
+                },
+                {
+                    "language_cs": true
+                },
+                {
+                    "language_go": true
+                }
+            ],
+            "detail": true
+        },
         "sin_subject-ladder": {
             "title": "subject-ladder",
             "help": "An `if`/`else if` chain of four or more rungs that each test the same subject for equality with a constant: a dispatch written as a ladder",

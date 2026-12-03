@@ -1312,6 +1312,14 @@
         "help": "A bare `a && b()` or `a || b()` statement: a short-circuit whose value nothing reads, so the operator is an `if` in disguise"
     },
     {
+        "key": "sin_single-key-spread",
+        "title": "single-key-spread",
+        "type": "flag",
+        "kind": "flag",
+        "default": true,
+        "help": "An array spreads a method of its own class that only ever gives one fixed key"
+    },
+    {
         "key": "sin_subject-ladder",
         "title": "subject-ladder",
         "type": "flag",

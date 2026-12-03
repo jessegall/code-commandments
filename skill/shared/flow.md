@@ -497,3 +497,21 @@ var total = pricing.TotalFor(order);
 - **PHP.** A dispatch on a value is a `match`, or a method on a backed enum.
 - **C#.** A dispatch on a value is a `switch` expression; a guard that throws can be `ArgumentNullException.ThrowIfNull`.
 - **TypeScript.** A dispatch over a union is a `switch` on its discriminant, or a `Record` keyed by it.
+
+### single-key-spread
+
+An array spreads a method of its own class that only ever gives one fixed key (`...$this->heading()` where `heading()`
+returns `['heading' => …]`). The key the array holds is hidden in another method, and the method hands back a
+one-entry array where it means one value. Write the key where the array is built and have the method return the value.
+A method a trait or a parent declares keeps its spread: there the key belongs to whoever owns the field.
+
+```pseudo
+// Bad
+function printed() { return [...this.heading(), dishes: this.dishes] }
+function heading() { return [heading: "Menu of " + this.day] }   // ← one fixed key, spread into the caller
+
+// Good
+function printed() { return [heading: this.heading(), dishes: this.dishes] }
+function heading() { return "Menu of " + this.day }
+```
+

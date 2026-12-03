@@ -507,10 +507,27 @@ var total = pricing.TotalFor(order);
 - **C#.** A dispatch on a value is a `switch` expression; a guard that throws can be `ArgumentNullException.ThrowIfNull`.
 - **TypeScript.** A dispatch over a union is a `switch` on its discriminant, or a `Record` keyed by it.
 
+### single-key-spread
+
+An array spreads a method of its own class that only ever gives one fixed key (`...$this->heading()` where `heading()`
+returns `['heading' => …]`). The key the array holds is hidden in another method, and the method hands back a
+one-entry array where it means one value. Write the key where the array is built and have the method return the value.
+A method a trait or a parent declares keeps its spread: there the key belongs to whoever owns the field.
+
+```pseudo
+// Bad
+function printed() { return [...this.heading(), dishes: this.dishes] }
+function heading() { return [heading: "Menu of " + this.day] }   // ← one fixed key, spread into the caller
+
+// Good
+function printed() { return [heading: this.heading(), dishes: this.dishes] }
+function heading() { return "Menu of " + this.day }
+```
+
 ## Commands
 
 - `{{binary}} judge --skill=shared/flow` — find every one of these in the codebase.
-- `{{binary}} info <sin>` — what one rule flags, why it is a sin, and the fix. The sins here: `collection-mutated-while-iterated`, `csharp-inline-throw`, `deep-nesting`, `duplicated-branch-tail`, `if-else-ladder`, `inline-argument`, `inline-throw`, `loop-inverted-guard`, `nested-call`, `nested-closure`, `nested-ternary`, `non-counting-for`, `query-in-loop`, `reassigned-parameter`, `redundant-else`, `short-circuit-statement`, `subject-ladder`, `ternary-statement`, `ternary-work`, `unnamed-condition`, `unreachable-statement`.
+- `{{binary}} info <sin>` — what one rule flags, why it is a sin, and the fix. The sins here: `collection-mutated-while-iterated`, `csharp-inline-throw`, `deep-nesting`, `duplicated-branch-tail`, `if-else-ladder`, `inline-argument`, `inline-throw`, `loop-inverted-guard`, `nested-call`, `nested-closure`, `nested-ternary`, `non-counting-for`, `query-in-loop`, `reassigned-parameter`, `redundant-else`, `short-circuit-statement`, `single-key-spread`, `subject-ladder`, `ternary-statement`, `ternary-work`, `unnamed-condition`, `unreachable-statement`.
 - `{{binary}} report --detector=<Detector> --reason="…" --best-design="…" --ref=path:line` — the flagged code is CORRECT under the architecture and the rule is wrong. That is the only thing a report claims: a finding you agree with is yours to fix, however far the fix cascades.
 
 ## Reference
