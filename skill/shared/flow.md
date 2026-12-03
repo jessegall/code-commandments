@@ -535,6 +535,23 @@ journal.seed().releaseTurnsOnHost()   // ← the host's verb, flattened into the
 journal.seed().onHost(host => host.releaseTurns())
 ```
 
+### negated-condition
+
+A not in front of a comparison that has an opposite (`! (count < limit)`), or in front of an and/or
+(`! (a !== null && a !== "")`). The reader works the negation through in their head; write the condition it comes to.
+A comparison flips to its opposite operator; an and/or negates each side and swaps the operator. A not in front of a
+type test or a call stays.
+
+```pseudo
+// Bad
+if (!(count < limit)) { … }                  // ← the reader flips it
+if (!(label != null && label != "")) { … }
+
+// Good
+if (count >= limit) { … }
+if (label == null || label == "") { … }
+```
+
 ## In your language
 
 - **Python.** There is no `switch` before `match`; a ladder over one subject becomes a `match`, a dict keyed by the

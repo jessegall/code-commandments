@@ -68,6 +68,12 @@ final class Brew
         return $kettle;
     }
 
+    #[Sinful(NegatedCondition::class)]
+    public function unhopped(): bool
+    {
+        return ! (count($this->hops) > 0);
+    }
+
     public function label(): string
     {
         return sprintf('%s (%d hops)', $this->style, count($this->hops));

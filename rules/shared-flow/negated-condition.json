@@ -1,0 +1,89 @@
+{
+  "$schema": "commandments:generic-rule/v2",
+  "engine": [
+    "php"
+  ],
+  "sin": {
+    "name": "negated-condition",
+    "aliases": [
+      "NegatedConditions",
+      "NegatedCondition"
+    ],
+    "skill": "shared/flow",
+    "description": "A not in front of a comparison that has an opposite operator, or in front of an and/or",
+    "rule": "Write the condition the code means: the opposite comparison instead of a negated one, and each side negated with the operator swapped instead of a negated and/or.",
+    "suggestion": "Write `$count >= $limit` for `! ($count < $limit)`, and `$a === null || $a === ''` for `! ($a !== null && $a !== '')`."
+  },
+  "definitions": {
+    "hasOpposite": {
+      "args": [
+        "c"
+      ],
+      "expr": [
+        "and",
+        [
+          "=",
+          "$c.kind",
+          "comparison"
+        ],
+        [
+          "in",
+          "$c.operator",
+          "equal",
+          "not-equal",
+          "identical",
+          "not-identical",
+          "less",
+          "less-or-equal",
+          "greater",
+          "greater-or-equal",
+          "in",
+          "not-in"
+        ]
+      ]
+    },
+    "andOr": {
+      "args": [
+        "l"
+      ],
+      "expr": [
+        "and",
+        [
+          "=",
+          "$l.kind",
+          "logical"
+        ],
+        [
+          "in",
+          "$l.operator",
+          "and",
+          "or"
+        ]
+      ]
+    }
+  },
+  "find": {
+    "select": "unary",
+    "as": "u",
+    "where": [
+      "and",
+      [
+        "=",
+        "$u.operator",
+        "not"
+      ],
+      [
+        "or",
+        [
+          "hasOpposite",
+          "$u.operand"
+        ],
+        [
+          "andOr",
+          "$u.operand"
+        ]
+      ]
+    ],
+    "emit": "$u"
+  }
+}

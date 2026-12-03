@@ -1304,6 +1304,14 @@
         "help": "A loop whose whole body is one `if` (no `else`) around real work: the iteration pushed a level deep behind a condition"
     },
     {
+        "key": "sin_negated-condition",
+        "title": "negated-condition",
+        "type": "flag",
+        "kind": "flag",
+        "default": true,
+        "help": "A not in front of a comparison that has an opposite operator, or in front of an and/or"
+    },
+    {
         "key": "sin_nested-call",
         "title": "nested-call",
         "type": "flag",

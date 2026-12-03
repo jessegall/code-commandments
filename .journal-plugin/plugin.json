@@ -3451,6 +3451,34 @@
             ],
             "detail": true
         },
+        "sin_negated-condition": {
+            "title": "negated-condition",
+            "help": "A not in front of a comparison that has an opposite operator, or in front of an and/or",
+            "type": "flag",
+            "default": "true",
+            "group": "shared/flow",
+            "when": [
+                {
+                    "language_php": true
+                },
+                {
+                    "language_vue": true
+                },
+                {
+                    "language_ts": true
+                },
+                {
+                    "language_py": true
+                },
+                {
+                    "language_cs": true
+                },
+                {
+                    "language_go": true
+                }
+            ],
+            "detail": true
+        },
         "sin_nested-call": {
             "title": "nested-call",
             "help": "A call nested on another call's result: a null-safe call on a call, a call on a row read in the same expression, or a row read passed straight into another call",
