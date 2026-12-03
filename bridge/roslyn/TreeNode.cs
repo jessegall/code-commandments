@@ -24,6 +24,17 @@ internal sealed class TreeNode(string kind, int start, int end, int line)
     /// <summary>Each link's node, or its list of nodes.</summary>
     public Dictionary<string, object> Links { get; } = [];
 
+    /// <summary>The same node, its span widened to start where the node given starts.</summary>
+    public TreeNode StartingAt(TreeNode first)
+    {
+        var widened = new TreeNode(Kind, first.Start, End, first.Line);
+        foreach (var (name, value) in Facts) widened.Facts[name] = value;
+        foreach (var (role, value) in Parts) widened.Parts[role] = value;
+        foreach (var (link, value) in Links) widened.Links[link] = value;
+
+        return widened;
+    }
+
     /// <summary>Sets a fact, left out when it says nothing: null, false, an empty text or an empty list.</summary>
     public TreeNode Fact(string name, object? value)
     {

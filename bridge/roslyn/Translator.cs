@@ -1077,6 +1077,19 @@ public sealed partial class ContractWriter
 
         // Patterns --------------------------------------------------------------------------------------------------
 
+        /// <summary>A record pattern's subpattern, spanning the member it tests (`Length: > 0`) when it names one.</summary>
+        private TreeNode Subpattern(SubpatternSyntax sub)
+        {
+            var pattern = Pattern(sub.Pattern);
+            if (sub.ExpressionColon is not { } tested)
+            {
+                return pattern;
+            }
+            var member = Expression(tested.Expression);
+
+            return pattern.StartingAt(member).Holds("member", member);
+        }
+
         private TreeNode Pattern(PatternSyntax pattern) => pattern switch
         {
             ParenthesizedPatternSyntax parenthesized => Pattern(parenthesized.Pattern),
@@ -1090,7 +1103,7 @@ public sealed partial class ContractWriter
             RecursivePatternSyntax record => New("pattern", record)
                 .Fact("form", "record")
                 .Holds("constrainedType", record.Type is null ? null : TypeExpression(record.Type))
-                .HoldsAll("subpatterns", (record.PositionalPatternClause?.Subpatterns ?? default).Concat(record.PropertyPatternClause?.Subpatterns ?? default).Select(sub => Pattern(sub.Pattern).Holds("member", sub.ExpressionColon is { } tested ? Expression(tested.Expression) : null)))
+                .HoldsAll("subpatterns", (record.PositionalPatternClause?.Subpatterns ?? default).Concat(record.PropertyPatternClause?.Subpatterns ?? default).Select(Subpattern))
                 .HoldsAll("bindings", record.Designation is null ? [] : Bound(record.Designation)),
             RelationalPatternSyntax relational => New("pattern", relational)
                 .Fact("form", "relational")
