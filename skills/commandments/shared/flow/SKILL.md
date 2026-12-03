@@ -529,6 +529,21 @@ kitchen.cook("soup").oven().heat(200)   // ← the chain is now the oven's
 kitchen.cook("soup").bake(oven => oven.heat(200))   // ← the kitchen stays the subject
 ```
 
+### flattened-subject
+
+A method of a fluent class carries the name of an inner subject the same class already opens in a closure
+(`journal.releaseTurnsOnHost()` beside `journal.onHost(host => …)`). The chain now does the host's work under the
+journal's name, and every verb of the host can grow a copy on the journal. Do the work in the closure that opens the
+inner subject, through that subject's own method.
+
+```pseudo
+// Bad
+journal.seed().releaseTurnsOnHost()   // ← the host's verb, flattened into the journal
+
+// Good
+journal.seed().onHost(host => host.releaseTurns())
+```
+
 ## In your language
 
 - **Python.** There is no `switch` before `match`; a ladder over one subject becomes a `match`, a dict keyed by the
@@ -542,7 +557,7 @@ kitchen.cook("soup").bake(oven => oven.heat(200))   // ← the kitchen stays the
 ## Commands
 
 - `{{binary}} judge --skill=shared/flow` — find every one of these in the codebase.
-- `{{binary}} info <sin>` — what one rule flags, why it is a sin, and the fix. The sins here: `chain-switch`, `collection-mutated-while-iterated`, `csharp-inline-throw`, `deep-nesting`, `duplicated-branch-tail`, `if-else-ladder`, `inline-argument`, `inline-throw`, `loop-inverted-guard`, `nested-call`, `nested-closure`, `nested-ternary`, `non-counting-for`, `query-in-loop`, `reassigned-parameter`, `redundant-else`, `short-circuit-statement`, `single-key-spread`, `subject-ladder`, `ternary-statement`, `ternary-work`, `unnamed-condition`, `unreachable-statement`.
+- `{{binary}} info <sin>` — what one rule flags, why it is a sin, and the fix. The sins here: `chain-switch`, `collection-mutated-while-iterated`, `csharp-inline-throw`, `deep-nesting`, `duplicated-branch-tail`, `flattened-subject`, `if-else-ladder`, `inline-argument`, `inline-throw`, `loop-inverted-guard`, `nested-call`, `nested-closure`, `nested-ternary`, `non-counting-for`, `query-in-loop`, `reassigned-parameter`, `redundant-else`, `short-circuit-statement`, `single-key-spread`, `subject-ladder`, `ternary-statement`, `ternary-work`, `unnamed-condition`, `unreachable-statement`.
 - `{{binary}} report --detector=<Detector> --reason="…" --best-design="…" --ref=path:line` — the flagged code is CORRECT under the architecture and the rule is wrong. That is the only thing a report claims: a finding you agree with is yours to fix, however far the fix cascades.
 
 ## Reference

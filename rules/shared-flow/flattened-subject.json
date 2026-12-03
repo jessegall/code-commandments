@@ -1,0 +1,129 @@
+{
+  "$schema": "commandments:generic-rule/v2",
+  "engine": [
+    "php"
+  ],
+  "sin": {
+    "name": "flattened-subject",
+    "aliases": [
+      "FlattenedSubject",
+      "FlattenedVerb"
+    ],
+    "skill": "shared/flow",
+    "description": "A method of a fluent class names an inner subject it opens elsewhere in a closure, so the chain does that subject's work under its own name",
+    "rule": "A chain does an inner subject's work inside the closure that opens it, through the inner subject's own method.",
+    "suggestion": "Drop the method and call the inner subject's own method in the closure that opens it (`->onHost(fn (Host $host) => $host->release())`).",
+    "reporting": {
+      "crossFile": true
+    }
+  },
+  "definitions": {
+    "snake": {
+      "args": [
+        "n"
+      ],
+      "expr": [
+        "concat",
+        "_",
+        [
+          "lower",
+          [
+            "toCase",
+            "$n",
+            "snake"
+          ]
+        ],
+        "_"
+      ]
+    },
+    "names": {
+      "args": [
+        "m",
+        "c"
+      ],
+      "expr": [
+        "and",
+        [
+          "contains",
+          [
+            "snake",
+            "$m.name"
+          ],
+          [
+            "snake",
+            "$c.name"
+          ]
+        ],
+        [
+          "not",
+          [
+            "=",
+            [
+              "snake",
+              "$m.name"
+            ],
+            [
+              "snake",
+              "$c.name"
+            ]
+          ]
+        ]
+      ]
+    }
+  },
+  "find": {
+    "select": "function",
+    "as": "m",
+    "where": [
+      "fluent.chainMethod",
+      "$m"
+    ],
+    "let": [
+      [
+        "owner",
+        [
+          "enclosing",
+          "$m",
+          "type"
+        ]
+      ]
+    ],
+    "having": [
+      "and",
+      [
+        "fluent.subject",
+        "$owner"
+      ],
+      [
+        "fluent.returnsItself",
+        "$m",
+        "$owner"
+      ],
+      [
+        "some",
+        [
+          "fluent.opened",
+          "$owner"
+        ],
+        "c",
+        [
+          "and",
+          [
+            "names",
+            "$m",
+            "$c"
+          ],
+          [
+            "not",
+            [
+              "fluent.receives",
+              "$m",
+              "$c"
+            ]
+          ]
+        ]
+      ]
+    ],
+    "emit": "$m"
+  }
+}

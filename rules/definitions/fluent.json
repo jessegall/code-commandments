@@ -1,0 +1,323 @@
+{
+  "$schema": "commandments:generic-rule/v2",
+  "description": "Definitions over fluent classes that the chain rules share: a class whose public methods mostly hand back the class itself, its chain methods, and the fluent classes it opens in a closure.",
+  "definitions": {
+    "chainMethod": {
+      "args": [
+        "m"
+      ],
+      "expr": [
+        "and",
+        [
+          "=",
+          "$m.kind",
+          "function"
+        ],
+        [
+          "=",
+          "$m.form",
+          "method"
+        ],
+        [
+          "=",
+          "$m.effective.visibility",
+          "public"
+        ],
+        [
+          "not",
+          "$m.effective.static"
+        ],
+        [
+          "exists",
+          "$m.returnType"
+        ]
+      ]
+    },
+    "returnsItself": {
+      "args": [
+        "m",
+        "t"
+      ],
+      "expr": [
+        "or",
+        [
+          "in",
+          "$m.returnType.name",
+          "static",
+          "self"
+        ],
+        [
+          "proven",
+          [
+            "=",
+            [
+              "declarationOf",
+              "$m.returnType"
+            ],
+            "$t"
+          ]
+        ]
+      ]
+    },
+    "chainMethods": {
+      "kept": true,
+      "args": [
+        "t"
+      ],
+      "expr": [
+        "filter",
+        "$t.writtenMembers",
+        "m",
+        [
+          "chainMethod",
+          "$m"
+        ]
+      ]
+    },
+    "ownChain": {
+      "kept": true,
+      "args": [
+        "t"
+      ],
+      "expr": [
+        "filter",
+        [
+          "chainMethods",
+          "$t"
+        ],
+        "m",
+        [
+          "returnsItself",
+          "$m",
+          "$t"
+        ]
+      ]
+    },
+    "otherChain": {
+      "kept": true,
+      "args": [
+        "t"
+      ],
+      "expr": [
+        "filter",
+        [
+          "chainMethods",
+          "$t"
+        ],
+        "m",
+        [
+          "not",
+          [
+            "returnsItself",
+            "$m",
+            "$t"
+          ]
+        ]
+      ]
+    },
+    "subject": {
+      "kept": true,
+      "args": [
+        "t"
+      ],
+      "expr": [
+        "and",
+        [
+          "=",
+          "$t.form",
+          "class"
+        ],
+        [
+          "not",
+          "$t.effective.readonly"
+        ],
+        [
+          "none",
+          "$t.modifiers",
+          "x",
+          [
+            "=",
+            "$x",
+            "readonly"
+          ]
+        ],
+        [
+          "none",
+          "$t.bases",
+          "b",
+          [
+            "or",
+            [
+              "assignable",
+              "$b",
+              "model"
+            ],
+            [
+              "assignable",
+              "$b",
+              "data"
+            ]
+          ]
+        ],
+        [
+          ">=",
+          [
+            "count",
+            [
+              "ownChain",
+              "$t"
+            ]
+          ],
+          1
+        ],
+        [
+          ">=",
+          [
+            "count",
+            [
+              "ownChain",
+              "$t"
+            ]
+          ],
+          [
+            "count",
+            [
+              "otherChain",
+              "$t"
+            ]
+          ]
+        ]
+      ]
+    },
+    "openers": {
+      "kept": true,
+      "args": [
+        "t"
+      ],
+      "expr": [
+        "filter",
+        [
+          "chainMethods",
+          "$t"
+        ],
+        "m",
+        [
+          "some",
+          "$m.parameters",
+          "q",
+          [
+            "=",
+            [
+              "get",
+              [
+                "typeOf",
+                "$q.declaredType"
+              ],
+              "kind"
+            ],
+            "function"
+          ]
+        ]
+      ]
+    },
+    "receives": {
+      "args": [
+        "m",
+        "c"
+      ],
+      "expr": [
+        "some",
+        [
+          "received",
+          "$m"
+        ],
+        "r",
+        [
+          "proven",
+          [
+            "=",
+            "$r",
+            "$c"
+          ]
+        ]
+      ]
+    },
+    "opened": {
+      "kept": true,
+      "args": [
+        "t"
+      ],
+      "expr": [
+        "filter",
+        [
+          "flatten",
+          [
+            "map",
+            [
+              "openers",
+              "$t"
+            ],
+            "o",
+            [
+              "received",
+              "$o"
+            ]
+          ]
+        ],
+        "c",
+        [
+          "and",
+          [
+            "exists",
+            "$c"
+          ],
+          [
+            "not",
+            [
+              "=",
+              "$c",
+              "$t"
+            ]
+          ],
+          [
+            "subject",
+            "$c"
+          ]
+        ]
+      ]
+    },
+    "received": {
+      "args": [
+        "m"
+      ],
+      "expr": [
+        "flatten",
+        [
+          "map",
+          "$m.parameters",
+          "q",
+          [
+            "map",
+            [
+              "get",
+              [
+                "typeOf",
+                "$q.declaredType"
+              ],
+              "parameters"
+            ],
+            "r",
+            [
+              "typeDeclaration",
+              [
+                "get",
+                "$r",
+                "name"
+              ]
+            ]
+          ]
+        ]
+      ]
+    }
+  }
+}

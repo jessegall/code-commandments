@@ -2,6 +2,7 @@
 
 namespace Shop\Expedition;
 
+use Closure;
 use JesseGall\CodeCommandments\Testing\Righteous;
 use JesseGall\CodeCommandments\Testing\Sinful;
 
@@ -26,6 +27,27 @@ final class Itinerary
     public function without(string $place): self
     {
         return new self(array_values(array_diff($this->stops, [$place])));
+    }
+
+    /**
+     * @param  Closure(TourGuide): mixed  $brief
+     */
+    #[Righteous(FlattenedSubject::class)]
+    public function withTourGuide(Closure $brief): self
+    {
+        $brief($this->guidedBy('en'));
+
+        return $this;
+    }
+
+    #[Sinful(FlattenedSubject::class)]
+    public function paceTourGuide(int $pace): self
+    {
+        foreach ($this->stops as $stop) {
+            $this->guidedBy($stop)->walk($pace);
+        }
+
+        return $this;
     }
 
     #[Sinful(ChainSwitch::class)]

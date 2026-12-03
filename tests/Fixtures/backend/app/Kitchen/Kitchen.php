@@ -32,10 +32,22 @@ final class Kitchen
         return $this->oven;
     }
 
+    /**
+     * @param  Closure(Oven): mixed  $steps
+     */
     #[Fixed(ChainSwitch::class)]
+    #[Fixed(FlattenedSubject::class)]
     public function bake(Closure $steps): static
     {
         $steps($this->oven);
+
+        return $this;
+    }
+
+    #[Sinful(FlattenedSubject::class)]
+    public function heatOven(int $celsius): static
+    {
+        $this->oven->heat($celsius);
 
         return $this;
     }

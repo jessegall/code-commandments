@@ -1232,6 +1232,14 @@
         "help": "Every branch of an `if`/`else` ends with the same statement: it runs whichever way the condition goes."
     },
     {
+        "key": "sin_flattened-subject",
+        "title": "flattened-subject",
+        "type": "flag",
+        "kind": "flag",
+        "default": true,
+        "help": "A method of a fluent class names an inner subject it opens elsewhere in a closure, so the chain does that subject's work under its own name"
+    },
+    {
         "key": "sin_if-else-ladder",
         "title": "if-else-ladder",
         "type": "flag",

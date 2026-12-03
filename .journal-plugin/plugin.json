@@ -3199,6 +3199,34 @@
             ],
             "detail": true
         },
+        "sin_flattened-subject": {
+            "title": "flattened-subject",
+            "help": "A method of a fluent class names an inner subject it opens elsewhere in a closure, so the chain does that subject's work under its own name",
+            "type": "flag",
+            "default": "true",
+            "group": "shared/flow",
+            "when": [
+                {
+                    "language_php": true
+                },
+                {
+                    "language_vue": true
+                },
+                {
+                    "language_ts": true
+                },
+                {
+                    "language_py": true
+                },
+                {
+                    "language_cs": true
+                },
+                {
+                    "language_go": true
+                }
+            ],
+            "detail": true
+        },
         "sin_if-else-ladder": {
             "title": "if-else-ladder",
             "help": "if/elseif ladder of 4+ branches (should be match/dispatch)",

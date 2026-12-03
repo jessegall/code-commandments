@@ -2,6 +2,7 @@
 
 namespace Shop\Orchestra;
 
+use Closure;
 use JesseGall\CodeCommandments\Testing\Righteous;
 use JesseGall\CodeCommandments\Testing\Sinful;
 
@@ -33,6 +34,24 @@ final class Rehearsal
     public function seat(string $name): static
     {
         $this->sections[$name] = new Section();
+
+        return $this;
+    }
+
+    /**
+     * @param  Closure(Section): mixed  $part
+     */
+    public function rehearse(string $name, Closure $part): static
+    {
+        $part($this->sections[$name]);
+
+        return $this;
+    }
+
+    #[Sinful(FlattenedSubject::class)]
+    public function muteSection(string $name): static
+    {
+        $this->sections[$name]->mute();
 
         return $this;
     }

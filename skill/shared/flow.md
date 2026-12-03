@@ -520,6 +520,21 @@ kitchen.cook("soup").oven().heat(200)   // ← the chain is now the oven's
 kitchen.cook("soup").bake(oven => oven.heat(200))   // ← the kitchen stays the subject
 ```
 
+### flattened-subject
+
+A method of a fluent class carries the name of an inner subject the same class already opens in a closure
+(`journal.releaseTurnsOnHost()` beside `journal.onHost(host => …)`). The chain now does the host's work under the
+journal's name, and every verb of the host can grow a copy on the journal. Do the work in the closure that opens the
+inner subject, through that subject's own method.
+
+```pseudo
+// Bad
+journal.seed().releaseTurnsOnHost()   // ← the host's verb, flattened into the journal
+
+// Good
+journal.seed().onHost(host => host.releaseTurns())
+```
+
 ## In your language
 
 - **Python.** There is no `switch` before `match`; a ladder over one subject becomes a `match`, a dict keyed by the

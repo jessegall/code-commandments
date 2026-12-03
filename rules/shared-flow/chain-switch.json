@@ -17,207 +17,14 @@
       "crossFile": true
     }
   },
-  "definitions": {
-    "chainMethod": {
-      "args": [
-        "m"
-      ],
-      "expr": [
-        "and",
-        [
-          "=",
-          "$m.kind",
-          "function"
-        ],
-        [
-          "=",
-          "$m.form",
-          "method"
-        ],
-        [
-          "=",
-          "$m.effective.visibility",
-          "public"
-        ],
-        [
-          "not",
-          "$m.effective.static"
-        ],
-        [
-          "exists",
-          "$m.returnType"
-        ]
-      ]
-    },
-    "returnsItself": {
-      "args": [
-        "m",
-        "t"
-      ],
-      "expr": [
-        "or",
-        [
-          "in",
-          "$m.returnType.name",
-          "static",
-          "self"
-        ],
-        [
-          "proven",
-          [
-            "=",
-            [
-              "declarationOf",
-              "$m.returnType"
-            ],
-            "$t"
-          ]
-        ]
-      ]
-    },
-    "fluent": {
-      "kept": true,
-      "args": [
-        "t"
-      ],
-      "expr": [
-        "and",
-        [
-          "=",
-          "$t.form",
-          "class"
-        ],
-        [
-          "not",
-          "$t.effective.readonly"
-        ],
-        [
-          "none",
-          "$t.modifiers",
-          "x",
-          [
-            "=",
-            "$x",
-            "readonly"
-          ]
-        ],
-        [
-          "none",
-          "$t.bases",
-          "b",
-          [
-            "or",
-            [
-              "assignable",
-              "$b",
-              "model"
-            ],
-            [
-              "assignable",
-              "$b",
-              "data"
-            ]
-          ]
-        ],
-        [
-          ">=",
-          [
-            "count",
-            [
-              "ownChain",
-              "$t"
-            ]
-          ],
-          1
-        ],
-        [
-          ">=",
-          [
-            "count",
-            [
-              "ownChain",
-              "$t"
-            ]
-          ],
-          [
-            "count",
-            [
-              "otherChain",
-              "$t"
-            ]
-          ]
-        ]
-      ]
-    },
-    "chainMethods": {
-      "kept": true,
-      "args": [
-        "t"
-      ],
-      "expr": [
-        "filter",
-        "$t.writtenMembers",
-        "m",
-        [
-          "chainMethod",
-          "$m"
-        ]
-      ]
-    },
-    "ownChain": {
-      "kept": true,
-      "args": [
-        "t"
-      ],
-      "expr": [
-        "filter",
-        [
-          "chainMethods",
-          "$t"
-        ],
-        "m",
-        [
-          "returnsItself",
-          "$m",
-          "$t"
-        ]
-      ]
-    },
-    "otherChain": {
-      "kept": true,
-      "args": [
-        "t"
-      ],
-      "expr": [
-        "filter",
-        [
-          "chainMethods",
-          "$t"
-        ],
-        "m",
-        [
-          "not",
-          [
-            "returnsItself",
-            "$m",
-            "$t"
-          ]
-        ]
-      ]
-    }
-  },
   "find": {
     "select": "function",
     "as": "m",
     "where": [
       "and",
       [
-        "chainMethod",
+        "fluent.chainMethod",
         "$m"
-      ],
-      [
-        "not",
-        "$m.file.test"
       ],
       [
         "not",
@@ -261,11 +68,11 @@
         ]
       ],
       [
-        "fluent",
+        "fluent.subject",
         "$owner"
       ],
       [
-        "fluent",
+        "fluent.subject",
         "$other"
       ]
     ],

@@ -7,6 +7,7 @@ Each row is one rule: the sin's id, the symptom its detector flags, and the dete
 - **`csharp-inline-throw`** — a `?? throw` inside a call's argument or in front of a member call — the check that stops the method is hidden in the middle of the work — `csharp-inline-throw`
 - **`deep-nesting`** — A decision sits deep inside other decisions in one function — `deep-nesting`
 - **`duplicated-branch-tail`** — Every branch of an `if`/`else` ends with the same statement: it runs whichever way the condition goes. — `duplicated-branch-tail`
+- **`flattened-subject`** — A method of a fluent class names an inner subject it opens elsewhere in a closure, so the chain does that subject's work under its own name — `flattened-subject`
 - **`if-else-ladder`** — if/elseif ladder of 4+ branches (should be match/dispatch) — `if-else-ladder`
 - **`inline-argument`** — An argument that works something out inline: a call over several lines, a call that builds a string, or work inside an argument of a call spread over several lines — `inline-argument`
 - **`inline-throw`** — `?? throw` fed into a call or dereferenced on the same line (inline throw mid-expression) — `inline-throw`
