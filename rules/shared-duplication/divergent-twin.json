@@ -28,8 +28,18 @@
     "pipeline": [
       {
         "where": [
-          "not",
-          "$t.test"
+          "and",
+          [
+            "not",
+            "$t.test"
+          ],
+          [
+            "not",
+            [
+              "tree.tableEntry",
+              "$t.function"
+            ]
+          ]
         ]
       },
       {

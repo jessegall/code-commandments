@@ -15,33 +15,6 @@
     "suggestion": "Name the work as a private method, or bind it to a local variable, and pass that."
   },
   "definitions": {
-    "fixedValue": {
-      "args": [
-        "x"
-      ],
-      "expr": [
-        "every",
-        [
-          "flatten",
-          [
-            "list",
-            [
-              "list",
-              "$x"
-            ],
-            [
-              "ownDescendants",
-              "$x"
-            ]
-          ]
-        ],
-        "n",
-        [
-          "fixedPiece",
-          "$n"
-        ]
-      ]
-    },
     "construct": {
       "args": [
         "x"
@@ -284,7 +257,7 @@
           [
             "not",
             [
-              "fixedValue",
+              "tree.fixedValue",
               "$d"
             ]
           ],
@@ -332,7 +305,7 @@
         [
           "not",
           [
-            "fixedValue",
+            "tree.fixedValue",
             "$x"
           ]
         ],
@@ -382,144 +355,6 @@
           ]
         ]
       ]
-    },
-    "fixedReference": {
-      "args": [
-        "r"
-      ],
-      "expr": [
-        "or",
-        [
-          "=",
-          "$r.role",
-          "member"
-        ],
-        [
-          "and",
-          [
-            "=",
-            "$r.role",
-            "callee"
-          ],
-          [
-            "not",
-            [
-              "exists",
-              "$r.binding"
-            ]
-          ]
-        ],
-        [
-          "and",
-          [
-            "=",
-            "$r.role",
-            "subject"
-          ],
-          [
-            "=",
-            "$r.parent.kind",
-            "access"
-          ],
-          [
-            "=",
-            "$r.parent.form",
-            "static"
-          ]
-        ],
-        [
-          "and",
-          [
-            "isSelf",
-            "$r"
-          ],
-          [
-            "=",
-            "$r.role",
-            "subject"
-          ],
-          [
-            "=",
-            "$r.parent.role",
-            "callee"
-          ]
-        ],
-        [
-          "and",
-          [
-            "nonempty",
-            "$r.refers"
-          ],
-          [
-            "not",
-            [
-              "exists",
-              "$r.binding"
-            ]
-          ],
-          [
-            "not",
-            [
-              "isSelf",
-              "$r"
-            ]
-          ]
-        ]
-      ]
-    },
-    "fixedPiece": {
-      "args": [
-        "n"
-      ],
-      "expr": [
-        "case",
-        "$n.kind",
-        {
-          "literal": true,
-          "collection": true,
-          "entry": true,
-          "argument": true,
-          "unary": true,
-          "type-expression": true,
-          "reference": [
-            "fixedReference",
-            "$n"
-          ],
-          "access": [
-            "or",
-            [
-              "=",
-              "$n.form",
-              "static"
-            ],
-            [
-              "and",
-              [
-                "=",
-                "$n.role",
-                "callee"
-              ],
-              [
-                "=",
-                "$n.parent.kind",
-                "call"
-              ]
-            ]
-          ],
-          "call": [
-            "not",
-            [
-              "construct",
-              "$n"
-            ]
-          ],
-          "construction": [
-            "exists",
-            "$n.type"
-          ]
-        },
-        false
-      ]
     }
   },
   "find": {
@@ -554,7 +389,7 @@
       [
         "not",
         [
-          "fixedValue",
+          "tree.fixedValue",
           "$a.value"
         ]
       ]
