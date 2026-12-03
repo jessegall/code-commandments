@@ -157,6 +157,22 @@ final class OutsideSymbols
         return false;
     }
 
+    /**
+     * Whether the parameter's default is null: a default PHP cannot evaluate, such as an object of a class nobody
+     * declares any more, is not.
+     */
+    private function defaultsToNull(\ReflectionParameter $parameter): bool
+    {
+        if (! $parameter->isDefaultValueAvailable() || $parameter->isDefaultValueConstant()) {
+            return false;
+        }
+        try {
+            return $parameter->getDefaultValue() === null;
+        } catch (\Throwable) {
+            return false;
+        }
+    }
+
     private function exists(string $class): bool
     {
         try {
@@ -204,7 +220,7 @@ final class OutsideSymbols
                     'by-ref' => $parameter->isPassedByReference(),
                     'promoted' => $parameter->isPromoted(),
                     'optional' => $parameter->isOptional(),
-                    'null-default' => $parameter->isDefaultValueAvailable() && !$parameter->isDefaultValueConstant() && $parameter->getDefaultValue() === null,
+                    'null-default' => $this->defaultsToNull($parameter),
                 ]));
                 if ($flags !== []) {
                     $entry['flags'] = $flags;

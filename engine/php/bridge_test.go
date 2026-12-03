@@ -535,6 +535,32 @@ spl_autoload_register(function (string $class): void {
 	}
 }
 
+func TestAnOutsideDefaultThatNamesAClassNobodyDeclaresLeavesTheBridgeRunning(t *testing.T) {
+	folder := written(t, map[string]string{
+		"vendor/autoload.php": `<?php
+spl_autoload_register(function (string $class): void {
+    $path = __DIR__.'/src/'.str_replace('\\', '/', $class).'.php';
+    if (is_file($path)) {
+        require $path;
+    }
+});
+`,
+		"vendor/src/Framework/Policy/Gate.php": "<?php\nnamespace Framework\\Policy;\nclass Gate { public function allow(object $rule = new Renamed()): bool { return true; } }\n",
+		"app/Form.php": "<?php\nnamespace App;\nuse Framework\\Policy\\Gate;\nclass Form { public function check(Gate $gate): bool { return $gate->allow(); } }\n",
+	})
+	var targets []string
+	for _, file := range bridged(t, filepath.Join(folder, "app")).Files {
+		for node := range file.Nodes() {
+			if node.Target != nil {
+				targets = append(targets, node.Target.Symbol)
+			}
+		}
+	}
+	if !slices.Contains(targets, `Framework\Policy\Gate::allow`) {
+		t.Errorf("the call to a method whose default names a class nobody declares reaches %q, not Framework\\Policy\\Gate::allow", targets)
+	}
+}
+
 func TestAMethodATraitDeclaresAbstractIsBoundButOneItWritesIsNot(t *testing.T) {
 	folder := written(t, map[string]string{"Report.php": `<?php
 namespace App;
