@@ -1208,7 +1208,7 @@ final class Translator
         $argument = $this->of('argument', $pipe->left, []);
         $argument->parts = ['value' => $this->expression($pipe->left)];
 
-        return $this->owning('call', $pipe, ['callee' => $this->expression($pipe->right), 'arguments' => [$argument]]);
+        return $this->owning('call', $pipe, ['callee' => $this->expression($pipe->right), 'arguments' => [$argument]], ['form' => 'pipe']);
     }
 
     private function argument(Node\Arg $argument): TreeNode
@@ -1402,6 +1402,7 @@ final class Translator
             $constant instanceof Node\Scalar\MagicConst\File => $this->path !== null ? basename($this->path) : null,
             $constant instanceof Node\Scalar\MagicConst\Dir => $this->path !== null ? basename(dirname($this->path)) : null,
             $constant instanceof Node\Scalar\MagicConst\Class_ => $this->classes === [] ? null : ($this->classes[array_key_last($this->classes)]['self'] ?? null),
+            $constant instanceof Node\Scalar\MagicConst\Namespace_ => $this->namespace,
             default => null,
         };
     }

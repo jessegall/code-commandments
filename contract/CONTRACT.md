@@ -276,7 +276,9 @@ ordered list of zero or more), its links, its facts, and when its parts are eval
   `print`, `unset`) is a call whose callee refers to the language's own symbol for it; one that asks whether a value
   is there (PHP's `isset` and `empty`) has `form` `presence`, a copy of an object (PHP's `clone`) has `form` `copy`, and
   a call of the language's assertion (PHP's `assert`) has `form` `assertion`. PHP's pipe
-  `value |> callable` is the call `callable(value)`: the callable its callee, the value its one argument.
+  `value |> callable` is the call `callable(value)` of `form` `pipe`: the callable its callee, the value its one argument.
+  A PHP magic constant is a `reference` that `refers` to what it names where the file says it: `__CLASS__` the
+  enclosing class, `__NAMESPACE__` the namespace, `__FILE__` and `__DIR__` the file and its folder.
 - **`construction`**: `type?` (the type written after `new`, or an anonymous class's `type`), `callee?` (a
   call of a class: Python `Money(...)`, which the compiler resolves to a construction; its type arguments are the
   written type's own, `List<int>`), `arguments[]`, `initializer?` (a C# object or collection initializer, a `collection`). Fact `target`.

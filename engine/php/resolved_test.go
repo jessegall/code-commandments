@@ -94,3 +94,32 @@ final class Cart
 		t.Fatalf("clone reads as %d calls, the first of form %q; want one call of form copy", len(calls), calls[0].Node().Form)
 	}
 }
+
+func TestAPipeIsACallOfTheFormPipeAndTheNamespaceConstantNamesItsNamespace(t *testing.T) {
+	codebase := phpSource(t, `<?php
+
+namespace Shop\Labels;
+
+final class Slug
+{
+    public function of(string $title): string
+    {
+        return $title |> trim(...) |> strtolower(...);
+    }
+
+    public function home(): string
+    {
+        return __NAMESPACE__;
+    }
+}
+`)
+
+	pipes := codebase.Where(func(node engine.Match) bool { return node.Kind() == "call" && node.Node().Form == "pipe" }).Get()
+	if len(pipes) != 2 {
+		t.Errorf("two pipes read as %d calls of form pipe, want 2", len(pipes))
+	}
+	namespaces := codebase.Where(func(node engine.Match) bool { return node.Kind() == "reference" && node.Name() == "__NAMESPACE__" }).Get()
+	if len(namespaces) != 1 || namespaces[0].Node().Refers != `Shop\Labels` {
+		t.Errorf("__NAMESPACE__ reads as %d references; want one that refers to Shop\\Labels", len(namespaces))
+	}
+}
