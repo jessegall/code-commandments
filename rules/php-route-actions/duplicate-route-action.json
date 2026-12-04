@@ -12,7 +12,7 @@
     "skill": "php/route-actions",
     "description": "Two route actions in different controllers thinly delegate to the SAME operation (`return $this->exporter->export(...)`) \u2014 the same entry point twice",
     "rule": "One operation, one entry point \u2014 collapse duplicate thin actions to a single action (or two routes onto one), with the work in the shared service.",
-    "suggestion": "Delete the duplicate action and point its route at the surviving one (or a redirect).",
+    "suggestion": "Delete the duplicate action and point its route at the surviving one, made an invokable controller so it may take both URLs, or redirect.",
     "requires": {
       "name": "illuminate/support",
       "ecosystem": "composer"
@@ -177,7 +177,7 @@
           "true": [
             "concat",
             [
-              "targetType",
+              "receiverOf",
               [
                 "sole",
                 "$f"
@@ -207,6 +207,26 @@
         "c"
       ],
       "expr": "$c.target.type"
+    },
+    "receiverOf": {
+      "args": [
+        "c"
+      ],
+      "expr": [
+        "case",
+        [
+          "=",
+          "$c.callee.form",
+          "static"
+        ],
+        {
+          "true": [
+            "symbolOf",
+            "$c.callee.subject"
+          ]
+        },
+        "$c.target.type"
+      ]
     },
     "targetName": {
       "args": [

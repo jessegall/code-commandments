@@ -1,0 +1,46 @@
+{
+  "package": "laravel/fortify",
+  "ecosystem": "composer",
+  "versions": ">=1",
+  "provenance": "Fortify registers its authentication routes from its own routes file under the names login, logout, register, password.*, verification.*, two-factor.*, passkey.*, user-password.* and user-profile-information.*; the project holds no registration for them",
+  "entries": [],
+  "identities": [
+    {
+      "name": "package-route-name",
+      "type": "login"
+    },
+    {
+      "name": "package-route-name",
+      "type": "logout"
+    },
+    {
+      "name": "package-route-name",
+      "type": "register"
+    },
+    {
+      "name": "package-route-name",
+      "type": "password."
+    },
+    {
+      "name": "package-route-name",
+      "type": "verification."
+    },
+    {
+      "name": "package-route-name",
+      "type": "two-factor."
+    },
+    {
+      "name": "package-route-name",
+      "type": "passkey."
+    },
+    {
+      "name": "package-route-name",
+      "type": "user-password."
+    },
+    {
+      "name": "package-route-name",
+      "type": "user-profile-information."
+    }
+  ],
+  "exemptions": []
+}

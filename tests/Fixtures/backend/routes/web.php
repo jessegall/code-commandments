@@ -67,3 +67,5 @@ Route::post('/notify/email', [\Shop\Http\Controllers\DuplicateActions\EmailNotif
 Route::post('/notify/sms', [\Shop\Http\Controllers\DuplicateActions\SmsNotifyController::class, 'deliver']);
 Route::post('/admin/sync', [\Shop\Http\Controllers\DuplicateActions\AdminSyncController::class, 'pull']);
 Route::post('/webhooks/sync', [\Shop\Http\Controllers\DuplicateActions\WebhookSyncController::class, 'pull']);
+Route::get('/opening-hours', \Shop\Http\Controllers\PageActions\OpeningHoursController::class);
+Route::get('/returns-policy', \Shop\Http\Controllers\PageActions\ReturnsPolicyController::class);

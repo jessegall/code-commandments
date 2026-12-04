@@ -272,7 +272,8 @@ final class Customer extends Model
 
 A model method that throws in the middle of its work. The rule the model keeps is hidden inside one mutation, and
 every other method that must keep it writes it again. A model throws only inside a method named `assert<What>`,
-which the methods that need it call.
+which the methods that need it call. A static finder that throws when no row is found guards no instance's state,
+so it may throw where it reads, as `firstOr(fn () => throw NotFound::for($id))`.
 
 ```php
 // Bad

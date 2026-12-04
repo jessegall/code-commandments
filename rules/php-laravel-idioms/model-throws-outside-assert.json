@@ -70,11 +70,21 @@
           ],
           "m",
           [
-            "not",
+            "and",
             [
-              "reads",
-              "$m.name",
-              "assertion"
+              "not",
+              [
+                "proven",
+                "$m.effective.static"
+              ]
+            ],
+            [
+              "not",
+              [
+                "reads",
+                "$m.name",
+                "assertion"
+              ]
             ]
           ]
         ]

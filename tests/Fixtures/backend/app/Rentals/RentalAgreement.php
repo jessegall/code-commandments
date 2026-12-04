@@ -24,6 +24,17 @@ final class AgreementEnded extends \LogicException
 }
 
 /**
+ * No agreement was signed for a rented item.
+ */
+final class AgreementMissing extends \RuntimeException
+{
+    public static function forItem(int $item): self
+    {
+        return new self("No agreement was signed for item {$item}.");
+    }
+}
+
+/**
  * The agreement a shopper signs for a rental, ended when the item comes back.
  */
 final class RentalAgreement extends Model
@@ -42,6 +53,12 @@ final class RentalAgreement extends Model
     {
         $this->assertStillRunning();
         $this->setAttribute('runs_until', $until);
+    }
+
+    #[Righteous(ModelThrowsOutsideAssert::class)]
+    public static function findForItem(int $item): self
+    {
+        return self::query()->where('item_id', $item)->firstOr(fn () => throw AgreementMissing::forItem($item));
     }
 
     #[Righteous(ModelThrowsOutsideAssert::class)]
