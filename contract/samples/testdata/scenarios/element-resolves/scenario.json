@@ -1,0 +1,15 @@
+{
+  "languages": {
+    "typescript": {
+      "files": [
+        "one.tsx",
+        "two.tsx"
+      ],
+      "masks": [
+        [
+          "two.tsx"
+        ]
+      ]
+    }
+  }
+}

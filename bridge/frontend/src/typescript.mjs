@@ -486,6 +486,59 @@ export class Translator {
         return this.new('unsupported', node).fact('construct', construct).holdsAll('parts', parts)
     }
 
+    /**
+     * A JSX element, written as the `element` kind of Vue markup: an attribute with a string value or none is an
+     * `attribute`, one with an expression a `bind` directive whose argument names it, a spread a `bind` directive with
+     * none, and its text and `{expressions}` are its children. A fragment `<>` has no tag.
+     */
+    jsx(node) {
+        const element = this.new('element', node)
+        const opening = ts.isJsxElement(node) ? node.openingElement : ts.isJsxSelfClosingElement(node) ? node : undefined
+        if (opening) {
+            const native = ts.isIdentifier(opening.tagName) && /^[a-z]/.test(opening.tagName.text)
+            element.fact('tag', opening.tagName.getText(this.sourceFile)).fact('form', native ? 'native' : 'component')
+                .fact('resolves', native ? undefined : this.declaringFile(opening.tagName))
+                .holdsAll('attributes', opening.attributes.properties.map((property) => this.jsxAttribute(property, element)))
+        }
+        if (!ts.isJsxSelfClosingElement(node)) element.holdsAll('children', node.children.flatMap((child) => this.jsxChild(child)))
+
+        return element
+    }
+
+    jsxAttribute(property, element) {
+        if (ts.isJsxSpreadAttribute(property)) {
+            return this.new('directive', property).fact('name', 'bind').fact('shorthand', false).link('body', element).holds('value', this.expression(property.expression))
+        }
+        const name = property.name.getText(this.sourceFile)
+        const initializer = property.initializer
+        if (!initializer || ts.isStringLiteral(initializer)) return this.new('attribute', property).fact('name', name).holds('value', initializer && this.expression(initializer))
+        const value = ts.isJsxExpression(initializer) ? initializer.expression : initializer
+
+        return this.new('directive', property).fact('name', 'bind').fact('shorthand', false).link('body', element)
+            .holds('argument', this.new('reference', property.name).fact('name', name).fact('form', 'name'))
+            .holds('value', value && this.expression(value))
+    }
+
+    jsxChild(child) {
+        if (ts.isJsxText(child)) {
+            const text = child.text.replace(/\s+/g, ' ').trim()
+
+            return text === '' ? [] : [this.new('text', child).said('value', text)]
+        }
+        if (ts.isJsxExpression(child)) return child.expression ? [this.new('embedded-expression', child).holds('expression', this.expression(child.expression))] : []
+
+        return [this.expression(child)]
+    }
+
+    /** The file that declares what a component tag names, through the import that brings it in. */
+    declaringFile(tagName) {
+        if (!this.checker) return undefined
+        const symbol = this.checker.getSymbolAtLocation(tagName)
+        const declared = symbol && symbol.flags & ts.SymbolFlags.Alias ? this.checker.getAliasedSymbol(symbol) : symbol
+
+        return declared?.declarations?.[0]?.getSourceFile().fileName
+    }
+
     // Expressions -----------------------------------------------------------------------------------------------
 
     expression(node) {
@@ -588,6 +641,7 @@ export class Translator {
         if (ts.isAsExpression(node) || ts.isTypeAssertionExpression(node) || ts.isSatisfiesExpression(node)) {
             return this.new('cast', node).fact('form', 'assertion').holds('operand', this.expression(node.expression)).holds('targetType', this.type(node.type))
         }
+        if (ts.isJsxElement(node) || ts.isJsxSelfClosingElement(node) || ts.isJsxFragment(node)) return this.jsx(node)
         if (ts.isSpreadElement(node)) return this.expression(node.expression)
 
         return this.unsupported(node, kindName(node))

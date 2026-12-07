@@ -189,6 +189,7 @@ meaning, never from a tree a bridge wrote. A language that truly cannot have an 
 | `contract-vue-script-types` | doc 65, the contract markers | vue | marked for the vue bridge's contract score (plan 13): its markers state what each line must produce |
 | `contract-vue-script-unsupported` | doc 65, the contract markers | vue | marked for the vue bridge's contract score (plan 13): its markers state what each line must produce |
 | `contract-vue-template-directives` | doc 65, the contract markers | vue | marked for the vue bridge's contract score (plan 13): its markers state what each line must produce |
+| `contract-typescript-jsx` | the JSX reader | typescript | JSX elements written as the markup kinds of a Vue template: attributes, bind directives, text and embedded expressions; only TypeScript writes JSX |
 
 Stories 20 to 22 and 24 are about how a run uses the tree, not about the tree itself: 20 and 21 are package facts
 (tasks 1245 and 1291), 22 is the cache (task 1230), and 24 is the reader's version refusal (`contract/reader_test.go`).

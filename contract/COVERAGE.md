@@ -60,7 +60,7 @@ names and calls inside are still read) or translates with a loss, and why.
 |---|---|---|
 | `export { a }`, `export * from`, `export default <expression>`, `import x = require()` | `unsupported` | version 5 has no kind for a re-export; an `import` names what comes in, not what goes out |
 | a comma expression `a, b` | `unsupported`, construct `comma` | no kind for a sequence of expressions |
-| a tagged template, a regular expression, JSX | `unsupported` | no kind; the names inside are still read |
+| a tagged template, a regular expression | `unsupported` | no kind; the names inside are still read |
 | a class static block, an index signature | `unsupported`, construct `member` | no kind for either |
 | an object type literal, a mapped, conditional, indexed or `typeof` type | `type-expression` form `opaque` | its structure is in the resolved type, not the written one |
 | `catch (e: unknown)` | `handler` form `catch-all`, the written type left out | a TypeScript catch catches everything; the annotation filters nothing |
