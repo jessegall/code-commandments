@@ -1,9 +1,9 @@
 exit: 0
 --- stdout
-[32m✓ No sins found in 2 files, the lines changed in the working tree, of 1088 read.[0m
+[32m✓ No sins found in 2 files, the lines changed in the working tree, of 1092 read.[0m
 
 --- stderr
-· reading the whole path, not only the 2 files judged: 112 of the 185 rules read across files, so the scope chose what is reported, not what is read
-· read 1088 files in <took> (0 from the cache, 1088 by the bridges), judged in <took> (0 rule answers from memory, 198016 asked): 0 sins
+· reading the whole path, not only the 2 files judged: 112 of the 186 rules read across files, so the scope chose what is reported, not what is read
+· read 1092 files in <took> (0 from the cache, 1092 by the bridges), judged in <took> (0 rule answers from memory, 199836 asked): 0 sins
 
 --- files

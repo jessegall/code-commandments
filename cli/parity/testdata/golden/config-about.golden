@@ -6,13 +6,13 @@ exit: 0
   [36mConfig ...............[0m .commandments/config.json (not yet written)
   [36mSource roots .........[0m .
   [36mPHP detectors ........[0m 45 running  ·  95 available
-  [36mVue detectors ........[0m 18 running  ·  19 available
+  [36mVue detectors ........[0m 19 running  ·  20 available
   [36mPython detectors .....[0m 4 running  ·  4 available
   [36mC# detectors .........[0m 85 running  ·  87 available
   [36mGo detectors .........[0m 1 running  ·  1 available
   [36mCustom detectors .....[0m 0
   [36mExemption packages ...[0m 10 built-in  ·  0 registered
-  [36mSkills ...............[0m 27
+  [36mSkills ...............[0m 28
 
   [2mRun `commandments config reindex` to re-detect the source roots.[0m
 

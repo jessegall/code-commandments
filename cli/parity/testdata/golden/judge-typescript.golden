@@ -12,12 +12,18 @@ exit: 1
   [36mclient/stock-poller.ts:13[0m  <project>/client/stock-poller.ts#StockPoller  [2m[falsely-optional-field][0m
   [36mclient/stock-poller.ts:20[0m  <project>/client/stock-poller.ts#StockPoller::poll  [2m[defended-certain-field][0m
 
+[1;33mshared/settled-tests[0m  (3)
+  [1;36m↳ LOAD the skill `commandments-shared-settled-tests` before fixing[0m
+  [36mclient/__tests__/basket-sync.test.ts:22[0m  (file)  [2m[absence-after-fixed-wait][0m
+  [36mclient/__tests__/order-poll.test.ts:11[0m  (file)  [2m[absence-after-fixed-wait][0m
+  [36mclient/__tests__/toast-queue.test.ts:17[0m  (file)  [2m[absence-after-fixed-wait][0m
+
 [2m↳ the rule above all: trace each sin to where the value is BORN and fix it THERE — read fix-at-the-source.[0m
 [2m↳ don't recognise a rule above? `commandments info <sin>` — what it flags, why it is a sin, the fix, an example.[0m
 
-[1m8 sins[0m across 1 skill.
+[1m11 sins[0m across 2 skills.
 
 --- stderr
-· read 161 files in <took> (0 from the cache, 161 by the bridges), judged in <took> (1 rule answers from memory, 321 asked): 8 sins
+· read 164 files in <took> (0 from the cache, 164 by the bridges), judged in <took> (2 rule answers from memory, 490 asked): 11 sins
 
 --- files

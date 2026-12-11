@@ -1,7 +1,7 @@
 exit: 0
 --- stdout
 ↻ composer post-install/post-update now call `commandments sync`.
-↻ code-commandments synced — 19 skills published to .agents/skills, read by Claude Code, Codex.
+↻ code-commandments synced — 20 skills published to .agents/skills, read by Claude Code, Codex.
 
 --- stderr
 
@@ -58,6 +58,10 @@ sha256 25be89884341592aeda31771b9fb690bffdbe671979aea76e5f54b2af8ea48ee
 sha256 f1e2a6a4082b6be0db5f8a97f554528074cc5dc1d9e7403b3c94607202abfd9b
 === created .agents/skills/commandments-shared-role-vocabulary/reference/detectors.md
 sha256 76ddd7d5317531fa08e80f4000f7c762cede3a6ff2e456d5bad0a1d239a0206d
+=== created .agents/skills/commandments-shared-settled-tests/SKILL.md
+sha256 2bc268091adac340e4d9ea3dd0c6712a40774e77637f67aaaf50df2c76f443ab
+=== created .agents/skills/commandments-shared-settled-tests/reference/detectors.md
+sha256 e462e1feeaba301da9199a7ea29956a0ff3538bcaf3d812468478cb4d5fc237b
 === created .agents/skills/commandments-shared-tell-dont-ask/SKILL.md
 sha256 3a574edebd25e2d948d2c39e6a7085c747aa834546de0e43e11290c25d88415e
 === created .agents/skills/commandments-shared-tell-dont-ask/reference/detectors.md
@@ -75,11 +79,11 @@ sha256 6bb6c5d1b62c2e88cf62169ad5e72c65a4e6c607ad15f796f5009a5d31d80d89
 === created .agents/skills/commandments-shared-value-objects/reference/detectors.md
 sha256 bc0fd6f38bd9a2b230da934b2283adf0208360cd692d6e20ceeb73ba6b6bc606
 === created .agents/skills/commandments-writing-detectors/SKILL.md
-sha256 b8dd9dbefbca78b3bcceb9b580472ccd0119a8290468f50d92c675e313d44a9d
+sha256 6d1fa6c6b633e99b73dc0a111f4183d29fe251939a324835a8c18a128920624f
 === created .agents/skills/commandments-writing-detectors/reference/examples.md
 sha256 3a2c2c5de44b4d8bfc31a8b02426525192a8b423ad533b5170c95c4f06d56a6a
 === created .agents/skills/commandments/SKILL.md
-sha256 aba5adae2e380614c6c027376b3633fe3e9bb182bbb17066d09bab237fc52a3c
+sha256 dd6d759cb0fdabb8a606d9d5cfbbe20437f7835023fb6814c44dff20389c1f5e
 === created .claude/settings.json
 {
     "hooks": {
@@ -160,7 +164,7 @@ Safe to delete — the conversion simply runs again on the next `composer update
 }
 
 === created .commandments/config.schema.json
-sha256 ba69ff2f12086881e608f933c9d32b1ce4be980c48f39c0a5ccbf6be4c56703c
+sha256 0e8eddfa7c43a6940504baf6ba4bce851409e4f66d3f13716cdda0d9bccad553
 === created .commandments/published-skills
 # The skills code-commandments published here, so it can retire its own and leave yours
 # alone. Regenerated on every sync; deleting it only means a retired skill lingers.
@@ -182,6 +186,7 @@ commandments-shared-pass-the-object
 commandments-shared-templates
 commandments-shared-dependencies
 commandments-shared-behaviour-per-method
+commandments-shared-settled-tests
 commandments-writing-detectors
 
 === created .gitignore
