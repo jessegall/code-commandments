@@ -5,6 +5,7 @@ exit: 2
 No rule matches "zz-no-such-rule".
 
 Some of the rules there are:
+  absence-after-fixed-wait
   all-nullable-data
   all-optional-data
   archaeology-comment
@@ -12,7 +13,6 @@ Some of the rules there are:
   bare-scope-escape
   bare-state-predicate
   blank-string-default
-  blank-string-on-the-wire
 
 Run `commandments judge --list` for all of them.
 

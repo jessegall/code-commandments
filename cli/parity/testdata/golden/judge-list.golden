@@ -130,6 +130,8 @@ exit: 0
 [1;33mshared/role-vocabulary[0m
   hand-rolled-registry
   name-repeats-context
+[1;33mshared/settled-tests[0m
+  absence-after-fixed-wait
 [1;33mshared/tell-dont-ask[0m
   feature-envy
   guard-beside-transition
