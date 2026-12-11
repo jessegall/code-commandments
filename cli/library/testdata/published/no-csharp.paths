@@ -42,6 +42,8 @@
 .agents/skills/commandments-shared-pass-the-object/reference/detectors.md
 .agents/skills/commandments-shared-role-vocabulary/SKILL.md
 .agents/skills/commandments-shared-role-vocabulary/reference/detectors.md
+.agents/skills/commandments-shared-settled-tests/SKILL.md
+.agents/skills/commandments-shared-settled-tests/reference/detectors.md
 .agents/skills/commandments-shared-tell-dont-ask/SKILL.md
 .agents/skills/commandments-shared-tell-dont-ask/reference/detectors.md
 .agents/skills/commandments-shared-templates/SKILL.md

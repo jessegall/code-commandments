@@ -18,6 +18,7 @@ commandments-vue-vue-components
 commandments-vue-vue-control-flow
 commandments-shared-dependencies
 commandments-shared-behaviour-per-method
+commandments-shared-settled-tests
 commandments-vue-mirrored-server-type
 commandments-vue-server-calls
 commandments-writing-detectors
