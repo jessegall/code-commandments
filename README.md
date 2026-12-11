@@ -361,6 +361,29 @@ shows the tree a rule reads, `commandments rule try <rule> <folder>` runs one ru
 checks it against your own examples. The `commandments-writing-detectors` skill explains the whole format. A rule
 file in an older format is refused, and the message names the file.
 
+## How a rule is tested
+
+A rule is tested in two ways: against examples written for it, and against real code nobody wrote for it.
+
+**The fixture tests.** Each language has a small fixture project in which every problem a rule must find is marked
+where it occurs. The marks are the test: the rule must flag each marked place and nothing else. Every rule needs at
+least three cases that differ in shape, not only in names. It also needs a look-alike it must leave alone and the
+repaired version of the code, which it must not flag either. `commandments rule prove` runs the check.
+
+**Calibration on real projects.** A rule that passes its fixtures can still be wrong on real code, so it is calibrated
+in cycles:
+
+1. Clone a few real projects from GitHub into a scratch folder: small and large ones, written in different styles.
+2. Write the rule, or change it, and run it over each clone with `commandments rule try <rule> <folder>`.
+3. Read every hit. Judge it against the skill the rule points at, never against what the project happens to do: a
+   pattern found in many places can still be a real problem.
+4. When a hit is code that is right by the skill, tighten the rule with a check on the code's structure or types,
+   never with a list of names. Add that case to the fixture as a look-alike the rule must leave alone.
+5. Run the fixtures and the clones again, and repeat until every hit is a real problem.
+
+A rule that is not ready yet carries `"unpublished": true`, so it stays out of every run and release while it is
+calibrated. If no check can tell the problem from correct code that looks the same, the rule is dropped.
+
 ## Skills and rules
 
 <!-- BEGIN: skills (auto-generated, run `composer readme`) -->
