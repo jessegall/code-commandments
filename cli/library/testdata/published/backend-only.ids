@@ -22,4 +22,5 @@ commandments-shared-templates
 commandments-php-route-actions
 commandments-shared-dependencies
 commandments-shared-behaviour-per-method
+commandments-shared-settled-tests
 commandments-writing-detectors
