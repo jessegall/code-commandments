@@ -23,7 +23,7 @@ scripts/dev "${mounts[@]}" sh -c "
     echo \"exit \$? after \$(( \$(date +%s) - start ))s, load \$(cut -d' ' -f1-3 /proc/loadavg)\"
     echo \"peak \$(cat /sys/fs/cgroup/memory.peak) bytes\"
 "
-echo "findings $(grep -c 'Detector\]' "$out/judged" || true)"
+echo "findings $(grep -cE '\[[a-z0-9-]+\]$' "$out/judged" || true)"
 if grep -q 'failed and was skipped' "$out/warnings"; then
     grep 'failed and was skipped' "$out/warnings"
 fi
