@@ -1,0 +1,449 @@
+{
+  "$schema": "commandments:generic-rule/v2",
+  "engine": [
+    "typescript",
+    "php"
+  ],
+  "sin": {
+    "name": "absence-after-fixed-wait",
+    "aliases": [
+      "AbsenceAfterFixedWait"
+    ],
+    "skill": "shared/settled-tests",
+    "description": "A test asserts that something did not happen after a fixed sleep, with nothing in between to show the work under test has run",
+    "rule": "Wait for an outcome the same run must produce, assert it, and only then assert what must be absent.",
+    "suggestion": "Replace the sleep with a wait on a condition, and add a positive control the work must produce before the absence assertion."
+  },
+  "definitions": {
+    "zeroFirstArgument": {
+      "args": [
+        "c"
+      ],
+      "expr": [
+        "literalEquals",
+        [
+          "get",
+          [
+            "first",
+            "$c.arguments"
+          ],
+          "value"
+        ],
+        0
+      ]
+    },
+    "negated": {
+      "args": [
+        "c"
+      ],
+      "expr": [
+        "some",
+        [
+          "receiverChain",
+          "$c"
+        ],
+        "link",
+        [
+          "=",
+          [
+            "get",
+            "$link",
+            "member"
+          ],
+          "not"
+        ]
+      ]
+    },
+    "absence": {
+      "args": [
+        "c"
+      ],
+      "expr": [
+        "or",
+        [
+          "and",
+          [
+            "proven",
+            [
+              "hasEffect",
+              "$c",
+              "asserts-empty"
+            ]
+          ],
+          [
+            "not",
+            [
+              "negated",
+              "$c"
+            ]
+          ]
+        ],
+        [
+          "and",
+          [
+            "proven",
+            [
+              "hasEffect",
+              "$c",
+              "asserts-count"
+            ]
+          ],
+          [
+            "zeroFirstArgument",
+            "$c"
+          ],
+          [
+            "not",
+            [
+              "negated",
+              "$c"
+            ]
+          ]
+        ],
+        [
+          "and",
+          [
+            "proven",
+            [
+              "hasEffect",
+              "$c",
+              "asserts-called"
+            ]
+          ],
+          [
+            "negated",
+            "$c"
+          ]
+        ]
+      ]
+    },
+    "presence": {
+      "args": [
+        "c"
+      ],
+      "expr": [
+        "or",
+        [
+          "and",
+          [
+            "proven",
+            [
+              "hasEffect",
+              "$c",
+              "compares-expected"
+            ]
+          ],
+          [
+            "not",
+            [
+              "negated",
+              "$c"
+            ]
+          ]
+        ],
+        [
+          "and",
+          [
+            "proven",
+            [
+              "hasEffect",
+              "$c",
+              "asserts-present"
+            ]
+          ],
+          [
+            "not",
+            [
+              "negated",
+              "$c"
+            ]
+          ]
+        ],
+        [
+          "and",
+          [
+            "proven",
+            [
+              "hasEffect",
+              "$c",
+              "asserts-called"
+            ]
+          ],
+          [
+            "not",
+            [
+              "negated",
+              "$c"
+            ]
+          ]
+        ],
+        [
+          "and",
+          [
+            "proven",
+            [
+              "hasEffect",
+              "$c",
+              "asserts-count"
+            ]
+          ],
+          [
+            "not",
+            [
+              "zeroFirstArgument",
+              "$c"
+            ]
+          ],
+          [
+            "not",
+            [
+              "negated",
+              "$c"
+            ]
+          ]
+        ],
+        [
+          "and",
+          [
+            "proven",
+            [
+              "hasEffect",
+              "$c",
+              "asserts-empty"
+            ]
+          ],
+          [
+            "negated",
+            "$c"
+          ]
+        ],
+        [
+          "and",
+          [
+            "proven",
+            [
+              "hasEffect",
+              "$c",
+              "asserts-count"
+            ]
+          ],
+          [
+            "zeroFirstArgument",
+            "$c"
+          ],
+          [
+            "negated",
+            "$c"
+          ]
+        ]
+      ]
+    },
+    "statementOf": {
+      "args": [
+        "n"
+      ],
+      "expr": [
+        "enclosing",
+        "$n",
+        "statement"
+      ]
+    },
+    "callsIn": {
+      "args": [
+        "fn"
+      ],
+      "kept": true,
+      "expr": [
+        "descendants",
+        "$fn",
+        "call"
+      ]
+    },
+    "awaitedWait": {
+      "args": [
+        "w"
+      ],
+      "expr": [
+        "and",
+        [
+          "proven",
+          [
+            "hasEffect",
+            "$w",
+            "fixed-wait"
+          ]
+        ],
+        [
+          "or",
+          [
+            "!=",
+            "$w.file.language",
+            "typescript"
+          ],
+          [
+            "nonempty",
+            [
+              "filter",
+              [
+                "ancestors",
+                "$w"
+              ],
+              "x",
+              [
+                "is",
+                "$x",
+                "await"
+              ]
+            ]
+          ]
+        ]
+      ]
+    },
+    "waitPoint": {
+      "args": [
+        "w"
+      ],
+      "expr": [
+        "statementOf",
+        [
+          "coalesce",
+          [
+            "first",
+            [
+              "filter",
+              [
+                "ancestors",
+                "$w"
+              ],
+              "x",
+              [
+                "is",
+                "$x",
+                "await"
+              ]
+            ]
+          ],
+          "$w"
+        ]
+      ]
+    }
+  },
+  "find": {
+    "select": "call",
+    "as": "a",
+    "where": [
+      "and",
+      "$a.file.test",
+      [
+        "absence",
+        "$a"
+      ]
+    ],
+    "let": [
+      [
+        "fn",
+        [
+          "enclosing",
+          "$a",
+          "function"
+        ]
+      ],
+      [
+        "at",
+        [
+          "statementOf",
+          "$a"
+        ]
+      ],
+      [
+        "waits",
+        [
+          "filter",
+          [
+            "callsIn",
+            "$fn"
+          ],
+          "w",
+          [
+            "and",
+            [
+              "awaitedWait",
+              "$w"
+            ],
+            [
+              "proven",
+              [
+                "precedes",
+                [
+                  "waitPoint",
+                  "$w"
+                ],
+                "$at"
+              ]
+            ]
+          ]
+        ]
+      ],
+      [
+        "settled",
+        [
+          "some",
+          "$waits",
+          "w",
+          [
+            "some",
+            [
+              "callsIn",
+              "$fn"
+            ],
+            "p",
+            [
+              "and",
+              [
+                "presence",
+                "$p"
+              ],
+              [
+                "proven",
+                [
+                  "precedes",
+                  [
+                    "waitPoint",
+                    "$w"
+                  ],
+                  [
+                    "statementOf",
+                    "$p"
+                  ]
+                ]
+              ],
+              [
+                "proven",
+                [
+                  "precedes",
+                  [
+                    "statementOf",
+                    "$p"
+                  ],
+                  "$at"
+                ]
+              ]
+            ]
+          ]
+        ]
+      ]
+    ],
+    "having": [
+      "and",
+      [
+        "nonempty",
+        "$waits"
+      ],
+      [
+        "not",
+        "$settled"
+      ]
+    ],
+    "emit": "$a"
+  }
+}

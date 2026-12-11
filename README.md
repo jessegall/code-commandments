@@ -387,13 +387,13 @@ calibrated. If no check can tell the problem from correct code that looks the sa
 ## Skills and rules
 
 <!-- BEGIN: skills (auto-generated, run `composer readme`) -->
-_27 skills. Full table in [README.skills.md](README.skills.md)._
+_28 skills. Full table in [README.skills.md](README.skills.md)._
 <!-- END: skills -->
 
 Every problem the tool finds, and the rule file that finds it:
 
 <!-- BEGIN: detectors (auto-generated, run `composer readme`) -->
-_206 sins across 27 skills. Full tables in [README.sins.md](README.sins.md)._
+_207 sins across 28 skills. Full tables in [README.sins.md](README.sins.md)._
 <!-- END: detectors -->
 
 ## License

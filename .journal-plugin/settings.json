@@ -1520,6 +1520,14 @@
         "help": "A parameter's name opens with a word its class or method already says"
     },
     {
+        "key": "sin_absence-after-fixed-wait",
+        "title": "absence-after-fixed-wait",
+        "type": "flag",
+        "kind": "flag",
+        "default": true,
+        "help": "A test asserts that something did not happen after a fixed sleep, with nothing in between to show the work under test has run"
+    },
+    {
         "key": "sin_feature-envy",
         "title": "feature-envy",
         "type": "flag",

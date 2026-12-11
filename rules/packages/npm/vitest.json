@@ -1,0 +1,140 @@
+{
+  "package": "vitest",
+  "ecosystem": "npm",
+  "versions": ">=1",
+  "provenance": "vitest's expect(value) answers an Assertion whose matchers @vitest/expect declares: those that compare with an expected value (compares-expected), that check a count against the number given (asserts-count), that check a spy was called (asserts-called) that check something is there (asserts-present) and that check nothing is there (asserts-empty)",
+  "entries": [
+    {
+      "type": "Assertion",
+      "name": "toBe",
+      "effect": "compares-expected",
+      "execution": "call"
+    },
+    {
+      "type": "Assertion",
+      "name": "toEqual",
+      "effect": "compares-expected",
+      "execution": "call"
+    },
+    {
+      "type": "Assertion",
+      "name": "toStrictEqual",
+      "effect": "compares-expected",
+      "execution": "call"
+    },
+    {
+      "type": "Assertion",
+      "name": "toMatchObject",
+      "effect": "compares-expected",
+      "execution": "call"
+    },
+    {
+      "type": "Assertion",
+      "name": "toContain",
+      "effect": "compares-expected",
+      "execution": "call"
+    },
+    {
+      "type": "Assertion",
+      "name": "toContainEqual",
+      "effect": "compares-expected",
+      "execution": "call"
+    },
+    {
+      "type": "Assertion",
+      "name": "toHaveProperty",
+      "effect": "compares-expected",
+      "execution": "call"
+    },
+    {
+      "type": "Assertion",
+      "name": "toHaveBeenCalledWith",
+      "effect": "compares-expected",
+      "execution": "call"
+    },
+    {
+      "type": "Assertion",
+      "name": "toHaveBeenLastCalledWith",
+      "effect": "compares-expected",
+      "execution": "call"
+    },
+    {
+      "type": "Assertion",
+      "name": "toMatch",
+      "effect": "compares-expected",
+      "execution": "call"
+    },
+    {
+      "type": "Assertion",
+      "name": "toHaveLength",
+      "effect": "asserts-count",
+      "execution": "call"
+    },
+    {
+      "type": "Assertion",
+      "name": "toHaveBeenCalledTimes",
+      "effect": "asserts-count",
+      "execution": "call"
+    },
+    {
+      "type": "Assertion",
+      "name": "toHaveBeenCalled",
+      "effect": "asserts-called",
+      "execution": "call"
+    },
+    {
+      "type": "Assertion",
+      "name": "toBeCalled",
+      "effect": "asserts-called",
+      "execution": "call"
+    },
+    {
+      "type": "Assertion",
+      "name": "toBeNull",
+      "effect": "asserts-empty",
+      "execution": "call"
+    },
+    {
+      "type": "Assertion",
+      "name": "toBeUndefined",
+      "effect": "asserts-empty",
+      "execution": "call"
+    },
+    {
+      "type": "Assertion",
+      "name": "toHaveBeenCalledOnce",
+      "effect": "compares-expected",
+      "execution": "call"
+    },
+    {
+      "type": "Assertion",
+      "name": "toBeCalledTimes",
+      "effect": "asserts-count",
+      "execution": "call"
+    },
+    {
+      "type": "Assertion",
+      "name": "toBeGreaterThan",
+      "effect": "compares-expected",
+      "execution": "call"
+    },
+    {
+      "type": "Assertion",
+      "name": "toBeDefined",
+      "effect": "asserts-present",
+      "execution": "call"
+    },
+    {
+      "type": "Assertion",
+      "name": "toBeTruthy",
+      "effect": "asserts-present",
+      "execution": "call"
+    },
+    {
+      "type": "Assertion",
+      "name": "toBeFalsy",
+      "effect": "asserts-empty",
+      "execution": "call"
+    }
+  ]
+}

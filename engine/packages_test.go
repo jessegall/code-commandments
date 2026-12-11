@@ -166,3 +166,60 @@ func TestExemptedByAnAttributeThePackageNames(t *testing.T) {
 		t.Errorf("the named attribute and another read %d annotations: %v", len(annotations), annotations)
 	}
 }
+
+func init() {
+	engine.RegisterPackageFacts(engine.PackageFacts{Package: "vitest", Ecosystem: engine.NPM, Versions: ">=1", Entries: []engine.PackageEntry{
+		{Type: "Assertion", Name: "toHaveLength", Effect: "probe-npm-effect", Execution: "call"},
+	}})
+}
+
+var vitestCall = map[string]string{"symbol": "Assertion.toHaveLength", "type": "Assertion", "name": "toHaveLength"}
+
+func TestAnNpmPackageInBunLockIsHeld(t *testing.T) {
+	lock := "{\n  \"lockfileVersion\": 1,\n  \"packages\": {\n    \"@vitest/expect\": [\"@vitest/expect@4.1.11\", \"\", {}, \"sha512-x\"],\n    \"vitest\": [\"vitest@4.1.11\", \"\", { \"dependencies\": { \"@vitest/expect\": \"4.1.11\" } }, \"sha512-y\"],\n  }\n}\n"
+	calls := packaged(t, "typescript", "bun.lock", lock, vitestCall)
+	if effect := calls[0].HasEffect("probe-npm-effect"); effect != engine.True {
+		t.Errorf("with vitest 4 in bun.lock, toHaveLength reads %v", effect)
+	}
+	root := t.TempDir()
+	if err := os.WriteFile(filepath.Join(root, "bun.lock"), []byte(lock), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if held := engine.PackagesIn(root)[engine.NPM]; held["@vitest/expect"] != "4.1.11" {
+		t.Errorf("a scoped package in bun.lock reads %q", held["@vitest/expect"])
+	}
+}
+
+func TestAnNpmPackageLockIsHeldByItsTopLevelInstall(t *testing.T) {
+	lock := `{"packages": {"": {"name": "app"}, "node_modules/vitest": {"version": "3.2.0"}, "node_modules/other/node_modules/vitest": {"version": "0.5.0"}}}`
+	calls := packaged(t, "typescript", "package-lock.json", lock, vitestCall)
+	if effect := calls[0].HasEffect("probe-npm-effect"); effect != engine.True {
+		t.Errorf("with vitest 3 installed at the top, toHaveLength reads %v", effect)
+	}
+}
+
+func TestAnNpmPackageOutsideTheRangeHasNoEffect(t *testing.T) {
+	lock := `{"packages": {"node_modules/vitest": {"version": "0.34.6"}}}`
+	calls := packaged(t, "typescript", "package-lock.json", lock, vitestCall)
+	if effect := calls[0].HasEffect("probe-npm-effect"); effect != engine.False {
+		t.Errorf("vitest 0.34 reads %v", effect)
+	}
+}
+
+func TestABunLockPrefersTheTopLevelInstallAndSkipsWorkspaces(t *testing.T) {
+	lock := "{\n  \"packages\": {\n    \"aaa/vitest\": [\"vitest@0.5.0\", \"\", {}, \"sha512-a\"],\n    \"app\": [\"app@workspace:packages/app\", {}],\n    \"note\": [\"note@1.0.0\", \"\", { \"description\": \"a \\\"quoted\\\", comma,\" }, \"sha512-n\"],\n    \"vitest\": [\"vitest@4.1.11\", \"\", {}, \"sha512-v\"],\n  },\n}\n"
+	root := t.TempDir()
+	if err := os.WriteFile(filepath.Join(root, "bun.lock"), []byte(lock), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	held := engine.PackagesIn(root)[engine.NPM]
+	if held["vitest"] != "4.1.11" {
+		t.Errorf("vitest installed at the top and nested reads %q", held["vitest"])
+	}
+	if _, listed := held["app"]; listed {
+		t.Errorf("a workspace package reads as installed: %q", held["app"])
+	}
+	if held["note"] != "1.0.0" {
+		t.Errorf("an entry whose text holds a quoted comma reads %q", held["note"])
+	}
+}
