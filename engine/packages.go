@@ -1,6 +1,7 @@
 package engine
 
 import (
+	"bytes"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
@@ -62,6 +63,7 @@ const (
 	Composer = "composer"
 	PyPI     = "pypi"
 	NuGet    = "nuget"
+	NPM      = "npm"
 	// Standard is a language's own library, which every project holds.
 	Standard = "standard"
 )
@@ -172,7 +174,7 @@ func readPackageVersions(c *Codebase) map[string]map[string]string {
 }
 
 var packageFiles = []string{"composer.lock", "vendor/composer/installed.json", "requirements.txt", "poetry.lock", "uv.lock", "*.csproj",
-	"Directory.Packages.props", "package-lock.json", "pnpm-lock.yaml", "yarn.lock", "go.sum"}
+	"Directory.Packages.props", "package-lock.json", "bun.lock", "pnpm-lock.yaml", "yarn.lock", "go.sum"}
 
 // InstalledPackages names the packages the projects above the roots hold, by the contents of every lock file and
 // installed list found there, so what a bridge resolved through them is asked again when one changes.
@@ -239,6 +241,16 @@ func readManifests(folder string, versions map[string]map[string]string) {
 			}
 		}
 	}
+	for _, lock := range []string{"package-lock.json", "bun.lock"} {
+		if text, err := os.ReadFile(filepath.Join(folder, lock)); err == nil {
+			if versions[NPM] == nil {
+				versions[NPM] = map[string]string{}
+			}
+			for name, version := range npmPins(lock, text) {
+				add(NPM, name, version)
+			}
+		}
+	}
 	if text, err := os.ReadFile(filepath.Join(folder, "Directory.Packages.props")); err == nil {
 		var central struct {
 			Groups []struct {
@@ -294,6 +306,85 @@ func pythonPins(text string) map[string]string {
 	}
 
 	return pins
+}
+
+// npmPins is each package an npm or bun lock file installs, with its version. Both key a package by where it is
+// installed: the key that is the package's own name is its top-level install, which wins over a nested one, and
+// keys are read in sorted order so a package installed only nested always reads the same version.
+func npmPins(lock string, text []byte) map[string]string {
+	installed := map[string]string{}
+	if lock == "bun.lock" {
+		var read struct {
+			Packages map[string][]json.RawMessage `json:"packages"`
+		}
+		if json.Unmarshal(withoutTrailingCommas(text), &read) != nil {
+			return installed
+		}
+		for key, entry := range read.Packages {
+			var spec string
+			if len(entry) == 0 || json.Unmarshal(entry[0], &spec) != nil {
+				continue
+			}
+			at := strings.LastIndex(spec, "@")
+			if at <= 0 || strings.Contains(spec[at+1:], ":") {
+				continue
+			}
+			installed[key] = spec
+		}
+	} else {
+		var read struct {
+			Packages map[string]struct {
+				Version string `json:"version"`
+			} `json:"packages"`
+		}
+		if json.Unmarshal(text, &read) != nil {
+			return installed
+		}
+		for folder, entry := range read.Packages {
+			at := strings.LastIndex(folder, "node_modules/")
+			if at < 0 || entry.Version == "" {
+				continue
+			}
+			installed[folder] = folder[at+len("node_modules/"):] + "@" + entry.Version
+		}
+	}
+	pins := map[string]string{}
+	for _, key := range slices.Sorted(maps.Keys(installed)) {
+		spec := installed[key]
+		at := strings.LastIndex(spec, "@")
+		name, version := spec[:at], spec[at+1:]
+		if topLevel := key == name || key == "node_modules/"+name; topLevel || pins[name] == "" {
+			pins[name] = version
+		}
+	}
+
+	return pins
+}
+
+// withoutTrailingCommas is JSON text with the commas bun.lock writes before a closing brace or bracket left out,
+// outside strings, so the standard decoder reads it.
+func withoutTrailingCommas(text []byte) []byte {
+	kept := make([]byte, 0, len(text))
+	inString, escaped := false, false
+	for at, character := range text {
+		switch {
+		case inString && escaped:
+			escaped = false
+		case inString:
+			escaped = character == '\\'
+			inString = character != '"'
+		case character == '"':
+			inString = true
+		case character == ',':
+			rest := bytes.TrimLeft(text[at+1:], " \t\r\n")
+			if len(rest) > 0 && (rest[0] == '}' || rest[0] == ']') {
+				continue
+			}
+		}
+		kept = append(kept, character)
+	}
+
+	return kept
 }
 
 // InVersionRange says whether a version meets every constraint of a range written as constraints apart by spaces,

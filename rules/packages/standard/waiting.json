@@ -1,0 +1,15 @@
+{
+  "package": "waiting",
+  "ecosystem": "standard",
+  "versions": "",
+  "provenance": "each language's own library: the calls that pause for a fixed time rather than until something happens (fixed-wait)",
+  "entries": [
+    {"type": "", "name": "setTimeout", "effect": "fixed-wait", "execution": "call"},
+    {"type": "", "name": "sleep", "effect": "fixed-wait", "execution": "call"},
+    {"type": "", "name": "usleep", "effect": "fixed-wait", "execution": "call"},
+    {"type": "time", "name": "sleep", "effect": "fixed-wait", "execution": "call"},
+    {"type": "asyncio", "name": "sleep", "effect": "fixed-wait", "execution": "call"},
+    {"type": "global::System.Threading.Thread", "name": "Sleep", "effect": "fixed-wait", "execution": "call"},
+    {"type": "global::System.Threading.Tasks.Task", "name": "Delay", "effect": "fixed-wait", "execution": "call"}
+  ]
+}

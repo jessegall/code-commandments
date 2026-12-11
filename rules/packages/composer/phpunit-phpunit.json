@@ -2,7 +2,7 @@
   "package": "phpunit/phpunit",
   "ecosystem": "composer",
   "versions": ">=9",
-  "provenance": "PHPUnit's assertions that compare a value with the one a test expects are declared on PHPUnit\\Framework\\Assert; the message a test expects of an exception is stated on PHPUnit\\Framework\\TestCase",
+  "provenance": "PHPUnit's assertions that compare a value with the one a test expects are declared on PHPUnit\\Framework\\Assert; the message a test expects of an exception is stated on PHPUnit\\Framework\\TestCase; the assertions that check a count against the number given (asserts-count) and that check nothing is there (asserts-empty) are declared on PHPUnit\\Framework\\Assert too",
   "entries": [
     {
       "type": "PHPUnit\\Framework\\Assert",
@@ -116,6 +116,24 @@
       "type": "PHPUnit\\Framework\\TestCase",
       "name": "expectExceptionMessage",
       "effect": "expects-failure-message",
+      "execution": "call"
+    },
+    {
+      "type": "PHPUnit\\Framework\\Assert",
+      "name": "assertCount",
+      "effect": "asserts-count",
+      "execution": "call"
+    },
+    {
+      "type": "PHPUnit\\Framework\\Assert",
+      "name": "assertEmpty",
+      "effect": "asserts-empty",
+      "execution": "call"
+    },
+    {
+      "type": "PHPUnit\\Framework\\Assert",
+      "name": "assertNull",
+      "effect": "asserts-empty",
       "execution": "call"
     }
   ]

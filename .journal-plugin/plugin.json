@@ -4207,6 +4207,22 @@
             ],
             "detail": true
         },
+        "sin_absence-after-fixed-wait": {
+            "title": "absence-after-fixed-wait",
+            "help": "A test asserts that something did not happen after a fixed sleep, with nothing in between to show the work under test has run",
+            "type": "flag",
+            "default": "true",
+            "group": "shared/settled-tests",
+            "when": [
+                {
+                    "language_php": true
+                },
+                {
+                    "language_ts": true
+                }
+            ],
+            "detail": true
+        },
         "sin_feature-envy": {
             "title": "feature-envy",
             "help": "Exiled behaviour / feature envy — a method operating on ONE other owned object's internals that belongs ON that object",
