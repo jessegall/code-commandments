@@ -7,7 +7,7 @@ names and calls inside are still read) or translates with a loss, and why.
 |---|---|---|
 | `export { a }`, `export * from`, `export default <expression>`, `import x = require()` | `unsupported` | version 5 has no kind for a re-export; an `import` names what comes in, not what goes out |
 | a comma expression `a, b` | `unsupported`, construct `comma` | no kind for a sequence of expressions |
-| a tagged template, a regular expression, JSX | `unsupported` | no kind; the names inside are still read |
+| a tagged template, a regular expression | `unsupported` | no kind; the names inside are still read |
 | a class static block, an index signature | `unsupported`, construct `member` | no kind for either |
 | an object type literal, a mapped, conditional, indexed or `typeof` type | `type-expression` form `opaque` | its structure is in the resolved type, not the written one |
 | `catch (e: unknown)` | `handler` form `catch-all`, the written type left out | a TypeScript catch catches everything; the annotation filters nothing |
@@ -23,25 +23,11 @@ names and calls inside are still read) or translates with a loss, and why.
 | `fact/function/capture` | PHP's arrow function copies what it takes at its creation; a closure here captures each variable as itself, so there is no one way to state. |
 | `role/pattern/member` | C#'s property pattern `{ Length: > 0 }`; this language has no pattern that tests a named member. |
 | `role/type-test/pattern` | C#'s `x is { … }`; a type test here names a type, never a pattern. |
-| `kind/attribute` | a markup attribute; only a Vue template has one |
-| `role/attribute/value` | a markup attribute; only a Vue template has one |
-| `kind/directive` | a Vue directive |
-| `role/directive/argument` | a Vue directive |
-| `role/directive/bindings` | a Vue directive |
-| `role/directive/iterable` | a Vue directive |
-| `role/directive/pattern` | a Vue directive |
-| `role/directive/value` | a Vue directive |
-| `link/directive/body` | a Vue directive |
-| `fact/directive/shorthand` | a Vue directive |
+| `role/directive/bindings` | a Vue `v-for`; JSX has no loop attribute |
+| `role/directive/iterable` | a Vue `v-for`; JSX has no loop attribute |
+| `role/directive/pattern` | a Vue `v-slot`; JSX has no slot attribute |
+| `fact/directive/shorthand` | a Vue `:x`, `@x` or `#x`; JSX has no shorthand |
 | `fact/module/perInstance` | a Vue `<script setup>` only: a module of this language runs its top-level code once, not once per instance |
-| `kind/element` | Vue markup; TypeScript has no template (JSX is written as `unsupported`, coverage row) |
-| `role/element/attributes` | Vue markup; TypeScript has no template (JSX is written as `unsupported`, coverage row) |
-| `role/element/children` | Vue markup; TypeScript has no template (JSX is written as `unsupported`, coverage row) |
-| `fact/element/form` | Vue markup; TypeScript has no template (JSX is written as `unsupported`, coverage row) |
-| `fact/element/resolves` | Vue markup; TypeScript has no template (JSX is written as `unsupported`, coverage row) |
-| `fact/element/tag` | Vue markup; TypeScript has no template (JSX is written as `unsupported`, coverage row) |
-| `kind/embedded-expression` | Vue markup; TypeScript has no template (JSX is written as `unsupported`, coverage row) |
-| `role/embedded-expression/expression` | Vue markup; TypeScript has no template (JSX is written as `unsupported`, coverage row) |
 | `kind/comprehension` | TypeScript has no comprehension; a chain of `map` and `filter` calls is calls |
 | `kind/comprehension-clause` | TypeScript has no comprehension; a chain of `map` and `filter` calls is calls |
 | `role/comprehension/clauses` | TypeScript has no comprehension; a chain of `map` and `filter` calls is calls |

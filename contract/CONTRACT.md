@@ -363,7 +363,7 @@ ordered list of zero or more), its links, its facts, and when its parts are eval
   `> 0`). A record pattern's subpattern that tests a named property or field (C#'s `{ Listing: not null }`) holds
   `member?`, the reference to what it tests, so a pattern reads as a check of that member.
 
-### Markup (Vue templates)
+### Markup (Vue templates and JSX)
 
 - **`element`**: `attributes[]` (`attribute` and `directive`), `children[]` (`element`, `text`,
   `embedded-expression`). Facts `tag`, `form` (`native`, `component`: a tag the compiler resolves to a
@@ -374,6 +374,10 @@ ordered list of zero or more), its links, its facts, and when its parts are eval
   `bindings[]` and `iterable?` (`v-for`), `pattern?` (`v-slot`). Link `body` (the element it sits on).
   Facts `name` (`if`, `else-if`, `else`, `for`, `show`, `model`, `on`, `bind`, `slot`, or a custom name),
   `modifiers[]`, `shorthand` (`:x`, `@x`, `#x`).
+- **JSX** is written with the same kinds: an attribute with a string value or none is an `attribute`, one with an
+  expression a `directive` named `bind` whose `argument` is the attribute's name, a spread `{...p}` a `bind` directive
+  with no argument, a text run a `text`, and a `{expression}` child an `embedded-expression`. A lowercase tag is
+  `native`, any other `component`; a fragment `<>` has no tag.
 - **`embedded-expression`**: `expression`: a `{{ }}` interpolation. Embedded expressions share reference,
   call and scope semantics with the script.
 
