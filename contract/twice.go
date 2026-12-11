@@ -18,12 +18,16 @@ func (s *Stream) TwiceOver() *Stream {
 		again.Path = twinOf(file.Path)
 		doubled.Files = append(doubled.Files, &again)
 
-		if slices.Contains(s.Header.Roots, file.Path) {
+		if slices.ContainsFunc(s.Header.Roots, func(root string) bool { return samePath(root, file.Path) }) {
 			doubled.Header.Roots = append(doubled.Header.Roots, again.Path)
 		}
 	}
 
 	return &doubled
+}
+
+func samePath(one, other string) bool {
+	return filepath.ToSlash(filepath.Clean(one)) == filepath.ToSlash(filepath.Clean(other))
 }
 
 func twinOf(path string) string {

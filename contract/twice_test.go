@@ -23,3 +23,14 @@ func TestATwinOfAFileScannedAsARootIsScannedAsARoot(t *testing.T) {
 		t.Errorf("doubling changed the original stream's roots: %v", stream.Header.Roots)
 	}
 }
+
+func TestARootSpelledWithATrailingSlashStillNamesItsFile(t *testing.T) {
+	stream := &Stream{
+		Header: Header{Roots: []string{"/shop/tests/Feature/CheckoutTest.php/"}},
+		Files:  []*File{{Path: "/shop/tests/Feature/CheckoutTest.php"}},
+	}
+
+	if roots := stream.TwiceOver().Header.Roots; !slices.Contains(roots, "/shop/tests/Feature/CheckoutTest.php.twin.php") {
+		t.Errorf("a root spelled with a trailing slash gave its file's twin no root: %v", roots)
+	}
+}
