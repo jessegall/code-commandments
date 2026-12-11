@@ -65,6 +65,21 @@ func TestAServedRoslynBridgeWritesOnlyTheFilesItWasAskedToWrite(t *testing.T) {
 	}
 }
 
+func TestTheRoslynBridgeWritesALocalWhoseInitializerForgivesItself(t *testing.T) {
+	root := t.TempDir()
+	source := "namespace Shop;\n\npublic static class Till\n{\n    public static void Open()\n    {\n        var drawer = drawer!;\n    }\n}\n"
+	if err := os.WriteFile(filepath.Join(root, "Till.cs"), []byte(source), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	stream, err := bridge.Once(bridgetest.Roslyn(t, root), bridge.CSharpProjects.Under(root).Arguments()...)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(stream.Files) != 1 {
+		t.Errorf("the stream holds %d files, not the till", len(stream.Files))
+	}
+}
+
 func TestTheRoslynBridgeWritesAnExpressionNestedDeeperThanTheSerializersDefault(t *testing.T) {
 	root := t.TempDir()
 	source := "namespace Shop;\n\npublic static class Banner\n{\n    public static string Text() => \"a\"" + strings.Repeat(" + \"a\"", 200) + ";\n}\n"

@@ -1136,7 +1136,9 @@ public sealed partial class ContractWriter
 
         // Types as written ------------------------------------------------------------------------------------------
 
-        private ITypeSymbol? DeclaredType(ExpressionSyntax operand)
+        /// <summary>The type the operand was declared with; a <c>var</c> local takes the declared type of its initializer.</summary>
+        /// <remarks>A local whose initializer reaches it again, such as <c>var x = x!;</c>, takes its compiled type.</remarks>
+        private ITypeSymbol? DeclaredType(ExpressionSyntax operand, HashSet<ILocalSymbol>? followed = null)
         {
             var written = operand;
             while (written is ParenthesizedExpressionSyntax parenthesized)
@@ -1151,7 +1153,8 @@ public sealed partial class ContractWriter
                 IParameterSymbol parameter => parameter.Type,
                 ILocalSymbol local => local.DeclaringSyntaxReferences.FirstOrDefault()?.GetSyntax() switch
                 {
-                    VariableDeclaratorSyntax { Initializer: { } initializer, Parent: VariableDeclarationSyntax { Type.IsVar: true } } => DeclaredType(initializer.Value),
+                    VariableDeclaratorSyntax { Initializer: { } initializer, Parent: VariableDeclarationSyntax { Type.IsVar: true } } =>
+                        (followed ??= new HashSet<ILocalSymbol>(SymbolEqualityComparer.Default)).Add(local) ? DeclaredType(initializer.Value, followed) : local.Type,
                     VariableDeclaratorSyntax { Parent: VariableDeclarationSyntax { Type.IsVar: false } } => local.Type,
                     _ => model.GetTypeInfo(written) is { Type: { TypeKind: not TypeKind.Error } held, Nullability.FlowState: var state }
                         ? held.WithNullableAnnotation(state == NullableFlowState.MaybeNull ? NullableAnnotation.Annotated : NullableAnnotation.NotAnnotated)
