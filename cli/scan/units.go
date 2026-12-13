@@ -290,7 +290,6 @@ func (c *cutter) cutStanding(owner string) error {
 			continue
 		}
 		file.Sets = c.kept.servedSets(line.variant)
-		file.ReadSets = line.variant.index().Sets
 		if err := c.cut(file, raw); err != nil {
 			return err
 		}
@@ -305,11 +304,14 @@ func (c *cutter) cut(file *contract.File, raw []byte) error {
 		if err := c.cutSets(digests); err != nil {
 			return err
 		}
-		named, err := namingDigests(raw, digests)
-		if err != nil {
-			return err
+		if !slices.Equal(file.ReadSets, digests) {
+			named, err := namingDigests(raw, digests)
+			if err != nil {
+				return err
+			}
+			raw = named
+			file.ReadSets = digests
 		}
-		raw = named
 	}
 	c.files = append(c.files, file)
 	c.units.units[len(c.units.units)-1].bytes += len(raw) + 1
