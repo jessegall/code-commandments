@@ -230,6 +230,47 @@
           0
         ]
       ]
+    },
+    "methodRank": {
+      "args": [
+        "m"
+      ],
+      "expr": [
+        "case",
+        "$m.file.language",
+        {
+          "php": 10
+        },
+        3
+      ]
+    },
+    "firstMethodAt": {
+      "args": [
+        "t"
+      ],
+      "kept": true,
+      "expr": [
+        "position",
+        [
+          "first",
+          [
+            "filter",
+            "$t.writtenMembers",
+            "w",
+            [
+              ">=",
+              [
+                "rank",
+                "$w"
+              ],
+              [
+                "methodRank",
+                "$w"
+              ]
+            ]
+          ]
+        ]
+      ]
     }
   },
   "find": {
@@ -334,27 +375,15 @@
       [
         "methods",
         [
-          "case",
-          "$m.file.language",
-          {
-            "php": 10
-          },
-          3
+          "methodRank",
+          "$m"
         ]
       ],
       [
-        "earlier",
+        "firstMethod",
         [
-          "map",
-          [
-            "before",
-            "$m"
-          ],
-          "p",
-          [
-            "rank",
-            "$p"
-          ]
+          "firstMethodAt",
+          "$m.parent"
         ]
       ]
     ],
@@ -371,14 +400,17 @@
         "$methods"
       ],
       [
-        "some",
-        "$earlier",
-        "r",
+        ">",
+        "$firstMethod",
+        -1
+      ],
+      [
+        ">",
         [
-          ">=",
-          "$r",
-          "$methods"
-        ]
+          "position",
+          "$m"
+        ],
+        "$firstMethod"
       ]
     ],
     "emit": "$m"
