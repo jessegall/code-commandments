@@ -50,7 +50,9 @@ type keptLines struct {
 	serving    sync.Mutex
 	// setOutlines are the key parts of read sets, each as of a generation: every outline this run forgets starts one.
 	setOutlines sync.Map
-	generation  syncatomic.Int64
+	// contestedOutlines are the outlines of contested files, each as of a generation.
+	contestedOutlines sync.Map
+	generation        syncatomic.Int64
 }
 
 type stagedLine struct {
@@ -358,7 +360,7 @@ func (k *keptLines) outlineOf(file string) string {
 	}
 	outline := k.ownOutline(file)
 	if outline == contested {
-		return k.contestedOutline(file)
+		return k.heldContestedOutline(file)
 	}
 	k.outlines.Store(file, outline)
 

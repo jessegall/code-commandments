@@ -76,10 +76,10 @@ type File struct {
 	// Sets are the read sets ReadSets name, resolved by the reader and shared by every file that names them.
 	Sets     []*ReadSet `json:"-"`
 	Resolver *Resolver  `json:"resolver,omitempty"`
-	Unread   string    `json:"unread,omitempty"`
-	Root     *Node     `json:"root"`
-	Comments []Comment `json:"comments"`
-	Types    []*Type   `json:"types,omitempty"`
+	Unread   string     `json:"unread,omitempty"`
+	Root     *Node      `json:"root"`
+	Comments []Comment  `json:"comments"`
+	Types    []*Type    `json:"types,omitempty"`
 
 	nodes   []*Node
 	reaches int

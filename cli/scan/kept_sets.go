@@ -165,6 +165,19 @@ func (k *keptLines) servedSets(variant readVariant) []*contract.ReadSet {
 	return served
 }
 
+// heldContestedOutline is a contested file's outline, taken once for every generation of the outlines this run holds:
+// it names every file the file's kept lines read, and a read set names many contested files.
+func (k *keptLines) heldContestedOutline(file string) string {
+	generation := k.generation.Load()
+	if held, ok := k.contestedOutlines.Load(file); ok && held.(keptOutline).generation == generation {
+		return held.(keptOutline).key
+	}
+	key := k.contestedOutline(file)
+	k.contestedOutlines.Store(file, keptOutline{generation, key})
+
+	return key
+}
+
 // setOutline is a read set's part of a record key: each of its files with its outline, taken once for every
 // generation of the outlines this run holds.
 func (k *keptLines) setOutline(set *keptSet) string {
