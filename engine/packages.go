@@ -752,7 +752,21 @@ func (m Match) writtenCallEffect(effect string) Truth {
 	return answer
 }
 
+// writtenReceiver is the type a call's receiver was written as, worked out once for each call of a file.
 func (m Match) writtenReceiver() string {
+	if m.file == nil {
+		return m.receiverAsWritten()
+	}
+	if held, known := m.file.receivers.Load(m.node); known {
+		return held.(string)
+	}
+	receiver := m.receiverAsWritten()
+	m.file.receivers.Store(m.node, receiver)
+
+	return receiver
+}
+
+func (m Match) receiverAsWritten() string {
 	callees, _ := m.node.Role("callee")
 	if len(callees) != 1 || callees[0].Kind != "access" {
 		return ""
