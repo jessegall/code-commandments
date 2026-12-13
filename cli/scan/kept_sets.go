@@ -43,16 +43,6 @@ type indexLine struct {
 	Sets []string `json:"sets,omitempty"`
 }
 
-// reads is every path the variant read, own reads first; a file named by two sets is named twice.
-func (v readVariant) reads() []string {
-	all := slices.Clone(v.own)
-	for _, set := range v.sets {
-		all = append(all, set.reads...)
-	}
-
-	return all
-}
-
 // readsAny says whether the variant read a path that match accepts.
 func (v readVariant) readsAny(match func(string) bool) bool {
 	if slices.ContainsFunc(v.own, match) {
@@ -174,6 +164,23 @@ func (k *keptLines) heldContestedOutline(file string) string {
 	}
 	key := k.contestedOutline(file)
 	k.contestedOutlines.Store(file, keptOutline{generation, key})
+
+	return key
+}
+
+// setOwnOutline is a read set's part of a contested outline: each of its files by its own outline, or its contents when
+// that is contested too, taken once for every generation of the outlines this run holds.
+func (k *keptLines) setOwnOutline(set *keptSet) string {
+	generation := k.generation.Load()
+	if held, ok := k.setOwnOutlines.Load(set.digest); ok && held.(keptOutline).generation == generation {
+		return held.(keptOutline).key
+	}
+	parts := []string{"read set, unchained", set.digest}
+	for _, read := range set.reads {
+		parts = append(parts, read, k.unchainedOutline(read))
+	}
+	key := named(parts...)
+	k.setOwnOutlines.Store(set.digest, keptOutline{generation, key})
 
 	return key
 }

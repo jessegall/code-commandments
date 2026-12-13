@@ -50,8 +50,10 @@ type keptLines struct {
 	serving    sync.Mutex
 	// setOutlines are the key parts of read sets, each as of a generation: every outline this run forgets starts one.
 	setOutlines sync.Map
-	// contestedOutlines are the outlines of contested files, each as of a generation.
+	// contestedOutlines are the outlines of contested files, and setOwnOutlines the parts read sets give them, each as
+	// of a generation.
 	contestedOutlines sync.Map
+	setOwnOutlines    sync.Map
 	generation        syncatomic.Int64
 }
 
@@ -390,21 +392,36 @@ func (k *keptLines) ownOutline(file string) string {
 // contestedOutline names a contested file by its contents and each file any of its kept lines read, by that file's own
 // outline, or its contents when that is contested too, so no file is outlined through a chain of others.
 func (k *keptLines) contestedOutline(file string) string {
-	var reads []string
+	var reads, sets []string
+	held := map[string]*keptSet{}
 	for _, variant := range k.variants(file) {
-		reads = append(reads, variant.reads()...)
+		reads = append(reads, variant.own...)
+		for _, set := range variant.sets {
+			held[set.digest] = set
+			sets = append(sets, set.digest)
+		}
 	}
 	slices.Sort(reads)
+	slices.Sort(sets)
 	parts := []string{contested, k.print(file)}
 	for _, read := range slices.Compact(reads) {
-		outline := k.ownOutline(k.unmarkedPath(read))
-		if outline == contested {
-			outline = "contents " + k.print(k.unmarkedPath(read))
-		}
-		parts = append(parts, read, outline)
+		parts = append(parts, read, k.unchainedOutline(read))
+	}
+	for _, digest := range slices.Compact(sets) {
+		parts = append(parts, k.setOwnOutline(held[digest]))
 	}
 
 	return named(parts...)
+}
+
+// unchainedOutline is a read file's own outline, or its contents when that is contested too.
+func (k *keptLines) unchainedOutline(read string) string {
+	outline := k.ownOutline(k.unmarkedPath(read))
+	if outline == contested {
+		return "contents " + k.print(k.unmarkedPath(read))
+	}
+
+	return outline
 }
 
 func (k *keptLines) outlinePath(file, print string) string {
