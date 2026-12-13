@@ -30,11 +30,11 @@ func TestAKeptLineIsAskedAgainWhenTheProjectInstallsItsPackages(t *testing.T) {
 	}
 	after := keptLines{folder: project, root: project, identity: "bridge", packages: engine.InstalledPackages([]string{project})}
 
-	if before.recordOf(source, nil) == after.recordOf(source, nil) {
+	if before.recordOf(source, readVariant{}) == after.recordOf(source, readVariant{}) {
 		t.Errorf("a file read before and after the project installed its packages is served the same kept line")
 	}
 	again := keptLines{folder: project, root: project, identity: "bridge", packages: engine.InstalledPackages([]string{project})}
-	if after.recordOf(source, nil) != again.recordOf(source, nil) {
+	if after.recordOf(source, readVariant{}) != again.recordOf(source, readVariant{}) {
 		t.Errorf("the same installed packages name a different kept line")
 	}
 }

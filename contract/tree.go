@@ -70,8 +70,12 @@ type File struct {
 	PublishedBy string `json:"publishedBy,omitempty"`
 	// Reads are the other files whose contents shaped this tree, configuration and lockfiles included: a tree kept
 	// between runs stands while its own file and every one of these are unchanged.
-	Reads    []string  `json:"reads,omitempty"`
-	Resolver *Resolver `json:"resolver,omitempty"`
+	Reads []string `json:"reads,omitempty"`
+	// ReadSets name read sets the stream wrote before this line, whose files shaped this tree as well as its Reads.
+	ReadSets []string `json:"readSets,omitempty"`
+	// Sets are the read sets ReadSets name, resolved by the reader and shared by every file that names them.
+	Sets     []*ReadSet `json:"-"`
+	Resolver *Resolver  `json:"resolver,omitempty"`
 	Unread   string    `json:"unread,omitempty"`
 	Root     *Node     `json:"root"`
 	Comments []Comment `json:"comments"`

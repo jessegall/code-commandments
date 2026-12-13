@@ -22,7 +22,10 @@ public sealed class Project(IReadOnlyList<SyntaxTree> trees, IReadOnlyDictionary
 }
 
 /// <summary>
-/// The files of one project to write, every other file whose contents shape their lines (the project's files and
+/// The files of one project to write, the read sets whose files shape their lines (the project's own files and
 /// settings, and those of every project it reaches), and the project read only when a writer asks for it.
 /// </summary>
-public sealed record Asked(IReadOnlyList<string> Reads, IReadOnlyList<string> Files, Func<Project> Read);
+public sealed record Asked(IReadOnlyList<ReadSet> Sets, IReadOnlyList<string> Files, Func<Project> Read);
+
+/// <summary>A project's files and settings, written once a stream and named by every line that read them.</summary>
+public sealed record ReadSet(string Id, IReadOnlyList<string> Files);

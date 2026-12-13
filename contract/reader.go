@@ -18,6 +18,7 @@ type Line struct {
 	Header   *Header   `json:"header,omitempty"`
 	File     *File     `json:"file,omitempty"`
 	Declared *Declared `json:"declared,omitempty"`
+	ReadSet  *ReadSet  `json:"readSet,omitempty"`
 	Program  *Program  `json:"program,omitempty"`
 	Trailer  *Trailer  `json:"trailer,omitempty"`
 }
@@ -27,6 +28,14 @@ type Line struct {
 type Declared struct {
 	Path string `json:"path"`
 	Kept string `json:"kept"`
+}
+
+// ReadSet is files that shaped the trees of every file line naming it, such as a project's settings and sources: a
+// bridge writes it once, before the first line that names it, so a list every file of a project shares is written and
+// held once.
+type ReadSet struct {
+	ID    string   `json:"id"`
+	Files []string `json:"files"`
 }
 
 // Stream is a whole stream, read to its trailer.
@@ -46,6 +55,7 @@ type Reader struct {
 	program bool
 	done    bool
 	held    *interned
+	sets    map[string]*ReadSet
 }
 
 func NewReader(r io.Reader) *Reader {
@@ -164,6 +174,8 @@ func (r *Reader) accept(line Line) error {
 		return r.acceptProgram(line.Program)
 	case line.Declared != nil:
 		return nil
+	case line.ReadSet != nil:
+		return r.acceptReadSet(line.ReadSet)
 	default:
 		return r.acceptTrailer(line.Trailer)
 	}
@@ -188,7 +200,36 @@ func (r *Reader) acceptFile(file *File) error {
 	if err := prepared(file); err != nil {
 		return err
 	}
+	if err := r.resolveSets(file); err != nil {
+		return err
+	}
 	r.keep(file)
+
+	return nil
+}
+
+func (r *Reader) acceptReadSet(set *ReadSet) error {
+	if _, written := r.sets[set.ID]; written {
+		return fmt.Errorf("read set %s is written twice", set.ID)
+	}
+	if r.sets == nil {
+		r.sets = map[string]*ReadSet{}
+	}
+	r.sets[set.ID] = set
+
+	return nil
+}
+
+// resolveSets points a file line at the read sets it names, each shared with every other line that names it.
+func (r *Reader) resolveSets(file *File) error {
+	file.Sets = make([]*ReadSet, 0, len(file.ReadSets))
+	for _, id := range file.ReadSets {
+		set, written := r.sets[id]
+		if !written {
+			return fmt.Errorf("%s names read set %s, which no earlier line wrote", file.Path, id)
+		}
+		file.Sets = append(file.Sets, set)
+	}
 
 	return nil
 }

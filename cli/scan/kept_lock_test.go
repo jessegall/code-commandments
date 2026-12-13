@@ -43,7 +43,7 @@ func TestAVariantIsAddedOnceWhenRunsSettleTheSameLine(t *testing.T) {
 		settling.Add(1)
 		go func() {
 			defer settling.Done()
-			kept.addVariant(file, []string{"prices.py"})
+			kept.addVariant(file, readVariant{own: []string{"prices.py"}})
 		}()
 	}
 	settling.Wait()

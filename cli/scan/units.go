@@ -109,7 +109,7 @@ func askUnits(held Bridge, roots, files []string, complete func(*engine.Codebase
 		return nil, err
 	}
 	units := &Units{folder: folder}
-	cutter := &cutter{units: units, projects: held.Projects, owners: map[string]string{}, complete: complete, kept: kept, standing: map[string][]string{}}
+	cutter := &cutter{units: units, projects: held.Projects, owners: map[string]string{}, complete: complete, kept: kept, standing: map[string][]standingLine{}}
 	for file, record := range records {
 		owner := cutter.ownerOf(file)
 		cutter.standing[owner] = append(cutter.standing[owner], record)
@@ -229,9 +229,11 @@ type cutter struct {
 	zipped   *gzip.Writer
 	buffered *bufio.Writer
 	files    []*contract.File
-	kept     *keptLines
+	// sets are the digests of the read sets the open unit has written, each before the first line naming it.
+	sets map[string]bool
+	kept *keptLines
 	// standing are the records of each project's files whose kept line still stands, cut into its unit as it starts.
-	standing map[string][]string
+	standing map[string][]standingLine
 }
 
 func (c *cutter) take(line contract.Line, raw []byte) error {
@@ -263,7 +265,7 @@ func (c *cutter) start(owner string) error {
 	if err != nil {
 		return err
 	}
-	c.owner, c.open, c.disk = owner, true, disk
+	c.owner, c.open, c.disk, c.sets = owner, true, disk, map[string]bool{}
 	c.zipped = gzip.NewWriter(disk)
 	c.buffered = bufio.NewWriter(c.zipped)
 	c.units.units = append(c.units.units, unit{owner: owner, path: disk.Name()})
@@ -277,8 +279,8 @@ func (c *cutter) cutStanding(owner string) error {
 		return nil
 	}
 	decoder := contract.KeptUnder(c.header)
-	for _, record := range c.standing[owner] {
-		held, err := used(record)
+	for _, line := range c.standing[owner] {
+		held, err := used(line.record)
 		if err != nil {
 			continue
 		}
@@ -287,6 +289,8 @@ func (c *cutter) cutStanding(owner string) error {
 		if err != nil {
 			continue
 		}
+		file.Sets = c.kept.servedSets(line.variant)
+		file.ReadSets = line.variant.index().Sets
 		if err := c.cut(file, raw); err != nil {
 			return err
 		}
@@ -297,6 +301,16 @@ func (c *cutter) cutStanding(owner string) error {
 }
 
 func (c *cutter) cut(file *contract.File, raw []byte) error {
+	if digests := c.kept.digestsOf(file); len(digests) > 0 {
+		if err := c.cutSets(digests); err != nil {
+			return err
+		}
+		named, err := namingDigests(raw, digests)
+		if err != nil {
+			return err
+		}
+		raw = named
+	}
 	c.files = append(c.files, file)
 	c.units.units[len(c.units.units)-1].bytes += len(raw) + 1
 	if _, err := c.buffered.Write(raw); err != nil {
@@ -304,6 +318,27 @@ func (c *cutter) cut(file *contract.File, raw []byte) error {
 	}
 
 	return c.buffered.WriteByte('\n')
+}
+
+// cutSets writes into the open unit each read set a line names that the unit has not written yet.
+func (c *cutter) cutSets(digests []string) error {
+	for _, digest := range digests {
+		if c.sets[digest] {
+			continue
+		}
+		set := c.kept.storedSet(digest)
+		if set == nil {
+			return fmt.Errorf("read set %s is no longer kept", digest)
+		}
+		raw, _ := json.Marshal(contract.Line{ReadSet: c.kept.servedSets(readVariant{sets: []*keptSet{set}})[0]})
+		c.units.units[len(c.units.units)-1].bytes += len(raw) + 1
+		if _, err := c.buffered.Write(append(raw, '\n')); err != nil {
+			return err
+		}
+		c.sets[digest] = true
+	}
+
+	return nil
 }
 
 // joinProgram holds the program line every kept run wrote, joined with the one this run's bridge wrote.
