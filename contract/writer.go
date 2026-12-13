@@ -12,7 +12,17 @@ func Write(writer io.Writer, stream *Stream) error {
 		return err
 	}
 
+	written := map[string]bool{}
 	for _, file := range stream.Files {
+		for _, set := range file.Sets {
+			if written[set.ID] {
+				continue
+			}
+			written[set.ID] = true
+			if err := encoder.Encode(Line{ReadSet: set}); err != nil {
+				return err
+			}
+		}
 		if err := encoder.Encode(Line{File: file.onTheWire()}); err != nil {
 			return err
 		}
