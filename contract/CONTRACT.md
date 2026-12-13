@@ -38,8 +38,9 @@ Each line has exactly one key, which says what the line is:
    file it is not asked to write and reads from the disk.
 6. **`readSet`**, any number, each before the first `file` line that names it, only from a bridge whose header
    says `"reads": true`: `{"readSet": {"id": "/abs/Shop/Shop.csproj", "files": ["/abs/Shop/Shop.csproj", "/abs/Shop/Cart.cs"]}}`.
-   It names files that shaped the trees of many files at once, such as a project's settings and sources. A
-   stream writes each `id` once, and a file line names the sets it read in `readSets`. A set may name the file
+   It names files that shaped the trees of many files at once, such as a project's settings and sources. An
+   `id` names one list of files: a stream may write a set again, as joined streams do, but only with the same
+   files. A file line names the sets it read in `readSets`. A set may name the file
    that names it.
 4. **`trailer`**, always last. `files` counts the `file` lines; a stream without a trailer was cut short and is
    refused. `resolution` counts what the compiler saw and resolved (`expressions`, `typed`, `calls`,

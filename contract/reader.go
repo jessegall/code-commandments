@@ -208,9 +208,15 @@ func (r *Reader) acceptFile(file *File) error {
 	return nil
 }
 
+// acceptReadSet holds a read set for the lines after it. A set written again names the same files, as streams joined
+// one after the other each write the sets their lines name.
 func (r *Reader) acceptReadSet(set *ReadSet) error {
-	if _, written := r.sets[set.ID]; written {
-		return fmt.Errorf("read set %s is written twice", set.ID)
+	if written, held := r.sets[set.ID]; held {
+		if !slices.Equal(written.Files, set.Files) {
+			return fmt.Errorf("read set %s is written twice with different files", set.ID)
+		}
+
+		return nil
 	}
 	if r.sets == nil {
 		r.sets = map[string]*ReadSet{}
