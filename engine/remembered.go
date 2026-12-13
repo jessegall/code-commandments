@@ -497,7 +497,7 @@ func printsForwardOf(c *Codebase) printsAcross {
 }
 
 func (c *Codebase) mixedUnder(tree uint64, own map[*contract.File]uint64, printOfRead func(*File) uint64) printsAcross {
-	standing := standingOn{tree: tree, printOfRead: printOfRead, byPath: make(map[string]*File, len(c.files)), outside: map[string]uint64{}}
+	standing := standingOn{tree: tree, printOfRead: printOfRead, byPath: make(map[string]*File, len(c.files)), outside: map[string]uint64{}, sets: map[*contract.ReadSet]uint64{}}
 	for _, file := range c.files {
 		standing.byPath[file.Path] = file
 	}
@@ -522,6 +522,8 @@ type standingOn struct {
 	printOfRead func(*File) uint64
 	byPath      map[string]*File
 	outside     map[string]uint64
+	// sets are the prints of read sets, each taken once however many files name it.
+	sets map[*contract.ReadSet]uint64
 }
 
 func (s standingOn) of(file *File) uint64 {
@@ -529,18 +531,39 @@ func (s standingOn) of(file *File) uint64 {
 		return s.tree
 	}
 
-	prints := make([]uint64, 0, len(file.Reads))
+	prints := make([]uint64, 0, len(file.Reads)+len(file.Sets))
 	for _, read := range file.Reads {
-		if held, inTree := s.byPath[read]; inTree {
-			prints = append(prints, s.printOfRead(held))
-
-			continue
-		}
-		prints = append(prints, s.outsidePrint(file, read))
+		prints = append(prints, s.printOf(file, read))
+	}
+	for _, set := range file.Sets {
+		prints = append(prints, s.setPrint(file, set))
 	}
 	slices.Sort(prints)
 
 	return combined(prints...)
+}
+
+func (s standingOn) printOf(file *File, read string) uint64 {
+	if held, inTree := s.byPath[read]; inTree {
+		return s.printOfRead(held)
+	}
+
+	return s.outsidePrint(file, read)
+}
+
+// setPrint is the print of every file a read set names, taken once for all the files that name the set.
+func (s standingOn) setPrint(file *File, set *contract.ReadSet) uint64 {
+	if print, held := s.sets[set]; held {
+		return print
+	}
+	prints := make([]uint64, 0, len(set.Files))
+	for _, read := range set.Files {
+		prints = append(prints, s.printOf(file, read))
+	}
+	slices.Sort(prints)
+	s.sets[set] = combined(prints...)
+
+	return s.sets[set]
 }
 
 // outsidePrint is the print of a file read from outside the tree, such as a lockfile; one that cannot be read prints

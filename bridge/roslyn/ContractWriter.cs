@@ -31,6 +31,9 @@ public sealed partial class ContractWriter(IReadOnlyList<string> roots, IReadOnl
 
     private int files;
 
+    /// <summary>The read sets this stream has written, each once before the first line that names it.</summary>
+    private readonly HashSet<string> writtenSets = new(StringComparer.Ordinal);
+
     public void Write(Stream output, Workspace workspace)
     {
         Line(output, json =>
@@ -88,13 +91,18 @@ public sealed partial class ContractWriter(IReadOnlyList<string> roots, IReadOnl
         var project = asked.Read();
         var readings = new Readings(project);
         var trees = project.Trees.ToDictionary(tree => tree.FilePath, StringComparer.Ordinal);
-        var realReads = asked.Reads.Select(read => (Read: read, Real: Real(read))).ToList();
+
+        foreach (var set in asked.Sets.Where(set => writtenSets.Add(set.Id)))
+        {
+            Line(output, json => WriteReadSet(json, set));
+        }
+
+        var sets = asked.Sets.Select(set => set.Id).ToList();
 
         foreach (var file in asked.Files.Where(trees.ContainsKey))
         {
             var tree = trees[file];
-            var reads = realReads.Where(read => read.Read != file).Select(read => read.Real).ToList();
-            Line(output, json => WriteFile(json, readings, project, tree, project.Model(tree), reads));
+            Line(output, json => WriteFile(json, readings, project, tree, project.Model(tree), sets));
             files++;
         }
     }
@@ -201,7 +209,23 @@ public sealed partial class ContractWriter(IReadOnlyList<string> roots, IReadOnl
     }
 
     /// <summary>One file's line: its tree translated and numbered in pre-order, then its comments attached to it.</summary>
-    private void WriteFile(Utf8JsonWriter json, Readings readings, Project project, SyntaxTree tree, SemanticModel model, IReadOnlyList<string> reads)
+    /// <summary>A read set's line: its id and its files, each once.</summary>
+    private void WriteReadSet(Utf8JsonWriter json, ReadSet set)
+    {
+        json.WriteStartObject("readSet");
+        json.WriteString("id", set.Id);
+        json.WriteStartArray("files");
+
+        foreach (var file in set.Files.Select(Real).Distinct(StringComparer.Ordinal))
+        {
+            json.WriteStringValue(file);
+        }
+
+        json.WriteEndArray();
+        json.WriteEndObject();
+    }
+
+    private void WriteFile(Utf8JsonWriter json, Readings readings, Project project, SyntaxTree tree, SemanticModel model, IReadOnlyList<string> sets)
     {
         var translator = new Translator(this, readings, tree, model);
         var root = translator.File((CompilationUnitSyntax)tree.GetRoot());
@@ -216,11 +240,11 @@ public sealed partial class ContractWriter(IReadOnlyList<string> roots, IReadOnl
             json.WriteString("module", space.Name.ToString());
         }
 
-        json.WriteStartArray("reads");
+        json.WriteStartArray("readSets");
 
-        foreach (var read in reads)
+        foreach (var set in sets)
         {
-            json.WriteStringValue(read);
+            json.WriteStringValue(set);
         }
 
         json.WriteEndArray();

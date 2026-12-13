@@ -108,7 +108,7 @@ public sealed class Workspace
             var own = PackagesOf(csproj);
             var reached = reach[csproj].Where(compilations.ContainsKey).ToList();
             ownReads[csproj] = [..Settings(csproj, solution), ..files];
-            List<string> reads = [..ownReads[csproj], ..reach[csproj].SelectMany(other => ownReads[other])];
+            List<ReadSet> reads = [new(csproj, ownReads[csproj]), ..reach[csproj].Select(other => new ReadSet(other, ownReads[other]))];
             compilations[csproj] = new(() =>
             {
                 var sources = files.Select(Parse).ToList();
@@ -142,12 +142,12 @@ public sealed class Workspace
 
                 return (sources, CSharpCompilation.Create("loose", sources, References.Loose(loaded), Compiled));
             });
-            WriteAsked(loose, loose, () => compiled.Value, asked, false, write);
+            WriteAsked([new ReadSet("loose", loose)], loose, () => compiled.Value, asked, false, write);
         }
     }
 
     /// <summary>Hands the asked files among <paramref name="files"/> to <paramref name="write"/> with what their lines read, the project compiled only when the writer asks for it.</summary>
-    private static void WriteAsked(List<string> reads, List<string> files, Func<(List<SyntaxTree> Sources, CSharpCompilation Compilation)> compiled, HashSet<string> asked, bool test, Action<Asked> write)
+    private static void WriteAsked(List<ReadSet> reads, List<string> files, Func<(List<SyntaxTree> Sources, CSharpCompilation Compilation)> compiled, HashSet<string> asked, bool test, Action<Asked> write)
     {
         var wanted = files.Where(asked.Contains).ToList();
 
@@ -156,7 +156,7 @@ public sealed class Workspace
             return;
         }
 
-        write(new Asked(reads.Distinct().ToList(), wanted, () =>
+        write(new Asked(reads, wanted, () =>
         {
             var (sources, compilation) = compiled();
             var trees = sources.Where(tree => asked.Contains(tree.FilePath)).ToList();

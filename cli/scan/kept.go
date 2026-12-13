@@ -18,6 +18,8 @@ import (
 	"time"
 
 	"github.com/jessegall/code-commandments/cache"
+	syncatomic "sync/atomic"
+
 	"github.com/jessegall/code-commandments/cli/atomic"
 	"github.com/jessegall/code-commandments/cli/git"
 	"github.com/jessegall/code-commandments/cli/sidebyside"
@@ -42,12 +44,23 @@ type keptLines struct {
 	// staged are the lines a read wrote, held on disk until its stream ends and every outline they stand on is known.
 	staged  []stagedLine
 	staging sync.Mutex
+	// streamSets are the kept sets of the read sets a stream wrote, and sets every kept set this run holds by digest.
+	streamSets sync.Map
+	sets       sync.Map
+	serving    sync.Mutex
+	// setOutlines are the key parts of read sets, each as of a generation: every outline this run forgets starts one.
+	setOutlines sync.Map
+	// contestedOutlines are the outlines of contested files, and setOwnOutlines the parts read sets give them, each as
+	// of a generation.
+	contestedOutlines sync.Map
+	setOwnOutlines    sync.Map
+	generation        syncatomic.Int64
 }
 
 type stagedLine struct {
-	path  string
-	reads []string
-	held  string
+	path    string
+	variant readVariant
+	held    string
 }
 
 // checkoutMark stands for the checkout's own folder inside a kept line, so a line written in one checkout reads in any.
@@ -121,7 +134,7 @@ func (k *keptLines) split(files []string, met func()) (hits []*contract.File, he
 	}
 
 	found := make([]*contract.File, len(files))
-	readsOf := make([][]string, len(files))
+	readsOf := make([]readVariant, len(files))
 	reader := contract.KeptUnder(*header)
 	sidebyside.Each(len(files), runtime.GOMAXPROCS(0), func(at int) {
 		found[at], readsOf[at] = k.line(reader, files[at])
@@ -144,21 +157,21 @@ func (k *keptLines) split(files []string, met func()) (hits []*contract.File, he
 
 // standingRecords answers the record of each file whose kept line still stands and the files a bridge must read, for a
 // run that takes each kept line from its record only when it reaches the file's project.
-func (k *keptLines) standingRecords(files []string) (records map[string]string, header *contract.Header, misses []string) {
-	records = map[string]string{}
+func (k *keptLines) standingRecords(files []string) (records map[string]standingLine, header *contract.Header, misses []string) {
+	records = map[string]standingLine{}
 	header = k.header()
 	if header == nil {
 		return records, nil, files
 	}
 	found := make([]string, len(files))
-	readsOf := make([][]string, len(files))
+	readsOf := make([]readVariant, len(files))
 	for at, file := range files {
 		found[at], readsOf[at] = k.standingRecord(file)
 	}
 	standing := k.standingOnWhatTheyRead(files, readsOf, func(at int) bool { return found[at] != "" })
 	for at, file := range files {
 		if standing[at] {
-			records[file] = found[at]
+			records[file] = standingLine{found[at], readsOf[at]}
 
 			continue
 		}
@@ -168,34 +181,38 @@ func (k *keptLines) standingRecords(files []string) (records map[string]string, 
 	return records, header, misses
 }
 
-func (k *keptLines) standingRecord(file string) (string, []string) {
-	for _, reads := range k.variants(file) {
-		if record := k.recordOf(file, reads); walk.IsFile(record) {
-			return record, reads
+func (k *keptLines) standingRecord(file string) (string, readVariant) {
+	for _, variant := range k.variants(file) {
+		if record := k.recordOf(file, variant); walk.IsFile(record) {
+			return record, variant
 		}
 	}
 
-	return "", nil
+	return "", readVariant{}
 }
 
-func (k *keptLines) line(reader *contract.Kept, file string) (*contract.File, []string) {
-	for _, reads := range k.variants(file) {
-		raw, err := used(k.recordOf(file, reads))
+// line is the kept line of a file whose record stands, naming the read sets of the variant it was kept under.
+func (k *keptLines) line(reader *contract.Kept, file string) (*contract.File, readVariant) {
+	for _, variant := range k.variants(file) {
+		raw, err := used(k.recordOf(file, variant))
 		if err != nil {
 			continue
 		}
 		if found, err := reader.File(k.unmarked(raw)); err == nil {
-			return found, reads
+			found.Sets = k.servedSets(variant)
+			found.ReadSets = variant.index().Sets
+
+			return found, variant
 		}
 	}
 
-	return nil, nil
+	return nil, readVariant{}
 }
 
 // standingOnWhatTheyRead answers which files' kept lines stand: each found one whose reads among the files all stand
 // too. A file that must be read again may declare something new, and the outline its readers' keys hold of it is the
 // one it had before, so its readers are read after it, however far up the imports they lie.
-func (k *keptLines) standingOnWhatTheyRead(files []string, readsOf [][]string, found func(int) bool) []bool {
+func (k *keptLines) standingOnWhatTheyRead(files []string, readsOf []readVariant, found func(int) bool) []bool {
 	standing := make([]bool, len(files))
 	missed := map[string]bool{}
 	for at, file := range files {
@@ -204,12 +221,20 @@ func (k *keptLines) standingOnWhatTheyRead(files []string, readsOf [][]string, f
 			missed[k.marked(file)] = true
 		}
 	}
+	isMissed := func(read string) bool { return missed[read] }
 	for changed := true; changed; {
 		changed = false
+		// A pass asks each read set once whether it reads a missed file; a file it marks missed waits for the next pass.
+		setMissed := map[*keptSet]bool{}
+		var marked []string
 		for at, file := range files {
-			if standing[at] && slices.ContainsFunc(readsOf[at], func(read string) bool { return missed[read] }) {
-				standing[at], missed[k.marked(file)], changed = false, true, true
+			if standing[at] && readsOf[at].readsAnyOnce(isMissed, setMissed) {
+				standing[at], changed = false, true
+				marked = append(marked, k.marked(file))
 			}
+		}
+		for _, file := range marked {
+			missed[file] = true
 		}
 	}
 
@@ -225,12 +250,14 @@ func (k *keptLines) keep(header contract.Header, file *contract.File, raw []byte
 	k.keepHeader(header)
 	k.keepOutline(file)
 
-	reads := make([]string, 0, len(file.Reads))
-	for _, read := range file.Reads {
-		reads = append(reads, k.marked(read))
+	variant := k.variantOf(file)
+	if len(variant.sets) > 0 {
+		named, err := namingDigests(raw, variant.index().Sets)
+		if err != nil {
+			return
+		}
+		raw = named
 	}
-	slices.Sort(reads)
-	reads = slices.Compact(reads)
 
 	staged, err := os.CreateTemp(k.folder, "staged-*")
 	if err != nil {
@@ -243,7 +270,7 @@ func (k *keptLines) keep(header contract.Header, file *contract.File, raw []byte
 		return
 	}
 	k.staging.Lock()
-	k.staged = append(k.staged, stagedLine{file.Path, reads, staged.Name()})
+	k.staged = append(k.staged, stagedLine{file.Path, variant, staged.Name()})
 	k.staging.Unlock()
 }
 
@@ -256,14 +283,16 @@ func (k *keptLines) settle() {
 	k.staging.Unlock()
 
 	now := map[string]string{}
+	changed := func(read string) bool { return k.changedSince(k.unmarkedPath(read), now) }
+	setChanged := map[*keptSet]bool{}
 	for _, line := range staged {
-		if k.changedSince(line.path, now) || slices.ContainsFunc(line.reads, func(read string) bool { return k.changedSince(k.unmarkedPath(read), now) }) {
+		if k.changedSince(line.path, now) || line.variant.readsAnyOnce(changed, setChanged) {
 			_ = os.Remove(line.held)
 
 			continue
 		}
-		k.addVariant(line.path, line.reads)
-		if os.Rename(line.held, k.recordOf(line.path, line.reads)) != nil {
+		k.addVariant(line.path, line.variant)
+		if os.Rename(line.held, k.recordOf(line.path, line.variant)) != nil {
 			_ = os.Remove(line.held)
 		}
 	}
@@ -305,6 +334,7 @@ func (k *keptLines) keepOutline(file *contract.File) {
 	}
 	_ = atomic.Write(path, outline)
 	k.outlines.Delete(file.Path)
+	k.generation.Add(1)
 }
 
 // contested is what an outline slot holds once two checkouts kept different outlines for the same contents.
@@ -319,7 +349,7 @@ func (k *keptLines) outlineOf(file string) string {
 	}
 	outline := k.ownOutline(file)
 	if outline == contested {
-		return k.contestedOutline(file)
+		return k.heldContestedOutline(file)
 	}
 	k.outlines.Store(file, outline)
 
@@ -332,6 +362,7 @@ func (k *keptLines) forget(files []string) {
 	for _, file := range files {
 		k.outlines.Delete(file)
 	}
+	k.generation.Add(1)
 }
 
 // ownOutline is the outline kept for a file's contents, contested, or its contents when none was kept.
@@ -348,21 +379,36 @@ func (k *keptLines) ownOutline(file string) string {
 // contestedOutline names a contested file by its contents and each file any of its kept lines read, by that file's own
 // outline, or its contents when that is contested too, so no file is outlined through a chain of others.
 func (k *keptLines) contestedOutline(file string) string {
-	var reads []string
+	var reads, sets []string
+	held := map[string]*keptSet{}
 	for _, variant := range k.variants(file) {
-		reads = append(reads, variant...)
+		reads = append(reads, variant.own...)
+		for _, set := range variant.sets {
+			held[set.digest] = set
+			sets = append(sets, set.digest)
+		}
 	}
 	slices.Sort(reads)
+	slices.Sort(sets)
 	parts := []string{contested, k.print(file)}
 	for _, read := range slices.Compact(reads) {
-		outline := k.ownOutline(k.unmarkedPath(read))
-		if outline == contested {
-			outline = "contents " + k.print(k.unmarkedPath(read))
-		}
-		parts = append(parts, read, outline)
+		parts = append(parts, read, k.unchainedOutline(read))
+	}
+	for _, digest := range slices.Compact(sets) {
+		parts = append(parts, k.setOwnOutline(held[digest]))
 	}
 
 	return named(parts...)
+}
+
+// unchainedOutline is a read file's own outline, or its contents when that is contested too.
+func (k *keptLines) unchainedOutline(read string) string {
+	outline := k.ownOutline(k.unmarkedPath(read))
+	if outline == contested {
+		return "contents " + k.print(k.unmarkedPath(read))
+	}
+
+	return outline
 }
 
 func (k *keptLines) outlinePath(file, print string) string {
@@ -378,9 +424,11 @@ func (k *keptLines) deferred(misses []string) (first, later []string) {
 	for _, miss := range misses {
 		missed[k.marked(miss)] = true
 	}
+	isMissed := func(read string) bool { return missed[read] }
+	setMissed := map[*keptSet]bool{}
 	for _, miss := range misses {
-		readsAMiss := slices.ContainsFunc(k.variants(miss), func(reads []string) bool {
-			return slices.ContainsFunc(reads, func(read string) bool { return missed[read] })
+		readsAMiss := slices.ContainsFunc(k.variants(miss), func(variant readVariant) bool {
+			return variant.readsAnyOnce(isMissed, setMissed)
 		})
 		if readsAMiss {
 			later = append(later, miss)
@@ -435,33 +483,61 @@ func (k *keptLines) ownLine(file string) *contract.File {
 
 // variants are the sets of files the trees kept for this file's contents read, one per line of its index: a file
 // whose imports differ between checkouts keeps a line for each.
-func (k *keptLines) variants(file string) [][]string {
+func (k *keptLines) variants(file string) []readVariant {
 	index, err := used(k.indexOf(file))
 	if err != nil {
 		return nil
 	}
 
-	var found [][]string
+	var found []readVariant
 	lines := bufio.NewScanner(bytes.NewReader(index))
 	lines.Buffer(make([]byte, 0, 64<<10), 16<<20)
 	for lines.Scan() {
-		var reads []string
-		if json.Unmarshal(lines.Bytes(), &reads) == nil {
-			found = append(found, reads)
+		if variant, ok := k.variantIn(lines.Bytes()); ok {
+			found = append(found, variant)
 		}
 	}
 
 	return found
 }
 
+// variantIn reads a line of a file's index: a list of reads as an older run wrote it, or its own reads and the digests
+// of its read sets. A line naming a set that is no longer filed stands for nothing.
+func (k *keptLines) variantIn(raw []byte) (readVariant, bool) {
+	var own []string
+	if json.Unmarshal(raw, &own) == nil {
+		return readVariant{own: own}, true
+	}
+	var line indexLine
+	if json.Unmarshal(raw, &line) != nil {
+		return readVariant{}, false
+	}
+	variant := readVariant{own: line.Own}
+	for _, digest := range line.Sets {
+		set := k.storedSet(digest)
+		if set == nil {
+			return readVariant{}, false
+		}
+		variant.sets = append(variant.sets, set)
+	}
+
+	return variant, true
+}
+
 // addVariant adds the files a tree read to its file's index, once: the check and the write share the lock, so two runs
 // settling the same line never write it twice.
-func (k *keptLines) addVariant(file string, reads []string) {
+func (k *keptLines) addVariant(file string, variant readVariant) {
+	for _, set := range variant.sets {
+		k.fileSet(set)
+	}
 	defer atomic.Hold(filepath.Join(k.folder, "index.lock"))()
-	if slices.ContainsFunc(k.variants(file), func(known []string) bool { return slices.Equal(known, reads) }) {
+	if slices.ContainsFunc(k.variants(file), variant.equal) {
 		return
 	}
-	line, _ := json.Marshal(reads)
+	line, _ := json.Marshal(variant.index())
+	if len(variant.sets) == 0 {
+		line, _ = json.Marshal(variant.own)
+	}
 	known, _ := os.ReadFile(k.indexOf(file))
 	_ = atomic.Write(k.indexOf(file), string(known)+string(line)+"\n")
 }
@@ -508,10 +584,15 @@ func (k *keptLines) declaredOf(files, written []string) map[string]string {
 	return declared
 }
 
-func (k *keptLines) recordOf(file string, reads []string) string {
+// recordOf is where a file's kept line is filed: under its contents and what it read, each read file by its outline. A
+// variant with no read sets is keyed as older runs keyed it, so their lines still stand.
+func (k *keptLines) recordOf(file string, variant readVariant) string {
 	parts := []string{k.identity, k.packages, "outlined", k.marked(file), k.print(file)}
-	for _, read := range reads {
+	for _, read := range variant.own {
 		parts = append(parts, read, k.outlineOf(k.unmarkedPath(read)))
+	}
+	for _, set := range variant.sets {
+		parts = append(parts, k.setOutline(set))
 	}
 
 	return filepath.Join(k.folder, named(parts...)+".line")

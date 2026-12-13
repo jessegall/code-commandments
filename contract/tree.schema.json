@@ -43,6 +43,18 @@
     {
       "type": "object",
       "properties": {
+        "readSet": {
+          "$ref": "#/$defs/readSet"
+        }
+      },
+      "required": [
+        "readSet"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
         "program": {
           "$ref": "#/$defs/program"
         }
@@ -526,6 +538,27 @@
       ],
       "additionalProperties": false
     },
+    "readSet": {
+      "type": "object",
+      "description": "files that shaped the trees of every file line naming this set, written once before the first of them",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "files": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/absolutePath"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "files"
+      ],
+      "additionalProperties": false
+    },
     "trailer": {
       "type": "object",
       "properties": {
@@ -644,6 +677,14 @@
           "type": "array",
           "items": {
             "$ref": "#/$defs/absolutePath"
+          }
+        },
+        "readSets": {
+          "type": "array",
+          "description": "the ids of read sets the stream wrote earlier, whose files this tree read as well as its own reads",
+          "items": {
+            "type": "string",
+            "minLength": 1
           }
         },
         "resolver": {

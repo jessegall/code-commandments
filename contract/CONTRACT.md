@@ -36,6 +36,12 @@ Each line has exactly one key, which says what the line is:
    reader keeps it under the file's contents and hands it back in a later request (`"declared": {path: kept}`
    beside `paths` and `write`), where it stands in for parsing that file again. A bridge takes it only for a
    file it is not asked to write and reads from the disk.
+6. **`readSet`**, any number, each before the first `file` line that names it, only from a bridge whose header
+   says `"reads": true`: `{"readSet": {"id": "/abs/Shop/Shop.csproj", "files": ["/abs/Shop/Shop.csproj", "/abs/Shop/Cart.cs"]}}`.
+   It names files that shaped the trees of many files at once, such as a project's settings and sources. An
+   `id` names one list of files: a stream may write a set again, as joined streams do, but only with the same
+   files. A file line names the sets it read in `readSets`. A set may name the file
+   that names it.
 4. **`trailer`**, always last. `files` counts the `file` lines; a stream without a trailer was cut short and is
    refused. `resolution` counts what the compiler saw and resolved (`expressions`, `typed`, `calls`,
    `resolved`, and `unjoined` for facts that matched no node), so a drift in spans shows instead of hiding.
@@ -59,6 +65,7 @@ beside its stream's `language`. A rule that crosses languages joins two streams 
 | `module` | the language names modules | the module the file is: Python `shop.cart`, Go's package import path | compiler |
 | `package` | the language names the unit a project ships together | the package the file belongs to: PHP the namespace of the composer.json PSR-4 root that autoloads it (`App`, `Domain\Chat`). A rule reading `file.package` where a bridge writes none reads the file's `module` | compiler |
 | `reads` | the header says `"reads": true` | the other files whose contents shaped this tree, configuration and lockfiles included. A kept line stands while its own file and every one of these hold the same contents; this is what lets every checkout share one cache keyed on contents | index |
+| `readSets` | the header says `"reads": true` | the ids of `readSet` lines written earlier in the stream, whose files shaped this tree as well as its `reads`. A kept line stands while the files of every named set hold the same contents too | index |
 | `resolver` | a compiler exists for the language | `{"tool", "ran"}`: `php-parser`, `mypy`, `roslyn`, `tsc` or `go/types`, and whether it ran on this file | compiler |
 | `unread` | the bridge's parser failed on the file | why: the file is written with an `incomplete` root and no tree, so a run names it as not judged and every other file is still read | parser |
 | `root` | always | the file's `file` node | parser |
