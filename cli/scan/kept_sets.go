@@ -43,13 +43,22 @@ type indexLine struct {
 	Sets []string `json:"sets,omitempty"`
 }
 
-// readsAny says whether the variant read a path that match accepts.
-func (v readVariant) readsAny(match func(string) bool) bool {
+// readsAnyOnce says whether the variant read a path that match accepts, asking each read set once across the calls
+// that share asked.
+func (v readVariant) readsAnyOnce(match func(string) bool, asked map[*keptSet]bool) bool {
 	if slices.ContainsFunc(v.own, match) {
 		return true
 	}
 
-	return slices.ContainsFunc(v.sets, func(set *keptSet) bool { return slices.ContainsFunc(set.reads, match) })
+	return slices.ContainsFunc(v.sets, func(set *keptSet) bool {
+		answer, known := asked[set]
+		if !known {
+			answer = slices.ContainsFunc(set.reads, match)
+			asked[set] = answer
+		}
+
+		return answer
+	})
 }
 
 func (v readVariant) equal(other readVariant) bool {

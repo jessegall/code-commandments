@@ -226,24 +226,9 @@ func (k *keptLines) standingOnWhatTheyRead(files []string, readsOf []readVariant
 		changed = false
 		// A pass asks each read set once whether it reads a missed file; a file it marks missed waits for the next pass.
 		setMissed := map[*keptSet]bool{}
-		readsAMiss := func(variant readVariant) bool {
-			if slices.ContainsFunc(variant.own, isMissed) {
-				return true
-			}
-
-			return slices.ContainsFunc(variant.sets, func(set *keptSet) bool {
-				answer, asked := setMissed[set]
-				if !asked {
-					answer = slices.ContainsFunc(set.reads, isMissed)
-					setMissed[set] = answer
-				}
-
-				return answer
-			})
-		}
 		var marked []string
 		for at, file := range files {
-			if standing[at] && readsAMiss(readsOf[at]) {
+			if standing[at] && readsOf[at].readsAnyOnce(isMissed, setMissed) {
 				standing[at], changed = false, true
 				marked = append(marked, k.marked(file))
 			}
@@ -298,8 +283,10 @@ func (k *keptLines) settle() {
 	k.staging.Unlock()
 
 	now := map[string]string{}
+	changed := func(read string) bool { return k.changedSince(k.unmarkedPath(read), now) }
+	setChanged := map[*keptSet]bool{}
 	for _, line := range staged {
-		if k.changedSince(line.path, now) || line.variant.readsAny(func(read string) bool { return k.changedSince(k.unmarkedPath(read), now) }) {
+		if k.changedSince(line.path, now) || line.variant.readsAnyOnce(changed, setChanged) {
 			_ = os.Remove(line.held)
 
 			continue
@@ -437,9 +424,11 @@ func (k *keptLines) deferred(misses []string) (first, later []string) {
 	for _, miss := range misses {
 		missed[k.marked(miss)] = true
 	}
+	isMissed := func(read string) bool { return missed[read] }
+	setMissed := map[*keptSet]bool{}
 	for _, miss := range misses {
 		readsAMiss := slices.ContainsFunc(k.variants(miss), func(variant readVariant) bool {
-			return variant.readsAny(func(read string) bool { return missed[read] })
+			return variant.readsAnyOnce(isMissed, setMissed)
 		})
 		if readsAMiss {
 			later = append(later, miss)
