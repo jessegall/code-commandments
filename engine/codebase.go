@@ -130,6 +130,9 @@ type File struct {
 	byNode     map[int][]contract.Comment
 	printing   sync.Once
 	contents   uint64
+	// receivers are the written receivers of this file's calls, each worked out once: a fluent chain's receiver is
+	// its subject's, so each link would otherwise walk the rest of the chain again.
+	receivers sync.Map
 	printed    bool
 
 	outlining sync.Once
