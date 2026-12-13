@@ -19,6 +19,34 @@
     "rule": "Declare what a class HAS above what it DOES: trait uses, constants, properties and hooks stand at the top, above the constructor — never between two methods or appended at the bottom."
   },
   "definitions": {
+    "staticLiteralGetter": {
+      "args": [
+        "f"
+      ],
+      "expr": [
+        "and",
+        [
+          "=",
+          "$f.form",
+          "get"
+        ],
+        [
+          "some",
+          "$f.modifiers",
+          "x",
+          [
+            "=",
+            "$x",
+            "static"
+          ]
+        ],
+        [
+          "=",
+          "$f.body.kind",
+          "literal"
+        ]
+      ]
+    },
     "rank": {
       "args": [
         "m"
@@ -126,48 +154,121 @@
             "field": [
               "case",
               [
-                "nonempty",
-                "$m.hooks"
+                "and",
+                [
+                  "nonempty",
+                  "$m.hooks"
+                ],
+                [
+                  "every",
+                  "$m.hooks",
+                  "h",
+                  [
+                    "staticLiteralGetter",
+                    "$h"
+                  ]
+                ]
               ],
               {
-                "true": 3
+                "true": 1
               },
               [
                 "case",
                 [
-                  "and",
-                  [
-                    "some",
-                    "$m.modifiers",
-                    "x",
-                    [
-                      "=",
-                      "$x",
-                      "static"
-                    ]
-                  ],
-                  [
-                    "some",
-                    "$m.modifiers",
-                    "x",
-                    [
-                      "in",
-                      "$x",
-                      "readonly",
-                      "const",
-                      "final"
-                    ]
-                  ]
+                  "nonempty",
+                  "$m.hooks"
                 ],
                 {
-                  "true": 1
+                  "true": 3
                 },
-                2
+                [
+                  "case",
+                  [
+                    "and",
+                    [
+                      "some",
+                      "$m.modifiers",
+                      "x",
+                      [
+                        "=",
+                        "$x",
+                        "static"
+                      ]
+                    ],
+                    [
+                      "some",
+                      "$m.modifiers",
+                      "x",
+                      [
+                        "in",
+                        "$x",
+                        "readonly",
+                        "const",
+                        "final"
+                      ]
+                    ]
+                  ],
+                  {
+                    "true": 1
+                  },
+                  2
+                ]
               ]
             ],
-            "function": 3
+            "function": [
+              "case",
+              [
+                "staticLiteralGetter",
+                "$m"
+              ],
+              {
+                "true": 1
+              },
+              3
+            ]
           },
           0
+        ]
+      ]
+    },
+    "methodRank": {
+      "args": [
+        "m"
+      ],
+      "expr": [
+        "case",
+        "$m.file.language",
+        {
+          "php": 10
+        },
+        3
+      ]
+    },
+    "firstMethodAt": {
+      "args": [
+        "t"
+      ],
+      "kept": true,
+      "expr": [
+        "position",
+        [
+          "first",
+          [
+            "filter",
+            "$t.writtenMembers",
+            "w",
+            [
+              ">=",
+              [
+                "rank",
+                "$w"
+              ],
+              [
+                "methodRank",
+                "$w"
+              ]
+            ]
+          ]
         ]
       ]
     }
@@ -274,27 +375,15 @@
       [
         "methods",
         [
-          "case",
-          "$m.file.language",
-          {
-            "php": 10
-          },
-          3
+          "methodRank",
+          "$m"
         ]
       ],
       [
-        "earlier",
+        "firstMethod",
         [
-          "map",
-          [
-            "before",
-            "$m"
-          ],
-          "p",
-          [
-            "rank",
-            "$p"
-          ]
+          "firstMethodAt",
+          "$m.parent"
         ]
       ]
     ],
@@ -311,14 +400,17 @@
         "$methods"
       ],
       [
-        "some",
-        "$earlier",
-        "r",
+        ">",
+        "$firstMethod",
+        -1
+      ],
+      [
+        ">",
         [
-          ">=",
-          "$r",
-          "$methods"
-        ]
+          "position",
+          "$m"
+        ],
+        "$firstMethod"
       ]
     ],
     "emit": "$m"

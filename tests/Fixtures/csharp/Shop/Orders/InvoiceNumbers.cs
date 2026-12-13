@@ -22,3 +22,21 @@ public sealed class CreditNoteNumbers(int year)
 
     public string Next() => $"{Prefix}/{year}-{++issued:D5}";
 }
+
+// Names the prefix every number of a series starts with.
+public interface IPrefixed
+{
+    static abstract string Prefix { get; }
+}
+
+// @fixed MemberAfterMethod
+public sealed class RefundNumber : IPrefixed
+{
+    public static string Prefix => "RFD";
+
+    public int Year { get; set; }
+
+    public int Sequence { get; set; }
+
+    public string Formatted() => $"{Prefix}/{Year}-{Sequence:D5}";
+}
