@@ -94,6 +94,26 @@ public static class Resizes
         // @label namedPattern pattern 17
         // @contract role/type-test/pattern -> namedPattern
         name is { Length: > 0 };
+
+    public static bool Big(int size) =>
+        // @label bigPattern pattern 17
+        // @contract kind/type-test at 9
+        // @contract fact/pattern/form at 17 = "relational"
+        // @contract role/type-test/pattern -> bigPattern
+        size is > 100;
+
+    public static bool Either(object shape) =>
+        // @contract fact/pattern/form at 18 = "or"
+        shape is Square or Circle;
+
+    public static int First((int, int) pair)
+    {
+        // @contract fact/pattern/form at 13 = "sequence"
+        // @contract fact/pattern/form at 21 = "wildcard"
+        var (first, _) = pair;
+
+        return first;
+    }
 }
 
 // @label refusedBase call
