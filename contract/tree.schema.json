@@ -897,6 +897,35 @@
           },
           "additionalProperties": false
         },
+        "accessors": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "enum": [
+                  "get",
+                  "set",
+                  "init"
+                ]
+              },
+              "visibility": {
+                "enum": [
+                  "public",
+                  "private",
+                  "protected",
+                  "internal",
+                  "protected internal",
+                  "private protected"
+                ]
+              }
+            },
+            "required": [
+              "kind"
+            ],
+            "additionalProperties": false
+          }
+        },
         "obligations": {
           "type": "array",
           "items": {
@@ -1475,7 +1504,8 @@
         "hooks": "[]"
       },
       "facts": [
-        "optional"
+        "optional",
+        "accessors"
       ],
       "required": []
     },
@@ -2249,6 +2279,9 @@
     },
     "obligations": {
       "provenance": "compiler"
+    },
+    "accessors": {
+      "provenance": "parser"
     },
     "incomplete": {
       "provenance": "parser"

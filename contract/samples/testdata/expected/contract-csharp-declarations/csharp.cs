@@ -130,3 +130,15 @@ public enum Level
     // @label highCase enum-case
     High = 2,
 }
+
+public sealed class Account
+{
+    // @contract fact/field/accessors = [{"kind": "get"}, {"kind": "set", "visibility": "private"}]
+    public int Balance { get; private set; }
+
+    // @contract fact/field/accessors = [{"kind": "get"}, {"kind": "init"}]
+    public string Owner { get; init; } = "";
+
+    // @contract fact/field/accessors = [{"kind": "get"}]
+    public bool Empty => Balance == 0;
+}

@@ -375,6 +375,7 @@ public sealed partial class ContractWriter
                 .Holds("initializer", initializer is null ? null : Expression(initializer));
             var field = New("field", property)
                 .Fact("modifiers", Modifiers(property.Modifiers))
+                .Fact("accessors", property is EventDeclarationSyntax ? null : Accessors(property, arrow))
                 .HoldsAll("attributes", Attributes(property.AttributeLists))
                 .Holds("declaredType", TypeExpression(property.Type))
                 .HoldsAll("declarators", [declarator]);
@@ -410,6 +411,24 @@ public sealed partial class ContractWriter
 
             return [field, .. hooks];
         }
+
+        /// <summary>The accessors a property or indexer declares, each with the visibility written on it.</summary>
+        private static List<Dictionary<string, object>> Accessors(BasePropertyDeclarationSyntax property, ArrowExpressionClauseSyntax? arrow) => arrow is not null
+            ? [new() { ["kind"] = "get" }]
+            : (property.AccessorList?.Accessors ?? default)
+                .Where(accessor => accessor.Keyword.Kind() is SyntaxKind.GetKeyword or SyntaxKind.SetKeyword or SyntaxKind.InitKeyword)
+                .Select(accessor =>
+                {
+                    var written = new Dictionary<string, object> { ["kind"] = accessor.Keyword.ValueText };
+                    var visibility = string.Join(" ", accessor.Modifiers.Where(modifier => SyntaxFacts.IsAccessibilityModifier(modifier.Kind())).Select(modifier => modifier.Text));
+                    if (visibility.Length > 0)
+                    {
+                        written["visibility"] = visibility;
+                    }
+
+                    return written;
+                })
+                .ToList();
 
         private TreeNode Declarator(VariableDeclaratorSyntax variable)
         {
