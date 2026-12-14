@@ -7,7 +7,6 @@ and calls inside are still read) or translates with a loss, and why.
 |---|---|---|
 | `assert` | `unsupported`, construct `assert` | version 5 has no kind for an assertion statement |
 | `del` | `unsupported`, construct `delete` | version 5 has no kind for deleting a name or an item |
-| a slice `a[1:2]` | `index` whose key is `unsupported`, construct `slice` | version 5 has no kind for a slice |
 | `type X = ...` (3.12) | `unsupported`, construct `typealias` | not translated to `alias` yet |
 | `//` floor division | `binary` with operator `divide` | version 5 has no floor-division operator |
 | `@` matrix multiplication | `binary` with operator `multiply` | version 5 has no matrix-multiplication operator |

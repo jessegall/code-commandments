@@ -8,7 +8,8 @@ and calls inside are still read) or translates with a loss, and why.
 | `go f()` | `unsupported`, construct `go` | version 5 has no kind for starting a goroutine |
 | `ch <- v` | `unsupported`, construct `send` | no kind for a send; a receive is `unary` operator `receive` |
 | `fallthrough` | `unsupported`, construct `fallthrough`, and the arm's `fallsThrough` | the arm says it; the statement has no kind of its own |
-| a slice expression `a[i:j]`, a generic call `f[int](x)` | `unsupported` | no kind for a slice; a generic call's type arguments are not joined to the call |
+| a three-index slice `a[i:j:k]` | `unsupported`, construct `slice3` | `range` has no role for a capacity |
+| a generic call `f[int](x)` | `unsupported` | a generic call's type arguments are not joined to the call |
 | a switch's initializer `switch x := f(); x {` | absent | `dispatch` has no initializer role |
 | `&^` | `binary` operator `bit-and-not` | the operator is not in the contract's list |
 | a defined type that is not a struct or interface (`type Celsius float64`) | `alias` with its `underlyingType` | version 5's `type` forms are struct and interface for Go |
@@ -147,3 +148,4 @@ and calls inside are still read) or translates with a loss, and why.
 | `role/pattern/subpatterns` | a Go `case` pattern is one value or one type; the type switch's bound name is `type-test.binding` |
 | `role/type-test/testedType` | Go tests a type only in a type switch, whose arms carry the types tested (`pattern.constrainedType`), so its type test has none of its own |
 | `fact/field/optional` | TypeScript's `name?` on a property; a go field always exists, and a missing value is its nullable type |
+| `role/range/step` | Go's `a[i:j:k]` sets a capacity, not a step; it is written `unsupported`, construct `slice3`. |

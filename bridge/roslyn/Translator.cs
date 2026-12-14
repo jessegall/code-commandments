@@ -824,6 +824,9 @@ public sealed partial class ContractWriter
             DefaultExpressionSyntax @default => New("default-value", @default).Holds("writtenType", TypeExpression(@default.Type)),
             TypeOfExpressionSyntax typeOf => New("unary", typeOf).Fact("operator", "typeof").Holds("operand", TypeExpression(typeOf.Type)),
             DeclarationExpressionSyntax declared => Designated(declared.Designation),
+            RangeExpressionSyntax range => New("range", range)
+                .Holds("start", range.LeftOperand is null ? null : Expression(range.LeftOperand))
+                .Holds("end", range.RightOperand is null ? null : Expression(range.RightOperand)),
             TypeSyntax type => TypeExpression(type),
             _ => Unsupported(expression, expression.Kind().ToString()),
         };
@@ -988,7 +991,7 @@ public sealed partial class ContractWriter
                 .Fact("mode", prefix.IsKind(SyntaxKind.PreIncrementExpression) ? "increment" : "decrement")
                 .Fact("prefix", true)
                 .HoldsAll("targets", [Expression(prefix.Operand)]),
-            SyntaxKind.IndexExpression => Unsupported(prefix, "index-from-end"),
+            SyntaxKind.IndexExpression => New("unary", prefix).Fact("operator", "from-end").Holds("operand", Expression(prefix.Operand)),
             var kind => New("unary", prefix)
                 .Fact("operator", kind switch
                 {

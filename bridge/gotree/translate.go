@@ -964,6 +964,20 @@ func (w *writer) translated(expression ast.Expr) *contract.Node {
 		node := hold(w.at("index", held), "subject", w.expression(held.X))
 
 		return hold(node, "key", w.expression(held.Index))
+	case *ast.SliceExpr:
+		if held.Slice3 {
+			return w.unsupported(held, "slice3")
+		}
+		span := w.between("range", held.Lbrack+1, held.Rbrack)
+		if held.Low != nil {
+			hold(span, "start", w.expression(held.Low))
+		}
+		if held.High != nil {
+			hold(span, "end", w.expression(held.High))
+		}
+		node := hold(w.at("index", held), "subject", w.expression(held.X))
+
+		return hold(node, "key", span)
 	case *ast.TypeAssertExpr:
 		node := w.at("cast", held)
 		node.Own().Form = "checked"

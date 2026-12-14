@@ -79,3 +79,12 @@ func apply(values ...int) int {
 	// @label spreadList reference 15
 	return apply(list...) + table["a"] + point.Y + len(values)
 }
+
+func middle(items []int) []int {
+	// @label lowStart literal 15
+	// @label highEnd literal 17
+	// @contract kind/range at 15
+	// @contract role/range/start at 15 -> lowStart
+	// @contract role/range/end at 15 -> highEnd
+	return items[1:3]
+}

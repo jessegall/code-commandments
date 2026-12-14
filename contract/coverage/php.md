@@ -120,3 +120,7 @@ and calls inside are still read) or translates with a loss, and why.
 | `kind/no-op` | php-parser drops an empty statement: a lone `;` leaves no node, and `while ($x);` an empty body, so nothing stands to be written; a rule counting statements sees the same count either way |
 | `fact/*/incomplete` | php-parser recovers the statements around an error but writes no partial declaration for what it dropped |
 | `fact/field/optional` | TypeScript's `name?` on a property; a php field always exists, and a missing value is its nullable type |
+| `kind/range` | PHP takes part of an array with `array_slice`, a call; it has no slice syntax. |
+| `role/range/start` | PHP takes part of an array with `array_slice`, a call; it has no slice syntax. |
+| `role/range/end` | PHP takes part of an array with `array_slice`, a call; it has no slice syntax. |
+| `role/range/step` | PHP takes part of an array with `array_slice`, a call; it has no slice syntax. |

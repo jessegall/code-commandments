@@ -88,3 +88,14 @@ async def fetch(source):
     # @label src reference 18
     # @label member reference 25
     return await source.read()
+
+
+def middle(items):
+    # @label one_start literal 18
+    # @label five_end literal 20
+    # @label two_step literal 22
+    # @contract kind/range at 18
+    # @contract role/range/start at 18 -> one_start
+    # @contract role/range/end at 18 -> five_end
+    # @contract role/range/step at 18 -> two_step
+    return items[1:5:2]
