@@ -26,7 +26,6 @@ and calls inside are still read) or translates with a loss, and why.
 | Construct | Written as | Why |
 |---|---|---|
 | `assert` | `unsupported`, construct `assert` | version 5 has no kind for an assertion statement |
-| a slice `a[1:2]` | `index` whose key is `unsupported`, construct `slice` | version 5 has no kind for a slice |
 | `type X = ...` (3.12) | `unsupported`, construct `typealias` | not translated to `alias` yet |
 | `//` floor division | `binary` with operator `divide` | version 5 has no floor-division operator |
 | `@` matrix multiplication | `binary` with operator `multiply` | version 5 has no matrix-multiplication operator |
@@ -93,7 +92,8 @@ and calls inside are still read) or translates with a loss, and why.
 | `go f()` | `unsupported`, construct `go` | version 5 has no kind for starting a goroutine |
 | `ch <- v` | `unsupported`, construct `send` | no kind for a send; a receive is `unary` operator `receive` |
 | `fallthrough` | `unsupported`, construct `fallthrough`, and the arm's `fallsThrough` | the arm says it; the statement has no kind of its own |
-| a slice expression `a[i:j]`, a generic call `f[int](x)` | `unsupported` | no kind for a slice; a generic call's type arguments are not joined to the call |
+| a three-index slice `a[i:j:k]` | `unsupported`, construct `slice3` | `range` has no role for a capacity |
+| a generic call `f[int](x)` | `unsupported` | a generic call's type arguments are not joined to the call |
 | a switch's initializer `switch x := f(); x {` | absent | `dispatch` has no initializer role |
 | `&^` | `binary` operator `bit-and-not` | the operator is not in the contract's list |
 | a defined type that is not a struct or interface (`type Celsius float64`) | `alias` with its `underlyingType` | version 5's `type` forms are struct and interface for Go |

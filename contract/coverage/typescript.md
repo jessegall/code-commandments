@@ -93,3 +93,7 @@ names and calls inside are still read) or translates with a loss, and why.
 | `fact/resource-scope/async` | TypeScript has no statement that holds a body and releases its resources; a `using` declaration is a `variable` of form `using` |
 | `role/resource-scope/resources` | TypeScript has no statement that holds a body and releases its resources; a `using` declaration is a `variable` of form `using` |
 | `role/resource-scope/body` | TypeScript has no statement that holds a body and releases its resources; a `using` declaration is a `variable` of form `using` |
+| `kind/range` | TypeScript takes part of an array or a string with `.slice()`, a call; it has no slice syntax. |
+| `role/range/start` | TypeScript takes part of an array or a string with `.slice()`, a call; it has no slice syntax. |
+| `role/range/end` | TypeScript takes part of an array or a string with `.slice()`, a call; it has no slice syntax. |
+| `role/range/step` | TypeScript takes part of an array or a string with `.slice()`, a call; it has no slice syntax. |

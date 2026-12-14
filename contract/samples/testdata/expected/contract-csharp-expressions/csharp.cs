@@ -98,3 +98,15 @@ public sealed class Counter
         return count;
     }
 }
+
+public static class Slices
+{
+    public static int[] Middle(int[] items) =>
+        // @label oneStart literal 15
+        // @label fromEnd unary 18
+        // @contract kind/range at 15
+        // @contract role/range/start at 15 -> oneStart
+        // @contract role/range/end at 15 -> fromEnd
+        // @contract fact/unary/operator at 18 = "from-end"
+        items[1..^1];
+}

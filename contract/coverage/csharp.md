@@ -96,3 +96,4 @@ and calls inside are still read) or translates with a loss, and why.
 | `role/type-parameter/default` | C# type parameters have no default. |
 | `role/type/mixins` | PHP traits; C# has none (default interface methods are members of the interface). |
 | `fact/field/optional` | TypeScript's `name?` on a property; a csharp field always exists, and a missing value is its nullable type |
+| `role/range/step` | C#'s range `a..b` has no step. |

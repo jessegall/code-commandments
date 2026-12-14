@@ -999,8 +999,8 @@ class Translator:
     expr_ListComp = expr_SetComp = expr_GeneratorExp = expr_DictComp = comprehension
 
     def expr_Slice(self, expression: ast.Slice) -> Node:
-        node = self.of("unsupported", expression, construct="slice")
-        node.parts = {"parts": [self.expression(each) for each in (expression.lower, expression.upper, expression.step) if each is not None]}
+        node = self.of("range", expression)
+        node.parts = {role: self.expression(each) for role, each in (("start", expression.lower), ("end", expression.upper), ("step", expression.step)) if each is not None}
         return node
 
     def bindings(self, target: ast.expr) -> list[Node]:

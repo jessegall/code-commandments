@@ -298,6 +298,9 @@ ordered list of zero or more), its links, its facts, and when its parts are eval
 - **`access`**: `subject`, `member` (a `reference` naming the member). Facts `form` (`instance`, `static`),
   `nullConditional` (`?->`, `?.`).
 - **`index`**: `subject`, `key`. Fact `nullConditional`.
+- **`range`**: a span of positions, the `key` of an `index` that takes part of its subject (C#'s `items[1..^1]`,
+  Python's `items[1:-1]`, Go's `items[i:j]`). `start?`, `end?` (left out where the code leaves it out, `items[..2]`),
+  `step?` (Python's third part). The end is never included.
 - **`assignment`**: `targets[]` (Python's `a = b = c` has two; a destructuring target is a `pattern`),
   `values[]` (Go's `a, b = b, a` has two; none for `i++`). Facts `mode` (`assign`, `define` for Go `:=`,
   `compound`, `fallback` for `??=`, `increment`, `decrement`), `operator?` (a compound's semantic operator),
@@ -313,7 +316,7 @@ ordered list of zero or more), its links, its facts, and when its parts are eval
 - **`logical`**: `left`, `right`, the right evaluated only when the left does not decide. Fact `operator`
   (`and`, `or`). Its own kind: a `binary` would say both sides always run.
 - **`unary`**: `operand`. Fact `operator` (`not`, `negate`, `plus`, `bit-not`, `typeof`, `delete`, `void`,
-  `reference-of`, `dereference`, `receive` for Go's `<-ch`, `assert-present` for C# and TypeScript's
+  `reference-of`, `dereference`, `receive` for Go's `<-ch`, `from-end` for C#'s `^1`, a position counted back from the end, `assert-present` for C# and TypeScript's
   `x!`, which only tells the checker the value is there; its operand carries the type the value is declared with,
   not the compiler's flow state where the `!` stands, since what `!` overrules is that declaration). C#'s `typeof(T)` is a `typeof` whose operand is the
   `type-expression` written.

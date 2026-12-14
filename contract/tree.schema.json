@@ -797,6 +797,7 @@
             "no-op",
             "parameter",
             "pattern",
+            "range",
             "reference",
             "resource-scope",
             "return",
@@ -1174,6 +1175,7 @@
             "no-op",
             "parameter",
             "pattern",
+            "range",
             "reference",
             "resource-scope",
             "return",
@@ -1890,6 +1892,16 @@
       "links": {},
       "required": []
     },
+    "range": {
+      "roles": {
+        "start": "?",
+        "end": "?",
+        "step": "?"
+      },
+      "facts": [],
+      "links": {},
+      "required": []
+    },
     "assignment": {
       "roles": {
         "targets": "[]",
@@ -2435,6 +2447,7 @@
       "construction",
       "access",
       "index",
+      "range",
       "assignment",
       "binary",
       "comparison",
