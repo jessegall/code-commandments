@@ -110,3 +110,29 @@ public static class Slices
         // @contract fact/unary/operator at 18 = "from-end"
         items[1..^1];
 }
+
+public sealed class Box<T>
+{
+    // @label openBox type-expression 48
+    // @contract fact/*/name on type-expression at 48 = "Box"
+    // @contract role/type-expression/typeArguments at 48 -> []
+    public static System.Type Open() => typeof(Box<>);
+}
+
+public sealed class Counter
+{
+    public int Count
+    {
+        get;
+        // @contract fact/*/name on reference at 16 = "field"
+        set => field = value;
+    }
+
+    public static int First()
+    {
+        // @contract fact/collection/form at 36 = "array"
+        System.Span<int> numbers = stackalloc[] { 1, 2 };
+
+        return numbers[0];
+    }
+}
