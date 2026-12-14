@@ -40,3 +40,29 @@ public sealed class RefundNumber : IPrefixed
 
     public string Formatted() => $"{Prefix}/{Year}-{Sequence:D5}";
 }
+
+// Names the kind of number a series hands out.
+public abstract record NumberKind
+{
+    public abstract string Label { get; }
+}
+
+// @fixed MemberAfterMethod
+public sealed record CreditKind : NumberKind
+{
+    public override string Label => Prefix.ToLowerInvariant();
+
+    public required string Prefix { get; init; }
+
+    public string Describe() => $"{Label}:{Prefix}";
+}
+
+// @fixed MemberAfterMethod
+public sealed class DebitNumbers
+{
+    public required int Year { get; init; }
+
+    public string Next(int sequence) => $"DN/{Year}-{sequence:D5}";
+
+    public string Series => $"DN/{Year}";
+}
