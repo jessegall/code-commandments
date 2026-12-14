@@ -823,7 +823,7 @@ public sealed partial class ContractWriter
                     .Holds("body", Expression(arm.Expression)))),
             DefaultExpressionSyntax @default => New("default-value", @default).Holds("writtenType", TypeExpression(@default.Type)),
             TypeOfExpressionSyntax typeOf => New("unary", typeOf).Fact("operator", "typeof").Holds("operand", TypeExpression(typeOf.Type)),
-            DeclarationExpressionSyntax { Designation: SingleVariableDesignationSyntax single } => Binding(single.Identifier),
+            DeclarationExpressionSyntax declared => Designated(declared.Designation),
             TypeSyntax type => TypeExpression(type),
             _ => Unsupported(expression, expression.Kind().ToString()),
         };
@@ -1033,7 +1033,7 @@ public sealed partial class ContractWriter
                 .Holds("body", function.Block is not null ? Block(function.Block) : function.ExpressionBody is not null ? Expression(function.ExpressionBody) : null);
         }
 
-        /// <summary>`x is null` and `x is not null` compare with null; `x is T` and `x is T t` test the type; any other pattern is not translated yet.</summary>
+        /// <summary>`x is null` and `x is not null` compare with null; `x is T` and `x is T t` test the type; any other pattern is a type test that holds the pattern, but `x is var v` and `x is _`, which hold for every value, are not translated yet.</summary>
         private TreeNode IsPattern(IsPatternExpressionSyntax test)
         {
             var (pattern, negated) = test.Pattern is UnaryPatternSyntax { RawKind: (int)SyntaxKind.NotPattern } not ? (not.Pattern, true) : (test.Pattern, false);
@@ -1058,7 +1058,8 @@ public sealed partial class ContractWriter
                     .Holds("subject", Expression(test.Expression))
                     .Holds("testedType", record.Type is null ? null : TypeExpression(record.Type))
                     .Holds("pattern", Pattern(record)),
-                _ => Unsupported(test, "is-pattern"),
+                VarPatternSyntax or DiscardPatternSyntax => Unsupported(test, "is-pattern"),
+                _ => New("type-test", test).Fact("form", "is").Fact("negated", negated).Holds("subject", Expression(test.Expression)).Holds("pattern", Pattern(pattern)),
             };
         }
 
@@ -1121,6 +1122,14 @@ public sealed partial class ContractWriter
             ListPatternSyntax list => New("pattern", list).Fact("form", "sequence").HoldsAll("subpatterns", list.Patterns.Select(Pattern)).HoldsAll("bindings", list.Designation is null ? [] : Bound(list.Designation)),
             SlicePatternSyntax slice => New("pattern", slice).Fact("form", "rest").HoldsAll("subpatterns", slice.Pattern is null ? [] : [Pattern(slice.Pattern)]),
             _ => New("pattern", pattern).Fact("form", "value"),
+        };
+
+        /// <summary>A designation as the target it writes: a name is its binding, <c>_</c> a wildcard and <c>(a, b)</c> a sequence of targets.</summary>
+        private TreeNode Designated(VariableDesignationSyntax designation) => designation switch
+        {
+            SingleVariableDesignationSyntax single => Binding(single.Identifier),
+            ParenthesizedVariableDesignationSyntax several => New("pattern", several).Fact("form", "sequence").HoldsAll("subpatterns", several.Variables.Select(Designated)),
+            _ => New("pattern", designation).Fact("form", "wildcard"),
         };
 
         /// <summary>The names a designation or a deconstruction binds, in order.</summary>

@@ -321,8 +321,9 @@ ordered list of zero or more), its links, its facts, and when its parts are eval
   `??`, `falsy` for PHP's short ternary `a ?: b`).
 - **`conditional`**: `condition`, `consequent`, `alternative`.
 - **`type-test`**: `subject`, `testedType?` (absent on a type switch, whose arms carry the types, and on a test of a
-  pattern that names no type), `binding?` (C# `x is Money m`, a type switch's bound name), `pattern?` (the record
-  pattern the subject is matched against: C#'s `x is { Min: not null }`, which also holds only when `x` is there). Facts
+  pattern that names no type), `binding?` (C# `x is Money m`, a type switch's bound name), `pattern?` (the pattern
+  the subject is matched against when it is more than a type: C#'s `x is { Min: not null }`, `x is > 0` or
+  `x is A or B`, each of which holds only when `x` is there). Facts
   `negated` (`!is`, `not isinstance`), `form` (`instanceof`, `is`, `isinstance`, `type-switch`). Python's
   `isinstance(x, A)` is a type-test where the compiler resolves the callee to the builtin.
 - **`cast`**: `operand`, `targetType`. Fact `form` (`checked`: C# `(T)x` or PHP `(int)$x`, which converts or
