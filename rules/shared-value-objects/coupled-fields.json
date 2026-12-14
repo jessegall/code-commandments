@@ -405,8 +405,47 @@
               [
                 "some",
                 [
-                  "ownFields",
-                  "$t"
+                  "coalesce",
+                  [
+                    "get",
+                    [
+                      "first",
+                      [
+                        "filter",
+                        [
+                          "fieldsByCanonName",
+                          "$t"
+                        ],
+                        "g",
+                        [
+                          "=",
+                          "$g.key",
+                          [
+                            "concat",
+                            [
+                              "tree.canon",
+                              [
+                                "nameOf",
+                                "$h"
+                              ]
+                            ],
+                            [
+                              "tree.canon",
+                              [
+                                "at",
+                                "$hm",
+                                0
+                              ]
+                            ]
+                          ]
+                        ]
+                      ]
+                    ],
+                    "items"
+                  ],
+                  [
+                    "list"
+                  ]
                 ],
                 "f",
                 [
@@ -531,14 +570,14 @@
       "expr": [
         "some",
         [
-          "ownFields",
+          "peerCandidates",
           "$t"
         ],
         "a",
         [
           "some",
           [
-            "ownFields",
+            "peerCandidates",
             "$t"
           ],
           "b",
@@ -654,14 +693,14 @@
       "expr": [
         "some",
         [
-          "ownFields",
+          "clumpCandidates",
           "$t"
         ],
         "a",
         [
           "some",
           [
-            "ownFields",
+            "clumpCandidates",
             "$t"
           ],
           "b",
@@ -1433,6 +1472,115 @@
             "readName",
             "$g.value"
           ]
+        ]
+      ]
+    },
+    "readNamesIn": {
+      "args": [
+        "t"
+      ],
+      "kept": true,
+      "expr": [
+        "flatten",
+        [
+          "map",
+          [
+            "useReads",
+            "$t"
+          ],
+          "read",
+          [
+            "at",
+            "$read",
+            0
+          ]
+        ]
+      ]
+    },
+    "peerCandidates": {
+      "args": [
+        "t"
+      ],
+      "kept": true,
+      "expr": [
+        "filter",
+        [
+          "ownFields",
+          "$t"
+        ],
+        "a",
+        [
+          "has",
+          [
+            "readNamesIn",
+            "$t"
+          ],
+          [
+            "nameOf",
+            "$a"
+          ]
+        ]
+      ]
+    },
+    "clumpCandidates": {
+      "args": [
+        "t"
+      ],
+      "kept": true,
+      "expr": [
+        "filter",
+        [
+          "ownFields",
+          "$t"
+        ],
+        "a",
+        [
+          "and",
+          [
+            "valueField",
+            "$a"
+          ],
+          [
+            "some",
+            [
+              "builtHands",
+              "$t"
+            ],
+            "h",
+            [
+              "has",
+              "$h",
+              [
+                "nameOf",
+                "$a"
+              ]
+            ]
+          ]
+        ]
+      ]
+    },
+    "fieldsByCanonName": {
+      "args": [
+        "t"
+      ],
+      "kept": true,
+      "expr": [
+        "groupItems",
+        [
+          "ownFields",
+          "$t"
+        ],
+        "f",
+        [
+          "coalesce",
+          [
+            "tree.canon",
+            [
+              "nameOf",
+              "$f"
+            ]
+          ],
+          ""
         ]
       ]
     }

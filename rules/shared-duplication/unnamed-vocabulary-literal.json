@@ -148,6 +148,7 @@
       "args": [
         "t"
       ],
+      "kept": true,
       "expr": [
         "map",
         [
@@ -173,6 +174,7 @@
       "args": [
         "d"
       ],
+      "kept": true,
       "expr": [
         "filter",
         [
@@ -191,6 +193,7 @@
         "d",
         "at"
       ],
+      "kept": true,
       "expr": [
         "flatten",
         [
@@ -204,17 +207,20 @@
             "map",
             [
               "filter",
-              "$c.arguments",
+              [
+                "list",
+                [
+                  "at",
+                  "$c.arguments",
+                  "$at"
+                ]
+              ],
               "g",
               [
                 "and",
                 [
-                  "=",
-                  [
-                    "position",
-                    "$g"
-                  ],
-                  "$at"
+                  "exists",
+                  "$g"
                 ],
                 [
                   "in",
