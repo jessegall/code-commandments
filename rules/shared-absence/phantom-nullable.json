@@ -257,6 +257,155 @@
           "$owner"
         ]
       ]
+    },
+    "selfReadsOf": {
+      "args": [
+        "owner"
+      ],
+      "kept": true,
+      "expr": [
+        "groupItems",
+        [
+          "filter",
+          [
+            "flatten",
+            [
+              "map",
+              [
+                "flatten",
+                [
+                  "list",
+                  "$owner.writtenMembers",
+                  "$owner.implicitMembers"
+                ]
+              ],
+              "m",
+              [
+                "ownDescendants",
+                "$m.body"
+              ]
+            ]
+          ],
+          "x",
+          [
+            "or",
+            [
+              "tree.selfField",
+              "$x"
+            ],
+            [
+              "testedByPattern",
+              "$x",
+              "$owner"
+            ]
+          ]
+        ],
+        "x",
+        [
+          "coalesce",
+          [
+            "case",
+            "$x.kind",
+            {
+              "reference": "$x.name"
+            },
+            "$x.member.name"
+          ],
+          ""
+        ]
+      ]
+    },
+    "clearedNamesOf": {
+      "args": [
+        "owner"
+      ],
+      "kept": true,
+      "expr": [
+        "flatten",
+        [
+          "map",
+          [
+            "filter",
+            [
+              "flatten",
+              [
+                "map",
+                [
+                  "flatten",
+                  [
+                    "list",
+                    "$owner.writtenMembers",
+                    "$owner.implicitMembers"
+                  ]
+                ],
+                "m",
+                [
+                  "descendants",
+                  "$m.body"
+                ]
+              ]
+            ],
+            "x",
+            [
+              "or",
+              [
+                "and",
+                [
+                  "=",
+                  "$x.kind",
+                  "argument"
+                ],
+                [
+                  "tree.nullish",
+                  "$x.value"
+                ]
+              ],
+              [
+                "and",
+                [
+                  "=",
+                  "$x.kind",
+                  "assignment"
+                ],
+                [
+                  "some",
+                  "$x.values",
+                  "v",
+                  [
+                    "tree.nullish",
+                    "$v"
+                  ]
+                ]
+              ]
+            ]
+          ],
+          "x",
+          [
+            "case",
+            "$x.kind",
+            {
+              "argument": [
+                "list",
+                "$x.label"
+              ]
+            },
+            [
+              "map",
+              [
+                "filter",
+                "$x.targets",
+                "t",
+                [
+                  "tree.selfField",
+                  "$t"
+                ]
+              ],
+              "t",
+              "$t.member.name"
+            ]
+          ]
+        ]
+      ]
     }
   },
   "find": {
@@ -679,62 +828,29 @@
       [
         "reads",
         [
-          "filter",
+          "coalesce",
           [
-            "flatten",
+            "get",
             [
-              "map",
+              "first",
               [
-                "flatten",
+                "filter",
                 [
-                  "list",
-                  "$owner.writtenMembers",
-                  "$owner.implicitMembers"
-                ]
-              ],
-              "m",
-              [
-                "ownDescendants",
-                "$m.body"
-              ]
-            ]
-          ],
-          "x",
-          [
-            "and",
-            [
-              "or",
-              [
-                "tree.selfField",
-                "$x"
-              ],
-              [
-                "testedByPattern",
-                "$x",
-                "$owner"
-              ]
-            ],
-            [
-              "or",
-              [
-                "=",
-                "$x.member.name",
-                "$named"
-              ],
-              [
-                "and",
-                [
-                  "=",
-                  "$x.kind",
-                  "reference"
+                  "selfReadsOf",
+                  "$owner"
                 ],
+                "g",
                 [
                   "=",
-                  "$x.name",
+                  "$g.key",
                   "$named"
                 ]
               ]
-            ]
+            ],
+            "items"
+          ],
+          [
+            "list"
           ]
         ]
       ],
@@ -802,81 +918,12 @@
       [
         "cleared",
         [
-          "some",
+          "has",
           [
-            "flatten",
-            [
-              "map",
-              [
-                "flatten",
-                [
-                  "list",
-                  "$owner.writtenMembers",
-                  "$owner.implicitMembers"
-                ]
-              ],
-              "m",
-              [
-                "descendants",
-                "$m.body"
-              ]
-            ]
+            "clearedNamesOf",
+            "$owner"
           ],
-          "x",
-          [
-            "or",
-            [
-              "and",
-              [
-                "=",
-                "$x.kind",
-                "argument"
-              ],
-              [
-                "=",
-                "$x.label",
-                "$named"
-              ],
-              [
-                "tree.nullish",
-                "$x.value"
-              ]
-            ],
-            [
-              "and",
-              [
-                "=",
-                "$x.kind",
-                "assignment"
-              ],
-              [
-                "some",
-                "$x.values",
-                "v",
-                [
-                  "tree.nullish",
-                  "$v"
-                ]
-              ],
-              [
-                "some",
-                "$x.targets",
-                "t",
-                [
-                  "and",
-                  [
-                    "tree.selfField",
-                    "$t"
-                  ],
-                  [
-                    "=",
-                    "$t.member.name",
-                    "$named"
-                  ]
-                ]
-              ]
-            ]
-          ]
+          "$named"
         ]
       ]
     ],
