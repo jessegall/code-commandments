@@ -171,6 +171,62 @@
           0
         ]
       ]
+    },
+    "methodRank": {
+      "args": [
+        "m"
+      ],
+      "expr": [
+        "case",
+        "$m.file.language",
+        {
+          "php": 10
+        },
+        3
+      ]
+    },
+    "ranksIn": {
+      "args": [
+        "t"
+      ],
+      "kept": true,
+      "expr": [
+        "map",
+        "$t.writtenMembers",
+        "w",
+        [
+          "rank",
+          "$w"
+        ]
+      ]
+    },
+    "firstMethodAt": {
+      "args": [
+        "t"
+      ],
+      "kept": true,
+      "expr": [
+        "position",
+        [
+          "first",
+          [
+            "filter",
+            "$t.writtenMembers",
+            "w",
+            [
+              ">=",
+              [
+                "rank",
+                "$w"
+              ],
+              [
+                "methodRank",
+                "$w"
+              ]
+            ]
+          ]
+        ]
+      ]
     }
   },
   "find": {
@@ -221,28 +277,31 @@
         ]
       ],
       [
-        "methods",
+        "at",
         [
-          "case",
-          "$m.file.language",
-          {
-            "php": 10
-          },
-          3
+          "position",
+          "$m"
         ]
       ],
       [
-        "earlier",
+        "firstMethod",
         [
-          "map",
+          "firstMethodAt",
+          "$m.parent"
+        ]
+      ],
+      [
+        "previous",
+        [
+          "at",
           [
-            "before",
-            "$m"
+            "ranksIn",
+            "$m.parent"
           ],
-          "p",
           [
-            "rank",
-            "$p"
+            "add",
+            "$at",
+            -1
           ]
         ]
       ]
@@ -284,21 +343,23 @@
           0
         ],
         [
-          "none",
-          "$earlier",
-          "r",
+          "or",
           [
-            ">=",
-            "$r",
-            "$methods"
+            "not",
+            [
+              "exists",
+              "$firstMethod"
+            ]
+          ],
+          [
+            "<",
+            "$at",
+            "$firstMethod"
           ]
         ],
         [
           ">",
-          [
-            "last",
-            "$earlier"
-          ],
+          "$previous",
           "$mine"
         ],
         [
