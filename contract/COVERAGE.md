@@ -39,10 +39,10 @@ and calls inside are still read) or translates with a loss, and why.
 | Construct | Written as | Why |
 |---|---|---|
 | a delegate declaration | `unsupported`, construct `DelegateDeclaration` | version 5 has no kind for a delegate type; `alias` would misstate it |
-| `fixed`, `stackalloc`, `checked(...)`, `sizeof`, `typeof`, `nameof` as written | `unsupported` | no kind; the names inside are still read |
+| `fixed`, `checked(...)`, `unchecked(...)`, `sizeof`, `typeof`, `nameof` as written | `unsupported` | no kind; the names inside are still read |
 | a query expression (`from … select`) | `unsupported` | no kind for a query |
-| a range `a..b`, an index from the end `^1` | `unsupported` | no kind for a range |
-| `x is` with a recursive, relational or list pattern | `unsupported`, construct `is-pattern` | only `is null`, `is not null`, `is T` and `is T t` are translated |
+| `x is var v`, `x is _` | `unsupported`, construct `is-pattern` | each holds for every value, so a `type-test` would misstate it |
+| an open generic `typeof(Box<>)` | `type-expression` `named` with no `typeArguments` | the omitted arguments are not written; `refers` names the generic |
 | a using declaration `using var x = …;` | `variable` form `using` | its release at the end of the scope is not a `resource-scope` yet |
 | an indexer's parameters | absent | the indexer is a `field` named `this`; its parameters are not written |
 | a type parameter's constraints | absent | `where T : …` clauses are not joined to their `type-parameter` |

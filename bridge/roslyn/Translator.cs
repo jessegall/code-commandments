@@ -741,6 +741,7 @@ public sealed partial class ContractWriter
         {
             ParenthesizedExpressionSyntax parenthesized => Expression(parenthesized.Expression),
             IdentifierNameSyntax identifier => Reference(identifier, identifier.Identifier.ValueText),
+            FieldExpressionSyntax field => Reference(field, "field"),
             GenericNameSyntax generic => Reference(generic, generic.Identifier.ValueText),
             AliasQualifiedNameSyntax qualified => Reference(qualified, qualified.Name.Identifier.ValueText),
             ThisExpressionSyntax self => New("reference", self).Fact("name", "this").Fact("form", "self"),
@@ -781,6 +782,9 @@ public sealed partial class ContractWriter
             ArrayCreationExpressionSyntax array when array.Initializer is not null => Collection(array, "array", array.Initializer.Expressions),
             ArrayCreationExpressionSyntax array => New("construction", array).Holds("type", TypeExpression(array.Type)),
             ImplicitArrayCreationExpressionSyntax array => Collection(array, "array", array.Initializer.Expressions),
+            StackAllocArrayCreationExpressionSyntax array when array.Initializer is not null => Collection(array, "array", array.Initializer.Expressions),
+            StackAllocArrayCreationExpressionSyntax array => New("construction", array).Holds("type", TypeExpression(array.Type)),
+            ImplicitStackAllocArrayCreationExpressionSyntax array => Collection(array, "array", array.Initializer.Expressions),
             InitializerExpressionSyntax initializer => Collection(initializer, initializer.IsKind(SyntaxKind.ObjectInitializerExpression) ? "object" : initializer.IsKind(SyntaxKind.CollectionInitializerExpression) ? "list" : "array", initializer.Expressions),
             CollectionExpressionSyntax collection => New("collection", collection).Fact("form", "list").HoldsAll("entries", collection.Elements.Select(element => element switch
             {
@@ -1211,7 +1215,7 @@ public sealed partial class ContractWriter
                     _ => name.ToString(),
                 })
                 .Fact("refers", Refers(name))
-                .HoldsAll("typeArguments", (name is QualifiedNameSyntax { Right: GenericNameSyntax right } ? right : name as GenericNameSyntax)?.TypeArgumentList.Arguments.Select(TypeExpression) ?? []),
+                .HoldsAll("typeArguments", (name is QualifiedNameSyntax { Right: GenericNameSyntax right } ? right : name as GenericNameSyntax)?.TypeArgumentList.Arguments.Where(argument => argument is not OmittedTypeArgumentSyntax).Select(TypeExpression) ?? []),
             FunctionPointerTypeSyntax pointer => New("type-expression", pointer).Fact("form", "function")
                 .HoldsAll("parameters", pointer.ParameterList.Parameters.SkipLast(1).Select(each => New("parameter", each).Holds("declaredType", TypeExpression(each.Type))))
                 .Holds("returnType", TypeExpression(pointer.ParameterList.Parameters.Last().Type)),
