@@ -92,3 +92,4 @@ loss, and why.
 | `role/range/start` | TypeScript takes part of an array or a string with `.slice()`, a call; it has no slice syntax. |
 | `role/range/end` | TypeScript takes part of an array or a string with `.slice()`, a call; it has no slice syntax. |
 | `role/range/step` | TypeScript takes part of an array or a string with `.slice()`, a call; it has no slice syntax. |
+| `fact/field/accessors` | A TypeScript getter or setter is a `function` of form `get` or `set`; a property has no accessor list. |

@@ -149,3 +149,4 @@ and calls inside are still read) or translates with a loss, and why.
 | `role/type-test/testedType` | Go tests a type only in a type switch, whose arms carry the types tested (`pattern.constrainedType`), so its type test has none of its own |
 | `fact/field/optional` | TypeScript's `name?` on a property; a go field always exists, and a missing value is its nullable type |
 | `role/range/step` | Go's `a[i:j:k]` sets a capacity, not a step; it is written `unsupported`, construct `slice3`. |
+| `fact/field/accessors` | A Go struct field has no accessors. |

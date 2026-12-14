@@ -107,3 +107,4 @@ and calls inside are still read) or translates with a loss, and why.
 | `link/type/satisfies` | Go's implicit interfaces |
 | `fact/*/incomplete` | Python's parser refuses a file with a syntax error whole, so there is no partial declaration to mark incomplete |
 | `fact/field/optional` | TypeScript's `name?` on a property; a python field always exists, and a missing value is its nullable type |
+| `fact/field/accessors` | A Python property is a decorated `function`; a field has no accessor list. |

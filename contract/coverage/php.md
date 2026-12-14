@@ -124,3 +124,4 @@ and calls inside are still read) or translates with a loss, and why.
 | `role/range/start` | PHP takes part of an array with `array_slice`, a call; it has no slice syntax. |
 | `role/range/end` | PHP takes part of an array with `array_slice`, a call; it has no slice syntax. |
 | `role/range/step` | PHP takes part of an array with `array_slice`, a call; it has no slice syntax. |
+| `fact/field/accessors` | PHP property hooks are `function`s the field links in `hooks`; a PHP property has no accessor list. |

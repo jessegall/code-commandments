@@ -222,6 +222,7 @@ type RareFacts struct {
 	ConstantValue   *ConstantValue `json:"constantValue,omitempty"`
 	Effective       *Effective     `json:"effective,omitempty"`
 	Obligations     []Obligation   `json:"obligations,omitempty"`
+	Accessors       []Accessor     `json:"accessors,omitempty"`
 	Incomplete      bool           `json:"incomplete,omitempty"`
 	TypeOnly        bool           `json:"typeOnly,omitempty"`
 	RelativeLevel   int            `json:"relativeLevel,omitempty"`
@@ -273,6 +274,13 @@ type Effective struct {
 	Abstract   bool   `json:"abstract,omitempty"`
 	Final      bool   `json:"final,omitempty"`
 	Readonly   bool   `json:"readonly,omitempty"`
+}
+
+// Accessor is one accessor a property declares: get, set or init, and the visibility written on it when it narrows the
+// property's own.
+type Accessor struct {
+	Kind       string `json:"kind"`
+	Visibility string `json:"visibility,omitempty"`
 }
 
 // Obligation is a declaration a member overrides or implements, and whether its signature is fixed outside the project.

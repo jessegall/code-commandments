@@ -193,7 +193,9 @@ ordered list of zero or more), its links, its facts, and when its parts are eval
   (see *Go*). Facts `name?` (absent for an anonymous class), `symbol`, `form` (`class`, `interface`, `trait`,
   `enum`, `struct`, `record`, `object`).
 - **`field`**: a property or field declaration. `declarators[]`, `declaredType?`, `attributes[]`. Facts
-  `modifiers`, `effective`, `optional` (TypeScript `name?`: the property may be left out). A PHP property hook is a `function` of form `get` or `set` among the owning type's
+  `modifiers`, `effective`, `optional` (TypeScript `name?`: the property may be left out), `accessors` (a C# property's
+  accessors, `[{"kind": "get"|"set"|"init", "visibility"?}]`, `visibility` only where written on the accessor: `{ get; private set; }`;
+  an expression-bodied property has one `get`; absent on a plain field). A PHP property hook is a `function` of form `get` or `set` among the owning type's
   `writtenMembers`, and the field links it in `hooks[]`.
 - **`constant`**: `declarators[]`, `declaredType?`, `attributes[]`.
 - **`declarator`**: one name a field, constant or variable declares. `binding`, `initializer?`.
