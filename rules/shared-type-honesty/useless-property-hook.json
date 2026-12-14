@@ -129,24 +129,141 @@
         "h"
       ],
       "expr": [
-        "at",
+        "case",
         [
-          "filter",
+          "and",
           [
-            "siblings",
-            "$h"
+            "exists",
+            [
+              "at",
+              "$h.parent.writtenMembers",
+              [
+                "add",
+                [
+                  "position",
+                  "$h"
+                ],
+                -1
+              ]
+            ]
           ],
-          "f",
+          [
+            "=",
+            [
+              "get",
+              [
+                "at",
+                "$h.parent.writtenMembers",
+                [
+                  "add",
+                  [
+                    "position",
+                    "$h"
+                  ],
+                  -1
+                ]
+              ],
+              "kind"
+            ],
+            "field"
+          ],
+          [
+            "some",
+            [
+              "get",
+              [
+                "at",
+                "$h.parent.writtenMembers",
+                [
+                  "add",
+                  [
+                    "position",
+                    "$h"
+                  ],
+                  -1
+                ]
+              ],
+              "hooks"
+            ],
+            "x",
+            [
+              "=",
+              "$x",
+              "$h"
+            ]
+          ]
+        ],
+        {
+          "true": [
+            "at",
+            "$h.parent.writtenMembers",
+            [
+              "add",
+              [
+                "position",
+                "$h"
+              ],
+              -1
+            ]
+          ]
+        },
+        [
+          "case",
           [
             "and",
             [
+              "exists",
+              [
+                "at",
+                "$h.parent.writtenMembers",
+                [
+                  "add",
+                  [
+                    "position",
+                    "$h"
+                  ],
+                  -2
+                ]
+              ]
+            ],
+            [
               "=",
-              "$f.kind",
+              [
+                "get",
+                [
+                  "at",
+                  "$h.parent.writtenMembers",
+                  [
+                    "add",
+                    [
+                      "position",
+                      "$h"
+                    ],
+                    -2
+                  ]
+                ],
+                "kind"
+              ],
               "field"
             ],
             [
               "some",
-              "$f.hooks",
+              [
+                "get",
+                [
+                  "at",
+                  "$h.parent.writtenMembers",
+                  [
+                    "add",
+                    [
+                      "position",
+                      "$h"
+                    ],
+                    -2
+                  ]
+                ],
+                "hooks"
+              ],
               "x",
               [
                 "=",
@@ -154,9 +271,52 @@
                 "$h"
               ]
             ]
+          ],
+          {
+            "true": [
+              "at",
+              "$h.parent.writtenMembers",
+              [
+                "add",
+                [
+                  "position",
+                  "$h"
+                ],
+                -2
+              ]
+            ]
+          },
+          [
+            "at",
+            [
+              "filter",
+              [
+                "siblings",
+                "$h"
+              ],
+              "f",
+              [
+                "and",
+                [
+                  "=",
+                  "$f.kind",
+                  "field"
+                ],
+                [
+                  "some",
+                  "$f.hooks",
+                  "x",
+                  [
+                    "=",
+                    "$x",
+                    "$h"
+                  ]
+                ]
+              ]
+            ],
+            0
           ]
-        ],
-        0
+        ]
       ]
     },
     "readsOwnState": {
