@@ -188,6 +188,12 @@ func (c *Codebase) Read(path string) ([]byte, error) {
 	return c.read(path)
 }
 
+// NamesItsReads says whether the bridge that read the file named the files its tree read, so its Reads and Sets are
+// all of them; a file from a bridge that names none may have read any file of the tree.
+func (f *File) NamesItsReads() bool {
+	return f.stream != nil && f.stream.Header.Bridge.Reads
+}
+
 func (c *Codebase) Files() []*File {
 	return c.files
 }
