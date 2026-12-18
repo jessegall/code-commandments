@@ -51,7 +51,7 @@
     },
     "env": {
         "CLAUDE_PROJECT_DIR": "{project}",
-        "COMMANDMENTS_RELEASE": "v8.20.1"
+        "COMMANDMENTS_RELEASE": "v8.20.4"
     },
     "setup": [
         {
