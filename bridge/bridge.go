@@ -177,8 +177,13 @@ func (s *Server) renewed(why string) {
 	}
 }
 
+// ended closes the bridge's input and waits for it to stop. A bridge that failed a request may still be writing an
+// answer nobody reads, blocked on its full output, so it is stopped at once instead of after the grace.
 func (s *Server) ended() error {
 	s.input.(io.Closer).Close()
+	if s.failed {
+		s.stop()
+	}
 	lingering := time.AfterFunc(grace, s.stop)
 	defer lingering.Stop()
 

@@ -1193,11 +1193,20 @@ final class Translator
     }
 
     /**
+     * The arguments the call gives: none for a first-class callable, and only the given ones of a partial call, whose
+     * ? placeholders are left for a later call to fill.
+     *
      * @return list<TreeNode>
      */
     private function arguments(Expr\CallLike $call): array
     {
-        return $call->isFirstClassCallable() ? [] : array_map($this->argument(...), $call->getArgs());
+        if ($call->isFirstClassCallable()) {
+            return [];
+        }
+
+        $given = array_filter($call->args, static fn (Node $argument): bool => $argument instanceof Node\Arg);
+
+        return array_map($this->argument(...), array_values($given));
     }
 
     /**
