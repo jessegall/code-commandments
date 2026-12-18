@@ -223,3 +223,38 @@ func TestABunLockPrefersTheTopLevelInstallAndSkipsWorkspaces(t *testing.T) {
 		t.Errorf("an entry whose text holds a quoted comma reads %q", held["note"])
 	}
 }
+
+// A lock file names the same packages in every checkout of a project and from every root a run starts at, so the digest
+// that keys what a bridge read is the same in a worktree as in the main checkout, and the same when a line is kept as
+// when it is read back; an absolute path, or one relative to the root, would make those reads miss.
+func TestInstalledPackagesAreTheSameInEveryCheckoutAndFromEveryRoot(t *testing.T) {
+	checkout := func() string {
+		t.Helper()
+		folder := t.TempDir()
+		for name, text := range map[string]string{
+			".git/HEAD":                "ref: refs/heads/main\n",
+			"Directory.Packages.props": "<Project><ItemGroup><PackageVersion Include=\"Marten\" Version=\"8.0.0\" /></ItemGroup></Project>",
+			"src/Shop/Shop.csproj":     "<Project Sdk=\"Microsoft.NET.Sdk\" />",
+			"src/Shop/Models/Order.cs": "namespace Shop.Models;",
+		} {
+			path := filepath.Join(folder, name)
+			if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.WriteFile(path, []byte(text), 0o644); err != nil {
+				t.Fatal(err)
+			}
+		}
+
+		return folder
+	}
+
+	main, worktree := checkout(), checkout()
+	fromShop := engine.InstalledPackages([]string{filepath.Join(main, "src", "Shop")})
+	if other := engine.InstalledPackages([]string{filepath.Join(worktree, "src", "Shop")}); other != fromShop {
+		t.Errorf("the same lock files gave %s in one checkout and %s in another", fromShop, other)
+	}
+	if fromModels := engine.InstalledPackages([]string{filepath.Join(main, "src", "Shop", "Models")}); fromModels != fromShop {
+		t.Errorf("one checkout gave %s from src/Shop and %s from src/Shop/Models, which find the same lock files: a line kept from one root misses when read from the other", fromShop, fromModels)
+	}
+}

@@ -98,28 +98,22 @@ func folderOf(path string) string {
 	return filepath.Dir(path)
 }
 
-// thisBuildsFolder makes the folder the lines of this bridge's build are kept in. A bridge's lines are keyed on its
-// code, so the lines of any other build can never stand again: the first run of a new build moves them all aside at
-// once, for removeOtherBuilds to delete.
+// thisBuildsFolder makes the folder the lines of this bridge's build are kept in and marks it used. Every worktree of a
+// project shares the folder of each kind, and two of them may run different builds at once, so another build's folder
+// stays while some run still uses it; one no run used for the hours the cache keeps is forgotten by the sweep.
 func thisBuildsFolder(kind, folder string) bool {
-	if walk.IsFolder(folder) {
-		return true
+	if !walk.IsFolder(folder) && os.MkdirAll(folder, 0o755) != nil {
+		return false
 	}
-	defer atomic.Hold(kind + ".lock")()
-	if walk.IsFolder(folder) {
-		return true
-	}
-	if walk.IsFolder(kind) {
-		_ = os.Rename(kind, kind+otherBuilds+strconv.FormatInt(time.Now().UnixNano(), 10))
-	}
+	cache.Used(folder)
 
-	return os.MkdirAll(folder, 0o755) == nil
+	return true
 }
 
-// otherBuilds marks a folder of lines another build of the bridge kept, moved aside to be deleted.
+// otherBuilds marks a folder of lines an older release moved aside, when a new build still replaced every other.
 const otherBuilds = ".other-build-"
 
-// removeOtherBuilds deletes the lines of other builds moved aside, as far as the run gets; the next run goes on.
+// removeOtherBuilds deletes the folders an older release moved aside, as far as the run gets; the next run goes on.
 func removeOtherBuilds(kind string) {
 	aside, _ := filepath.Glob(kind + otherBuilds + "*")
 	for _, folder := range aside {

@@ -89,6 +89,17 @@ func ProjectRoot(path string) string {
 	return askProjectRoot(path)
 }
 
+// MainCheckout is the main checkout of the repository holding path, from git alone: a worktree the journal runs as a
+// project of its own still answers with the checkout it was added from. Empty outside a repository.
+func MainCheckout(path string) string {
+	top := Root(path)
+	if top == "" {
+		return ""
+	}
+
+	return mainWorktreeOf(top)
+}
+
 func mainWorktreeOf(top string) string {
 	if walk.IsFolder(filepath.Join(top, ".git")) {
 		return top
