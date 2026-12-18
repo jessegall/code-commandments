@@ -18,7 +18,9 @@ func SharedFolder(project string) string {
 		return ""
 	}
 
-	if main := git.ProjectRoot(project); main != "" {
+	if main := git.MainCheckout(project); main != "" {
+		project = main
+	} else if main := git.ProjectRoot(project); main != "" {
 		project = main
 	}
 
