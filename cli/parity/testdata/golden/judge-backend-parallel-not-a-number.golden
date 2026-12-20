@@ -3,7 +3,7 @@ exit: 0
 [32m✓ No sins found in 2 files, the lines changed in the working tree, of 1092 read.[0m
 
 --- stderr
-· reading the whole path, not only the 2 files judged: 112 of the 186 rules read across files, so the scope chose what is reported, not what is read
+· reading the whole path, not only the 2 files judged: 52 of the 186 rules stand on the whole tree, so the scope chose what is reported, not what is read
 · read 1092 files in <took> (0 from the cache, 1092 by the bridges), judged in <took> (0 rule answers from memory, 199836 asked): 0 sins
 
 --- files
