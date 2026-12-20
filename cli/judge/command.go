@@ -280,11 +280,13 @@ func (c Command) judge(options options, selected []rule.Detector, judged config.
 
 	sources := scan.Walk(roots, judged.Exclusions(options.path)).Only(languages...).ReadingAtOnce(judged.ReadAtOnce)
 
+	walked, withTheirReads := sources, false
 	if len(targets.Files()) > 0 {
-		if across := readAcrossFiles(selected); len(across) > 0 {
-			sayWhyTheWholeTreeIsRead(across, len(selected), len(targets.Files()), console)
+		if standing := standOnTheTree(selected); len(standing) > 0 {
+			sayWhyTheWholeTreeIsRead(standing, len(selected), len(targets.Files()), console)
 		} else {
 			sources = sources.JustThese(targets.Includes)
+			withTheirReads = slices.ContainsFunc(selected, func(detector rule.Detector) bool { return catalog.IsCrossFile(detector) })
 		}
 	}
 
@@ -293,6 +295,10 @@ func (c Command) judge(options options, selected []rule.Detector, judged config.
 	read := sources.Only(slices.DeleteFunc(slices.Clone(languages), scan.ReadInUnits)...)
 	progress.Plan(read.Bridged())
 	codebase, err := c.read(read.Reporting(progress.Phase("reading")))
+	if err == nil && withTheirReads {
+		read = walked.JustThese(readByTargetsOr(codebase, targets.Includes)).Only(slices.DeleteFunc(slices.Clone(languages), scan.ReadInUnits)...)
+		codebase, err = c.read(read.Reporting(progress.Phase("reading what they read")))
+	}
 	parseSeconds := time.Since(parsing).Seconds()
 	var incomplete scan.Incomplete
 	if errors.As(err, &incomplete) {
@@ -623,21 +629,51 @@ func languagesFor(selected []rule.Detector, project config.Config, root string) 
 	return languages
 }
 
-func readAcrossFiles(selected []rule.Detector) []string {
-	var across []string
+// standOnTheTree names the selected rules whose answer for a file can turn on any file of the tree, not only on the
+// files it read: a rule whose find reads the whole program, a grouped detector, and a cross-file detector that does not
+// say what it reads. A scope reads the whole path for them.
+func standOnTheTree(selected []rule.Detector) []string {
+	var standing []string
 	for _, detector := range selected {
-		if catalog.IsCrossFile(detector) {
-			across = append(across, catalog.Name(detector))
+		_, grouped := detector.(rule.Grouped)
+		_, saysWhatItReads := detector.(catalog.ReadsAcrossFiles)
+		if rule.StandsOnTheTree(detector) || grouped || catalog.IsCrossFile(detector) && !saysWhatItReads {
+			standing = append(standing, catalog.Name(detector))
 		}
 	}
 
-	return across
+	return standing
 }
 
-func sayWhyTheWholeTreeIsRead(across []string, selected, judged int, console cli.Console) {
-	reason := strconv.Itoa(len(across)) + " of the " + strconv.Itoa(selected) + " rules read across files"
-	if len(across) == 1 {
-		reason = across[0] + " reads across files"
+// readByTargetsOr holds the targets and every file a target's tree read, its read sets included: what a rule that
+// reads across files, but not across the whole tree, needs beside the files it judges. A target whose bridge does not
+// name what it read may have read any file, so then it holds every file.
+func readByTargetsOr(codebase *engine.Codebase, target func(path string) bool) func(path string) bool {
+	read := map[string]bool{}
+	for _, file := range codebase.Files() {
+		if !target(file.Path) {
+			continue
+		}
+		if !file.NamesItsReads() {
+			return func(string) bool { return true }
+		}
+		for _, path := range file.Reads {
+			read[path] = true
+		}
+		for _, set := range file.Sets {
+			for _, path := range set.Files {
+				read[path] = true
+			}
+		}
+	}
+
+	return func(path string) bool { return target(path) || read[path] }
+}
+
+func sayWhyTheWholeTreeIsRead(standing []string, selected, judged int, console cli.Console) {
+	reason := strconv.Itoa(len(standing)) + " of the " + strconv.Itoa(selected) + " rules stand on the whole tree"
+	if len(standing) == 1 {
+		reason = standing[0] + " stands on the whole tree"
 	}
 
 	fmt.Fprintf(console.Err, "· reading the whole path, not only the %d %s judged: %s, so the scope chose what is reported, not what is read\n",

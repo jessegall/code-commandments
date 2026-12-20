@@ -527,7 +527,7 @@ type standingOn struct {
 }
 
 func (s standingOn) of(file *File) uint64 {
-	if s.printOfRead == nil || file.stream == nil || !file.stream.Header.Bridge.Reads {
+	if s.printOfRead == nil || !file.NamesItsReads() {
 		return s.tree
 	}
 

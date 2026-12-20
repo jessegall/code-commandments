@@ -10,6 +10,7 @@ import (
 	"github.com/jessegall/code-commandments/engine"
 	"github.com/jessegall/code-commandments/rule"
 	"github.com/jessegall/code-commandments/sins"
+	"github.com/jessegall/code-commandments/skill"
 )
 
 // oneFile reads only the file it reports in, so a scoped run may read its files alone.
@@ -32,14 +33,32 @@ func (alsoAcrossFiles) Sin() sins.Sin                        { return nil }
 func (alsoAcrossFiles) Find(*engine.Codebase) []engine.Match { return nil }
 func (alsoAcrossFiles) CrossFile()                           {}
 
-func TestOnlyTheRulesThatReadAcrossFilesAreNamed(t *testing.T) {
-	if across := readAcrossFiles([]rule.Detector{oneFile{}}); len(across) != 0 {
-		t.Errorf("a rule that answers from its own file widened the read: %v", across)
+// ruleWhere is a project rule whose find keeps a call where the expression holds.
+func ruleWhere(t *testing.T, name, where string) rule.Detector {
+	t.Helper()
+
+	text := `{"$schema": "commandments:generic-rule/v2", "engine": ["python"], "sin": {"name": "` + name + `", "description": "a test rule", "skill": "python/flow"}, "find": {"select": "call", "as": "c", "where": ` + where + `, "emit": "$c"}}`
+	found, err := rule.Parse(name, []byte(text), skill.Slugged)
+	if err != nil {
+		t.Fatal(err)
 	}
 
-	across := readAcrossFiles([]rule.Detector{oneFile{}, acrossFiles{}, alsoAcrossFiles{}})
-	if len(across) != 2 || across[0] != catalog.Name(acrossFiles{}) {
-		t.Errorf("the rules that read across files are %v", across)
+	return &found
+}
+
+func TestOnlyTheRulesThatStandOnTheWholeTreeWidenTheRead(t *testing.T) {
+	declaration := ruleWhere(t, "reads-a-declaration", `["exists", ["declarationOf", "$c"]]`)
+	if !catalog.IsCrossFile(declaration) {
+		t.Fatalf("a rule that resolves a call to its declaration does not read across files")
+	}
+	if standing := standOnTheTree([]rule.Detector{oneFile{}, declaration}); len(standing) != 0 {
+		t.Errorf("a rule that reads only the files its file read widened the read to the whole tree: %v", standing)
+	}
+
+	referrers := ruleWhere(t, "reads-its-referrers", `["exists", ["referrers", "$c"]]`)
+	standing := standOnTheTree([]rule.Detector{oneFile{}, declaration, referrers, acrossFiles{}, alsoAcrossFiles{}})
+	if len(standing) != 3 || standing[0] != catalog.Name(referrers) || standing[1] != catalog.Name(acrossFiles{}) {
+		t.Errorf("the rules that stand on the whole tree are %v: a rule reading who refers to a call, and the cross-file detectors that do not say what they read", standing)
 	}
 }
 
@@ -48,7 +67,7 @@ func TestAWidenedReadSaysWhatWidenedIt(t *testing.T) {
 	sayWhyTheWholeTreeIsRead([]string{"DuplicateFunctionDetector"}, 4, 13, cli.Console{Out: &one, Err: &one})
 
 	said := one.String()
-	for _, wanted := range []string{"13 files judged", "DuplicateFunctionDetector reads across files", "what is reported, not what is read"} {
+	for _, wanted := range []string{"13 files judged", "DuplicateFunctionDetector stands on the whole tree", "what is reported, not what is read"} {
 		if !strings.Contains(said, wanted) {
 			t.Errorf("what it said does not carry %q: %q", wanted, said)
 		}
@@ -62,7 +81,7 @@ func TestAWidenedReadSaysWhatWidenedIt(t *testing.T) {
 	sayWhyTheWholeTreeIsRead([]string{"DuplicateFunctionDetector", "DivergentTwinsDetector", "RecurringCallDetector"}, 312, 1, cli.Console{Out: &many, Err: &many})
 
 	said = many.String()
-	for _, wanted := range []string{"1 file judged", "3 of the 312 rules read across files"} {
+	for _, wanted := range []string{"1 file judged", "3 of the 312 rules stand on the whole tree"} {
 		if !strings.Contains(said, wanted) {
 			t.Errorf("what it said does not carry %q: %q", wanted, said)
 		}
