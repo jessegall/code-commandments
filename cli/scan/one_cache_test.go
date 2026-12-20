@@ -71,6 +71,39 @@ func TestEveryCheckoutReadsThroughOneCacheKeyedOnContents(t *testing.T) {
 	}
 }
 
+// A Claude Code worktree that the journal runs as a project of its own, with the plugin installed in it and the
+// journal's variables naming it, still reads through the main checkout's cache: the files are the same, so their
+// lines are too.
+func TestAWorktreeTheJournalRunsAsItsOwnProjectReadsThroughTheMainCache(t *testing.T) {
+	if _, err := bridge.Mypy(); err != nil {
+		t.Skipf("no Python bridge here: %v", err)
+	}
+	project := repository(t)
+	journalDriven(t, project)
+	written(t, project, "src/shop/__init__.py", "")
+	written(t, project, "src/shop/prices.py", "def price() -> int:\n    return 3\n")
+	written(t, project, "src/shop/cart.py", "from shop.prices import price\n\n\ndef total() -> int:\n    return price() * 2\n")
+	inRepository(t, project, "add", "-A")
+	inRepository(t, project, "commit", "-m", "the shop")
+	worktree := filepath.Join(project, ".claude", "worktrees", "a-session")
+	inRepository(t, project, "worktree", "add", "-b", "a-session", worktree)
+	journalDriven(t, worktree)
+
+	held := cache.KeptIn()
+	cache.KeepIn(t.TempDir())
+	t.Cleanup(func() { cache.KeepIn(held) })
+
+	if asked := askedOfABridge(t, project, theShop...); len(asked) != 3 {
+		t.Fatalf("the first run of the project asked the bridge for %v, every file of it", asked)
+	}
+
+	t.Setenv("JOURNAL_CHECKOUT_ROOT", worktree)
+	t.Setenv("JOURNAL_PROJECT_ROOT", worktree)
+	if asked := askedOfABridge(t, worktree, theShop...); len(asked) != 0 {
+		t.Errorf("a worktree the journal runs as its own project asked the bridge for %v, which the main checkout had read", asked)
+	}
+}
+
 // A file stands only on files that stand themselves: a change to what prices.py declares reads cart.py again, and when
 // that changes what cart.py declares, checkout.py, which reads cart.py, with it, though its own key named cart.py's
 // outline from before.

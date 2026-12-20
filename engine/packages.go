@@ -190,15 +190,31 @@ func InstalledPackages(roots []string) string {
 			for _, pattern := range packageFiles {
 				found, _ := filepath.Glob(filepath.Join(folder, pattern))
 				for _, file := range found {
-					if text, err := os.ReadFile(file); err == nil {
-						fmt.Fprintf(digest, "%s\x00%x\x00", file, sha256.Sum256(text))
+					text, err := os.ReadFile(file)
+					if err != nil {
+						continue
 					}
+					fmt.Fprintf(digest, "%s\x00%x\x00", withinCheckout(file), sha256.Sum256(text))
 				}
 			}
 		}
 	}
 
 	return hex.EncodeToString(digest.Sum(nil))[:16]
+}
+
+// withinCheckout names a file by its path inside the git checkout holding it, the same in every worktree and from every
+// root a run starts at; a file in no checkout keeps its absolute path.
+func withinCheckout(file string) string {
+	for _, folder := range foldersUpFrom(filepath.Dir(file)) {
+		if _, err := os.Lstat(filepath.Join(folder, ".git")); err == nil {
+			if named, err := filepath.Rel(folder, file); err == nil {
+				return filepath.ToSlash(named)
+			}
+		}
+	}
+
+	return file
 }
 
 func foldersUpFrom(folder string) []string {
