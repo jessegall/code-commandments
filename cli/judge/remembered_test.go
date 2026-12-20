@@ -231,3 +231,44 @@ func TestAJudgeOfAJournalProjectCountsTheFilesItJudgedAndRemembered(t *testing.T
 		t.Error("a second judge of the same files counted none remembered")
 	}
 }
+
+// A rule that asks whether another file exists answers for a file that never changes, so only the tree can say when
+// to ask it again: the file added beside it must clear the answer it gave before.
+func TestAFileAddedBesideAJudgedFileAsksARuleReadingTheFilesAgain(t *testing.T) {
+	t.Setenv("XDG_CACHE_HOME", t.TempDir())
+	t.Setenv(pluginData, "")
+	t.Setenv(cache.Folder, "")
+
+	root, err := filepath.EvalSymlinks(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	for path, text := range map[string]string{
+		".commandments/config.json": `{"paths": ["src"], "detectors": ["UnboundedPageDetector"]}`,
+		".commandments/custom/UnboundedPageDetector.json": `{"$schema": "commandments:generic-rule/v2", "engine": ["python"],
+ "sin": {"name": "unbounded-page", "description": "a page with no boundary beside it", "skill": "python/absence"},
+ "find": {"select": "function", "as": "f",
+  "where": ["not", ["hasRow", "files", ["record", "path", ["concat", ["dirName", "$f.file.path"], "/boundary.py"]]]],
+  "emit": "$f"}}`,
+		"src/__init__.py": "",
+		"src/page.py":     "def page():\n    return 0\n",
+	} {
+		whole := filepath.Join(root, path)
+		if err := os.MkdirAll(filepath.Dir(whole), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(whole, []byte(text), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	if _, said, _ := judgedIn(t, root, "--no-checklist", "--parallel=1"); !strings.Contains(said, "page.py") {
+		t.Fatalf("a page with no boundary beside it was not found:\n%s", said)
+	}
+	if err := os.WriteFile(filepath.Join(root, "src", "boundary.py"), []byte("def boundary():\n    return 0\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if _, said, _ := judgedIn(t, root, "--no-checklist", "--parallel=1"); strings.Contains(said, "page.py") {
+		t.Errorf("the boundary added beside the page left the remembered answer standing:\n%s", said)
+	}
+}

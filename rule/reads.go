@@ -11,6 +11,9 @@ import (
 // declaration, and the declaration a call resolves to.
 var readsAcrossFiles = []string{"referrers", "overriders", "subtypes", "declarationOf", "programEnums", "programTypeNames", "programTexts", "typeDeclaration", "declarationBySymbol", "docTags"}
 
+// rowReaders are the operators that read the rows of a relation named by their first operand.
+var rowReaders = []string{"rowsOf", "hasRow", "countOf", "rowOf"}
+
 // readsTheWholeTree are the operators whose answer for a node can turn on any file of the tree, not only on the files
 // the node's own file reads: who refers to a declaration, and every enum the program declares.
 var readsTheWholeTree = []string{"referrers", "overriders", "subtypes", "programEnums", "programTypeNames", "programTexts"}
@@ -18,13 +21,34 @@ var readsTheWholeTree = []string{"referrers", "overriders", "subtypes", "program
 // StandsOnTheTree says whether the rule's answer for a file can turn on any file of the tree, so a change anywhere asks
 // it again: a pipeline whose rows group across files, or an operator that reads the whole program.
 func (r Rule) StandsOnTheTree() bool {
-	return r.read.Find.From != nil || r.applies(func(operator string) bool { return slices.Contains(readsTheWholeTree, operator) })
+	return r.read.Find.From != nil || r.readsTheProgram() ||
+		r.applies(func(operator string) bool { return slices.Contains(readsTheWholeTree, operator) })
+}
+
+// readsTheProgram says whether the rule reads the rows of a relation built from the whole program, such as which files
+// exist: its answer for a file then turns on files it never names, so a file added beside it must ask it again.
+func (r Rule) readsTheProgram() bool {
+	found := false
+	visit := func(each Expr) {
+		if found || !slices.Contains(rowReaders, each.Operator) || len(each.Operands) == 0 {
+			return
+		}
+		name, isText := each.Operands[0].Value.(string)
+		_, isProgram := programRelations[name]
+		found = isText && isProgram
+	}
+	for _, expression := range r.read.expressions() {
+		expression.Each(visit)
+	}
+
+	return found
 }
 
 // ReadsAcrossFiles says whether the rule's answer for a file rests on other files too, so a change to one of them asks
 // it again.
 func (r Rule) ReadsAcrossFiles() bool {
-	return r.read.Sin.Reporting.CrossFile || r.read.Find.From != nil || r.applies(func(operator string) bool { return slices.Contains(readsAcrossFiles, operator) })
+	return r.read.Sin.Reporting.CrossFile || r.read.Find.From != nil || r.readsTheProgram() ||
+		r.applies(func(operator string) bool { return slices.Contains(readsAcrossFiles, operator) })
 }
 
 // ReadsForward says whether the rule's answer for a file rests on that file and on what the others declare, never on
