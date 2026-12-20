@@ -442,7 +442,7 @@ func (f file) rowsRead() []string {
 	var names []string
 	note := func(expression Expr) Expr {
 		expression.Each(func(each Expr) {
-			if slices.Contains([]string{"rowsOf", "hasRow", "countOf", "rowOf"}, each.Operator) && len(each.Operands) > 0 {
+			if slices.Contains(rowReaders, each.Operator) && len(each.Operands) > 0 {
 				if name, isText := each.Operands[0].Value.(string); isText && !slices.Contains(names, name) {
 					names = append(names, name)
 				}
