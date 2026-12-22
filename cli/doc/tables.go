@@ -331,6 +331,20 @@ func defaultIn4(kind, fallback string) any {
 	}
 }
 
+func ReadPlugin(root string) (*jsonfile.Object, string, error) {
+	manifest, read := jsonfile.Read(filepath.Join(root, Plugin))
+	if !read {
+		return nil, "", fmt.Errorf("%s is not a JSON object", Plugin)
+	}
+	named, _ := manifest.Get("version")
+	version, _ := named.(string)
+	if version == "" {
+		return nil, "", fmt.Errorf("%s names no version of the plugin", Plugin)
+	}
+
+	return manifest, version, nil
+}
+
 func Generated(root string) (map[string]string, error) {
 	readme, err := os.ReadFile(filepath.Join(root, "README.md"))
 	if err != nil {
@@ -352,9 +366,9 @@ func Generated(root string) (map[string]string, error) {
 	documents["README.md"] = updated
 	documents[EventKindsFile] = hooks.EventKindsJSON()
 	documents[ScriptFactsFile] = hooks.ScriptFactsJSON()
-	manifest, read := jsonfile.Read(filepath.Join(root, Plugin))
-	if !read {
-		return nil, fmt.Errorf("%s is not a JSON object", Plugin)
+	manifest, version, err := ReadPlugin(root)
+	if err != nil {
+		return nil, err
 	}
 	manifest.Set("settings", PluginSettings())
 
@@ -363,11 +377,6 @@ func Generated(root string) (map[string]string, error) {
 		return nil, fmt.Errorf("%s: %w", Plugin, err)
 	}
 
-	named, _ := manifest.Get("version")
-	version, _ := named.(string)
-	if version == "" {
-		return nil, fmt.Errorf("%s names no version of the plugin", Plugin)
-	}
 	documents[Plugin] = jsonfile.Text(manifest)
 
 	for _, journal := range []string{Journal4Plugin, Journal5Plugin} {

@@ -10,7 +10,7 @@ import (
 	"github.com/jessegall/code-commandments/sins"
 )
 
-func SourceOnlySkills() map[string]string {
+func SourceOnlySkills(key string) map[string]string {
 	bySkill := map[string][]rule.Detector{}
 	for _, detector := range rule.Of(catalog.PHP) {
 		if !rule.ReadsBeyondOneFile(detector) {
@@ -27,13 +27,13 @@ func SourceOnlySkills() map[string]string {
 		if len(detectors) == 0 {
 			continue
 		}
-		id := definition.ID()
+		id := key + "-" + strings.ReplaceAll(definition.Slug, "/", "-")
 		index = append(index, "- `"+id+"` — "+definition.Title)
-		documents[id] = sourceOnlyLesson(definition, detectors)
+		documents[id] = sourceOnlyLesson(id, definition, detectors)
 	}
 
-	documents["commandments"] = written(
-		skillFrontmatter("commandments", "Read when starting PHP work or responding to a Code Commandments finding in Agent Journal."),
+	documents[key] = written(
+		skillFrontmatter(key, "Read when starting PHP work or responding to a Code Commandments finding in Agent Journal."),
 		"# Code Commandments for PHP",
 		"Agent Journal runs the check after edits or when the owner starts it. It reads changed PHP source and applies shipped rules that can answer from a single file. Rules for Composer packages apply when the project declares the required dependency.",
 		"Load the skill for the PHP code you are about to write or the rule reported by the check. When a finding points to a symptom, trace the value or contract to its source and fix it there.",
@@ -43,12 +43,12 @@ func SourceOnlySkills() map[string]string {
 	return documents
 }
 
-func sourceOnlyLesson(definition skill.Definition, detectors []rule.Detector) string {
+func sourceOnlyLesson(id string, definition skill.Definition, detectors []rule.Detector) string {
 	slices.SortFunc(detectors, func(a, b rule.Detector) int {
 		return strings.Compare(catalog.Name(a), catalog.Name(b))
 	})
 	trigger := "Read for PHP work or a Code Commandments finding involving " + definition.Title + "."
-	sections := []string{skillFrontmatter(definition.ID(), trigger), "# " + definition.Title}
+	sections := []string{skillFrontmatter(id, trigger), "# " + definition.Title}
 	for _, detector := range detectors {
 		sin := detector.Sin().Definition()
 		heading := "## `" + catalog.Name(detector) + "`"

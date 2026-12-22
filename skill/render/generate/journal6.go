@@ -5,10 +5,14 @@ import (
 	"maps"
 	"slices"
 
+	"github.com/jessegall/code-commandments/cli/doc"
 	"github.com/jessegall/code-commandments/skill/render"
 )
 
-const journalManifestPath = "manifest.json"
+const (
+	journalManifestPath = "manifest.json"
+	journalPluginKey    = "code-commandments"
+)
 
 // journalManifest describes the package that Agent Journal 6 copies.
 type journalManifest struct {
@@ -29,15 +33,19 @@ type journalCheck struct {
 }
 
 func generateJournal6(check bool) ([]string, error) {
+	_, version, err := doc.ReadPlugin(".")
+	if err != nil {
+		return nil, err
+	}
 	documents := map[string]string{}
-	for name, content := range render.SourceOnlySkills() {
+	for name, content := range render.SourceOnlySkills(journalPluginKey) {
 		documents["skills/"+name+".md"] = content
 	}
 
 	manifest := journalManifest{
-		Key:             "code-commandments",
+		Key:             journalPluginKey,
 		Name:            "Code Commandments",
-		Version:         "8.20.4",
+		Version:         version,
 		ManifestVersion: 1,
 		ProtocolVersion: 1,
 		Files:           slices.Sorted(maps.Keys(documents)),
