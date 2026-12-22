@@ -18,6 +18,7 @@ import (
 	"github.com/jessegall/code-commandments/engine"
 	"github.com/jessegall/code-commandments/engine/php"
 	"github.com/jessegall/code-commandments/rule"
+	"github.com/jessegall/code-commandments/walk"
 )
 
 // sourceReportVersion is the version of the report's shape: it goes up when a reader of the last one would misread it.
@@ -127,7 +128,7 @@ func (s SourceOnly) Run(in *cli.Input, console cli.Console) (int, error) {
 	if err != nil {
 		return 0, err
 	}
-	root, err := filepath.EvalSymlinks(absolute)
+	root, err := walk.Resolved(absolute)
 	if err != nil {
 		return 0, err
 	}
@@ -254,7 +255,7 @@ func sourceFileIn(root, path string) (string, string) {
 	if filepath.Ext(path) != ".php" || strings.HasSuffix(path, ".blade.php") {
 		return "", fileNotPHP
 	}
-	real, err := filepath.EvalSymlinks(filepath.Join(root, path))
+	real, err := walk.Resolved(filepath.Join(root, path))
 	if errors.Is(err, os.ErrNotExist) {
 		return "", fileMissing
 	}
