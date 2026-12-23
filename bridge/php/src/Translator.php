@@ -995,15 +995,15 @@ final class Translator
             $expression instanceof Expr\FuncCall => $this->owning('call', $expression, [
                 'callee' => $expression->name instanceof Node\Name ? $this->name($expression->name) : $this->expression($expression->name),
                 'arguments' => $this->arguments($expression),
-            ], ['form' => $expression->name instanceof Node\Name && $expression->name->getLast() === 'assert' && ! $expression->name->isQualified() ? 'assertion' : null]),
+            ], ['form' => $this->partial($expression) ?? ($expression->name instanceof Node\Name && $expression->name->getLast() === 'assert' && ! $expression->name->isQualified() ? 'assertion' : null)]),
             $expression instanceof Expr\MethodCall, $expression instanceof Expr\NullsafeMethodCall => $this->owning('call', $expression, [
                 'callee' => $this->access($expression, $expression->var, $expression->name, 'instance', $expression instanceof Expr\NullsafeMethodCall),
                 'arguments' => $this->arguments($expression),
-            ]),
+            ], ['form' => $this->partial($expression)]),
             $expression instanceof Expr\StaticCall => $this->owning('call', $expression, [
                 'callee' => $this->access($expression, $expression->class, $expression->name, 'static', false),
                 'arguments' => $this->arguments($expression),
-            ]),
+            ], ['form' => $this->partial($expression)]),
             $expression instanceof Expr\New_ => $this->construction($expression),
             $expression instanceof Expr\PropertyFetch, $expression instanceof Expr\NullsafePropertyFetch => $this->access($expression, $expression->var, $expression->name, 'instance', $expression instanceof Expr\NullsafePropertyFetch),
             $expression instanceof Expr\StaticPropertyFetch => $this->access($expression, $expression->class, $expression->name, 'static', false),
@@ -1193,20 +1193,23 @@ final class Translator
     }
 
     /**
-     * The arguments the call gives: none for a first-class callable, and only the given ones of a partial call, whose
-     * ? placeholders are left for a later call to fill.
+     * The arguments the call gives, in the order written: none for a first-class callable, and for a partial call each
+     * `?` and `...` too, as a placeholder, so every argument after one keeps its position.
      *
      * @return list<TreeNode>
      */
     private function arguments(Expr\CallLike $call): array
     {
-        if ($call->isFirstClassCallable()) {
-            return [];
-        }
+        return $call->isFirstClassCallable() ? [] : array_map($this->argument(...), $call->args);
+    }
 
-        $given = array_filter($call->args, static fn (Node $argument): bool => $argument instanceof Node\Arg);
-
-        return array_map($this->argument(...), array_values($given));
+    /**
+     * A partial call `f(1, ?)` or `f(1, ...)` (PHP 8.6) runs nothing: it makes a closure that calls f with the
+     * arguments it gives and fills each placeholder from its own. A first-class callable is written as the callable.
+     */
+    private function partial(Expr\CallLike $call): ?string
+    {
+        return $call->isPartialFunctionApplication() && ! $call->isFirstClassCallable() ? 'partial' : null;
     }
 
     /**
@@ -1220,8 +1223,15 @@ final class Translator
         return $this->owning('call', $pipe, ['callee' => $this->expression($pipe->right), 'arguments' => [$argument]], ['form' => 'pipe']);
     }
 
-    private function argument(Node\Arg $argument): TreeNode
+    private function argument(Node\Arg|Node\ArgPlaceholder|Node\VariadicPlaceholder $argument): TreeNode
     {
+        if (! $argument instanceof Node\Arg) {
+            return $this->of('argument', $argument, [
+                'label' => $argument instanceof Node\ArgPlaceholder ? $argument->name?->toString() : null,
+                'placeholder' => $argument instanceof Node\ArgPlaceholder ? 'one' : 'rest',
+            ]);
+        }
+
         $made = $this->of('argument', $argument, [
             'label' => $argument->name?->toString(),
             'passing' => $argument->byRef ? 'reference' : null,

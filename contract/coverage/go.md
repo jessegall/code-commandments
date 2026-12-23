@@ -21,7 +21,7 @@ and calls inside are still read) or translates with a loss, and why.
 | Item | Why |
 |---|---|
 | `role/type/baseCall` | C#'s primary constructor base call; Go has no inheritance. |
-| `fact/call/form` | The forms are PHP constructs that read as calls: `isset`/`empty` (presence), `clone` (copy), `assert` (assertion) and the pipe `|>`. |
+| `fact/call/form` | The forms are PHP constructs that read as calls: `isset`/`empty` (presence), `clone` (copy), `assert` (assertion), the pipe `|>` and the partial call `f(1, ?)`. |
 | `fact/function/capture` | PHP's arrow function copies what it takes at its creation; a closure here captures each variable as itself, so there is no one way to state. |
 | `role/pattern/member` | C#'s property pattern `{ Length: > 0 }`; this language has no pattern that tests a named member. |
 | `role/type-test/pattern` | C#'s `x is { … }`; a type test here names a type, never a pattern. |
@@ -150,3 +150,4 @@ and calls inside are still read) or translates with a loss, and why.
 | `fact/field/optional` | TypeScript's `name?` on a property; a go field always exists, and a missing value is its nullable type |
 | `role/range/step` | Go's `a[i:j:k]` sets a capacity, not a step; it is written `unsupported`, construct `slice3`. |
 | `fact/field/accessors` | A Go struct field has no accessors. |
+| `fact/argument/placeholder` | Go has no partial application; a closure that calls a function is a `function` of form `lambda`. |

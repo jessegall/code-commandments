@@ -164,6 +164,7 @@ meaning, never from a tree a bridge wrote. A language that truly cannot have an 
 | `contract-php-members` | doc 65, the contract markers | php | marked for the php bridge's contract score (plan 13): its markers state what each line must produce |
 | `contract-php-module` | doc 65, the contract markers | php | marked for the php bridge's contract score (plan 13): its markers state what each line must produce |
 | `contract-php-statements` | doc 65, the contract markers | php | marked for the php bridge's contract score (plan 13): its markers state what each line must produce |
+| `contract-php-partial` | PHP 8.6, partial function application | php | PHP alone writes a partial call: its form, its placeholder arguments in their places, and its `Closure` type |
 | `contract-python-calls` | doc 65, the contract markers | python | marked for the python bridge's contract score (plan 13): its markers state what each line must produce |
 | `contract-python-conditions` | doc 65, the contract markers | python | marked for the python bridge's contract score (plan 13): its markers state what each line must produce |
 | `contract-python-exceptions` | doc 65, the contract markers | python | marked for the python bridge's contract score (plan 13): its markers state what each line must produce |

@@ -3,6 +3,7 @@ package engine_test
 import (
 	"encoding/json"
 	"fmt"
+	"maps"
 	"os"
 	"path/filepath"
 	"strings"
@@ -12,7 +13,8 @@ import (
 )
 
 // packaged is a codebase of one file of the language holding one call per target given, in a project whose manifest
-// is the file named, written as given; no manifest when its name is empty.
+// is the file named, written as given; no manifest when its name is empty. A target's "form" is the call's form, not
+// part of its target.
 func packaged(t *testing.T, language, manifest, written string, targets ...map[string]string) []engine.Match {
 	t.Helper()
 	root := t.TempDir()
@@ -23,12 +25,19 @@ func packaged(t *testing.T, language, manifest, written string, targets ...map[s
 	}
 	var statements []string
 	for at, target := range targets {
+		form := target["form"]
+		target = maps.Clone(target)
+		delete(target, "form")
+		expression := map[string]any{
+			"id": 3 + 3*at, "kind": "call", "span": []int{at, at + 1, at + 1}, "target": target,
+			"parts": map[string]any{"callee": map[string]any{"id": 4 + 3*at, "kind": "reference", "span": []int{at, at + 1, at + 1}, "name": target["name"]}},
+		}
+		if form != "" {
+			expression["form"] = form
+		}
 		call, _ := json.Marshal(map[string]any{
 			"id": 2 + 3*at, "kind": "expression-statement", "span": []int{at, at + 1, at + 1},
-			"parts": map[string]any{"expression": map[string]any{
-				"id": 3 + 3*at, "kind": "call", "span": []int{at, at + 1, at + 1}, "target": target,
-				"parts": map[string]any{"callee": map[string]any{"id": 4 + 3*at, "kind": "reference", "span": []int{at, at + 1, at + 1}, "name": target["name"]}},
-			}},
+			"parts": map[string]any{"expression": expression},
 		})
 		statements = append(statements, string(call))
 	}
@@ -67,6 +76,17 @@ func TestHasEffectOfALaravelQueryMethodAndNotOfALookalike(t *testing.T) {
 	)
 	if calls[0].HasEffect("executes-query") != engine.True || calls[1].HasEffect("executes-query") != engine.False {
 		t.Errorf("the builder's get reads %v and a lookalike get %v", calls[0].HasEffect("executes-query"), calls[1].HasEffect("executes-query"))
+	}
+}
+
+// A partial call `$query->get(?)` makes a closure and runs no query where it is written; the call it makes later does.
+func TestAPartialCallHasNoneOfItsCalleesEffects(t *testing.T) {
+	calls := packaged(t, "php", "composer.lock", composerLock,
+		map[string]string{"symbol": `Illuminate\Database\Eloquent\Builder::get`, "type": `Illuminate\Database\Eloquent\Builder`, "name": "get", "form": "partial"},
+		map[string]string{"symbol": `Illuminate\Database\Eloquent\Builder::get`, "type": `Illuminate\Database\Eloquent\Builder`, "name": "get"},
+	)
+	if calls[0].HasEffect("executes-query") != engine.False || calls[1].HasEffect("executes-query") != engine.True {
+		t.Errorf("the partial get reads %v and the plain get %v", calls[0].HasEffect("executes-query"), calls[1].HasEffect("executes-query"))
 	}
 }
 

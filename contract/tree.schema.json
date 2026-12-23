@@ -1049,6 +1049,12 @@
             "keyed"
           ]
         },
+        "placeholder": {
+          "enum": [
+            "one",
+            "rest"
+          ]
+        },
         "mode": {
           "enum": [
             "assign",
@@ -1889,12 +1895,13 @@
     },
     "argument": {
       "roles": {
-        "value": "1"
+        "value": "?"
       },
       "facts": [
         "label",
         "passing",
-        "spread"
+        "spread",
+        "placeholder"
       ],
       "links": {},
       "required": []
@@ -2353,6 +2360,9 @@
       "provenance": "parser"
     },
     "spread": {
+      "provenance": "parser"
+    },
+    "placeholder": {
       "provenance": "parser"
     },
     "mode": {

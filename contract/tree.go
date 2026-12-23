@@ -244,6 +244,7 @@ type RareFacts struct {
 	NamedResults    *bool          `json:"namedResults,omitempty"`
 	NullConditional bool           `json:"nullConditional,omitempty"`
 	Spread          string         `json:"spread,omitempty"`
+	Placeholder     string         `json:"placeholder,omitempty"`
 	Prefix          bool           `json:"prefix,omitempty"`
 	Trigger         string         `json:"trigger,omitempty"`
 	Negated         bool           `json:"negated,omitempty"`

@@ -89,10 +89,14 @@ func registeredPackageFacts() []PackageFacts {
 
 // HasEffect is whether a call or construction has the effect named by the library its resolved target belongs to.
 // It is unknown where the compiler did not resolve the target, or where no lock file says which version of the
-// library the project holds; a method that only shares a library method's name has no effect.
+// library the project holds; a method that only shares a library method's name has no effect. A partial call runs
+// nothing where it is written, so it has none of its callee's effects.
 func (m Match) HasEffect(effect string) Truth {
 	if m.node == nil || m.file == nil {
 		return Unknown
+	}
+	if m.node.Kind == "call" && m.node.Form == "partial" {
+		return False
 	}
 	target := m.node.Target
 	if target == nil {

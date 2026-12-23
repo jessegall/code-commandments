@@ -18,7 +18,7 @@ and calls inside are still read) or translates with a loss, and why.
 | Item | Why |
 |---|---|
 | `role/type/baseCall` | C#'s primary constructor base call; Python calls `super().__init__()` in the body. |
-| `fact/call/form` | The forms are PHP constructs that read as calls: `isset`/`empty` (presence), `clone` (copy), `assert` (assertion) and the pipe `|>`. |
+| `fact/call/form` | The forms are PHP constructs that read as calls: `isset`/`empty` (presence), `clone` (copy), `assert` (assertion), the pipe `|>` and the partial call `f(1, ?)`. |
 | `fact/function/capture` | PHP's arrow function copies what it takes at its creation; a closure here captures each variable as itself, so there is no one way to state. |
 | `role/pattern/member` | C#'s property pattern `{ Length: > 0 }`; this language has no pattern that tests a named member. |
 | `role/type-test/pattern` | C#'s `x is { … }`; a type test here names a type, never a pattern. |
@@ -108,3 +108,4 @@ and calls inside are still read) or translates with a loss, and why.
 | `fact/*/incomplete` | Python's parser refuses a file with a syntax error whole, so there is no partial declaration to mark incomplete |
 | `fact/field/optional` | TypeScript's `name?` on a property; a python field always exists, and a missing value is its nullable type |
 | `fact/field/accessors` | A Python property is a decorated `function`; a field has no accessor list. |
+| `fact/argument/placeholder` | Python has no placeholder syntax; `functools.partial(f, 1)` is an ordinary call. |

@@ -1,7 +1,7 @@
 <?php
 
 /**
- * nikic/php-parser v5.9.0 (lib/ and LICENSE, unchanged), loaded whole before any scanned project's autoloader runs,
+ * nikic/php-parser v5.10.0 (lib/ and LICENSE, unchanged), loaded whole before any scanned project's autoloader runs,
  * so a project carrying a php-parser of its own can never mix its classes into the bridge's.
  */
 

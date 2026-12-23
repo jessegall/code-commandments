@@ -288,6 +288,10 @@ ordered list of zero or more), its links, its facts, and when its parts are eval
   is there (PHP's `isset` and `empty`) has `form` `presence`, a copy of an object (PHP's `clone`) has `form` `copy`, and
   a call of the language's assertion (PHP's `assert`) has `form` `assertion`. PHP's pipe
   `value |> callable` is the call `callable(value)` of `form` `pipe`: the callable its callee, the value its one argument.
+  A partial call (PHP 8.6's `f(1, ?)`, `f(1, ...)`, `f(x: ?)`) has `form` `partial`: it runs nothing, but makes a
+  `Closure` that calls its callee with the arguments it gives and fills each placeholder argument from its own; its
+  arguments are all of them in the order written, the placeholders among them. A first-class callable `f(...)` is no
+  call: it is written as the callable itself.
   A PHP magic constant is a `reference` that `refers` to what it names where the file says it: `__CLASS__` the
   enclosing class, `__NAMESPACE__` the namespace, `__FILE__` and `__DIR__` the file and its folder.
 - **`construction`**: `type?` (the type written after `new`, or an anonymous class's `type`), `callee?` (a
@@ -295,8 +299,9 @@ ordered list of zero or more), its links, its facts, and when its parts are eval
   written type's own, `List<int>`), `arguments[]`, `initializer?` (a C# object or collection initializer, a `collection`). Fact `target`.
   C#'s `x with { A = 1 }` is a construction of `x`'s type: its first argument is `x` with `spread` `keyed`, then one
   labelled argument per member it sets.
-- **`argument`**: `value`. Facts `label?` (a named argument's name), `passing` (`value`, `reference`, `out`,
-  `in`), `spread` (`none`, `positional`, `keyed`).
+- **`argument`**: `value?` (absent only on a placeholder). Facts `label?` (a named argument's name), `passing`
+  (`value`, `reference`, `out`, `in`), `spread` (`none`, `positional`, `keyed`), `placeholder?` (in a partial call, an
+  argument left for the closure's caller: `one` for `?`, exactly one argument; `rest` for `...`, every one not given).
 - **`access`**: `subject`, `member` (a `reference` naming the member). Facts `form` (`instance`, `static`),
   `nullConditional` (`?->`, `?.`).
 - **`index`**: `subject`, `key`. Fact `nullConditional`.
