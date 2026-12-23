@@ -165,8 +165,12 @@ func readPackageVersions(c *Codebase) map[string]map[string]string {
 	versions := map[string]map[string]string{}
 	visited := map[string]bool{}
 	for _, stream := range c.streams {
-		for _, root := range stream.Header.Roots {
-			for _, folder := range foldersUpFrom(root) {
+		var starts []string
+		for _, file := range stream.Files {
+			starts = append(starts, filepath.Dir(file.Path))
+		}
+		for _, start := range append(starts, stream.Header.Roots...) {
+			for _, folder := range foldersUpFrom(start) {
 				if visited[folder] {
 					break
 				}

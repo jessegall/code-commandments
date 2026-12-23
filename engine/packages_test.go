@@ -17,9 +17,21 @@ import (
 // part of its target.
 func packaged(t *testing.T, language, manifest, written string, targets ...map[string]string) []engine.Match {
 	t.Helper()
+
+	return packagedBelow(t, "", language, manifest, written, targets...)
+}
+
+// packagedBelow is packaged with the project, its manifest and its file in a folder below the root the stream names, as
+// a run judging a folder that holds the project names that folder.
+func packagedBelow(t *testing.T, below, language, manifest, written string, targets ...map[string]string) []engine.Match {
+	t.Helper()
 	root := t.TempDir()
+	project := filepath.Join(root, below)
+	if err := os.MkdirAll(project, 0o755); err != nil {
+		t.Fatal(err)
+	}
 	if manifest != "" {
-		if err := os.WriteFile(filepath.Join(root, manifest), []byte(written), 0o644); err != nil {
+		if err := os.WriteFile(filepath.Join(project, manifest), []byte(written), 0o644); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -41,7 +53,7 @@ func packaged(t *testing.T, language, manifest, written string, targets ...map[s
 		})
 		statements = append(statements, string(call))
 	}
-	path := filepath.Join(root, "probe.source")
+	path := filepath.Join(project, "probe.source")
 	stream := fmt.Sprintf(`{"header": {"contract": "tree", "version": 5, "language": %q, "bridge": {"name": "probe", "version": "8.0.0"}, "roots": [%q]}}
 {"file": {"path": %q, "language": %q, "errors": 0, "module": "probe", "resolver": {"tool": %q, "ran": true}, "root": {"id": 0, "kind": "file", "span": [0, 99, 1], "parts": {"modules": [{"id": 1, "kind": "module", "span": [0, 99, 1], "name": "probe", "parts": {"statements": [%s]}}]}}, "comments": []}}
 {"trailer": {"files": 1}}
@@ -87,6 +99,17 @@ func TestAPartialCallHasNoneOfItsCalleesEffects(t *testing.T) {
 	)
 	if calls[0].HasEffect("executes-query") != engine.False || calls[1].HasEffect("executes-query") != engine.True {
 		t.Errorf("the partial get reads %v and the plain get %v", calls[0].HasEffect("executes-query"), calls[1].HasEffect("executes-query"))
+	}
+}
+
+// A stream served from the cache names the folder the run judges as its root, while a stream the bridge writes names
+// every file it read; the packages a project holds stand on its own files either way, so a project in a folder below
+// the root keeps its manifest.
+func TestAProjectInAFolderBelowTheRootHoldsItsOwnPackages(t *testing.T) {
+	calls := packagedBelow(t, "backend", "php", "composer.lock", composerLock,
+		map[string]string{"symbol": `Illuminate\Database\Eloquent\Builder::get`, "type": `Illuminate\Database\Eloquent\Builder`, "name": "get"})
+	if effect := calls[0].HasEffect("executes-query"); effect != engine.True {
+		t.Errorf("with composer.lock in the project below the root the builder's get reads %v", effect)
 	}
 }
 
