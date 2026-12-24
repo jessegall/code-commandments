@@ -2,6 +2,7 @@ package contract
 
 import (
 	"path/filepath"
+	"regexp"
 	"slices"
 	"strings"
 	"unicode"
@@ -71,11 +72,21 @@ func IsCommentLine(language Language, line string) bool {
 	return slices.ContainsFunc(described[language].commentOpeners, func(opener string) bool { return strings.HasPrefix(opened, opener) })
 }
 
+var (
+	saysGenerated  = regexp.MustCompile(`(?im)^[\s/*#<!-]*(?:this (?:file|class|code) (?:is|was|has been) )?(?:(?:code|file) )?(?:auto(?:matically)?[- ]?)?generated\b`)
+	saysLeaveAlone = regexp.MustCompile(`(?i)\b(?:do not|don't) (?:edit|modify|change|touch)\b`)
+	generatedTag   = regexp.MustCompile(`(?im)^[\s/*#<!-]*@generated\b`)
+)
+
+func IsSignedByGenerator(comment string) bool {
+	return generatedTag.MatchString(comment) || saysGenerated.MatchString(comment) && saysLeaveAlone.MatchString(comment)
+}
+
 // IsGenerated says whether a file of the language is one a tool wrote: by its name, or by what its opening comments say.
 func IsGenerated(language Language, path, heading string) bool {
 	name, heading := strings.ToLower(filepath.Base(path)), strings.ToLower(heading)
 
-	return slices.ContainsFunc(described[language].generatedNames, func(suffix string) bool { return strings.HasSuffix(name, suffix) }) ||
+	return IsSignedByGenerator(heading) || slices.ContainsFunc(described[language].generatedNames, func(suffix string) bool { return strings.HasSuffix(name, suffix) }) ||
 		slices.ContainsFunc(described[language].generatedHeadings, func(mark string) bool { return strings.Contains(heading, mark) })
 }
 
