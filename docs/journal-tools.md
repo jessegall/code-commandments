@@ -1,6 +1,10 @@
 # The tools an agent gets in Agent Journal
 
-The plugin gives agents two tools of its own. `manifest.json` describes them, and each runs one command.
+The plugin has two commands for agents. `manifest.json` gives them the first as a tool. The second follows once the
+journal can hand a tool the files it names.
+
+`manifest.json` also names `rules/rules.json`, which says for the page with findings what each rule means and how a
+finding is repaired, with an example of both. It is made from the rules and their lessons at every release.
 
 ## Check the code
 

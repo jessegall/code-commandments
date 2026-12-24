@@ -1,16 +1,19 @@
 package main
 
 import (
+	"bytes"
 	"encoding/json"
 	"maps"
 	"slices"
 
+	"github.com/jessegall/code-commandments/catalog"
 	"github.com/jessegall/code-commandments/cli/doc"
 	"github.com/jessegall/code-commandments/skill/render"
 )
 
 const (
 	journalManifestPath = "manifest.json"
+	journalRulesPath    = "rules/rules.json"
 	journalPluginKey    = "code-commandments"
 )
 
@@ -23,14 +26,17 @@ type journalManifest struct {
 	ProtocolVersion int            `json:"protocolVersion"`
 	Files           []string       `json:"files"`
 	Permissions     []string       `json:"permissions"`
-	Checks          []journalCheck `json:"checks"`
+	Checker         journalChecker `json:"checker"`
 	Tools           []journalTool  `json:"tools"`
 }
 
-// journalCheck tells Agent Journal which paths to send to its checker.
-type journalCheck struct {
-	ID    string   `json:"id"`
-	Paths []string `json:"paths"`
+// journalChecker tells Agent Journal which of its checkers reads the package, which files of a project that checker
+// needs, where the project keeps its settings, and which file of the package describes the rules.
+type journalChecker struct {
+	Key      string   `json:"key"`
+	Files    []string `json:"files"`
+	Settings string   `json:"settings"`
+	Rules    string   `json:"rules"`
 }
 
 func generateJournal6(check bool) ([]string, error) {
@@ -42,6 +48,11 @@ func generateJournal6(check bool) ([]string, error) {
 	for name, content := range render.SourceOnlySkills(journalPluginKey) {
 		documents["skills/"+name+".md"] = content
 	}
+	rules, err := written(render.RuleBookOf(catalog.PHP))
+	if err != nil {
+		return nil, err
+	}
+	documents[journalRulesPath] = rules
 
 	manifest := journalManifest{
 		Key:             journalPluginKey,
@@ -50,15 +61,13 @@ func generateJournal6(check bool) ([]string, error) {
 		ManifestVersion: 2,
 		ProtocolVersion: 1,
 		Files:           slices.Sorted(maps.Keys(documents)),
-		Permissions:     []string{"project.read", "project.read-named", "checks.run", "skills.publish"},
-		Checks:          []journalCheck{{ID: "php", Paths: []string{"**/*.php"}}},
+		Permissions:     []string{"project.read", "checks.run", "skills.publish", "tools.run"},
+		Checker:         journalChecker{Key: journalPluginKey, Files: []string{"**/*.php"}, Settings: ".commandments/config.json", Rules: journalRulesPath},
 		Tools:           journalTools(),
 	}
-	content, err := json.MarshalIndent(manifest, "", "  ")
-	if err != nil {
+	if documents[journalManifestPath], err = written(manifest); err != nil {
 		return nil, err
 	}
-	documents[journalManifestPath] = string(content) + "\n"
 
 	var stale []string
 	for _, path := range slices.Sorted(maps.Keys(documents)) {
@@ -72,4 +81,15 @@ func generateJournal6(check bool) ([]string, error) {
 	}
 
 	return stale, nil
+}
+
+// written is a document as JSON a person reads: its code and its quotes as they are, not escaped for a web page.
+func written(document any) (string, error) {
+	var text bytes.Buffer
+	encoder := json.NewEncoder(&text)
+	encoder.SetEscapeHTML(false)
+	encoder.SetIndent("", "  ")
+	err := encoder.Encode(document)
+
+	return text.String(), err
 }

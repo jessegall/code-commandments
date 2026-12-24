@@ -10,15 +10,17 @@ import (
 // journalWords are the words of JSON Schema the journal reads in the input of a tool; it refuses a plugin that uses another.
 var journalWords = []string{"type", "description", "enum", "default", "properties", "required", "items", "additionalProperties", "minimum", "maximum", "minLength", "maxLength", "minItems", "maxItems"}
 
+var journalToolID = regexp.MustCompile(`^[a-z][a-z0-9_]{0,63}$`)
+
 var journalField = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_-]{0,63}$`)
 
 func TestTheInputOfEveryJournalToolIsWrittenInWordsTheJournalReads(t *testing.T) {
 	tools := readJournalManifest(t).Tools
-	if len(tools) != 2 {
-		t.Fatalf("the manifest names %d tools, want 2", len(tools))
+	if len(tools) == 0 {
+		t.Fatal("the manifest names no tool")
 	}
 	for _, tool := range tools {
-		if tool.ID == "" || tool.Title == "" || tool.Description == "" || len(tool.Command) == 0 || tool.Runs != runsAsProcess && tool.Runs != runsNow {
+		if !journalToolID.MatchString(tool.ID) || tool.Title == "" || tool.Description == "" || len(tool.Command) == 0 || tool.Runs != runsAsProcess {
 			t.Errorf("%q does not say what it is and how it runs: %+v", tool.ID, tool)
 		}
 		raw, err := json.Marshal(tool.Input)
@@ -30,9 +32,6 @@ func TestTheInputOfEveryJournalToolIsWrittenInWordsTheJournalReads(t *testing.T)
 			t.Fatal(err)
 		}
 		readsAsJournalInput(t, tool.ID, input)
-		if _, named := tool.Input.Properties[tool.Files]; tool.Files != "" && !named {
-			t.Errorf("%s reads its files from %q, which its input does not have", tool.ID, tool.Files)
-		}
 	}
 }
 

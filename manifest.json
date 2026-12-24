@@ -1,10 +1,11 @@
 {
   "key": "code-commandments",
   "name": "Code Commandments",
-  "version": "8.25.0",
+  "version": "8.25.1",
   "manifestVersion": 2,
   "protocolVersion": 1,
   "files": [
+    "rules/rules.json",
     "skills/code-commandments-php-laravel-idioms.md",
     "skills/code-commandments-php-spatie-data.md",
     "skills/code-commandments-shared-absence.md",
@@ -20,18 +21,18 @@
   ],
   "permissions": [
     "project.read",
-    "project.read-named",
     "checks.run",
-    "skills.publish"
+    "skills.publish",
+    "tools.run"
   ],
-  "checks": [
-    {
-      "id": "php",
-      "paths": [
-        "**/*.php"
-      ]
-    }
-  ],
+  "checker": {
+    "key": "code-commandments",
+    "files": [
+      "**/*.php"
+    ],
+    "settings": ".commandments/config.json",
+    "rules": "rules/rules.json"
+  },
   "tools": [
     {
       "id": "check",
@@ -58,93 +59,6 @@
         "{project}",
         "--changes={changes}",
         "--progress"
-      ]
-    },
-    {
-      "id": "report-draft",
-      "title": "Write a report of a wrong finding",
-      "description": "Writes a report for the makers of Code Commandments about a finding that is wrong, and sends nothing. Use it only when the code is right and the rule is wrong, never to put a finding off. Do not copy code: name the lines, and the tool reads them, replaces everything sensitive by neutral words and runs the rule again on what is left. Read the notes it gives back, repair what they name, and only then create the issue with its title and body in jessegall/code-commandments.",
-      "input": {
-        "type": "object",
-        "properties": {
-          "expected": {
-            "type": "string",
-            "description": "What the rule should have done with this code.",
-            "minLength": 1,
-            "maxLength": 4000
-          },
-          "message": {
-            "type": "string",
-            "description": "The text of the finding, as the check gave it.",
-            "maxLength": 2000
-          },
-          "places": {
-            "type": "array",
-            "description": "The code it is about: first the place the rule points at, then what the rule looks up elsewhere, such as the parent class, the interface or the caller.",
-            "items": {
-              "type": "object",
-              "properties": {
-                "file": {
-                  "type": "string",
-                  "description": "The file, as a path from the root of the project.",
-                  "minLength": 1,
-                  "maxLength": 500
-                },
-                "from": {
-                  "type": "integer",
-                  "description": "The first line.",
-                  "minimum": 1
-                },
-                "to": {
-                  "type": "integer",
-                  "description": "The last line.",
-                  "minimum": 1
-                }
-              },
-              "required": [
-                "file",
-                "from",
-                "to"
-              ]
-            },
-            "minItems": 1,
-            "maxItems": 5
-          },
-          "rule": {
-            "type": "string",
-            "description": "The rule that gave the finding, as the check names it.",
-            "minLength": 1,
-            "maxLength": 200
-          },
-          "why": {
-            "type": "string",
-            "description": "Why that is right. The reader does not know the project.",
-            "minLength": 1,
-            "maxLength": 4000
-          },
-          "wrong": {
-            "type": "string",
-            "description": "What is wrong about the finding.",
-            "minLength": 1,
-            "maxLength": 4000
-          }
-        },
-        "required": [
-          "rule",
-          "wrong",
-          "expected",
-          "why",
-          "places"
-        ]
-      },
-      "runs": "now",
-      "files": "places",
-      "command": [
-        "commandments",
-        "report",
-        "draft",
-        "--from={input}",
-        "--files={files}"
       ]
     }
   ]
