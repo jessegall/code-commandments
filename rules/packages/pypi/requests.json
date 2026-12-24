@@ -10,6 +10,13 @@
     {"type": "requests.api", "name": "patch", "effect": "blocks-thread", "execution": "call"},
     {"type": "requests.api", "name": "delete", "effect": "blocks-thread", "execution": "call"},
     {"type": "requests.api", "name": "head", "effect": "blocks-thread", "execution": "call"},
-    {"type": "requests.api", "name": "request", "effect": "blocks-thread", "execution": "call"}
+    {"type": "requests.api", "name": "request", "effect": "blocks-thread", "execution": "call"},
+    {"type": "requests", "name": "get", "effect": "blocks-thread", "execution": "call"},
+    {"type": "requests", "name": "post", "effect": "blocks-thread", "execution": "call"},
+    {"type": "requests", "name": "put", "effect": "blocks-thread", "execution": "call"},
+    {"type": "requests", "name": "patch", "effect": "blocks-thread", "execution": "call"},
+    {"type": "requests", "name": "delete", "effect": "blocks-thread", "execution": "call"},
+    {"type": "requests", "name": "head", "effect": "blocks-thread", "execution": "call"},
+    {"type": "requests", "name": "request", "effect": "blocks-thread", "execution": "call"}
   ]
 }

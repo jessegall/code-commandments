@@ -15,6 +15,8 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+
+	"github.com/jessegall/code-commandments/contract"
 )
 
 // PackageFacts is what one library states about its own symbols, for a version range: each entry an effect a call
@@ -699,9 +701,26 @@ func (m Match) receiverType() string {
 	return ""
 }
 
+// importedFunction is the module and the name of a function called by the name it is imported under: `requests` and
+// `get` for `from requests import get as read`.
+func importedFunction(callee *contract.Node) (module, name string, imported bool) {
+	if callee.Kind != "reference" {
+		return "", "", false
+	}
+	at := strings.LastIndex(callee.Refers, ".")
+	if at < 1 {
+		return "", "", false
+	}
+
+	return callee.Refers[:at], callee.Refers[at+1:], true
+}
+
 func (m Match) writtenCallee() string {
 	callees, _ := m.node.Role("callee")
 	for _, callee := range callees {
+		if _, name, imported := importedFunction(callee); imported {
+			return name
+		}
 		if callee.Kind == "reference" {
 			return callee.Name
 		}
@@ -788,7 +807,13 @@ func (m Match) writtenReceiver() string {
 
 func (m Match) receiverAsWritten() string {
 	callees, _ := m.node.Role("callee")
-	if len(callees) != 1 || callees[0].Kind != "access" {
+	if len(callees) != 1 {
+		return ""
+	}
+	if module, _, imported := importedFunction(callees[0]); imported {
+		return module
+	}
+	if callees[0].Kind != "access" {
 		return ""
 	}
 	subjects, _ := callees[0].Role("subject")

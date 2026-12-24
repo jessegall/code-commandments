@@ -65,19 +65,25 @@ export class VueWriter {
     templateTranslator(sourceFile, offset) {
         const translator = new Translator(this.tree, sourceFile, offset)
         translator.scope = this.scope
+        translator.scopeTypes = this.scopeTypes
 
         return translator
     }
 
     /**
      * The names a template reads from the script, each to the node written for its declaration: every top-level
-     * variable of the script, and every prop `defineProps<…>()` declares, by the compiler's reading of its type.
+     * variable of the script, and every prop `defineProps<…>()` declares, by the compiler's reading of its type. Beside
+     * them `scopeTypes` holds the type each has in the template.
      */
     setupScope() {
         const scope = new Map()
+        this.scopeTypes = new Map()
         const bindings = this.tree.bindings ?? new Map()
         const declare = (name) => {
-            if (name && bindings.has(name)) scope.set(name.text, bindings.get(name))
+            if (!name || !bindings.has(name)) return
+            scope.set(name.text, bindings.get(name))
+            const type = this.scripts.typeInTemplate(name)
+            if (type !== undefined) this.scopeTypes.set(name.text, type)
         }
         for (const statement of this.sourceFile.statements) {
             if (ts.isVariableStatement(statement)) statement.declarationList.declarations.forEach((declaration) => declare(declaration.name))
@@ -129,7 +135,7 @@ export class VueWriter {
                     .fact('resolves', this.component(node.tag))
                 element.holdsAll('attributes', node.props.map((prop) => this.prop(prop, element)))
                 element.holdsAll('children', node.children.flatMap((child) => this.template(child)))
-                linkTemplateScope(element)
+                linkTemplateScope(element, new Set(this.scope.values()))
                 return [element]
             }
         }
@@ -258,10 +264,10 @@ function pascal(tag) {
 
 /**
  * Links each read of a name a `v-for` or `v-slot` on the element binds, inside the element, to that binding: the
- * element's other attributes and its children, never the iterable the aliases come from. A read the script already
- * linked keeps its link.
+ * element's other attributes and its children, never the iterable the aliases come from. A read linked to an element
+ * further in keeps its link; one linked to a name of the script (`scripted`) is hidden by the alias.
  */
-function linkTemplateScope(element) {
+function linkTemplateScope(element, scripted) {
     const bound = new Map()
     const iterables = new Set()
     for (const directive of element.parts.attributes ?? []) {
@@ -272,7 +278,11 @@ function linkTemplateScope(element) {
     if (!bound.size) return
     const visit = (node) => {
         if (iterables.has(node)) return
-        if (node.kind === 'reference' && !node.links.binding && bound.has(node.facts.name)) node.link('binding', bound.get(node.facts.name))
+        const isFree = !node.links.binding || scripted.has(node.links.binding)
+        if (node.kind === 'reference' && isFree && bound.has(node.facts.name)) {
+            node.link('binding', bound.get(node.facts.name))
+            delete node.facts.resolvedType
+        }
         node.children().forEach(visit)
     }
     element.children().forEach(visit)

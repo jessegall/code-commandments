@@ -18,12 +18,12 @@ from mypy.find_sources import InvalidSourceList, create_source_list
 from mypy.modulefinder import BuildSource
 from mypy.build import BuildResult, State
 from mypy.errors import CompileError
-from mypy.nodes import GDEF, MDEF, CallExpr, Decorator, Expression, FakeInfo, FuncBase, MemberExpr, MypyFile, NameExpr, OverloadedFuncDef, RefExpr, TypeInfo, Var
+from mypy.nodes import GDEF, MDEF, CallExpr, Decorator, Expression, FakeInfo, FuncBase, Import, ImportFrom, MemberExpr, MypyFile, NameExpr, OverloadedFuncDef, RefExpr, TypeInfo, Var
 from mypy.options import Options
 from mypy.server.subexpr import get_subexpressions
 from mypy.types import AnyType, FunctionLike, Instance, LiteralType, NoneType, ProperType, TupleType, Type, TypeVarType, UnionType, get_proper_type, TypeType
 from mypy.typestate import reset_global_state
-from mypy.util import decode_python_encoding
+from mypy.util import correct_relative_import, decode_python_encoding
 
 
 def folder_of(paths: list[str]) -> str:
@@ -286,10 +286,14 @@ def spans(path: str, state: State, types: dict[Expression, Type]) -> TypedModule
         if target is not None and span not in bound:
             bound[span] = target
     names: dict[tuple[int, int], str] = {}
+    imported = unfound_imports_of(state)
     for name in (e for e in get_subexpressions(state.tree) if isinstance(e, NameExpr)) if state.tree is not None else []:
-        if name.kind not in (GDEF, MDEF) or not name.fullname or name.line < 1 or name.end_line is None or name.end_column is None or name.end_line > len(starts):
+        fullname = imported.get(name.name) if isinstance(name.node, Var) and name.node.is_suppressed_import else None
+        if fullname is None and name.kind in (GDEF, MDEF):
+            fullname = name.fullname
+        if not fullname or name.line < 1 or name.end_line is None or name.end_column is None or name.end_line > len(starts):
             continue
-        names.setdefault((starts[name.line - 1] + name.column, starts[name.end_line - 1] + name.end_column), name.fullname)
+        names.setdefault((starts[name.line - 1] + name.column, starts[name.end_line - 1] + name.end_column), fullname)
     constants: dict[tuple[int, int], dict[str, object]] = {}
     for read in (e for e in get_subexpressions(state.tree) if isinstance(e, (NameExpr, MemberExpr))) if state.tree is not None else []:
         folded = getattr(read.node, "final_value", None) if isinstance(read.node, Var) else None
@@ -305,6 +309,24 @@ def spans(path: str, state: State, types: dict[Expression, Type]) -> TypedModule
         if declared is not None:
             names.setdefault((end - len(member.name.encode()), end), declared)
     return TypedModule(len(written), found, bound, names, obligations_of(state), enum_members_of(state), module_paths_of(state), constants, instance_field_classes_of(state))
+
+
+def unfound_imports_of(state: State) -> dict[str, str]:
+    """What each imported name stands for as the import writes it: `requests.get` for `from requests import get`. For a
+    module mypy cannot find it makes a variable of this module instead, which says nothing of the library. A name that
+    two imports bind to different things is left out."""
+    if state.tree is None:
+        return {}
+    bound: dict[str, set[str]] = {}
+    for written in state.tree.imports:
+        if isinstance(written, Import):
+            for module, alias in written.ids:
+                bound.setdefault(alias or module.partition(".")[0], set()).add(module if alias else module.partition(".")[0])
+        elif isinstance(written, ImportFrom):
+            module, _ = correct_relative_import(state.id, written.relative, written.id, state.tree.is_package_init_file())
+            for name, alias in written.names:
+                bound.setdefault(alias or name, set()).add(f"{module}.{name}")
+    return {name: next(iter(meant)) for name, meant in bound.items() if len(meant) == 1}
 
 
 def module_paths_of(state: State) -> dict[str, str]:

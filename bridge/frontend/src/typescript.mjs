@@ -106,8 +106,22 @@ export class Translator {
     linkedToBinding(name, reference) {
         const declaration = this.checker?.getSymbolAtLocation(name)?.declarations?.[0]
         const bound = (declaration?.name && this.tree.bindings?.get(declaration.name)) || (!this.checker && this.scope?.get(name.text))
+        if (!this.checker && bound) reference.fact('resolvedType', this.scopeTypes?.get(name.text))
 
         return bound ? reference.link('binding', bound) : reference
+    }
+
+    /**
+     * The index of the type a name of the script has in the template, where Vue reads a ref by its value; undefined for
+     * one the checker does not know.
+     */
+    typeInTemplate(name) {
+        if (!this.checker || !this.tree.checked) return undefined
+        const declared = this.checker.getTypeAtLocation(name)
+        const value = isRef(declared) ? this.checker.getTypeOfPropertyOfType(declared, 'value') : declared
+        if (!value || value.flags & ts.TypeFlags.Any || isErrorType(value)) return undefined
+
+        return this.tree.typeIndex(value, () => this.describedType(value, 'compiler'))
     }
 
     // The module ------------------------------------------------------------------------------------------------
@@ -1004,6 +1018,13 @@ function nullable(type) {
     if (type.flags & (ts.TypeFlags.Null | ts.TypeFlags.Undefined)) return true
 
     return type.isUnion() && type.types.some((member) => member.flags & (ts.TypeFlags.Null | ts.TypeFlags.Undefined))
+}
+
+/** Whether a type is one of Vue's refs: `Ref`, `ShallowRef`, `ComputedRef`, `WritableComputedRef`. */
+function isRef(type) {
+    const name = (type.aliasSymbol ?? type.symbol)?.name ?? ''
+
+    return /^(Shallow|Computed|WritableComputed)?Ref$/.test(name)
 }
 
 function isErrorType(type) {
