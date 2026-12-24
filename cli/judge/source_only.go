@@ -106,7 +106,7 @@ type sourceReport struct {
 	Rules    sourceRules   `json:"rules"`
 	Files    sourceFiles   `json:"files"`
 	// Languages is only in the report of a whole project: one that reads source alone reads PHP and nothing else.
-	Languages []languageRead  `json:"languages,omitempty"`
+	Languages []languageRead  `json:"languages,omitzero"`
 	Findings  []sourceFinding `json:"findings"`
 }
 

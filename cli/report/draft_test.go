@@ -124,6 +124,11 @@ func TestNoDraftIsMadeOfAFileThatMayNotBeRead(t *testing.T) {
 			t.Errorf("%s: a report was made (%v)", name, err)
 		}
 	}
+	for _, keys := range []string{".env", ".env.local", "storage/oauth.key", "config/secrets.php"} {
+		if _, err := draftOf(aReport(place{keys, 1, 1}), root, "v9.9.9"); err == nil || !strings.Contains(err.Error(), "never read") {
+			t.Errorf("%s is refused with %v", keys, err)
+		}
+	}
 	if _, err := draftOf(aReport(), root, "v9.9.9"); err == nil {
 		t.Error("a report without a place was made")
 	}

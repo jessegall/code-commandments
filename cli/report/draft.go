@@ -223,9 +223,16 @@ func filesNamed(root string, places []place) ([]*namedFile, error) {
 	return files, nil
 }
 
+func holdsKeys(named string) refusal {
+	return refusal(named + " may hold keys or passwords, so it is never read")
+}
+
 func readNamed(root, named string) (*namedFile, error) {
 	if !filepath.IsLocal(named) {
 		return nil, refusal(named + " is outside the project")
+	}
+	if private.MatchString(filepath.ToSlash(named)) {
+		return nil, holdsKeys(named)
 	}
 	real, err := walk.Resolved(filepath.Join(root, named))
 	if err != nil {
@@ -235,8 +242,8 @@ func readNamed(root, named string) (*namedFile, error) {
 	if err != nil || !filepath.IsLocal(within) {
 		return nil, refusal(named + " leads out of the project")
 	}
-	if private.MatchString(filepath.ToSlash(named)) || private.MatchString(filepath.ToSlash(within)) {
-		return nil, refusal(named + " may hold keys or passwords, so it is never read")
+	if private.MatchString(filepath.ToSlash(within)) {
+		return nil, holdsKeys(named)
 	}
 	if _, known := contract.LanguageOfPath(real); !known {
 		return nil, refusal(named + " is written in no language the rules read")

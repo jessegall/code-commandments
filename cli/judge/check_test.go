@@ -76,7 +76,7 @@ func TestACheckOfTheChangesReportsOnlyOnTheirLines(t *testing.T) {
 	if gone, code := checked(t, root, `[{"path": "app/Gone.php"}]`); gone.Complete || code != aRuleCouldNotRun || gone.Files.Unchecked[0].Reason != fileMissing {
 		t.Errorf("got %+v and exit %d", gone, code)
 	}
-	if none, code := checked(t, root, `[]`); len(none.Findings) != 0 || !none.Complete || code != 0 {
+	if none, code := checked(t, root, `[]`); len(none.Findings) != 0 || !none.Complete || none.Languages == nil || code != 0 {
 		t.Errorf("no changes give %+v and exit %d", none, code)
 	}
 }
