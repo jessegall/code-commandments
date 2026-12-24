@@ -4,8 +4,7 @@ name: Tests
 # CONTRIBUTING.md says to run it by hand: Go only in the capped dev container of scripts/dev.
 on:
   pull_request:
-  push:
-    branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
