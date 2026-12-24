@@ -58,8 +58,9 @@ everywhere.
 
 ## Before a release
 
-There is no CI pipeline; the gate is run by hand, in `scripts/dev`, on a fresh clone of
-the branch being released:
+`.github/workflows/tests.yml` runs the suite, the tests of the plugin's script and a rebuild of the
+frontend bundle on every pull request and on `main`. The gate itself is still run by hand, in
+`scripts/dev`, on a fresh clone of the branch being released:
 
 ```
 scripts/dev env GOMEMLIMIT=3GiB GOMAXPROCS=2 go test -p 2 -parallel 2 -timeout 60m ./...
@@ -77,5 +78,5 @@ scripts/memory/snapshot.sh /tmp/koel-checkout 7f321705d7afc31a60181e8c6eab85c022
 scripts/memory/gate.sh koel /tmp/koel
 ```
 
-`.github/workflows/release.yml` is the one workflow left: a `v*` tag builds, sums and
+`.github/workflows/release.yml` is started by hand with a version and its commit: it builds, sums and
 publishes the binaries the shim and the journal plugin fetch.
