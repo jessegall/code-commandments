@@ -11,12 +11,12 @@ class Courier:
         if not tracking:
             # @sin ReassignedParameter
             tracking = self.api.issue(parcel)
-        return self.api.book(parcel, tracking)
+        return self.api.reserve(parcel, tracking)
 
     # @fixed BlankStringDefault
     def book_tracked(self, parcel: str, tracking: str | None = None) -> str:
         issued = tracking if tracking is not None else self.api.issue(parcel)
-        return self.api.book(parcel, issued)
+        return self.api.reserve(parcel, issued)
 
 
 # @righteous BlankStringDefault

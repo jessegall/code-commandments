@@ -17,9 +17,9 @@ class ParcelBooking:
         self.destination = destination
 
     def leg(self) -> Leg | None:
-        if self.origin is None or self.destination is None:
-            return None
-        return Leg(self.origin, self.destination)
+        if self.origin is not None and self.destination is not None:
+            return Leg(self.origin, self.destination)
+        return None
 
 
 # @fixed CoupledFields

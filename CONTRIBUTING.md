@@ -59,8 +59,8 @@ everywhere.
 ## Before a release
 
 `.github/workflows/tests.yml` runs the suite, the tests of the plugin's script and a rebuild of the
-frontend bundle on every pull request, and when it is started by hand. The gate itself is still run by hand,
-in `scripts/dev`, on a fresh clone of the branch being released:
+frontend bundle on every pull request, on every push to `main`, and when it is started by hand. The
+gate itself is still run by hand, in `scripts/dev`, on a fresh clone of the branch being released:
 
 ```
 scripts/dev env GOMEMLIMIT=3GiB GOMAXPROCS=2 go test -p 2 -parallel 2 -timeout 60m ./...

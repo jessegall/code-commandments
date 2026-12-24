@@ -34,6 +34,20 @@ public sealed class StockMovementReader
             if (movement.Length > 0) publish(movement);
         }
     }
+
+    // @righteous QueryInLoop
+    public bool ArrivesInTime(DbSet<StockMovementProjection> movements, int sequence)
+    {
+        for (var attempts = 3; attempts > 0; attempts--)
+        {
+            if (movements.Find(sequence).Length > 0)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
 }
 
 public static class StockMovementServices

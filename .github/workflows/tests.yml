@@ -1,9 +1,12 @@
 name: Tests
 
-# Every pull request runs what a release is gated on, so a test that fails is seen before the merge. It runs the way
+# Every pull request runs what a release is gated on, so a test that fails is seen before the merge, and main runs it
+# again after each, so nobody has to wonder whether a failure was there already. It runs the way
 # CONTRIBUTING.md says to run it by hand: Go only in the capped dev container of scripts/dev.
 on:
   pull_request:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:

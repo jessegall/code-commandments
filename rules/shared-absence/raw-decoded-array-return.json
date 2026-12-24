@@ -31,32 +31,77 @@
         "$c.file.test"
       ],
       [
-        "returned",
-        "$c"
-      ],
-      [
-        "hasEffect",
-        "$c",
-        "decodes-untyped"
-      ],
-      [
-        "not",
+        "or",
         [
-          "hasEffect",
+          "and",
           [
-            "uncast",
+            "returned",
+            "$c"
+          ],
+          [
+            "or",
             [
-              "at",
+              "hasEffect",
+              "$c",
+              "decodes-untyped"
+            ],
+            [
+              "and",
               [
-                "map",
-                "$c.arguments",
-                "a",
-                "$a.value"
+                "proven",
+                [
+                  "hasEffect",
+                  "$c",
+                  "decodes-to-asked-type"
+                ]
               ],
-              0
+              [
+                "untyped",
+                [
+                  "typeOf",
+                  "$c"
+                ]
+              ]
             ]
           ],
-          "encodes-to-text"
+          [
+            "not",
+            [
+              "hasEffect",
+              [
+                "uncast",
+                [
+                  "at",
+                  [
+                    "map",
+                    "$c.arguments",
+                    "a",
+                    "$a.value"
+                  ],
+                  0
+                ]
+              ],
+              "encodes-to-text"
+            ]
+          ]
+        ],
+        [
+          "and",
+          [
+            "proven",
+            [
+              "hasEffect",
+              "$c",
+              "decodes-into-argument"
+            ]
+          ],
+          [
+            "nonempty",
+            [
+              "handedOn",
+              "$c"
+            ]
+          ]
         ]
       ]
     ],
@@ -84,10 +129,13 @@
         [
           "not",
           [
-            "exists",
+            "proven",
             [
-              "typeDeclaration",
-              "$function.returnType.resolved.name"
+              "exists",
+              [
+                "typeDeclaration",
+                "$function.returnType.resolved.name"
+              ]
             ]
           ]
         ]
@@ -103,7 +151,17 @@
         ]
       ]
     ],
-    "emit": "$c"
+    "emit": [
+      "coalesce",
+      [
+        "first",
+        [
+          "handedOn",
+          "$c"
+        ]
+      ],
+      "$c"
+    ]
   },
   "definitions": {
     "uncast": {
@@ -186,6 +244,170 @@
               ]
             ]
           ]
+        ]
+      ]
+    },
+    "untyped": {
+      "args": [
+        "t"
+      ],
+      "expr": [
+        "or",
+        [
+          "untypedAlone",
+          "$t"
+        ],
+        [
+          "and",
+          [
+            "in",
+            [
+              "typeCategory",
+              "$t"
+            ],
+            "map",
+            "list"
+          ],
+          [
+            "some",
+            "$t.args",
+            "a",
+            [
+              "untypedAlone",
+              "$a"
+            ]
+          ]
+        ]
+      ]
+    },
+    "filled": {
+      "args": [
+        "c"
+      ],
+      "expr": [
+        "filter",
+        [
+          "map",
+          [
+            "tree.insideOf",
+            "$c"
+          ],
+          "n",
+          [
+            "case",
+            "$n.kind",
+            {
+              "unary": "$n.operand"
+            },
+            null
+          ]
+        ],
+        "r",
+        [
+          "and",
+          [
+            "exists",
+            "$r"
+          ],
+          [
+            "=",
+            "$r.kind",
+            "reference"
+          ],
+          [
+            "=",
+            "$r.parent.operator",
+            "reference-of"
+          ],
+          [
+            "untyped",
+            [
+              "typeOf",
+              "$r"
+            ]
+          ]
+        ]
+      ]
+    },
+    "handedOn": {
+      "args": [
+        "c"
+      ],
+      "expr": [
+        "filter",
+        [
+          "ownDescendants",
+          [
+            "enclosing",
+            "$c",
+            "function"
+          ],
+          "return"
+        ],
+        "r",
+        [
+          "and",
+          [
+            ">",
+            "$r.line",
+            "$c.line"
+          ],
+          [
+            "some",
+            "$r.values",
+            "v",
+            [
+              "and",
+              [
+                "=",
+                "$v.kind",
+                "reference"
+              ],
+              [
+                "some",
+                [
+                  "filled",
+                  "$c"
+                ],
+                "n",
+                [
+                  "=",
+                  "$n.name",
+                  "$v.name"
+                ]
+              ]
+            ]
+          ]
+        ]
+      ]
+    },
+    "untypedAlone": {
+      "args": [
+        "t"
+      ],
+      "expr": [
+        "or",
+        [
+          "=",
+          [
+            "typeCategory",
+            "$t"
+          ],
+          "any"
+        ],
+        [
+          "in",
+          "$t.text",
+          "any",
+          "interface{}"
+        ],
+        [
+          "has",
+          [
+            "identities",
+            "untyped-json"
+          ],
+          "$t.name"
         ]
       ]
     }

@@ -22,6 +22,9 @@ class Weekday:
     def hours(self) -> Hours:
         return Hours(self.opens, self.closes)
 
+    def is_open(self, hour: int) -> bool:
+        return Hours(self.opens, self.closes).covers(hour)
+
     def label(self) -> str:
         opens, closes = (self.opens, self.closes)
         return f"{self.name}: {opens}-{closes}"

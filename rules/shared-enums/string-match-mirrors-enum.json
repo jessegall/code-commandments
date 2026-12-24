@@ -201,61 +201,74 @@
         "o"
       ],
       "expr": [
-        "or",
+        "and",
         [
-          "and",
+          "not",
           [
-            "=",
-            "$o.resolved.kind",
-            "literal"
-          ],
-          [
-            "!=",
-            "$o.resolved.origin",
-            "docblock"
-          ]
-        ],
-        [
-          "and",
-          [
-            "=",
-            "$o.resolved.kind",
-            "union"
-          ],
-          [
-            "!=",
-            "$o.resolved.origin",
-            "docblock"
-          ],
-          [
-            "every",
-            "$o.resolved.members",
-            "m",
+            "proven",
             [
-              "=",
-              "$m.kind",
-              "literal"
+              "declaredAsEnum",
+              "$o"
             ]
           ]
         ],
         [
-          "and",
+          "or",
           [
-            "=",
-            "$o.kind",
-            "access"
+            "and",
+            [
+              "=",
+              "$o.resolved.kind",
+              "literal"
+            ],
+            [
+              "!=",
+              "$o.resolved.origin",
+              "docblock"
+            ]
           ],
           [
-            "exists",
-            "$o.member.refers"
+            "and",
+            [
+              "=",
+              "$o.resolved.kind",
+              "union"
+            ],
+            [
+              "!=",
+              "$o.resolved.origin",
+              "docblock"
+            ],
+            [
+              "every",
+              "$o.resolved.members",
+              "m",
+              [
+                "=",
+                "$m.kind",
+                "literal"
+              ]
+            ]
           ],
           [
-            "not",
+            "and",
+            [
+              "=",
+              "$o.kind",
+              "access"
+            ],
             [
               "exists",
+              "$o.member.refers"
+            ],
+            [
+              "not",
               [
-                "declarationOf",
-                "$o.member"
+                "exists",
+                [
+                  "declarationOf",
+                  "$o.member"
+                ]
               ]
             ]
           ]
@@ -384,6 +397,47 @@
         [
           "armTexts",
           "$d"
+        ]
+      ]
+    },
+    "declaredAsEnum": {
+      "args": [
+        "o"
+      ],
+      "expr": [
+        "some",
+        [
+          "list",
+          [
+            "declarationOf",
+            [
+              "case",
+              "$o.kind",
+              {
+                "access": "$o.member"
+              },
+              "$o"
+            ]
+          ]
+        ],
+        "d",
+        [
+          "=",
+          [
+            "tree.formOf",
+            [
+              "typeDeclaration",
+              [
+                "get",
+                [
+                  "tree.declaredTypeOf",
+                  "$d"
+                ],
+                "refers"
+              ]
+            ]
+          ],
+          "enum"
         ]
       ]
     }

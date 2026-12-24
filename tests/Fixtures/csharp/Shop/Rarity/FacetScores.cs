@@ -33,7 +33,6 @@ public sealed class FacetScores(IReadOnlyDictionary<string, double> recorded)
 // facet reads as a measured zero and whoever reads the sentence cannot tell.
 public sealed class FacetLabels(IReadOnlyDictionary<string, double> recorded)
 {
-    // @sin InventedDefault
     public double Weight(string facet)
     {
         if (!recorded.TryGetValue(facet, out var weight))

@@ -84,18 +84,29 @@ func TestAMarkerIsReadAndDocumentsNothing(t *testing.T) {
 	}
 }
 
-func TestAScenarioIsTheFunctionTheFindingSitsIn(t *testing.T) {
+func TestTheScenarioOfAGoMethodIsItsTypeWithEveryMethod(t *testing.T) {
 	codebase := goCodebase(t)
 
-	dispatch := functionNamed(t, codebase, "Dispatch")
-	weigh := functionNamed(t, codebase, "Weigh")
+	scenarios, err := fixture.ScopeScenarios(codebase, foundAt{at: functionNamed(t, codebase, "Weigh")})
+	if err != nil || len(scenarios) != 1 {
+		t.Fatalf("one finding gives %d scenarios, %v", len(scenarios), err)
+	}
 
-	if dispatch.EnclosingType().Exists() {
-		t.Error("a Go method sits in a type declaration, which Go does not write")
+	for _, written := range []string{"crates []Crate", ") Dispatch(", ") packed(", ") Weigh("} {
+		if strings.Count(scenarios[0].Source, written) != 1 {
+			t.Errorf("the scenario does not hold %q once:\n%s", written, scenarios[0].Source)
+		}
 	}
-	if dispatch.Location() == weigh.Location() {
-		t.Error("two methods of one type share a scope, so every scenario in a file would read as one")
-	}
+}
+
+// foundAt is a rule whose one finding is the node it was given.
+type foundAt struct {
+	LoopedNewDetector
+	at engine.Match
+}
+
+func (f foundAt) Find(*engine.Codebase) []engine.Match {
+	return []engine.Match{f.at}
 }
 
 func documentedByAMarker(node engine.Match) bool {

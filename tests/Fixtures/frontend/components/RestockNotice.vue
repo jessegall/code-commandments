@@ -2,11 +2,7 @@
 // The restock notice re-implements the stock loader from the stock-lookup module instead of
 // importing it — one decision living in two files.
 import { ref } from 'vue'
-
-interface StockLevel {
-    sku: string
-    available: number
-}
+import type { StockLevel } from '../client/stock-lookup'
 
 const props = defineProps<{ sku: string }>()
 const available = ref<number[]>([])

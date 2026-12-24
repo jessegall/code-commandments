@@ -11,7 +11,7 @@ public enum Aisle
 public sealed class ShelfPlan(Aisle aisle)
 {
     // @sin BareStatePredicate
-    public bool NeedsPower() => aisle switch
+    public bool Alarms() => aisle switch
     {
         Aisle.Chilled or Aisle.Frozen => true,
         Aisle.Ambient => false,

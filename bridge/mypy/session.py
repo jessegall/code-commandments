@@ -171,6 +171,12 @@ class Session:
             return CheckedProject(sources_asked, {}, {})
         return CheckedProject(sources_asked, result.types, result.graph)
 
+    def modules(self, found: list[str]) -> dict[str, str]:
+        """The project's modules by name, each with the file it is read from."""
+        chosen = options(cache_folder(self.checkout_of(found), self.project, self.base))
+        chosen.mypy_path = base_folders(found)
+        return {source.module: real_path(source.path) for source in sources(found, chosen) if source.path}
+
     def forget(self) -> None:
         """Lets go of what the last request built. mypy is written for one build to a process: it keeps its subtype
         and protocol caches for the life of the process, each holding the classes of the build that filled it, and it

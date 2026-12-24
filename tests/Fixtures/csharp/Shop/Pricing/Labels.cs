@@ -1,12 +1,26 @@
+using Microsoft.EntityFrameworkCore;
+
 namespace Shop.Pricing;
 
-// A price label is looked up by SKU, and a SKU with no label gets an empty one — so a shelf edge prints
-// blank where it should have said something is missing.
-public sealed class Labels(IReadOnlyDictionary<string, string> labels)
+public sealed class PrintedLabel {}
+
+// A price label is looked up by its shelf, and a product on no shelf is looked up on shelf zero, so a shelf edge
+// prints another product's price.
+public sealed class Labels(DbSet<PrintedLabel> labels)
 {
     // @sin InventedDefault
-    public string For(string sku) => labels.TryGetValue(sku, out var label) ? label : "";
+    public string For(int? shelf) => On(shelf ?? 0);
 
     // @righteous InventedDefault
-    public string Required(string sku) => labels.TryGetValue(sku, out var label) ? label : throw new KeyNotFoundException(sku);
+    public string Required(int? shelf)
+    {
+        if (shelf is null)
+        {
+            throw new KeyNotFoundException();
+        }
+
+        return On(shelf.Value);
+    }
+
+    private string On(int shelf) => labels.Find(shelf);
 }

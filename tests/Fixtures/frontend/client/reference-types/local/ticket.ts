@@ -103,7 +103,7 @@ export class TicketReferenceTreeDirectory {
 }
 
 class TicketLabel {
-    constructor(readonly value: string) {}
+    constructor(readonly text: string) {}
 }
 
 class TicketDrawer {
@@ -116,7 +116,7 @@ class TicketDesk {
 
 export function lookupTicket(defaultDesk: TicketDesk, settings: Map<string, number>): number {
     // @sin TrainWreck
-    const ticketLabel = defaultDesk.drawer.label.value
+    const ticketLabel = defaultDesk.drawer.label.text
     return settings.get(ticketLabel) ?? 0
 }
 

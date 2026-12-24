@@ -73,7 +73,8 @@
           "in",
           "$m.kind",
           "field",
-          "parameter"
+          "parameter",
+          "reference"
         ]
       ]
     },
@@ -95,7 +96,8 @@
             ],
             0
           ],
-          "parameter": "$m.binding.name"
+          "parameter": "$m.binding.name",
+          "reference": "$m.name"
         },
         ""
       ]
@@ -270,7 +272,7 @@
                           [
                             "isNullable",
                             [
-                              "typeOf",
+                              "typeHeld",
                               "$n"
                             ]
                           ]
@@ -385,7 +387,18 @@
             "list",
             [
               "typeDeclaration",
-              "$h.declaredType.refers"
+              [
+                "coalesce",
+                "$h.declaredType.refers",
+                [
+                  "get",
+                  [
+                    "typeHeld",
+                    "$h"
+                  ],
+                  "name"
+                ]
+              ]
             ]
           ],
           "ht",
@@ -486,7 +499,7 @@
                   [
                     "sameType",
                     [
-                      "typeOf",
+                      "typeHeld",
                       "$f"
                     ],
                     [
@@ -593,7 +606,7 @@
               [
                 "typeCategory",
                 [
-                  "typeOf",
+                  "typeHeld",
                   "$a"
                 ]
               ],
@@ -627,7 +640,7 @@
                     [
                       "sameType",
                       [
-                        "typeOf",
+                        "typeHeld",
                         "$a"
                       ],
                       [
@@ -675,15 +688,50 @@
         "m"
       ],
       "expr": [
-        "!=",
+        "or",
         [
-          "typeCategory",
+          "!=",
           [
-            "typeOf",
-            "$m"
-          ]
+            "typeCategory",
+            [
+              "typeHeld",
+              "$m"
+            ]
+          ],
+          "named"
         ],
-        "named"
+        [
+          "and",
+          [
+            "=",
+            [
+              "get",
+              [
+                "typeHeld",
+                "$m"
+              ],
+              "valueType"
+            ],
+            true
+          ],
+          [
+            "not",
+            [
+              "exists",
+              [
+                "typeDeclaration",
+                [
+                  "get",
+                  [
+                    "typeHeld",
+                    "$m"
+                  ],
+                  "name"
+                ]
+              ]
+            ]
+          ]
+        ]
       ]
     },
     "clumpAmong": {
@@ -1380,7 +1428,7 @@
             "$m"
           ],
           [
-            "typeOf",
+            "typeHeld",
             "$m"
           ]
         ]
@@ -1581,6 +1629,25 @@
             ]
           ],
           ""
+        ]
+      ]
+    },
+    "typeHeld": {
+      "args": [
+        "m"
+      ],
+      "expr": [
+        "case",
+        "$m.kind",
+        {
+          "reference": [
+            "typeOf",
+            "$m.parent"
+          ]
+        },
+        [
+          "typeOf",
+          "$m"
         ]
       ]
     }

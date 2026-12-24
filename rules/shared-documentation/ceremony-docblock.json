@@ -30,14 +30,30 @@
         "doc"
       ],
       [
-        "=",
-        "$c.documents.kind",
-        "function"
-      ],
-      [
-        "=",
-        "$c.description",
-        ""
+        "or",
+        [
+          "=",
+          "$c.documents.kind",
+          "function"
+        ],
+        [
+          "and",
+          [
+            "=",
+            "$c.documents.kind",
+            "type"
+          ],
+          [
+            "=",
+            "$c.documents.form",
+            "record"
+          ],
+          [
+            "=",
+            "$c.documents.file.language",
+            "csharp"
+          ]
+        ]
       ],
       [
         ">",
@@ -48,15 +64,81 @@
         0
       ],
       [
-        "none",
-        "$c.tags",
-        "t",
+        "or",
         [
-          "not",
+          "and",
           [
-            "restates",
-            "$t",
-            "$c.documents"
+            "=",
+            "$c.description",
+            ""
+          ],
+          [
+            "none",
+            "$c.tags",
+            "t",
+            [
+              "not",
+              [
+                "restates",
+                "$t",
+                "$c.documents"
+              ]
+            ]
+          ]
+        ],
+        [
+          "and",
+          [
+            "=",
+            "$c.documents.file.language",
+            "csharp"
+          ],
+          [
+            "every",
+            "$c.tags",
+            "t",
+            [
+              "in",
+              "$t.name",
+              "param",
+              "typeparam",
+              "returns",
+              "value"
+            ]
+          ],
+          [
+            "every",
+            "$c.words",
+            "w",
+            [
+              "or",
+              [
+                "has",
+                "$c.codeWords",
+                "$w"
+              ],
+              [
+                "some",
+                "$c.documents.writtenMembers",
+                "m",
+                [
+                  "and",
+                  [
+                    "=",
+                    "$m.kind",
+                    "parameter"
+                  ],
+                  [
+                    "has",
+                    [
+                      "contentWords",
+                      "$m.binding.name"
+                    ],
+                    "$w"
+                  ]
+                ]
+              ]
+            ]
           ]
         ]
       ]
@@ -220,19 +302,29 @@
         "x"
       ],
       "expr": [
-        "coalesce",
-        "$x.name",
+        "case",
         [
-          "case",
+          "nonempty",
+          "$x.typeArguments"
+        ],
+        {
+          "true": "$x.resolved.text"
+        },
+        [
+          "coalesce",
+          "$x.name",
           [
-            "=",
-            "$x.resolved.origin",
-            "docblock"
-          ],
-          {
-            "true": ""
-          },
-          "$x.resolved.text"
+            "case",
+            [
+              "=",
+              "$x.resolved.origin",
+              "docblock"
+            ],
+            {
+              "true": ""
+            },
+            "$x.resolved.text"
+          ]
         ]
       ]
     }

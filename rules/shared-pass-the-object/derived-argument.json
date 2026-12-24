@@ -52,16 +52,17 @@
         "t"
       ],
       "expr": [
-        "stripPrefix",
+        "case",
+        "$t.kind",
+        {
+          "pointer": "$t.element.name",
+          "named": "$t.name"
+        },
         [
-          "case",
-          "$t.kind",
-          {
-            "pointer": "$t.element.text"
-          },
-          "$t.text"
-        ],
-        "?"
+          "stripPrefix",
+          "$t.text",
+          "?"
+        ]
       ]
     },
     "piece": {
@@ -530,27 +531,18 @@
           [
             "typeDeclaration",
             [
-              "at",
+              "textOf",
               [
-                "map",
+                "typeOf",
                 [
-                  "list",
+                  "pieceRoot",
                   [
-                    "typeOf",
-                    [
-                      "pieceRoot",
-                      [
-                        "values",
-                        "$o"
-                      ],
-                      "$at"
-                    ]
-                  ]
-                ],
-                "t",
-                "$t.name"
-              ],
-              0
+                    "values",
+                    "$o"
+                  ],
+                  "$at"
+                ]
+              ]
             ]
           ]
         ]

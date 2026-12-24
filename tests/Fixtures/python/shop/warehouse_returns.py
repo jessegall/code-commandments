@@ -1,4 +1,4 @@
-# A returns batch answers whether it still waits on the warehouse with a compound verb phrase.
+# A returns batch answers whether it still waits on the warehouse with a bare verb.
 
 
 class ReturnsBatch:
@@ -7,7 +7,7 @@ class ReturnsBatch:
         self.pending_returns = pending_returns
 
     # @sin BareStatePredicate
-    def waits_on_warehouse(self) -> bool:
+    def waits(self) -> bool:
         return self.pending_returns > 0
 
     def outstanding(self) -> int:

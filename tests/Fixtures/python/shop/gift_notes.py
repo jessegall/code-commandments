@@ -13,7 +13,7 @@ class GiftWrap:
         return "(no card)" if self.note == "" else self.note
 
     # @sin BareStatePredicate
-    def needs_card(self) -> bool:
+    def carries(self) -> bool:
         return self.note != ""
 
 

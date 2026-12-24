@@ -89,7 +89,6 @@ export class ExpressParcel {
     constructor(readonly carrier: string, readonly account: string, readonly cutOff: Date) {}
 }
 
-// @sin FeatureEnvy
 export function routeManifest(value: StandardParcel | ExpressParcel, office: string): string[] {
     let label: string[] = []
     // @sin TypeSwitch

@@ -3,8 +3,7 @@
 A store whose absence is honest, which the registry rule must leave alone. A till that has only just come up has
 no sample yet, and `None` there says exactly that: no measurement, which is a different fact from a measured zero.
 Every caller passes the absence on rather than deciding it — the report shown to the shop hides a figure it does
-not have — so nothing here is asking the same question over and over, and nothing is owed a named exception. It
-was report #815 that named this shape.
+not have — so nothing here is asking the same question over and over, and nothing is owed a named exception.
 """
 
 from dataclasses import dataclass, field

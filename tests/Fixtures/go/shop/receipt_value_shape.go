@@ -57,7 +57,6 @@ type ReceiptShapeFields struct {
 	delivery ReceiptDelivery
 }
 
-// @sin FeatureEnvy
 func receiptDescription(receipt ReceiptShapeFields) string {
 	if receipt.copies <= 0 {
 		return fmt.Sprint(receipt.counter)

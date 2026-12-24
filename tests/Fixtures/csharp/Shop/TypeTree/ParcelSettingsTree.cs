@@ -48,6 +48,7 @@ public sealed class ParcelSettingsTreeBroken : ParcelSettingsTreeSource
 {
     // @sin RefusedBequest
     public override string Read() { throw new NotSupportedException(); }
+    public string Label() { return "sealed"; }
 }
 
 // @sin HandRolledRegistry

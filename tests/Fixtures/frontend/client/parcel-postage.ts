@@ -167,7 +167,6 @@ export function rezone(parcel: Parcel, zone: number): Parcel {
 
     return parcel
 }
-// @sin FeatureEnvy
 export function sortIntoBins(parcels: Parcel[], bins: Map<number, Parcel[]>): void {
     for (const parcel of parcels) {
         if (parcel.grams > 0) {
@@ -180,7 +179,6 @@ export function sortIntoBins(parcels: Parcel[], bins: Map<number, Parcel[]>): vo
         }
     }
 }
-// @sin FeatureEnvy
 // @fixed DeepNesting
 export function sortLabelledIntoBins(parcels: Parcel[], bins: Map<number, Parcel[]>): void {
     for (const parcel of parcels) {

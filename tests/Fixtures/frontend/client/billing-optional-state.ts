@@ -68,22 +68,6 @@ export function labelRequiredInvoiceCode(name: string): string {
     return name.toUpperCase()
 }
 
-function publishInvoiceCode(label: string, write: (label: string) => void): void {
-    write(label)
-}
-
-export function publishOptionalInvoiceCode(label: string | undefined, write: (label: string) => void): void {
-    // @sin ManufacturedFakeFill
-    publishInvoiceCode(label ?? '', write)
-}
-
-export function sendRequiredInvoiceCode(label: string | undefined, write: (label: string) => void): void {
-    // @fixed ManufacturedFakeFill
-    if (label !== undefined) {
-        publishInvoiceCode(label, write)
-    }
-}
-
 type Result = { value: string }
 
 // @sin DeNulledFinder

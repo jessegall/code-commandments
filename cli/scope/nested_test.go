@@ -17,7 +17,7 @@ func workspaceOfRepositories(t *testing.T) string {
 	run(t, root, "add", ".")
 	run(t, root, "commit", "-q", "-m", "start")
 
-	nested := filepath.Join(root, "trackmijn")
+	nested := filepath.Join(root, "billing")
 	write(t, nested, "app/Kept.php", "<?php class Kept {}")
 	write(t, nested, "app/Branched.php", "<?php class Branched {}")
 	run(t, nested, "init", "-q", "-b", "main")
@@ -43,9 +43,9 @@ func TestANamedRepositorysBranchOrPullRequestChoosesItsFiles(t *testing.T) {
 	t.Cleanup(func() { pullRequest = asked })
 
 	for flags, want := range map[string][]string{
-		"--branch=trackmijn:feature":       {"trackmijn/app/Branched.php"},
-		"--branch=trackmijn:main..feature": {"trackmijn/app/Branched.php"},
-		"--pr=trackmijn#161":               {"trackmijn/app/Branched.php"},
+		"--branch=billing:feature":       {"billing/app/Branched.php"},
+		"--branch=billing:main..feature": {"billing/app/Branched.php"},
+		"--pr=billing#161":               {"billing/app/Branched.php"},
 	} {
 		chosen, err := FromArgs([]string{flags}, root, space, nil)
 		if err != nil {
@@ -59,7 +59,7 @@ func TestANamedRepositorysBranchOrPullRequestChoosesItsFiles(t *testing.T) {
 		if !slices.Equal(got, want) {
 			t.Errorf("%s chose %v, want %v", flags, got, want)
 		}
-		if !strings.Contains(chosen.ChosenBy(), "trackmijn") || !strings.Contains(chosen.ChosenBy(), "read as main") {
+		if !strings.Contains(chosen.ChosenBy(), "billing") || !strings.Contains(chosen.ChosenBy(), "read as main") {
 			t.Errorf("%s says it chose %q", flags, chosen.ChosenBy())
 		}
 		if len(chosen.Unseen()) != 0 {
@@ -71,11 +71,11 @@ func TestANamedRepositorysBranchOrPullRequestChoosesItsFiles(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !bare.IsEmpty() || !slices.Equal(bare.Unseen(), []string{"trackmijn"}) {
+	if !bare.IsEmpty() || !slices.Equal(bare.Unseen(), []string{"billing"}) {
 		t.Errorf("a bare --branch at the root chose %v and left %v unseen", bare.Files(), bare.Unseen())
 	}
 
-	for _, flags := range []string{"--branch=nowhere:feature", "--branch=trackmijn:gone", "--pr=trackmijn"} {
+	for _, flags := range []string{"--branch=nowhere:feature", "--branch=billing:gone", "--pr=billing"} {
 		if _, err := FromArgs([]string{flags}, root, space, nil); !IsUnavailable(err) {
 			t.Errorf("%s: err %v, want it said why it cannot be worked out", flags, err)
 		}

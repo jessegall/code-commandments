@@ -1,7 +1,7 @@
 // Reads stock levels for the storefront. The loader is copied, under another name, into the
 // restock notice's script — the same request and the same failure handling written twice.
 
-interface StockLevel {
+export interface StockLevel {
     sku: string
     available: number
 }

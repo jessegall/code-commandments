@@ -237,6 +237,18 @@
       "name": "AsNoTracking",
       "effect": "deferred-query",
       "execution": "iteration"
+    },
+    {
+      "type": "Microsoft.EntityFrameworkCore.DbSet<TEntity>",
+      "name": "Find",
+      "effect": "database-read",
+      "execution": "call"
+    },
+    {
+      "type": "Microsoft.EntityFrameworkCore.DbSet<TEntity>",
+      "name": "FindAsync",
+      "effect": "database-read",
+      "execution": "call"
     }
   ]
 }

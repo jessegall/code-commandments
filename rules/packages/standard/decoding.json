@@ -57,6 +57,30 @@
       "name": "stringify",
       "effect": "encodes-to-text",
       "execution": "call"
+    },
+    {
+      "type": "global::System.Text.Json.JsonSerializer",
+      "name": "Deserialize",
+      "effect": "decodes-to-asked-type",
+      "execution": "call"
+    },
+    {
+      "type": "global::System.Text.Json.JsonSerializer",
+      "name": "DeserializeAsync",
+      "effect": "decodes-to-asked-type",
+      "execution": "call"
+    },
+    {
+      "type": "encoding/json",
+      "name": "Unmarshal",
+      "effect": "decodes-into-argument",
+      "execution": "call"
+    },
+    {
+      "type": "encoding/json.Decoder",
+      "name": "Decode",
+      "effect": "decodes-into-argument",
+      "execution": "call"
     }
   ]
 }

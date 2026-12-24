@@ -79,12 +79,16 @@ type TillGraphLabel struct{ Text string }
 type TillGraphBin struct{ Label TillGraphLabel }
 type TillGraphShelf struct{ Bin TillGraphBin }
 
-func readTillGraph(shelf TillGraphShelf, print func(string) error) error {
+func headingWithin(width int, open TillGraphShelf) string {
 	// @sin TrainWreck
-	if err := print(shelf.Bin.Label.Text); err != nil {
-		return err
+	heading := open.Bin.Label.Text
+	switch {
+	case heading == "":
+		return "till without a name"
+	case len(heading) > width:
+		return heading[:width]
 	}
-	return nil
+	return heading
 }
 
 type TillGraphDisplay struct {
@@ -115,13 +119,13 @@ func (b *TillGraphBatch) Seal() {
 	b.Stage = TillGraphClosed
 }
 
-func sealTillGraph(batch *TillGraphBatch, receipt chan<- TillGraphStage) {
+func closeForTheNight(drawer *TillGraphBatch, tell chan<- TillGraphStage) {
 	// @sin GuardBesideTransition
-	if batch.Stage == TillGraphClosed {
+	if drawer.Stage == TillGraphClosed {
 		panic("drawer already sealed")
 	}
-	batch.Seal()
-	receipt <- batch.Stage
+	drawer.Seal()
+	tell <- drawer.Stage
 }
 
 func captionTillGraph(state TillGraphStage, notes []string) *[]string {

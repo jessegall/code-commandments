@@ -210,7 +210,7 @@ func checkedOut(repository, head string) string {
 func pullRequestChanges(spec, path string) (picked, error) {
 	name, number, numbered := strings.Cut(spec, "#")
 	if !numbered || name == "" || number == "" {
-		return picked{}, &Unavailable{"--pr=" + spec + ": name the repository and the pull request, as --pr=trackmijn#161."}
+		return picked{}, &Unavailable{"--pr=" + spec + ": name the repository and the pull request, as --pr=billing#161."}
 	}
 	repository, err := nestedRepository(name, path)
 	if err != nil {

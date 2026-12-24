@@ -87,12 +87,31 @@ func (WrappingShapePrinter) Slip(copies int, counter int, store string) string {
 	return store + " wrapped for counter " + strings.Repeat("|", counter) + strings.Repeat("*", copies)
 }
 
+type WrappingShapeCut struct {
+	from  int
+	until int
+}
+
+// @sin CoupledFields
+func (cut *WrappingShapeCut) Mark(from int, until int) int {
+	cut.from = from
+	cut.until = until
+	if cut.until <= cut.from || cut.from < 0 {
+		return 0
+	}
+	return cut.until - cut.from
+}
+
+func (cut *WrappingShapeCut) Clear() {
+	cut.from = 0
+	cut.until = 0
+}
+
 type WrappingShapeState struct {
 	width   int
 	checked bool
 }
 
-// @sin CoupledFields
 func (state *WrappingShapeState) Accept(width int, checked bool) bool {
 	state.width = width
 	state.checked = checked

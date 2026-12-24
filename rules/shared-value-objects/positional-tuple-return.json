@@ -147,16 +147,38 @@
         "x"
       ],
       "expr": [
-        "and",
+        "or",
         [
-          "=",
-          "$x.kind",
-          "access"
+          "and",
+          [
+            "=",
+            "$x.kind",
+            "access"
+          ],
+          [
+            "=",
+            "$x.member.name",
+            "class"
+          ]
         ],
         [
-          "=",
-          "$x.member.name",
-          "class"
+          "and",
+          [
+            "=",
+            "$x.kind",
+            "reference"
+          ],
+          [
+            "=",
+            [
+              "tree.kindOf",
+              [
+                "declarationOf",
+                "$x"
+              ]
+            ],
+            "type"
+          ]
         ]
       ]
     },
@@ -249,6 +271,149 @@
           ]
         ]
       ]
+    },
+    "answered": {
+      "args": [
+        "s"
+      ],
+      "expr": [
+        "case",
+        [
+          "and",
+          [
+            "!=",
+            "$s.generator",
+            true
+          ],
+          [
+            "!=",
+            [
+              "typeCategory",
+              [
+                "get",
+                [
+                  "writtenAnswer",
+                  "$s"
+                ],
+                "resolved"
+              ]
+            ],
+            "tuple"
+          ],
+          [
+            "or",
+            [
+              "=",
+              [
+                "get",
+                [
+                  "writtenAnswer",
+                  "$s"
+                ],
+                "form"
+              ],
+              "nullable"
+            ],
+            [
+              "=",
+              "$s.async",
+              true
+            ]
+          ]
+        ],
+        {
+          "true": [
+            "at",
+            [
+              "get",
+              [
+                "get",
+                [
+                  "writtenAnswer",
+                  "$s"
+                ],
+                "resolved"
+              ],
+              "args"
+            ],
+            0
+          ]
+        },
+        [
+          "get",
+          [
+            "writtenAnswer",
+            "$s"
+          ],
+          "resolved"
+        ]
+      ]
+    },
+    "tupleWritten": {
+      "args": [
+        "s"
+      ],
+      "expr": [
+        "first",
+        [
+          "filter",
+          [
+            "tree.insideOf",
+            [
+              "writtenAnswer",
+              "$s"
+            ]
+          ],
+          "t",
+          [
+            "=",
+            "$t.kind",
+            "tuple-type"
+          ]
+        ]
+      ]
+    },
+    "writtenAnswer": {
+      "args": [
+        "s"
+      ],
+      "expr": [
+        "coalesce",
+        "$s.returnType",
+        [
+          "get",
+          [
+            "first",
+            [
+              "filter",
+              [
+                "siblings",
+                "$s"
+              ],
+              "m",
+              [
+                "and",
+                [
+                  "=",
+                  "$m.kind",
+                  "field"
+                ],
+                [
+                  "some",
+                  "$m.hooks",
+                  "h",
+                  [
+                    "=",
+                    "$h",
+                    "$s"
+                  ]
+                ]
+              ]
+            ]
+          ],
+          "declaredType"
+        ]
+      ]
     }
   },
   "find": {
@@ -301,7 +466,7 @@
             [
               "typeCategory",
               [
-                "typeOf",
+                "answered",
                 "$s"
               ]
             ],
@@ -316,12 +481,25 @@
             0
           ],
           [
-            "none",
-            "$s.returnType.elements",
-            "e",
+            "not",
             [
-              "exists",
-              "$e.label"
+              "proven",
+              [
+                "some",
+                [
+                  "get",
+                  [
+                    "tupleWritten",
+                    "$s"
+                  ],
+                  "elements"
+                ],
+                "e",
+                [
+                  "exists",
+                  "$e.label"
+                ]
+              ]
             ]
           ]
         ]
@@ -356,7 +534,7 @@
               [
                 "typeMembers",
                 [
-                  "typeOf",
+                  "answered",
                   "$s"
                 ]
               ],

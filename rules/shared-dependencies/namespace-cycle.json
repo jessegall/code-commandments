@@ -35,23 +35,23 @@
               ],
               [
                 "!=",
-                "$i.from",
-                "$i.to"
+                "$i.fromUnit",
+                "$i.toUnit"
               ],
               [
                 "not",
                 [
                   "encloses",
-                  "$i.from",
-                  "$i.to"
+                  "$i.fromUnit",
+                  "$i.toUnit"
                 ]
               ],
               [
                 "not",
                 [
                   "encloses",
-                  "$i.to",
-                  "$i.from"
+                  "$i.toUnit",
+                  "$i.fromUnit"
                 ]
               ],
               [
@@ -65,8 +65,8 @@
       "counts": {
         "from": "independent-imports",
         "groupBy": [
-          "from",
-          "to"
+          "fromUnit",
+          "toUnit"
         ],
         "aggregate": {
           "n": [
@@ -85,16 +85,16 @@
       {
         "join": "counts",
         "on": {
-          "from": "$a.from",
-          "to": "$a.to"
+          "fromUnit": "$a.fromUnit",
+          "toUnit": "$a.toUnit"
         },
         "as": "forward"
       },
       {
         "join": "counts",
         "on": {
-          "from": "$a.to",
-          "to": "$a.from"
+          "fromUnit": "$a.toUnit",
+          "toUnit": "$a.fromUnit"
         },
         "as": "back"
       },
@@ -115,8 +115,8 @@
             ],
             [
               "lexLess",
-              "$a.from",
-              "$a.to"
+              "$a.fromUnit",
+              "$a.toUnit"
             ]
           ]
         ]
@@ -130,7 +130,7 @@
       {
         "firstBy": [
           "$a.file",
-          "$a.to"
+          "$a.toUnit"
         ]
       },
       {
@@ -171,17 +171,17 @@
           "imports",
           [
             "record",
-            "from",
+            "fromUnit",
             [
               "get",
               "$cut",
-              "to"
+              "toUnit"
             ],
-            "to",
+            "toUnit",
             [
               "get",
               "$cut",
-              "from"
+              "fromUnit"
             ]
           ]
         ],
@@ -220,13 +220,13 @@
         [
           "get",
           "$cut",
-          "to"
+          "toUnit"
         ],
         " imports ",
         [
           "get",
           "$cut",
-          "from"
+          "fromUnit"
         ],
         " at ",
         [

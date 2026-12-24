@@ -78,20 +78,6 @@ export function labelRequiredRouteCode(municipality: string): string {
     return municipality.trim().toUpperCase()
 }
 
-function queueRouteCode(gate: number, address: string): string {
-    return gate + ' → ' + address
-}
-
-export function publishOptionalRouteCode(gate: number, route?: string): string {
-    // @sin ManufacturedFakeFill
-    return queueRouteCode(gate, route ?? '')
-}
-
-export function sendRequiredRouteCode(gate: number, route?: string): string | undefined {
-    // @fixed ManufacturedFakeFill
-    return route === undefined ? undefined : queueRouteCode(gate, route)
-}
-
 type Departure = { gate: number; ready: boolean }
 
 export class Departures {

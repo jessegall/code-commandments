@@ -28,16 +28,18 @@ type StockGraphOwner struct {
 	bins   map[string]bool
 }
 
-func NewStockGraphOwner(
+func StockGraphOwnerWith(
+	bins map[string]bool,
 	// @sin ConcreteCrossModuleDependency
-	worker *typeports.StockGraphService,
-	opened []string,
-) StockGraphOwner {
-	bins := make(map[string]bool, len(opened))
-	for _, barcode := range opened {
-		bins[barcode] = true
+	counting *typeports.StockGraphService,
+) (made StockGraphOwner) {
+	made = StockGraphOwner{worker: counting, bins: map[string]bool{"returns": true}}
+	for barcode, open := range bins {
+		if open {
+			made.bins[barcode] = open
+		}
 	}
-	return StockGraphOwner{worker: worker, bins: bins}
+	return made
 }
 
 func (o *StockGraphOwner) Caption() string {
@@ -92,11 +94,14 @@ type StockGraphLabel struct{ Text string }
 type StockGraphBin struct{ Label StockGraphLabel }
 type StockGraphShelf struct{ Bin StockGraphBin }
 
-func readStockGraph(shelves []StockGraphShelf, names map[string]int) {
-	for _, shelf := range shelves {
+func countEachBarcode(aisle []StockGraphShelf) map[string]uint {
+	seen := make(map[string]uint, len(aisle))
+	for at := len(aisle) - 1; at >= 0; at-- {
 		// @sin TrainWreck
-		names[shelf.Bin.Label.Text]++
+		seen[aisle[at].Bin.Label.Text]++
 	}
+	delete(seen, "")
+	return seen
 }
 
 type StockGraphDisplay struct {
@@ -124,17 +129,16 @@ func (b *StockGraphBatch) Seal() {
 	b.Stage = StockGraphClosed
 }
 
-func sealStockGraph(inputs <-chan *StockGraphBatch) int {
-	sealed := 0
-	for stock := range inputs {
+func shipWhatArrives(pallets <-chan *StockGraphBatch) (shipped int) {
+	for next := range pallets {
 		// @sin GuardBesideTransition
-		if StockGraphOpen != stock.Stage {
-			panic("cannot seal stock in this state")
+		if StockGraphOpen != next.Stage {
+			panic("this pallet left before")
 		}
-		stock.Seal()
-		sealed++
+		next.Seal()
+		shipped++
 	}
-	return sealed
+	return
 }
 
 func captionStockGraph(state StockGraphStage, count uint64) *uint64 {
