@@ -16,7 +16,7 @@
     "minShared": {
       "type": "number",
       "default": 4,
-      "description": "How many rare steps two functions share, at least, to be one job: the links of one call chain are one step."
+      "description": "How many rare steps two functions share, at least, to be one job: the links of one call chain are one step, unless both functions are a single statement."
     },
     "minCoreVerbs": {
       "type": "number",
@@ -32,11 +32,6 @@
       "type": "number",
       "default": 1,
       "description": "How many steps only the poorer function takes, at most."
-    },
-    "minOwn": {
-      "type": "number",
-      "default": 2,
-      "description": "How many of the shared steps reach something the project itself declares, at least: calls of a library alone are no job of the project."
     }
   },
   "sin": {
@@ -781,28 +776,6 @@
         null
       ]
     },
-    "declaredHere": {
-      "args": [
-        "n"
-      ],
-      "expr": [
-        "or",
-        [
-          "exists",
-          [
-            "declarationBySymbol",
-            "$n.target.symbol"
-          ]
-        ],
-        [
-          "exists",
-          [
-            "typeDeclaration",
-            "$n.target.type"
-          ]
-        ]
-      ]
-    },
     "stepOf": {
       "args": [
         "n",
@@ -1011,6 +984,57 @@
         ],
         "$f.name",
         "()"
+      ]
+    },
+    "oneStatement": {
+      "args": [
+        "f"
+      ],
+      "expr": [
+        "=",
+        [
+          "count",
+          [
+            "tree.effective",
+            "$f.body"
+          ]
+        ],
+        1
+      ]
+    },
+    "stepsShared": {
+      "args": [
+        "p",
+        "r",
+        "core"
+      ],
+      "expr": [
+        "case",
+        [
+          "and",
+          [
+            "oneStatement",
+            "$p"
+          ],
+          [
+            "oneStatement",
+            "$r"
+          ]
+        ],
+        {
+          "true": [
+            "count",
+            "$core"
+          ]
+        },
+        [
+          "apart",
+          [
+            "taking",
+            "$p",
+            "$core"
+          ]
+        ]
       ]
     }
   },
@@ -1409,37 +1433,12 @@
           [
             ">=",
             [
-              "apart",
-              [
-                "taking",
-                "$poorer.fn",
-                "$core"
-              ]
+              "stepsShared",
+              "$poorer.fn",
+              "$richer.fn",
+              "$core"
             ],
             "$param.minShared"
-          ],
-          [
-            ">=",
-            [
-              "apart",
-              [
-                "filter",
-                [
-                  "taking",
-                  "$poorer.fn",
-                  "$core"
-                ],
-                "n",
-                [
-                  "proven",
-                  [
-                    "declaredHere",
-                    "$n"
-                  ]
-                ]
-              ]
-            ],
-            "$param.minOwn"
           ],
           [
             "not",
