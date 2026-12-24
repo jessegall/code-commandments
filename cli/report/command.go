@@ -41,13 +41,16 @@ func (Command) Names() []string {
 func (Command) Help() help.Help {
 	return help.Of("File a GitHub issue about code-commandments itself (via `gh`) — a false positive, a wrong rule, or a bug.").
 		Form(`report --reason="…" --ref=PATH:LINE`, "a [bug-report] — a defect in the tool, pointing at the code it happened on").
+		Form("report draft --from=FILE", "write a report of a wrong finding as JSON and send nothing: the tool reads the named lines itself, replaces everything sensitive by neutral words, and runs the rule again on what is left").
 		Form("report follow", "ask GitHub what became of every report this project filed, and what to do about each answer").
 		Form("report forget ISSUE", "drop a report once its answer is settled, so its sin is judged as any other again").
 		Form(`report accept ISSUE --why="…"`, "keep a report whose fix this project cannot take yet, so nothing asks about it again").
 		Form(`report --detector=NAME --reason="…" --ref=PATH:LINE`, "a [detector-report] — this finding is a false positive").
 		Option(`--reason="…"`, "what is wrong (required)").
 		Option("--ref=PATH:LINE", "the code this is about — repeatable, and PATH:START-END works; the issue names the file and its lines").
-		Option("--share-code", "also show the referenced lines (those alone, secrets masked) — only when the project's owner agrees its code may be public").
+		Option("--share-code", "also show the referenced lines (those alone, everything sensitive replaced) — only when the project's owner agrees its code may be public").
+		Option("--from=FILE", "with `report draft`: the JSON that holds `rule`, `wrong`, `expected`, `why`, and `places`, each a `file` with its lines `from` and `to`").
+		Option("--files=FOLDER", "with `report draft`: the folder the named files are read from (default: the project)").
 		Option("--detector=NAME", "the detector that fired — makes this a false-positive report; a name several engines share takes its engine, `python/DeepNestingDetector`").
 		Option(`--best-design="…"`, "the cleanest design you can conceive for the flagged code; REQUIRED by design-smell detectors").
 		Option(`--title="…"`, "the issue title (default: the reason's first line)").
@@ -78,6 +81,10 @@ func (c Command) Run(in *cli.Input, console cli.Console) (int, error) {
 		return c.accept(in, console), nil
 	}
 
+	if verb, named := in.FirstArgument(); named && verb == draftVerb {
+		return c.draft(in, console)
+	}
+
 	reason, given := in.Option("reason")
 	refs := references(in)
 
@@ -103,7 +110,8 @@ func (c Command) Run(in *cli.Input, console cli.Console) (int, error) {
 		title = summarise(reason)
 	}
 
-	_, code := File("[bug-report] "+title, "**Report:**\n"+reason+"\n"+render(refs, in.HasFlag("share-code"))+filedBy("report", c.Version), console)
+	masker := maskerHere()
+	_, code := File("[bug-report] "+masker.Prose("the title", title), "**Report:**\n"+masker.Prose("the reason", reason)+"\n"+render(refs, in.HasFlag("share-code"), masker)+filedBy("report", c.Version), console)
 	return code, nil
 }
 
@@ -163,17 +171,18 @@ func detectorReport(in *cli.Input, detector, reason string, refs []Reference, ve
 		"  refactor, many call sites) — you must IMPLEMENT it; a report of a correct",
 		"  finding will be closed and the fix will still be owed.")
 
+	masker := maskerHere()
 	body := "**Detector:** `" + detector + "`\n\n" +
-		"**Report (why the flagged code is CORRECT and the detector is wrong):**\n" + reason + "\n\n"
+		"**Report (why the flagged code is CORRECT and the detector is wrong):**\n" + masker.Prose("the reason", reason) + "\n\n"
 
 	if designed {
-		body += "**Cleanest design the reporter can conceive:**\n" + design + "\n\n" +
+		body += "**Cleanest design the reporter can conceive:**\n" + masker.Prose("the best design", design) + "\n\n" +
 			"> ⚖️ Maintainer litmus: a valid detector-report needs the flagged code to ALREADY BE the\n" +
 			"> cleanest design. If the design above differs from the flagged code at all, THAT design is\n" +
 			"> the owed fix — close this report; the fix is still owed.\n"
 	}
 
-	filed, code := File("[detector-report] "+detector, body+render(refs, in.HasFlag("share-code"))+filedBy("report", version), console)
+	filed, code := File("[detector-report] "+detector, body+render(refs, in.HasFlag("share-code"), masker)+filedBy("report", version), console)
 	if !filed.Exists() {
 		return code
 	}
@@ -314,7 +323,12 @@ func references(in *cli.Input) []Reference {
 	return refs
 }
 
-func render(refs []Reference, share bool) string {
+// maskerHere hides what says whose project the command runs in.
+func maskerHere() *Masker {
+	return NewMasker(NamesOf(workspace.ProjectRoot(workingFolder())))
+}
+
+func render(refs []Reference, share bool, masker *Masker) string {
 	var out strings.Builder
 
 	for _, ref := range refs {
@@ -324,7 +338,7 @@ func render(refs []Reference, share bool) string {
 			continue
 		}
 
-		if code, read := Snippet(ref); read {
+		if code, read := Snippet(ref, masker); read {
 			out.WriteString("\n" + code)
 		}
 	}

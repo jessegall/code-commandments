@@ -13,7 +13,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * property, not a stored hydration slot. `Optional` means "key absent from the payload", which
  * cannot apply to a value the hook derives (and spatie force-evaluates an Optional-typed hook
  * via isset() during ::from(), before non-promoted state exists). `T | null` is the honest
- * shape for a computed wire field whose null the frontend branches on (#394, #395). Must NOT flag.
+ * shape for a computed wire field whose null the frontend branches on. Must NOT flag.
  */
 #[Righteous(NullableWireObject::class)]
 #[TypeScript]

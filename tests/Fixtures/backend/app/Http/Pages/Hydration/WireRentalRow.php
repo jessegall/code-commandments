@@ -11,7 +11,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /*
  * Righteous twin for NullableWireObject — the nullable fields are BACKED enums. A backed enum
  * travels as its scalar, so `?RentalStatus` ships a string or null, which the frontend reads as
- * a plain nullable value (#860, #954). Must NOT flag.
+ * a plain nullable value. Must NOT flag.
  */
 #[Righteous(NullableWireObject::class)]
 #[TypeScript]

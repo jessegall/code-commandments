@@ -29,7 +29,7 @@ final class ZoneResolver
      * A heuristic over an OPEN string set whose handled arms already admit null (they call
      * `?string` guessers) — "no suggestion" is the match's own answer vocabulary, so the
      * default gives an unrecognised carrier the same declared answer, not a swallowed
-     * unhandled case (#393). Must NOT be flagged.
+     * unhandled case. Must NOT be flagged.
      */
     #[Sinful(LongComment::class)]
     #[Righteous(MatchDefaultReturnsNull::class)]

@@ -97,15 +97,26 @@ type sourceFiles struct {
 
 // sourceReport says what one run checked, what it could not check and why, and what it found.
 type sourceReport struct {
-	Version  int             `json:"version"`
-	Checker  string          `json:"checker"`
-	Revision string          `json:"revision"`
-	Mode     string          `json:"mode"`
-	Outcome  sourceOutcome   `json:"outcome"`
-	Complete bool            `json:"complete"`
-	Rules    sourceRules     `json:"rules"`
-	Files    sourceFiles     `json:"files"`
-	Findings []sourceFinding `json:"findings"`
+	Version  int           `json:"version"`
+	Checker  string        `json:"checker"`
+	Revision string        `json:"revision"`
+	Mode     string        `json:"mode"`
+	Outcome  sourceOutcome `json:"outcome"`
+	Complete bool          `json:"complete"`
+	Rules    sourceRules   `json:"rules"`
+	Files    sourceFiles   `json:"files"`
+	// Languages is only in the report of a whole project: one that reads source alone reads PHP and nothing else.
+	Languages []languageRead  `json:"languages,omitempty"`
+	Findings  []sourceFinding `json:"findings"`
+}
+
+func emptyReport(mode, version string) sourceReport {
+	return sourceReport{
+		Version: sourceReportVersion, Checker: version, Revision: builtFrom(), Mode: mode,
+		Rules:    sourceRules{Checked: []string{}, Skipped: []skippedRule{}},
+		Files:    sourceFiles{Checked: []string{}, Unchecked: []uncheckedFile{}},
+		Findings: []sourceFinding{},
+	}
 }
 
 func (SourceOnly) Names() []string {
@@ -132,13 +143,9 @@ func (s SourceOnly) Run(in *cli.Input, console cli.Console) (int, error) {
 	if err != nil {
 		return 0, err
 	}
-	raw, err := os.ReadFile(changes)
+	changed, err := changedFilesIn(changes)
 	if err != nil {
 		return 0, err
-	}
-	var changed []changedFile
-	if err := json.Unmarshal(raw, &changed); err != nil {
-		return 0, &cli.InvalidConfiguration{Reason: "--changes holds no list of files: " + err.Error()}
 	}
 	report, err := s.check(root, changed, console)
 	if err != nil {
@@ -156,13 +163,21 @@ func (s SourceOnly) Run(in *cli.Input, console cli.Console) (int, error) {
 	return 0, nil
 }
 
-func (s SourceOnly) check(root string, changed []changedFile, console cli.Console) (sourceReport, error) {
-	report := sourceReport{
-		Version: sourceReportVersion, Checker: s.Version, Revision: builtFrom(), Mode: "source-only",
-		Rules:    sourceRules{Checked: []string{}, Skipped: []skippedRule{}},
-		Files:    sourceFiles{Checked: []string{}, Unchecked: []uncheckedFile{}},
-		Findings: []sourceFinding{},
+func changedFilesIn(path string) ([]changedFile, error) {
+	raw, err := os.ReadFile(path)
+	if err != nil {
+		return nil, err
 	}
+	changed := []changedFile{}
+	if err := json.Unmarshal(raw, &changed); err != nil {
+		return nil, &cli.InvalidConfiguration{Reason: "--changes holds no list of files: " + err.Error()}
+	}
+
+	return changed, nil
+}
+
+func (s SourceOnly) check(root string, changed []changedFile, console cli.Console) (sourceReport, error) {
+	report := emptyReport("source-only", s.Version)
 	byPath := map[string]changedFile{}
 	for _, file := range changed {
 		path, reason := sourceFileIn(root, file.Path)
@@ -233,6 +248,7 @@ func (r sourceReport) settled() sourceReport {
 		return strings.Compare(a.Rule, b.Rule)
 	})
 	r.Complete = len(r.Files.Unchecked) == 0 &&
+		!slices.ContainsFunc(r.Languages, func(read languageRead) bool { return read.Reason != "" }) &&
 		!slices.ContainsFunc(r.Rules.Skipped, func(skipped skippedRule) bool { return skipped.Reason == ruleFailed })
 	switch {
 	case len(r.Findings) > 0:
@@ -249,11 +265,16 @@ func (r sourceReport) settled() sourceReport {
 // sourceFileIn is the real path of a changed file, or why it is not checked. A link that leads out of the project is
 // outside it.
 func sourceFileIn(root, path string) (string, string) {
+	if filepath.IsLocal(path) && (filepath.Ext(path) != ".php" || strings.HasSuffix(path, ".blade.php")) {
+		return "", fileNotPHP
+	}
+
+	return projectFileIn(root, path)
+}
+
+func projectFileIn(root, path string) (string, string) {
 	if !filepath.IsLocal(path) {
 		return "", fileOutside
-	}
-	if filepath.Ext(path) != ".php" || strings.HasSuffix(path, ".blade.php") {
-		return "", fileNotPHP
 	}
 	real, err := walk.Resolved(filepath.Join(root, path))
 	if errors.Is(err, os.ErrNotExist) {

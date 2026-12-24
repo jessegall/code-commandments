@@ -11,7 +11,7 @@ use JesseGall\CodeCommandments\Testing\Sinful;
  * A generic keyed store behind a typed façade — the righteous twin of a derived argument. `add()` takes
  * the subject once and derives the key itself, and the inner `register($carrier->key, $carrier)` only
  * looks like the sin: `register` accepts `mixed`, so it provably cannot derive anything from what it
- * holds, and the key beside the item is the only way the value gets there (#504).
+ * holds, and the key beside the item is the only way the value gets there.
  */
 #[Sinful(LongComment::class)]
 #[Righteous(DerivedArgument::class)]

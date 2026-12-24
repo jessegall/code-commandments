@@ -29,7 +29,7 @@ final class SkuRegistry
 
     /**
      * The registry answering a keyed question from its OWN lookup is the owner
-     * speaking — tell-dont-ask's prescribed home, not envy (#348). Only a fetch that
+     * speaking — tell-dont-ask's prescribed home, not envy. Only a fetch that
      * crosses into a held collaborator envies.
      *
      * @return list<string>

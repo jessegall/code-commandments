@@ -10,7 +10,7 @@ use Shop\Contracts\SmsGateway;
  * Righteous twin for ContainerReach — an abstract context whose SUBCLASSES are hand-`new`ed
  * (the base itself never is). The container never fills its constructor, so a memoised
  * per-call resolution is its only seam to a process-wide service; there is no injection
- * point to move the dependency to (#392). Must NOT flag.
+ * point to move the dependency to. Must NOT flag.
  */
 #[Righteous(ContainerReach::class)]
 abstract class DispatchContext

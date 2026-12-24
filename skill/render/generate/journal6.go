@@ -24,6 +24,7 @@ type journalManifest struct {
 	Files           []string       `json:"files"`
 	Permissions     []string       `json:"permissions"`
 	Checks          []journalCheck `json:"checks"`
+	Tools           []journalTool  `json:"tools"`
 }
 
 // journalCheck tells Agent Journal which paths to send to its checker.
@@ -46,11 +47,12 @@ func generateJournal6(check bool) ([]string, error) {
 		Key:             journalPluginKey,
 		Name:            "Code Commandments",
 		Version:         version,
-		ManifestVersion: 1,
+		ManifestVersion: 2,
 		ProtocolVersion: 1,
 		Files:           slices.Sorted(maps.Keys(documents)),
-		Permissions:     []string{"project.read", "checks.run", "skills.publish"},
+		Permissions:     []string{"project.read", "project.read-named", "checks.run", "skills.publish"},
 		Checks:          []journalCheck{{ID: "php", Paths: []string{"**/*.php"}}},
+		Tools:           journalTools(),
 	}
 	content, err := json.MarshalIndent(manifest, "", "  ")
 	if err != nil {

@@ -76,7 +76,7 @@ func digits(text string) (int, bool) {
 	return number, err == nil
 }
 
-func Snippet(ref Reference) (string, bool) {
+func Snippet(ref Reference, masker *Masker) (string, bool) {
 	raw, err := os.ReadFile(ref.Path)
 	if err != nil || len(raw) == 0 || ref.Start == 0 {
 		return "", false
@@ -92,8 +92,9 @@ func Snippet(ref Reference) (string, bool) {
 	width := len(strconv.Itoa(to))
 	var rows []string
 
-	for n := from; n <= to; n++ {
-		rows = append(rows, fmt.Sprintf("%*d  %s", width, n, Redact(strings.TrimSuffix(lines[n-1], "\r"))))
+	shared := strings.ReplaceAll(strings.Join(lines[from-1:to], "\n"), "\r", "")
+	for at, line := range strings.Split(masker.Code(ref.Shown(), shared), "\n") {
+		rows = append(rows, fmt.Sprintf("%*d  %s", width, from+at, line))
 	}
 
 	return "**Code** (`" + ref.Shown() + "`):\n\n```" + fence(ref.Path) + "\n" + strings.Join(rows, "\n") + "\n```\n", true

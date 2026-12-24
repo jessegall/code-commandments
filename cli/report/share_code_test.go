@@ -17,12 +17,12 @@ func TestAReportPublishesCodeOnlyWhenItIsShared(t *testing.T) {
 	}
 	ref := Reference{Path: file, Start: 5}
 
-	private := render([]Reference{ref}, false)
+	private := render([]Reference{ref}, false, NewMasker(Names{}))
 	if !strings.Contains(private, "`Invoice.php:5`") || strings.Contains(private, "Billing") || strings.Contains(private, "function") {
 		t.Errorf("an unshared report reads %q", private)
 	}
 
-	shared := render([]Reference{ref}, true)
+	shared := render([]Reference{ref}, true, NewMasker(Names{}))
 	if !strings.Contains(shared, "public function total()") || strings.Contains(shared, "Acme") || strings.Contains(shared, "class Invoice") {
 		t.Errorf("a shared report reads %q", shared)
 	}
