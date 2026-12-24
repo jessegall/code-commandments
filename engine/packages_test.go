@@ -21,8 +21,6 @@ func packaged(t *testing.T, language, manifest, written string, targets ...map[s
 	return packagedBelow(t, "", language, manifest, written, targets...)
 }
 
-// packagedBelow is packaged with the project, its manifest and its file in a folder below the root the stream names, as
-// a run judging a folder that holds the project names that folder.
 func packagedBelow(t *testing.T, below, language, manifest, written string, targets ...map[string]string) []engine.Match {
 	t.Helper()
 	root := t.TempDir()
@@ -102,9 +100,6 @@ func TestAPartialCallHasNoneOfItsCalleesEffects(t *testing.T) {
 	}
 }
 
-// A stream served from the cache names the folder the run judges as its root, while a stream the bridge writes names
-// every file it read; the packages a project holds stand on its own files either way, so a project in a folder below
-// the root keeps its manifest.
 func TestAProjectInAFolderBelowTheRootHoldsItsOwnPackages(t *testing.T) {
 	calls := packagedBelow(t, "backend", "php", "composer.lock", composerLock,
 		map[string]string{"symbol": `Illuminate\Database\Eloquent\Builder::get`, "type": `Illuminate\Database\Eloquent\Builder`, "name": "get"})

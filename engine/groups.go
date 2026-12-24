@@ -13,21 +13,15 @@ type Mark struct {
 	Advice []string `json:",omitempty"`
 }
 
-// markedFinding is a finding of one rule, by the rule's name and the node it stands on.
-type markedFinding struct {
-	rule string
-	node *contract.Node
-}
-
-// findingMarks holds the marks of the findings of a codebase's rules.
+// findingMarks holds the marks of the findings of a codebase's rules, by the rule's name and the node each stands on.
 type findingMarks struct {
 	mu   sync.Mutex
-	held map[markedFinding]Mark
+	held map[string]map[*contract.Node]Mark
 }
 
 func (c *Codebase) findingMarks() *findingMarks {
 	return Analysis(c.Whole(), "finding-marks", func(*Codebase) *findingMarks {
-		return &findingMarks{held: map[markedFinding]Mark{}}
+		return &findingMarks{held: map[string]map[*contract.Node]Mark{}}
 	})
 }
 
@@ -36,9 +30,12 @@ func (m Match) Marked(rule string, mark Mark) {
 	marks.mu.Lock()
 	defer marks.mu.Unlock()
 
-	finding := markedFinding{rule, m.node}
-	held := marks.held[finding]
-	marks.held[finding] = Mark{joinedWith(held.Groups, mark.Groups), joinedWith(held.Advice, mark.Advice)}
+	if marks.held[rule] == nil {
+		marks.held[rule] = map[*contract.Node]Mark{}
+	}
+
+	held := marks.held[rule][m.node]
+	marks.held[rule][m.node] = Mark{joinedWith(held.Groups, mark.Groups), joinedWith(held.Advice, mark.Advice)}
 }
 
 func (m Match) MarkOf(rule string) Mark {
@@ -46,7 +43,7 @@ func (m Match) MarkOf(rule string) Mark {
 	marks.mu.Lock()
 	defer marks.mu.Unlock()
 
-	return marks.held[markedFinding{rule, m.node}]
+	return marks.held[rule][m.node]
 }
 
 func joinedWith(held, added []string) []string {

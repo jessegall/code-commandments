@@ -91,12 +91,11 @@ type evaluation struct {
 	site        engine.Match
 	parameters  value
 	codebase    *engine.Codebase
-	// relations is the rows of a relation the find builds, by its name, for an expression that reads them.
-	relations  func(name string) []value
-	graphs     *sync.Map
-	rowIndexes *sync.Map
-	kept       *keptAnswers
-	walks      *fileWalks
+	relations   func(name string) []value
+	graphs      *sync.Map
+	rowIndexes  *sync.Map
+	kept        *keptAnswers
+	walks       *fileWalks
 }
 
 // Judge asks the rule of every node it selects: selection first, then where, then the let bindings in order, then
@@ -170,8 +169,10 @@ func (r Rule) GroupKeys(finding engine.Match) []string {
 	return finding.MarkOf(r.compiled().Sin.Name).Groups
 }
 
-func (r Rule) MarksFindings() bool {
-	return slices.ContainsFunc(r.compiled().Find.Pipeline, func(step stage) bool { return step.Group != nil || step.Advice != nil })
+func (r Rule) MarksFindingsAs() (string, bool) {
+	asked := r.compiled()
+
+	return asked.Sin.Name, slices.ContainsFunc(asked.Find.Pipeline, func(step stage) bool { return step.Group != nil || step.Advice != nil })
 }
 
 func (r Rule) evaluate(codebase *engine.Codebase) []engine.Match {

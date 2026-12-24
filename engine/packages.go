@@ -705,8 +705,6 @@ func (m Match) receiverType() string {
 	return ""
 }
 
-// importedFunction is the module and the name of a function called by the name it is imported under: `requests` and
-// `get` for `from requests import get as read`.
 func importedFunction(callee *contract.Node) (module, name string, imported bool) {
 	if callee.Kind != "reference" {
 		return "", "", false

@@ -136,18 +136,25 @@ func Twinned(findings []engine.Finding) []engine.Finding {
 		}
 	}
 	for at, finding := range findings {
-		var twins []string
+		var together []string
 		for _, key := range finding.Groups {
-			for _, member := range members[group{finding.Detector, key}] {
-				if member != finding.Location && !slices.Contains(twins, member) {
-					twins = append(twins, member)
-				}
-			}
+			together = append(together, members[group{finding.Detector, key}]...)
 		}
-		findings[at].Twins = twins
+		findings[at].Twins = othersThan(finding.Location, together)
 	}
 
 	return findings
+}
+
+func othersThan(location string, members []string) []string {
+	var others []string
+	for _, member := range members {
+		if member != location && !slices.Contains(others, member) {
+			others = append(others, member)
+		}
+	}
+
+	return others
 }
 
 func groupKeysOf(detector rule.Detector, matches []engine.Match) [][]string {

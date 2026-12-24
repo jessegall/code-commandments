@@ -84,8 +84,10 @@ func findRemembering(detector Detector, codebase *engine.Codebase) []engine.Matc
 
 func remembering(detector Detector, reach string) *engine.Remembered {
 	held := memories.Of(identified(detector) + reach)
-	if marking, marks := detector.(Marking); marks && marking.MarksFindings() {
-		return held.Marking(detector.Sin().Definition().Name)
+	if marking, marks := detector.(Marking); marks {
+		if name, marked := marking.MarksFindingsAs(); marked {
+			return held.Marking(name)
+		}
 	}
 
 	return held

@@ -153,9 +153,9 @@ type Grouped interface {
 	GroupKeys(match engine.Match) []string
 }
 
-// Marking is a rule that says of a finding, while it judges, what only the whole reading knows: its groups or its advice.
+// Marking is a rule that says of a finding, while it judges, what only the whole reading knows: its groups or its advice, kept under the name it gives.
 type Marking interface {
-	MarksFindings() bool
+	MarksFindingsAs() (string, bool)
 }
 
 func GroupedBy(detector Detector) (Grouped, bool) {

@@ -242,13 +242,7 @@ func (r *Remembered) recalled(files []unjudged) ([]Match, map[string]unjudged, [
 
 	for _, one := range files {
 		if found, marks, known := r.known(one, now); known {
-			for at, id := range found {
-				match := one.file.Match(id)
-				if at < len(marks) {
-					match.Marked(r.marking, marks[at])
-				}
-				answered = append(answered, match)
-			}
+			answered = append(answered, r.answered(one.file, found, marks)...)
 
 			continue
 		}
@@ -264,6 +258,20 @@ func (r *Remembered) recalled(files []unjudged) ([]Match, map[string]unjudged, [
 	}
 
 	return answered, asked, twins
+}
+
+func (r *Remembered) answered(file *File, found []int, marks []Mark) []Match {
+	matches := make([]Match, len(found))
+
+	for at, id := range found {
+		matches[at] = file.Match(id)
+
+		if at < len(marks) {
+			matches[at].Marked(r.marking, marks[at])
+		}
+	}
+
+	return matches
 }
 
 func (r *Remembered) known(one unjudged, now time.Time) ([]int, []Mark, bool) {

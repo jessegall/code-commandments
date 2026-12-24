@@ -9,9 +9,6 @@ import (
 	"github.com/jessegall/code-commandments/engine/php"
 )
 
-// A read the bridge writes names every file it read as a root, and one served whole from the cache names the folder the
-// run judges; a project in a folder below that one holds the packages of its own composer.lock either way, so a rule
-// asked again over kept trees finds the effects of their calls as it did over the trees the bridge wrote.
 func TestAProjectBelowTheJudgedFolderHoldsItsPackagesWhenItsTreesComeFromTheCache(t *testing.T) {
 	if _, err := php.Here().Command(); err != nil {
 		t.Skipf("no PHP bridge here: %v", err)

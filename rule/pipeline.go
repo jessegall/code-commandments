@@ -186,8 +186,6 @@ type rows struct {
 	built     map[string][]value
 }
 
-// judgeRows runs a find that reads rows: its source, then each stage in order. What an emit stage names is a finding,
-// each anchor once.
 const emittedRow, groupedRow, advisedRow = "\x00emit", "\x00group", "\x00advice"
 
 func digestOf(text string) string {
@@ -352,18 +350,6 @@ func (r rows) aggregated(items []value, defined relation) []value {
 	}
 
 	return records
-}
-
-// through runs the stages and returns what the emit stages named.
-func (r rows) through(started []row, stages []stage) []value {
-	var emitted []value
-	for _, each := range r.stages(started, stages) {
-		if anchor, named := each.named(emittedRow); named {
-			emitted = append(emitted, anchor)
-		}
-	}
-
-	return emitted
 }
 
 func (r rows) stages(current []row, stages []stage) []row {
