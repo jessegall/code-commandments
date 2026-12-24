@@ -1,0 +1,554 @@
+package backend_test
+
+import (
+	"fmt"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+	"testing"
+
+	"github.com/jessegall/code-commandments/engine/php"
+	_ "github.com/jessegall/code-commandments/engine/php/laravel"
+)
+
+func TestTheReportedCasesAreFoundOnlyWhereTheSinIs(t *testing.T) {
+	for _, c := range []struct{ sin, says, source string }{
+		{"divergent-twin", "one chain that each reader asks for its own", `
+final class Found { public function make(): array { return []; } }
+final class Extensions { public function implementing(string $contract): Found { return new Found(); } }
+final class Journal { public function extensions(): Extensions { return new Extensions(); } }
+interface FileSource { public function files(string $id): array; }
+interface OfferSource { public function offers(string $id): array; }
+
+final class FileGatherer
+{
+    public function __construct(private readonly Journal $journal) {}
+
+    public function filesOf(string $id): array
+    {
+        $files = [];
+
+        foreach ($this->journal->extensions()->implementing(FileSource::class)->make() as $source) {
+            array_push($files, ...$source->files($id));
+        }
+
+        return array_unique($files);
+    }
+}
+
+final class OfferReader
+{
+    public function __construct(private readonly Journal $journal) {}
+
+    public function offersOn(string $id): array
+    {
+        $offers = [];
+
+        foreach ($this->journal->extensions()->implementing(OfferSource::class)->make() as $source) {
+            array_push($offers, ...$source->offers($id));
+        }
+
+        return $offers;
+    }
+}`},
+		{"divergent-twin", "two handlers of which one forgets a step", `
+final class Order { public function lock(): void {} public function markCancelled(): void {} }
+final class Stock { public function release(Order $order): void {} }
+final class Refunds { public function issue(Order $order): void {} }
+final class Mail { public function sendCancellation(Order $order): void {} }
+
+final class CancelByCustomer
+{
+    public function __construct(private readonly Stock $stock, private readonly Refunds $refunds, private readonly Mail $mail) {}
+
+    public function cancel(Order $order): void // <-
+    {
+        $order->lock();
+        $order->markCancelled();
+        $this->stock->release($order);
+        $this->refunds->issue($order);
+        $this->mail->sendCancellation($order);
+    }
+}
+
+final class CancelByAdmin
+{
+    public function __construct(private readonly Refunds $refunds, private readonly Mail $mail) {}
+
+    public function end(Order $order): void // <-
+    {
+        $order->lock();
+        $order->markCancelled();
+        $this->refunds->issue($order);
+        $this->mail->sendCancellation($order);
+    }
+}`},
+		{"undeclared-member", "a type test held in a local", `
+interface Receiver {}
+interface EventReceiver extends Receiver { public function onEvent(object $event): void; }
+
+final class Walk
+{
+    public function give(Receiver $receiver, object $input, bool $isLate): void
+    {
+        $isForAny = $input instanceof \Countable && $receiver instanceof EventReceiver;
+
+        if ($isForAny) {
+            $receiver->onEvent($input);
+        }
+
+        if (! $isForAny) {
+            $receiver->onEvent($input); // <-
+        }
+
+        if ($isLate) {
+            $receiver->onEvent($input); // <-
+        }
+    }
+}`},
+		{"undeclared-member", "a guard that refuses every other type", `
+interface Command {}
+final class Rename implements Command { public string $orderId = ''; }
+final class Remove implements Command { public string $orderId = ''; }
+
+final class Desk
+{
+    public function idOf(Command $command): string
+    {
+        if (! $command instanceof Rename && ! $command instanceof Remove) {
+            throw new \LogicException('Expected a command on an order.');
+        }
+
+        return $command->orderId;
+    }
+
+    public function firstId(Command $command, bool $isOpen): string
+    {
+        if (! $command instanceof Rename && ! $isOpen) {
+            throw new \LogicException('Expected a command on an order.');
+        }
+
+        return $command->orderId; // <-
+    }
+}`},
+		{"undeclared-member", "an arm that names several types", `
+interface OrderEvent {}
+final class Placed implements OrderEvent { public string $orderId = ''; }
+final class Paid implements OrderEvent { public string $orderId = ''; }
+
+final class Listener
+{
+    public function idOf(OrderEvent $event, bool $isKnown): string
+    {
+        return match (true) {
+            $event instanceof Placed, $event instanceof Paid => $event->orderId,
+            $isKnown, $event === null => $event->orderId, // <-
+            default => '',
+        };
+    }
+}`},
+		{"constant-argument", "the class the call runs on, another one in each subclass", `
+final class Refused extends \LogicException
+{
+    public static function for(string $child): self { return new self("{$child} is refused."); }
+}
+
+abstract class Child
+{
+    public static function all(): never { throw Refused::for(static::class); }
+    public static function find(): never { throw Refused::for(static::class); }
+    public static function first(): never { throw Refused::for(static::class); }
+}`},
+		{"constant-argument", "the class of the object given, another one each time", `
+final class Names
+{
+    public static function of(string $class): string { return trim($class, '\\'); }
+
+    public static function first(object $given): string { return self::of($given::class); }
+    public static function second(object $given): string { return self::of($given::class); }
+    public static function third(object $given): string { return self::of($given::class); }
+}`},
+		{"constant-argument", "one class named by every caller", `
+final class Labels
+{
+    public static function of(
+        string $class, // <-
+    ): string { return trim($class, '\\'); }
+
+    public static function first(): string { return self::of(Labels::class); }
+    public static function second(): string { return self::of(Labels::class); }
+    public static function third(): string { return self::of(Labels::class); }
+}`},
+		{"ternary-work", "a text looked up by a fixed key", `
+final class Titles
+{
+    public function title(bool $isNew): string
+    {
+        return $isNew ? __('orders.new') : trans('orders.known');
+    }
+
+    public function count(bool $isNew, int $count): string
+    {
+        return $isNew ? __('orders.new') : __('orders.known', ['count' => number_format($count)]); // <-
+    }
+
+    public function named(bool $isNew, string $key): string
+    {
+        return $isNew ? __('orders.new') : __($key);
+    }
+
+    public function joined(bool $isNew): string
+    {
+        return $isNew ? __('orders.new') : implode(', ', ['a', 'b']); // <-
+    }
+}`},
+		{"converted-argument", "a wrapper where a caller leaves the value out", `
+interface Option {}
+final readonly class Some implements Option { public function __construct(public string $value) {} }
+final readonly class None implements Option {}
+
+final class Tasks
+{
+    public function handTo(string $holder, Option $actor = new None()): void {}
+}
+
+final class Desk
+{
+    public function __construct(private Tasks $tasks) {}
+
+    public function first(string $actor): void { $this->tasks->handTo('a', new Some($actor)); }
+    public function second(string $actor): void { $this->tasks->handTo('b', new Some($actor)); }
+    public function nobody(): void { $this->tasks->handTo('c'); }
+}`},
+		{"converted-argument", "a wrapper every caller writes", `
+interface Option {}
+final readonly class Some implements Option { public function __construct(public string $value) {} }
+final readonly class None implements Option {}
+
+final class Tasks
+{
+    public function handTo(string $holder, Option $actor = new None()): void {}
+}
+
+final class Desk
+{
+    public function __construct(private Tasks $tasks) {}
+
+    public function first(string $actor): void { $this->tasks->handTo('a', new Some($actor)); } // <-
+    public function second(string $actor): void { $this->tasks->handTo('b', new Some($actor)); } // <-
+}`},
+		{"all-optional-data", "a page object whose layout its parent always sends", `
+use Spatie\LaravelData\Data;
+use Spatie\LaravelData\Optional;
+
+abstract class ListPage extends Data { public string $title; }
+
+final class RuleShowPage extends ListPage
+{
+    public string|Optional $target;
+}
+
+final class Grid extends Data // <-
+{
+    public int|Optional $columns;
+}`},
+		{"unread-collaborator", "a collaborator read by a trait of the trait the class uses", `
+final class Rules { public function all(): array { return []; } }
+
+trait ReadsRules { private function rules(): array { return $this->startupRules->all(); } }
+trait FindsPairs { use ReadsRules; public function pairs(): array { return $this->rules(); } }
+
+final class ReadHandler
+{
+    use FindsPairs;
+
+    public function __construct(private Rules $startupRules) {}
+}
+
+final class ListHandler
+{
+    use FindsPairs;
+
+    public function __construct(
+        private Rules $startupRules,
+        private Rules $spareRules, // <-
+    ) {}
+}`},
+		{"undeclared-member", "a member a used trait declares", `
+final class TaskInHand { public string $id = ''; }
+
+/** @template TItem of object */
+trait HoldsItems
+{
+    /** @return TItem */
+    public function focused(): object { return $this->items[0]; }
+}
+
+final class TasksInHand
+{
+    /** @use HoldsItems<TaskInHand> */
+    use HoldsItems;
+
+    public function __construct(private array $items) {}
+}
+
+final class State
+{
+    public function idOf(TasksInHand $tasks): string { return $tasks->focused()->id; }
+    public function nameOf(TasksInHand $tasks): string { return $tasks->nameless(); } // <-
+}`},
+		{"config-read", "a settings class whose key the case of an enum names", `
+use Illuminate\Contracts\Config\Repository;
+
+enum Folder: string
+{
+    case Uploads = 'uploads';
+
+    public function setting(): string { return "folders.{$this->value}"; }
+}
+
+final readonly class FolderSettings
+{
+    public function __construct(private Repository $config) {}
+
+    public function pathOf(Folder $folder): string { return $this->config->string($folder->setting()); }
+}
+
+final readonly class Uploads
+{
+    public function __construct(private Repository $config) {}
+
+    public function pathOf(string $name): string
+    {
+        return $this->config->string('folders.uploads') . trim($name); // <-
+    }
+}`},
+		{"query-in-loop", "a loop that turns at most once", `
+use Illuminate\Database\Eloquent\Model;
+abstract class Option extends \PhpOption\Option {}
+
+final class User extends Model {}
+
+final class Desk
+{
+    /** @param list<string> $ids */
+    public function each(Option $chosen, array $ids): array
+    {
+        $found = [];
+
+        foreach ($chosen as $id) {
+            $found[] = User::query()->findOrFail($id);
+        }
+
+        foreach ($ids as $id) {
+            $found[] = User::query()->findOrFail($id); // <-
+        }
+
+        return $found;
+    }
+
+    /** @param list<string> $ids */
+    public function first(array $ids): ?User
+    {
+        foreach ($ids as $id) {
+            return User::query()->findOrFail($id);
+        }
+
+        return null;
+    }
+
+    /** @param list<string> $ids */
+    public function firstNamed(array $ids): ?User
+    {
+        foreach ($ids as $id) {
+            if ($id === '') {
+                continue;
+            }
+
+            return User::query()->findOrFail($id); // <-
+        }
+
+        return null;
+    }
+}`},
+		{"unused-parameter", "what the gate hands every ability of a policy", `
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Gate;
+
+final class User extends Model {}
+final class Invoice extends Model {}
+final class Stock {}
+
+final class InvoicePolicy
+{
+    public function update(User $user, Invoice $invoice, string $reason): bool { return $reason !== ''; }
+
+    private function isOpen(User $user, Invoice $invoice): bool { return $invoice->isOpen; } // <-
+}
+
+final class StockPolicy
+{
+    public function update(User $user, string $reason): bool { return $reason !== ''; } // <-
+}
+
+final class Boot
+{
+    public function register(): void { Gate::policy(Invoice::class, InvoicePolicy::class); }
+}`},
+		{"manual-input-cast", "an optional value the caller decides on", `
+use Spatie\LaravelData\Data;
+
+abstract class Option extends \PhpOption\Option {}
+
+final readonly class Weight { public static function of(int $grams): self { return new self(); } }
+
+final class RowData extends Data
+{
+    public function __construct(
+        public readonly Option $cancelHref,
+        public readonly Weight $weight, // <-
+    ) {}
+}
+
+final class Rows
+{
+    public function first(bool $mayCancel, int $grams): RowData
+    {
+        return RowData::from(['cancelHref' => Option::when($mayCancel, '/cancel'), 'weight' => Weight::of($grams)]);
+    }
+
+    public function second(bool $mayCancel, int $grams): RowData
+    {
+        return RowData::from(['cancelHref' => Option::when($mayCancel, '/other'), 'weight' => Weight::of($grams)]);
+    }
+}`},
+		{"unused-private-member", "a private method another object of the class is handed as a callable", `
+final class Limit
+{
+    public function __construct(private int $at) {}
+
+    /** @return list<self> */
+    public static function newestOf(self ...$limits): array
+    {
+        $newest = [];
+
+        foreach ($limits as $limit) {
+            if (array_filter($newest, $limit->isReportedBefore(...)) === []) {
+                $newest[] = $limit;
+            }
+        }
+
+        return $newest;
+    }
+
+    private function isReportedBefore(self $other): bool { return $other->at < $this->at; }
+
+    private function isReportedAfter(self $other): bool { return $other->at > $this->at; } // <-
+}`},
+		{"undeclared-member", "a value whose own type a template names", `
+interface Record {}
+final class Project implements Record { public function __construct(public string $title) {} }
+
+/** @template TRecord of Record */
+interface Records
+{
+    /** @return TRecord */
+    public function find(string $id): Record;
+
+    /** @return Record the first one */
+    public function first(): Record;
+}
+
+final class Page
+{
+    public function titleOf(Records $projects, string $id): string
+    {
+        $project = $projects->find($id);
+
+        return $project->title . $projects->find($id)->title;
+    }
+
+    public function firstTitle(Records $projects): string
+    {
+        return $projects->first()->title; // <-
+    }
+}`},
+		{"repeated-record-shape", "a local of the same name is not the same value", `
+final class SettingData
+{
+    public static function from(array $values): self { return new self(); }
+}
+
+final class NoticeData
+{
+    public static function from(array $values): self { return new self(); }
+}
+
+final class Settings
+{
+    public function priority(array $all): SettingData
+    {
+        $choices = array_filter($all);
+
+        return SettingData::from(['title' => 'Priority', 'choices' => $choices, 'mark' => 1]);
+    }
+
+    public function complexity(array $all): SettingData
+    {
+        $choices = array_reverse($all);
+
+        return SettingData::from(['title' => 'Complexity', 'choices' => $choices, 'mark' => 2]);
+    }
+
+    public function noChats(string $title): NoticeData
+    {
+        return NoticeData::from(['title' => $title, 'icon' => 'speech', 'text' => 'No chats']); // <-
+    }
+
+    public function noComments(string $title): NoticeData
+    {
+        return NoticeData::from(['title' => $title, 'icon' => 'speech', 'text' => 'No comments']); // <-
+    }
+}`},
+		{"lone-implementation-named-otherwise", "an interface with more than one implementer", `
+interface Actor { public function key(): string; }
+interface Clock { public function now(): int; }
+
+abstract class Model {}
+
+final class KeyedActor implements Actor { public function key(): string { return 'keyed'; } }
+final class User extends Model implements Actor { public function key(): string { return 'user'; } }
+final class Agent extends Model implements Actor { public function key(): string { return 'agent'; } }
+
+final class FrozenWatch implements Clock { public function now(): int { return 1; } } // <-
+
+final class Report { public function __construct(private Actor $actor, private Clock $clock) {} }`},
+	} {
+		t.Run(c.sin+" "+c.says, func(t *testing.T) {
+			root, source := t.TempDir(), "<?php\n\nnamespace Shop;\n"+c.source+"\n"
+			for name, text := range map[string]string{"composer.lock": `{"packages": [{"name": "laravel/framework", "version": "v13.0.0"}, {"name": "spatie/laravel-data", "version": "4.18.0"}, {"name": "phpoption/phpoption", "version": "1.9.4"}]}`, "Shop.php": source} {
+				if err := os.WriteFile(filepath.Join(root, name), []byte(text), 0o644); err != nil {
+					t.Fatal(err)
+				}
+			}
+			codebase, err := php.Here().Scan(root)
+			if err != nil {
+				t.Fatal(err)
+			}
+			var found, wanted []string
+			for _, match := range shipped(t, c.sin).Find(codebase) {
+				found = append(found, fmt.Sprint(match.Line()))
+			}
+			for at, line := range strings.Split(source, "\n") {
+				if strings.Contains(line, "// <-") {
+					wanted = append(wanted, fmt.Sprint(at+1))
+				}
+			}
+			slices.Sort(found)
+			if slices.Sort(wanted); !slices.Equal(found, wanted) {
+				t.Errorf("found on lines %v, want %v", found, wanted)
+			}
+		})
+	}
+}

@@ -273,34 +273,96 @@
     "vocabularyOfCaller": {
       "args": [
         "e",
-        "a"
+        "a",
+        "callee"
       ],
       "expr": [
-        "and",
+        "or",
         [
-          "=",
+          "and",
           [
-            "get",
-            "$e",
-            "declared"
+            "=",
+            [
+              "get",
+              "$e",
+              "declared"
+            ],
+            [
+              "get",
+              "$e",
+              "caller"
+            ]
           ],
           [
-            "get",
-            "$e",
-            "caller"
+            "!=",
+            [
+              "get",
+              "$e",
+              "caller"
+            ],
+            [
+              "enclosing",
+              "$a",
+              "type"
+            ]
           ]
         ],
         [
-          "!=",
+          "and",
           [
-            "get",
-            "$e",
-            "caller"
+            "=",
+            [
+              "tree.areaOf",
+              [
+                "get",
+                "$e",
+                "declared"
+              ]
+            ],
+            [
+              "tree.areaOf",
+              [
+                "get",
+                "$e",
+                "caller"
+              ]
+            ]
           ],
           [
-            "enclosing",
-            "$a",
-            "type"
+            "not",
+            [
+              "=",
+              [
+                "tree.areaOf",
+                [
+                  "get",
+                  "$e",
+                  "caller"
+                ]
+              ],
+              [
+                "tree.areaOf",
+                "$a"
+              ]
+            ]
+          ],
+          [
+            "not",
+            [
+              "=",
+              [
+                "tree.areaOf",
+                [
+                  "get",
+                  "$e",
+                  "declared"
+                ]
+              ],
+              [
+                "tree.areaOf",
+                "$callee"
+              ]
+            ]
           ]
         ]
       ]
@@ -371,6 +433,34 @@
               "word": [
                 "constantWord",
                 "$g.value"
+              ],
+              "within": [
+                "case",
+                [
+                  "=",
+                  [
+                    "tree.areaOf",
+                    [
+                      "enclosing",
+                      [
+                        "declarationOf",
+                        "$g.value"
+                      ],
+                      "type"
+                    ]
+                  ],
+                  [
+                    "tree.areaOf",
+                    "$g"
+                  ]
+                ],
+                {
+                  "true": [
+                    "areaOf",
+                    "$g"
+                  ]
+                },
+                ""
               ]
             }
           }
@@ -452,7 +542,8 @@
                 [
                   "vocabularyOfCaller",
                   "$e",
-                  "$a"
+                  "$a",
+                  "$callee"
                 ]
               ]
             ]
@@ -489,7 +580,8 @@
                 [
                   "vocabularyOfCaller",
                   "$e",
-                  "$a"
+                  "$a",
+                  "$callee"
                 ]
               ]
             ]
@@ -502,16 +594,39 @@
             "$a.parent.target.symbol"
           ],
           [
-            "hasRow",
-            "constant-arguments",
+            "or",
             [
-              "record",
-              "callee",
-              "$a.parent.target.symbol",
-              "at",
-              "$at",
-              "word",
-              "$a.value.value"
+              "hasRow",
+              "constant-arguments",
+              [
+                "record",
+                "callee",
+                "$a.parent.target.symbol",
+                "at",
+                "$at",
+                "word",
+                "$a.value.value",
+                "within",
+                ""
+              ]
+            ],
+            [
+              "hasRow",
+              "constant-arguments",
+              [
+                "record",
+                "callee",
+                "$a.parent.target.symbol",
+                "at",
+                "$at",
+                "word",
+                "$a.value.value",
+                "within",
+                [
+                  "tree.areaOf",
+                  "$a"
+                ]
+              ]
             ]
           ]
         ]

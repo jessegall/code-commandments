@@ -75,6 +75,9 @@ other declared layer is a finding.
 Here the elements use only themselves, the shared layer is built from the elements, and the domain knows nothing
 about the UI. Code outside every declared layer is not judged, and a layer contains its own sub-modules.
 
+A declaration also answers whether a class may take another module's concrete service: a layer that may use another
+takes its services as they are. Between modules no layer covers, a contract stands in between.
+
 ## The sins
 
 ### namespace-dependency
@@ -120,7 +123,8 @@ module Invoices { import Billing.Billable }
 ### concrete-cross-module-dependency
 
 A constructor takes another module's concrete service. The two modules are now coupled through an implementation
-that the other module should be free to change. Take a contract.
+that the other module should be free to change. Take a contract. A layer that is declared to use the other one may
+take the service itself.
 
 ```pseudo
 // Bad

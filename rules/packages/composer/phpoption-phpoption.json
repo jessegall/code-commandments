@@ -1,0 +1,13 @@
+{
+  "package": "phpoption/phpoption",
+  "ecosystem": "composer",
+  "versions": ">=1",
+  "provenance": "the library itself: an Option is Some, holding one value, or None",
+  "entries": [],
+  "identities": [
+    {
+      "name": "option",
+      "type": "PhpOption\\Option"
+    }
+  ]
+}

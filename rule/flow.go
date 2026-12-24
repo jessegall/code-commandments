@@ -15,14 +15,14 @@ func init() {
 		"exitsOf":        {operands: []valueType{node}, gives: list, says: "the returns and throws under a node, and the breaks, continues and gotos under it that leave it, its own functions left out"},
 		"precedes":       {operands: []valueType{node, node}, gives: truth, says: "whether on some path the first node runs before the second: written before it and not in another arm of one choice, or both inside one loop; unknown for nodes of two functions"},
 		"dominates":      {operands: []valueType{node, node}, gives: truth, says: "whether every path to the second node passes the first: the first runs on every path through what holds both, before the part that holds the second; unknown for nodes of two functions"},
-		"pathConditions": {operands: []valueType{node}, gives: list, says: "the conditions that must hold for a node to run, each a record of condition and holds (true or false): the if, else, loop, ternary, and and or around it, and each guard before it that returns when its condition holds; unknown in a function with a goto"},
+		"pathConditions": {operands: []valueType{node}, gives: list, says: "the conditions that must hold for a node to run, each a record of condition and holds (true or false): the if, else, loop, ternary, and and or around it, and each guard before it that returns when its condition holds, each part of one split off, a local followed to the one value it is given, and an arm over true with several patterns given whole; unknown in a function with a goto"},
 		"complexity":     {operands: []valueType{node, text}, gives: number, says: "the node's cyclomatic complexity (one plus each decision: if, loop, case, handler, ternary, and, or) or cognitive complexity (each break in the flow, weighed by how deeply it is nested)"},
 		"exclusive":      {operands: []valueType{node, node}, gives: truth, says: "whether no run executes both nodes: they lie in different arms of one if, ternary or dispatch whose arms do not fall through, or in two handlers of one try"},
 		"carriesCause":   {operands: []valueType{node}, gives: truth, says: "whether a throw inside a handler carries the failure it caught: a rethrow, a raise from, or a new failure built from the caught one"},
 		"catchesAll":     {operands: []valueType{node}, gives: truth, says: "whether a handler catches every failure: a catch-all, or one whose caught type is the language's root failure type"},
 		"failureType":    {operands: []valueType{anyValue, text}, gives: truth, says: "whether a type is one of the language's failure types of the class named: root (Throwable, BaseException, System.Exception, Error) or generic (Exception, RuntimeError, ApplicationException and the like); unknown for a type the compiler did not resolve"},
 		"buildsText":     {operands: []valueType{node}, gives: truth, says: "whether an expression writes text on the spot: a text literal, an interpolation, or a joining or format call with a text part"},
-		"testsType":      {operands: []valueType{node}, gives: anyValue, says: "what a type test tests, as a record of subject, types and negated: instanceof, is, isinstance, a type switch's case; no value for another expression"},
+		"testsType":      {operands: []valueType{node}, gives: anyValue, says: "what a type test tests, as a record of subject, types and negated: instanceof, is, isinstance, a type switch's case; several joined on one variable are one test, as a || b, !a && !b and the patterns of an arm over true; no value for another expression"},
 		"membershipTest": {operands: []valueType{node}, gives: anyValue, says: "what a membership test compares, as a record of subject and candidates: in, a library's contains or includes, case a, b:, and an or of equalities over one subject; no value for another expression, unknown where a candidate is computed"},
 		"dispatchArms":   {operands: []valueType{node}, gives: list, says: "the arms of a choice, each a record of tests, body and isDefault: a dispatch's arms, or an if with each of its else-ifs and its final else"},
 	}, map[string]computation{
@@ -120,7 +120,7 @@ func init() {
 	})
 }
 
-// typeTest is what one type test asks, or what a disjunction of tests on one variable asks together.
+// typeTest is what one type test asks, or what several on one variable ask together: any of the types, or none of them.
 type typeTest struct {
 	subject engine.Match
 	types   []value
@@ -128,18 +128,25 @@ type typeTest struct {
 }
 
 func typeTestOf(site engine.Match) (typeTest, bool) {
-	negated := false
+	return typeTestUnder(site, false)
+}
+
+func typeTestUnder(site engine.Match, negated bool) (typeTest, bool) {
 	for site.Node().Kind == "unary" && site.Node().Operator == "not" {
 		site, negated = site.Child("operand"), !negated
 	}
-	if site.Node().Kind == "logical" && site.Node().Operator == "or" && !negated {
-		left, leftFound := typeTestOf(site.Child("left"))
-		right, rightFound := typeTestOf(site.Child("right"))
-		if !leftFound || !rightFound || left.negated || right.negated || !sameVariable(left.subject, right.subject) {
-			return typeTest{}, false
+	if site.Node().Kind == "logical" && (site.Node().Operator == "or" || site.Node().Operator == "and") {
+		excludes := (site.Node().Operator == "and") != negated
+
+		return joinedTypeTest([]engine.Match{site.Child("left"), site.Child("right")}, negated, excludes)
+	}
+	if site.Node().Kind == "arm" && dispatchesOnTruth(site.Parent()) {
+		var asked []engine.Match
+		for _, pattern := range site.ChildrenIn("patterns") {
+			asked = append(asked, pattern.Child("value"))
 		}
 
-		return typeTest{subject: left.subject, types: append(append([]value{}, left.types...), right.types...)}, true
+		return joinedTypeTest(asked, negated, negated)
 	}
 	if site.Node().Kind != "type-test" {
 		return typeTest{}, false
@@ -151,6 +158,19 @@ func typeTestOf(site engine.Match) (typeTest, bool) {
 	}
 
 	return typeTest{subject: site.Child("subject"), types: types, negated: site.Node().Negated != negated}, true
+}
+
+func joinedTypeTest(parts []engine.Match, negated, excludes bool) (typeTest, bool) {
+	var joined typeTest
+	for at, part := range parts {
+		test, found := typeTestUnder(part, negated)
+		if !found || test.negated != excludes || (at > 0 && !sameVariable(joined.subject, test.subject)) {
+			return typeTest{}, false
+		}
+		joined = typeTest{subject: test.subject, types: append(append([]value{}, joined.types...), test.types...), negated: excludes}
+	}
+
+	return joined, len(parts) > 0
 }
 
 func sameVariable(one, other engine.Match) bool {
@@ -386,6 +406,7 @@ func pathConditions(site engine.Match) ([]value, bool) {
 		return nil, false
 	}
 	var conditions []value
+	var followed []int
 	copied := false
 	var add func(condition engine.Match, holds bool)
 	add = func(condition engine.Match, holds bool) {
@@ -393,10 +414,17 @@ func pathConditions(site engine.Match) ([]value, bool) {
 			return
 		}
 		conditions = append(conditions, known(record{"condition": known(condition), "holds": truthValue(engine.TruthOf(holds))}))
-		joined := condition.Node()
-		if joined.Kind == "logical" && ((holds && joined.Operator == "and") || (!holds && joined.Operator == "or")) {
+		switch node := condition.Node(); {
+		case node.Kind == "logical" && ((holds && node.Operator == "and") || (!holds && node.Operator == "or")):
 			add(condition.Child("left"), holds)
 			add(condition.Child("right"), holds)
+		case node.Kind == "unary" && node.Operator == "not":
+			add(condition.Child("operand"), !holds)
+		case node.Kind == "reference" && !slices.Contains(followed, node.ID):
+			followed = append(followed, node.ID)
+			if given, once := condition.AssignedValue(); once {
+				add(given, holds)
+			}
 		}
 	}
 	for at := site; at.Parent().Exists(); at = at.Parent() {
@@ -419,8 +447,12 @@ func pathConditions(site engine.Match) ([]value, bool) {
 			add(parent.Child("left"), holder.Operator == "and")
 		case holder.Kind == "arm" && role == "body" && parent.Child("guard").Exists():
 			add(parent.Child("guard"), true)
-		case holder.Kind == "arm" && role == "body" && dispatchesOnTruth(parent.Parent()) && len(parent.ChildrenIn("patterns")) == 1:
-			add(parent.ChildrenIn("patterns")[0].Child("value"), true)
+		case holder.Kind == "arm" && role == "body" && dispatchesOnTruth(parent.Parent()) && len(parent.ChildrenIn("patterns")) > 0:
+			if patterns := parent.ChildrenIn("patterns"); len(patterns) == 1 {
+				add(patterns[0].Child("value"), true)
+			} else {
+				add(parent, true)
+			}
 		case holder.Kind == "block":
 			for _, earlier := range siblings(at, true) {
 				guard, _ := nodeOf(earlier)

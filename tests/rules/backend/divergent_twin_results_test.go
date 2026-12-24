@@ -17,6 +17,8 @@ final class Input
 {
     public function filled(string $key): bool { return true; }
     public function text(string $key): Text { return new Text(); }
+    public function seal(): void {}
+    public function check(): void {}
 }
 
 final class IdListPage
@@ -40,6 +42,9 @@ final class ListRequest
 {
     public function page(Input $input): IdListPage
     {
+        $input->seal();
+        $input->check();
+
         return new IdListPage($input->filled('after') ? $input->text('after')->lower()->value() : null);
     }
 }
@@ -52,6 +57,9 @@ final class StartRequest
 {
     public function workspace(Input $input, Directory $projects): ` + result + `
     {
+        $input->seal();
+        $input->check();
+
         if (! $input->filled('source')) {
             return new NoProject();
         }

@@ -293,6 +293,53 @@
                   ]
                 ]
               ]
+            ],
+            [
+              "flatten",
+              [
+                "map",
+                [
+                  "list",
+                  [
+                    "enclosing",
+                    "$d",
+                    "type"
+                  ]
+                ],
+                "t",
+                [
+                  "flatten",
+                  [
+                    "map",
+                    [
+                      "filter",
+                      [
+                        "map",
+                        [
+                          "knownSupertypes",
+                          "$t"
+                        ],
+                        "s",
+                        [
+                          "typeDeclaration",
+                          "$s"
+                        ]
+                      ],
+                      "m",
+                      [
+                        "=",
+                        "$m.form",
+                        "trait"
+                      ]
+                    ],
+                    "m",
+                    [
+                      "descendants",
+                      "$m"
+                    ]
+                  ]
+                ]
+              ]
             ]
           ]
         ],

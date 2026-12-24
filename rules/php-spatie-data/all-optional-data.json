@@ -204,6 +204,37 @@
           ]
         ]
       ]
+    },
+    "inheritsPresent": {
+      "args": [
+        "t"
+      ],
+      "expr": [
+        "some",
+        [
+          "knownSupertypes",
+          "$t"
+        ],
+        "s",
+        [
+          "some",
+          [
+            "spatie.publicSlots",
+            [
+              "typeDeclaration",
+              "$s"
+            ]
+          ],
+          "p",
+          [
+            "not",
+            [
+              "spatie.optional",
+              "$p.declaredType"
+            ]
+          ]
+        ]
+      ]
     }
   },
   "find": {
@@ -286,6 +317,16 @@
               "mergedAsArray",
               "$t"
             ]
+          ]
+        ]
+      ],
+      [
+        "not",
+        [
+          "proven",
+          [
+            "inheritsPresent",
+            "$t"
           ]
         ]
       ]

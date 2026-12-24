@@ -21,6 +21,13 @@
       "crossFile": true
     }
   },
+  "parameters": {
+    "layers": {
+      "type": "map",
+      "default": {},
+      "description": "The layers the project declares under configure, each to the layers it may use."
+    }
+  },
   "definitions": {
     "concrete": {
       "args": [
@@ -351,6 +358,29 @@
           ]
         ]
       ]
+    },
+    "buildsOn": {
+      "args": [
+        "from",
+        "to"
+      ],
+      "expr": [
+        "some",
+        [
+          "get",
+          "$param.layers",
+          [
+            "layerOf",
+            "$from"
+          ]
+        ],
+        "allowed",
+        [
+          "withinModule",
+          "$to",
+          "$allowed"
+        ]
+      ]
     }
   },
   "find": {
@@ -416,6 +446,17 @@
           "withinModule",
           "$p.file.package",
           "$supplier.file.package"
+        ]
+      ],
+      [
+        "not",
+        [
+          "proven",
+          [
+            "buildsOn",
+            "$p.file.module",
+            "$supplier.file.module"
+          ]
         ]
       ],
       [

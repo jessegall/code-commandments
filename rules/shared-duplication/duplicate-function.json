@@ -141,35 +141,6 @@
         ]
       ]
     },
-    "inMigration": {
-      "args": [
-        "f"
-      ],
-      "expr": [
-        "some",
-        [
-          "list",
-          [
-            "enclosing",
-            "$f",
-            "type"
-          ]
-        ],
-        "t",
-        [
-          "and",
-          [
-            "exists",
-            "$t"
-          ],
-          [
-            "assignable",
-            "$t",
-            "migration"
-          ]
-        ]
-      ]
-    },
     "delegation": {
       "args": [
         "f"
@@ -480,7 +451,7 @@
             "$f"
           ],
           [
-            "inMigration",
+            "laravel.inMigration",
             "$f"
           ],
           [

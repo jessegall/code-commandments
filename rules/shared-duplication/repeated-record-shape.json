@@ -197,7 +197,15 @@
           ],
           "pairs": [
             "map",
-            "$v.entries",
+            [
+              "filter",
+              "$v.entries",
+              "e",
+              [
+                "tree.fixedValue",
+                "$e.value"
+              ]
+            ],
             "e",
             [
               "concat",

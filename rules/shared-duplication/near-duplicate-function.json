@@ -307,35 +307,6 @@
         ]
       ]
     },
-    "inMigration": {
-      "args": [
-        "f"
-      ],
-      "expr": [
-        "some",
-        [
-          "list",
-          [
-            "enclosing",
-            "$f",
-            "type"
-          ]
-        ],
-        "t",
-        [
-          "and",
-          [
-            "exists",
-            "$t"
-          ],
-          [
-            "assignable",
-            "$t",
-            "migration"
-          ]
-        ]
-      ]
-    },
     "handedCallback": {
       "args": [
         "f"
@@ -510,7 +481,7 @@
             "$f"
           ],
           [
-            "inMigration",
+            "laravel.inMigration",
             "$f"
           ],
           [

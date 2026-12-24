@@ -253,7 +253,7 @@ judged.
 | `ownDescendants` | node, text | list | every node under the node, leaving out what a function, type or comprehension written inside it holds, only those of the kind or category named when one is; empty for no node, unknown for a node the parser recovered from |
 | `pair` | value, value | list | the two values as one, to compare or sort together |
 | `parameterOf` | node | node | the parameter of the called declaration an argument binds to, by its label or its position; unknown where the call's target is not resolved |
-| `pathConditions` | node | list | the conditions that must hold for a node to run, each a record of condition and holds (true or false): the if, else, loop, ternary, and and or around it, and each guard before it that returns when its condition holds; unknown in a function with a goto |
+| `pathConditions` | node | list | the conditions that must hold for a node to run, each a record of condition and holds (true or false): the if, else, loop, ternary, and and or around it, and each guard before it that returns when its condition holds, each part of one split off, a local followed to the one value it is given, and an arm over true with several patterns given whole; unknown in a function with a goto |
 | `pathFits` | text, text | truth | whether a path fits a route template, a {name} segment standing for any one segment |
 | `pathSegments` | text | list | the segments of a path, . left out and .. taking the segment before it away |
 | `paths` | value, text | list | the path of every value a record holds nested, each key joined by the separator: app.name for {app: {name: …}} |
@@ -310,7 +310,7 @@ judged.
 | `symbolOf` | node | text | the symbol a node is or names: its own symbol, what it refers to, or its call's target; unknown where none is resolved |
 | `syntaxWeight` | node | number | how many nodes a subtree holds, no-op statements left out |
 | `take` | list, number | list | the first n items of a list |
-| `testsType` | node | value | what a type test tests, as a record of subject, types and negated: instanceof, is, isinstance, a type switch's case; no value for another expression |
+| `testsType` | node | value | what a type test tests, as a record of subject, types and negated: instanceof, is, isinstance, a type switch's case; several joined on one variable are one test, as a || b, !a && !b and the patterns of an arm over true; no value for another expression |
 | `text` | value | text | a text, number, truth or no value written as text: 3 reads "3", for building a message |
 | `toCase` | text, text | text | a name written again in the style named: camel, pascal, snake, screaming-snake or kebab |
 | `toNumber` | text | number | a number written as text, in decimal, hexadecimal, octal or binary, with digit separators; unknown for text that is no number |

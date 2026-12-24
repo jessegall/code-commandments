@@ -16,7 +16,7 @@
     "minShared": {
       "type": "number",
       "default": 4,
-      "description": "How many rare steps two functions share, at least, to be one job."
+      "description": "How many rare steps two functions share, at least, to be one job: the links of one call chain are one step."
     },
     "minCoreVerbs": {
       "type": "number",
@@ -32,6 +32,11 @@
       "type": "number",
       "default": 1,
       "description": "How many steps only the poorer function takes, at most."
+    },
+    "minOwn": {
+      "type": "number",
+      "default": 2,
+      "description": "How many of the shared steps reach something the project itself declares, at least: calls of a library alone are no job of the project."
     }
   },
   "sin": {
@@ -152,6 +157,13 @@
           "not",
           [
             "oneCollection",
+            "$f"
+          ]
+        ],
+        [
+          "not",
+          [
+            "laravel.inMigration",
             "$f"
           ]
         ]
@@ -768,6 +780,238 @@
         },
         null
       ]
+    },
+    "declaredHere": {
+      "args": [
+        "n"
+      ],
+      "expr": [
+        "or",
+        [
+          "exists",
+          [
+            "declarationBySymbol",
+            "$n.target.symbol"
+          ]
+        ],
+        [
+          "exists",
+          [
+            "typeDeclaration",
+            "$n.target.type"
+          ]
+        ]
+      ]
+    },
+    "stepOf": {
+      "args": [
+        "n",
+        "f"
+      ],
+      "expr": [
+        "case",
+        [
+          "=",
+          "$n.kind",
+          "construction"
+        ],
+        {
+          "true": [
+            "typeStep",
+            "$n"
+          ]
+        },
+        [
+          "callStep",
+          "$n",
+          "$f"
+        ]
+      ]
+    },
+    "taking": {
+      "args": [
+        "f",
+        "steps"
+      ],
+      "expr": [
+        "filter",
+        [
+          "flatten",
+          [
+            "list",
+            [
+              "ownDescendants",
+              "$f",
+              "construction"
+            ],
+            [
+              "ownDescendants",
+              "$f",
+              "call"
+            ]
+          ]
+        ],
+        "n",
+        [
+          "some",
+          "$steps",
+          "s",
+          [
+            "=",
+            "$s",
+            [
+              "stepOf",
+              "$n",
+              "$f"
+            ]
+          ]
+        ]
+      ]
+    },
+    "apart": {
+      "args": [
+        "nodes"
+      ],
+      "expr": [
+        "count",
+        [
+          "distinct",
+          [
+            "map",
+            "$nodes",
+            "n",
+            "$n.span.start"
+          ]
+        ]
+      ]
+    },
+    "lastName": {
+      "args": [
+        "s"
+      ],
+      "expr": [
+        "last",
+        [
+          "split",
+          [
+            "last",
+            [
+              "split",
+              [
+                "coalesce",
+                "$s",
+                ""
+              ],
+              "\\"
+            ]
+          ],
+          "/"
+        ]
+      ]
+    },
+    "stepName": {
+      "args": [
+        "n"
+      ],
+      "expr": [
+        "case",
+        [
+          "=",
+          "$n.kind",
+          "construction"
+        ],
+        {
+          "true": [
+            "concat",
+            "new ",
+            [
+              "lastName",
+              "$n.target.type"
+            ]
+          ]
+        },
+        [
+          "case",
+          [
+            "!=",
+            [
+              "coalesce",
+              "$n.target.type",
+              ""
+            ],
+            ""
+          ],
+          {
+            "true": [
+              "concat",
+              [
+                "lastName",
+                "$n.target.type"
+              ],
+              ".",
+              [
+                "coalesce",
+                "$n.target.name",
+                ""
+              ],
+              "()"
+            ]
+          },
+          [
+            "concat",
+            [
+              "coalesce",
+              "$n.target.name",
+              [
+                "lastName",
+                "$n.target.symbol"
+              ]
+            ],
+            "()"
+          ]
+        ]
+      ]
+    },
+    "namedAs": {
+      "args": [
+        "f"
+      ],
+      "expr": [
+        "concat",
+        [
+          "case",
+          [
+            "exists",
+            [
+              "enclosing",
+              "$f",
+              "type"
+            ]
+          ],
+          {
+            "true": [
+              "concat",
+              [
+                "coalesce",
+                [
+                  "get",
+                  [
+                    "enclosing",
+                    "$f",
+                    "type"
+                  ],
+                  "name"
+                ],
+                ""
+              ],
+              "."
+            ]
+          },
+          ""
+        ],
+        "$f.name",
+        "()"
+      ]
     }
   },
   "find": {
@@ -1161,33 +1405,71 @@
       },
       {
         "where": [
-          "not",
+          "and",
           [
-            "or",
+            ">=",
             [
-              "polySiblings",
-              "$poorer.fn",
-              "$richer.fn"
+              "apart",
+              [
+                "taking",
+                "$poorer.fn",
+                "$core"
+              ]
             ],
+            "$param.minShared"
+          ],
+          [
+            ">=",
             [
-              "incomparable",
-              "$poorer.fn",
-              "$richer.fn"
+              "apart",
+              [
+                "filter",
+                [
+                  "taking",
+                  "$poorer.fn",
+                  "$core"
+                ],
+                "n",
+                [
+                  "proven",
+                  [
+                    "declaredHere",
+                    "$n"
+                  ]
+                ]
+              ]
             ],
+            "$param.minOwn"
+          ],
+          [
+            "not",
             [
-              "routesThrough",
-              "$poorer.fn",
-              "$richer.fn"
-            ],
-            [
-              "routesThrough",
-              "$richer.fn",
-              "$poorer.fn"
-            ],
-            [
-              "shareACaller",
-              "$poorer.fn",
-              "$richer.fn"
+              "or",
+              [
+                "polySiblings",
+                "$poorer.fn",
+                "$richer.fn"
+              ],
+              [
+                "incomparable",
+                "$poorer.fn",
+                "$richer.fn"
+              ],
+              [
+                "routesThrough",
+                "$poorer.fn",
+                "$richer.fn"
+              ],
+              [
+                "routesThrough",
+                "$richer.fn",
+                "$poorer.fn"
+              ],
+              [
+                "shareACaller",
+                "$poorer.fn",
+                "$richer.fn"
+              ]
             ]
           ]
         ]
@@ -1213,6 +1495,41 @@
             "$one.unitKey",
             "|",
             "$other.unitKey"
+          ],
+          "advice": [
+            "concat",
+            "only ",
+            [
+              "namedAs",
+              "$richer.fn"
+            ],
+            " takes ",
+            [
+              "join",
+              [
+                "distinct",
+                [
+                  "map",
+                  [
+                    "taking",
+                    "$richer.fn",
+                    "$missing"
+                  ],
+                  "n",
+                  [
+                    "stepName",
+                    "$n"
+                  ]
+                ]
+              ],
+              ", "
+            ],
+            "; ",
+            [
+              "namedAs",
+              "$poorer.fn"
+            ],
+            " does not"
           ]
         }
       },
@@ -1234,7 +1551,8 @@
       },
       {
         "emit": "$row",
-        "group": "$group"
+        "group": "$group",
+        "advice": "$advice"
       }
     ]
   }
