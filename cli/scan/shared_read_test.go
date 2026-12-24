@@ -28,7 +28,8 @@ func TestFilesReadInSharesWriteWhatOneReadWrites(t *testing.T) {
 			}
 			for file, line := range whole {
 				if shared[file] != line {
-					t.Errorf("%s is written otherwise when its language is read in shares", file)
+					one, other := fromTheFirstDifference(line, shared[file])
+					t.Errorf("%s is written otherwise when its language is read in shares:\n one read: %s\n in shares: %s", file, one, other)
 				}
 			}
 			if len(shared) != len(whole) {
@@ -36,6 +37,16 @@ func TestFilesReadInSharesWriteWhatOneReadWrites(t *testing.T) {
 			}
 		})
 	}
+}
+
+func fromTheFirstDifference(one, other string) (string, string) {
+	at := 0
+	for at < min(len(one), len(other)) && one[at] == other[at] {
+		at++
+	}
+	from := max(0, at-120)
+
+	return one[from:min(len(one), at+200)], other[min(from, len(other)):min(len(other), at+200)]
 }
 
 func streamsOf(t *testing.T, sources Sources) map[string]string {

@@ -130,6 +130,7 @@ export class Program {
         }
         options.paths = paths
         options.noEmit = true
+        options.stableTypeOrdering = true
         options.allowNonTsExtensions = true
 
         return options
@@ -162,7 +163,7 @@ export class Program {
             const known = text(name)
             if (known === undefined) return getSourceFile.call(host, name, version, onError, create)
 
-            return ts.createSourceFile(name, known, version, true, this.virtual.has(name) ? ts.ScriptKind.TS : undefined)
+            return this.virtual.has(name) ? ts.createSourceFile(name, known, asModule(version), true, ts.ScriptKind.TS) : ts.createSourceFile(name, known, version, true)
         }
 
         if (existsSync(SHIPPED)) {
@@ -178,6 +179,18 @@ export class Program {
     }
 }
 
+
+function asModule(version) {
+    const options = typeof version === 'object' ? version : { languageVersion: version }
+
+    return {
+        ...options,
+        setExternalModuleIndicator: (file) => {
+            options.setExternalModuleIndicator?.(file)
+            file.externalModuleIndicator ??= true
+        },
+    }
+}
 
 /** `ask` answered once for each name: a run reads a folder that does not change under it. */
 function remembered(ask) {

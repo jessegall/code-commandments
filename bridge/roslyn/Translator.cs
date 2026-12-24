@@ -730,7 +730,10 @@ public sealed partial class ContractWriter
 
         private TreeNode Unsupported(SyntaxNode node, string construct) => New("unsupported", node)
             .Fact("construct", construct)
-            .HoldsAll("parts", node.ChildNodes().OfType<ExpressionSyntax>().Select(part => part is TypeSyntax type && IsTypeOrNamespace(part) ? TypeExpression(type) : Expression(part)));
+            .HoldsAll("parts", ExpressionsUnder(node).Select(part => part is TypeSyntax type && IsTypeOrNamespace(part) ? TypeExpression(type) : Expression(part)));
+
+        private static IEnumerable<ExpressionSyntax> ExpressionsUnder(SyntaxNode node) =>
+            node.ChildNodes().SelectMany(child => child is ExpressionSyntax expression ? [expression] : ExpressionsUnder(child));
 
         // Expressions -----------------------------------------------------------------------------------------------
 

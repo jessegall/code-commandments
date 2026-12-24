@@ -96,9 +96,13 @@ def options(cache: str) -> Options:
 def sources(paths: list[str], chosen: Options) -> list[BuildSource]:
     """The modules under $paths, named as mypy names them."""
     try:
-        return create_source_list(paths, chosen)
+        return create_source_list([path for path in paths if not is_shadowed_by_its_package(path)], chosen)
     except InvalidSourceList:
         return []
+
+
+def is_shadowed_by_its_package(path: str) -> bool:
+    return os.path.isfile(os.path.join(os.path.splitext(path)[0], "__init__.py"))
 
 
 def read_afresh(found: list[BuildSource], only: set[str] | None = None) -> list[BuildSource]:
