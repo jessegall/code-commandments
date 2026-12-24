@@ -68,18 +68,27 @@ func findRemembering(detector Detector, codebase *engine.Codebase) []engine.Matc
 	}
 
 	if standsOnTheTree(detector) {
-		return memories.Of(identified(detector)+standingOnTheTree).FindOverTheTree(codebase, detector.Find)
+		return remembering(detector, standingOnTheTree).FindOverTheTree(codebase, detector.Find)
 	}
 
 	if readsAcross(detector) && catalog.IsForward(detector) {
-		return memories.Of(identified(detector)+forwardOverTheTree+acrossTheTree).FindForward(codebase, detector.Find)
+		return remembering(detector, forwardOverTheTree+acrossTheTree).FindForward(codebase, detector.Find)
 	}
 
 	if readsAcross(detector) {
-		return memories.Of(identified(detector)+acrossTheTree).FindAcross(codebase, detector.Find)
+		return remembering(detector, acrossTheTree).FindAcross(codebase, detector.Find)
 	}
 
-	return memories.Of(identified(detector)).Find(codebase, detector.Find)
+	return remembering(detector, "").Find(codebase, detector.Find)
+}
+
+func remembering(detector Detector, reach string) *engine.Remembered {
+	held := memories.Of(identified(detector) + reach)
+	if marking, marks := detector.(Marking); marks && marking.MarksFindings() {
+		return held.Marking(detector.Sin().Definition().Name)
+	}
+
+	return held
 }
 
 func KnownClean(detector Detector, codebase *engine.Codebase) bool {

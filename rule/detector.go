@@ -147,9 +147,21 @@ func OnePerSin(list []Detector) []Detector {
 	return kept
 }
 
-// Grouped is a detector whose findings recur in groups: the key says which group a finding is in, so a report can name the other members as its twins.
+// Grouped is a detector whose findings recur in groups: the keys say which groups a finding is in, so a report can name the other members as its twins.
 type Grouped interface {
-	GroupKey(match engine.Match) (string, bool)
+	GroupsFindings() bool
+	GroupKeys(match engine.Match) []string
+}
+
+// Marking is a rule that says of a finding, while it judges, what only the whole reading knows: its groups or its advice.
+type Marking interface {
+	MarksFindings() bool
+}
+
+func GroupedBy(detector Detector) (Grouped, bool) {
+	grouped, isGrouped := detector.(Grouped)
+
+	return grouped, isGrouped && grouped.GroupsFindings()
 }
 
 // SameSin says whether two detectors find one sin: the same name under the same engine. A sin is compared by what

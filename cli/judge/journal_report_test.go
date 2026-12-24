@@ -2,6 +2,7 @@ package judge
 
 import (
 	"encoding/json"
+	"strings"
 	"testing"
 
 	"github.com/jessegall/code-commandments/engine"
@@ -28,5 +29,16 @@ func TestTheJournalReportListsEachFindingWithItsFileLineAndSkill(t *testing.T) {
 	}
 	if page := byName["oversized-component"]; page.File != "src/Page.vue" || page.Line != 0 {
 		t.Fatalf("a finding with no line names its file alone: %+v", page)
+	}
+}
+
+func TestTheJournalReportNamesTheOtherPlacesOfAFinding(t *testing.T) {
+	findings := []engine.Finding{{Detector: "DivergentTwinDetector", Skill: "shared/duplication", Sin: "divergent-twin", Location: "src/Close.php:12", Twins: []string{"src/CloseMore.php:20"}}}
+	var got journalReport
+	if err := json.Unmarshal(NewReport(".", findings, nil, Skipped{}).Journal(), &got); err != nil {
+		t.Fatal(err)
+	}
+	if text := got.Findings[0].Text; !strings.Contains(text, "Same shape as: src/CloseMore.php:20") {
+		t.Fatalf("the reader has to search for the other function: %q", text)
 	}
 }

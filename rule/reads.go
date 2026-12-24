@@ -86,7 +86,7 @@ func (f file) expressions() []Expr {
 		all = append(all, slices.Collect(maps.Values(defined.Aggregate))...)
 	}
 	for _, step := range stages {
-		written = append(written, step.Reject, step.Where, step.Having, step.GroupBy, step.Expand, step.Emit, step.Group)
+		written = append(written, step.Reject, step.Where, step.Having, step.GroupBy, step.Expand, step.Emit, step.Group, step.Advice)
 		all = append(all, slices.Concat(step.OrderBy, step.FirstBy, slices.Collect(maps.Values(step.Project)), slices.Collect(maps.Values(step.On)))...)
 	}
 	for _, each := range written {

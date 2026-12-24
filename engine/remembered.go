@@ -19,12 +19,13 @@ const (
 	renewedAfter = 10
 )
 
-// Verdict is one file's remembered answers, in memory and as they are kept outside it: the fingerprint of its contents, when it was last used, the rules that judged it as one bit per rule number, and the nodes each of those rules found in it.
+// Verdict is one file's remembered answers, in memory and as they are kept outside it: the fingerprint of its contents, when it was last used, the rules that judged it as one bit per rule number, the nodes each of those rules found in it, and the marks of those findings where a rule marks them.
 type Verdict struct {
 	Fingerprint uint64
 	Used        int64
 	Judged      []uint64
-	Found       map[int][]int `json:",omitempty"`
+	Found       map[int][]int  `json:",omitempty"`
+	Marks       map[int][]Mark `json:",omitempty"`
 }
 
 // Memory is what a set of rules knows of the files it has judged, by a fingerprint of their contents and whether the file is a test, the one fact of its path a rule reads: one entry per file however many rules judged it, kept until the fingerprint expires.
@@ -40,7 +41,12 @@ type Memory struct {
 // Remembered is one rule's place in a memory: a file the rule has judged is answered with the findings the rule had in it.
 type Remembered struct {
 	*Memory
-	rule int
+	rule    int
+	marking string
+}
+
+func (r *Remembered) Marking(rule string) *Remembered {
+	return &Remembered{r.Memory, r.rule, rule}
 }
 
 // unjudged is a file the detector has to be asked about, and the fingerprint its answer is remembered under.
@@ -55,7 +61,7 @@ func NewMemory(now func() time.Time) *Memory {
 }
 
 func (m *Memory) Rule(number int) *Remembered {
-	return &Remembered{m, number}
+	return &Remembered{m, number, ""}
 }
 
 func (m *Memory) Restore(verdicts []Verdict) {
@@ -87,17 +93,27 @@ func (v *Verdict) judgedBy(rule int) bool {
 	return rule/64 < len(v.Judged) && v.Judged[rule/64]&(1<<(rule%64)) != 0
 }
 
-func (v *Verdict) judged(rule int, found []int) {
+func (v *Verdict) judged(rule int, found []int, marks []Mark) {
 	for len(v.Judged) <= rule/64 {
 		v.Judged = append(v.Judged, 0)
 	}
 
 	v.Judged[rule/64] |= 1 << (rule % 64)
 
+	delete(v.Marks, rule)
+
 	if len(found) == 0 {
 		delete(v.Found, rule)
 
 		return
+	}
+
+	if len(marks) > 0 {
+		if v.Marks == nil {
+			v.Marks = map[int][]Mark{}
+		}
+
+		v.Marks[rule] = marks
 	}
 
 	if v.Found == nil {
@@ -225,9 +241,13 @@ func (r *Remembered) recalled(files []unjudged) ([]Match, map[string]unjudged, [
 	beingAsked := map[uint64]bool{}
 
 	for _, one := range files {
-		if found, known := r.known(one, now); known {
-			for _, id := range found {
-				answered = append(answered, one.file.Match(id))
+		if found, marks, known := r.known(one, now); known {
+			for at, id := range found {
+				match := one.file.Match(id)
+				if at < len(marks) {
+					match.Marked(r.marking, marks[at])
+				}
+				answered = append(answered, match)
 			}
 
 			continue
@@ -246,20 +266,20 @@ func (r *Remembered) recalled(files []unjudged) ([]Match, map[string]unjudged, [
 	return answered, asked, twins
 }
 
-func (r *Remembered) known(one unjudged, now time.Time) ([]int, bool) {
+func (r *Remembered) known(one unjudged, now time.Time) ([]int, []Mark, bool) {
 	verdict, held := r.files[one.fingerprint]
 	if !one.printed || !held || expired(verdict.Used, now) || !verdict.judgedBy(r.rule) {
-		return nil, false
+		return nil, nil, false
 	}
 
 	found := verdict.Found[r.rule]
 	if !one.file.holdsNodes(found) {
-		return nil, false
+		return nil, nil, false
 	}
 
 	r.renew(verdict, now)
 
-	return found, true
+	return found, verdict.Marks[r.rule], true
 }
 
 // renew restarts the clock of an answer just used, so an answer in use is never pruned.
@@ -316,7 +336,7 @@ func (m *Memory) Verdicts() []Verdict {
 
 	verdicts := make([]Verdict, 0, len(m.files))
 	for _, verdict := range m.files {
-		verdicts = append(verdicts, Verdict{verdict.Fingerprint, verdict.Used, slices.Clone(verdict.Judged), maps.Clone(verdict.Found)})
+		verdicts = append(verdicts, Verdict{verdict.Fingerprint, verdict.Used, slices.Clone(verdict.Judged), maps.Clone(verdict.Found), maps.Clone(verdict.Marks)})
 	}
 
 	return verdicts
@@ -332,7 +352,7 @@ func MergedVerdicts(older, newer []Verdict, renumbered []int, now time.Time) []V
 		}
 
 		at[verdict.Fingerprint] = len(merged)
-		merged = append(merged, Verdict{verdict.Fingerprint, verdict.Used, slices.Clone(verdict.Judged), maps.Clone(verdict.Found)})
+		merged = append(merged, Verdict{verdict.Fingerprint, verdict.Used, slices.Clone(verdict.Judged), maps.Clone(verdict.Found), maps.Clone(verdict.Marks)})
 	}
 
 	for _, verdict := range newer {
@@ -348,7 +368,7 @@ func MergedVerdicts(older, newer []Verdict, renumbered []int, now time.Time) []V
 
 		for rule, number := range renumbered {
 			if verdict.judgedBy(rule) {
-				into.judged(number, verdict.Found[rule])
+				into.judged(number, verdict.Found[rule], verdict.Marks[rule])
 			}
 		}
 	}
@@ -358,6 +378,7 @@ func MergedVerdicts(older, newer []Verdict, renumbered []int, now time.Time) []V
 
 func (r *Remembered) remember(asked map[string]unjudged, matches []Match) {
 	found := map[string][]int{}
+	marks := map[string][]Mark{}
 	unanswerable := map[string]bool{}
 
 	for _, match := range matches {
@@ -369,6 +390,9 @@ func (r *Remembered) remember(asked map[string]unjudged, matches []Match) {
 		}
 
 		found[match.File()] = append(found[match.File()], match.node.ID)
+		if r.marking != "" {
+			marks[match.File()] = append(marks[match.File()], match.MarkOf(r.marking))
+		}
 	}
 
 	r.mu.Lock()
@@ -381,7 +405,7 @@ func (r *Remembered) remember(asked map[string]unjudged, matches []Match) {
 			continue
 		}
 
-		r.fresh(one.fingerprint, now).judged(r.rule, found[path])
+		r.fresh(one.fingerprint, now).judged(r.rule, found[path], marks[path])
 		r.changed = true
 	}
 

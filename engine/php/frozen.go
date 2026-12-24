@@ -12,7 +12,9 @@ import (
 func init() {
 	engine.Freezes(contract.PHP,
 		func(file *engine.File) bool { return isFirstTypeSigned(file) || declaresFrozen(file) },
-		func(_ string, source []byte) bool { return bytes.Contains(source, []byte("Frozen")) || bytes.Contains(source, []byte("enerated")) },
+		func(_ string, source []byte) bool {
+			return bytes.Contains(source, []byte("Frozen")) || bytes.Contains(source, []byte("enerated"))
+		},
 	)
 }
 

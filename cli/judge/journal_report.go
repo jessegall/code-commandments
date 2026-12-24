@@ -29,6 +29,9 @@ func (r Report) Journal() []byte {
 		for _, finding := range r.bySkill[slug] {
 			file, line := splitLocation(finding.Location)
 			description := finding.Rule()
+			if len(finding.Twins) > 0 {
+				description += "\nSame shape as: " + r.twins(finding)
+			}
 			if finding.Advice != "" {
 				description += "\n" + finding.Advice
 			}

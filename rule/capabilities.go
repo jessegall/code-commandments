@@ -20,7 +20,7 @@ func StandsOnTheTree(detector Detector) bool {
 
 func ReadsBeyondOneFile(detector Detector) bool {
 	wholeTree := StandsOnTheTree(detector)
-	_, grouped := detector.(Grouped)
+	_, grouped := GroupedBy(detector)
 
 	return wholeTree || grouped || catalog.IsCrossFile(detector)
 }
