@@ -1,0 +1,34 @@
+{
+  "key": "code-commandments",
+  "name": "Code Commandments",
+  "version": "8.24.0",
+  "manifestVersion": 1,
+  "protocolVersion": 1,
+  "files": [
+    "skills/code-commandments-php-laravel-idioms.md",
+    "skills/code-commandments-php-spatie-data.md",
+    "skills/code-commandments-shared-absence.md",
+    "skills/code-commandments-shared-class-layout.md",
+    "skills/code-commandments-shared-dependencies.md",
+    "skills/code-commandments-shared-documentation.md",
+    "skills/code-commandments-shared-exceptions.md",
+    "skills/code-commandments-shared-flow.md",
+    "skills/code-commandments-shared-method-mood.md",
+    "skills/code-commandments-shared-settled-tests.md",
+    "skills/code-commandments-shared-type-honesty.md",
+    "skills/code-commandments.md"
+  ],
+  "permissions": [
+    "project.read",
+    "checks.run",
+    "skills.publish"
+  ],
+  "checks": [
+    {
+      "id": "php",
+      "paths": [
+        "**/*.php"
+      ]
+    }
+  ]
+}
