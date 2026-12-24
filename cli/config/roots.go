@@ -104,7 +104,7 @@ func (c Config) WalkedRoots(root string) ([]string, error) {
 		return nil, err
 	}
 
-	return append(judged, c.testRoots(root, judged)...), nil
+	return append(judged, c.rootsBeside(root, judged)...), nil
 }
 
 func (c Config) ReadOnlyRoots(root string) ([]string, error) {
@@ -113,25 +113,25 @@ func (c Config) ReadOnlyRoots(root string) ([]string, error) {
 		return nil, err
 	}
 
-	return c.testRoots(root, judged), nil
+	return c.rootsBeside(root, judged), nil
 }
 
-func (c Config) testRoots(root string, judged []string) []string {
+func (c Config) rootsBeside(root string, judged []string) []string {
 	excluded := c.Exclusions(root)
-	var tests []string
+	var beside []string
 
 	for _, language := range source.Languages {
-		for _, folder := range language.TestFolders(root) {
+		for _, folder := range language.FoldersBeside(root) {
 			full := strings.TrimRight(root, "/") + "/" + folder
-			read := append(slices.Clone(judged), tests...)
+			read := append(slices.Clone(judged), beside...)
 
 			if walk.IsFolder(full) && !excluded.Covers(full) && !slices.ContainsFunc(read, func(walked string) bool { return isWithin(full, walked) }) {
-				tests = append(tests, full)
+				beside = append(beside, full)
 			}
 		}
 	}
 
-	return tests
+	return beside
 }
 
 func (c Config) judgedRoots(root string) ([]string, error) {

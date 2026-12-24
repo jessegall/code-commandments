@@ -34,8 +34,10 @@ func ComposerFolders(root, section string) []string {
 	return folders
 }
 
-func composerTestFolders(root string) []string {
-	return ComposerFolders(root, "autoload-dev")
+const laravelRoutes = "routes"
+
+func composerFoldersBeside(root string) []string {
+	return append(ComposerFolders(root, "autoload-dev"), laravelRoutes)
 }
 
 func listOf(value any) []string {

@@ -57,6 +57,16 @@ func Load(dir string) (Config, error) {
 	return read, read.resolved()
 }
 
+func MissingAt(dir string) (string, bool) {
+	settings := workspace.SettingsRoot(dir)
+	if _, held := journalCopy.of(settings); held {
+		return "", false
+	}
+	written := workspace.JSONConfig(settings)
+
+	return written, !walk.Exists(written)
+}
+
 // Configurator tunes one detector: the detector and the calls it makes on it, in order.
 type Configurator struct {
 	Target Rule
