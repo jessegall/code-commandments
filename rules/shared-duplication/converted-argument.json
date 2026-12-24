@@ -443,6 +443,41 @@
           "$v.callee.text"
         ]
       ]
+    },
+    "picksAKind": {
+      "args": [
+        "v",
+        "declared",
+        "at"
+      ],
+      "expr": [
+        "some",
+        [
+          "list",
+          [
+            "at",
+            "$declared.parameters",
+            "$at"
+          ]
+        ],
+        "p",
+        [
+          "some",
+          [
+            "knownSupertypes",
+            [
+              "typeDeclaration",
+              "$v.resolved.name"
+            ]
+          ],
+          "s",
+          [
+            "=",
+            "$s",
+            "$p.declaredType.refers"
+          ]
+        ]
+      ]
     }
   },
   "find": {
@@ -533,7 +568,9 @@
               "conversionKey",
               "$value"
             ]
-          ]
+          ],
+          "value": "$value",
+          "at": "$at"
         }
       },
       {
@@ -605,6 +642,80 @@
                     "$rows"
                   ],
                   "declared"
+                ]
+              ]
+            ]
+          ],
+          [
+            "not",
+            [
+              "and",
+              [
+                "<",
+                [
+                  "count",
+                  [
+                    "filter",
+                    "$rows",
+                    "r",
+                    [
+                      "=",
+                      [
+                        "get",
+                        [
+                          "get",
+                          "$r",
+                          "anchor"
+                        ],
+                        "kind"
+                      ],
+                      "call"
+                    ]
+                  ]
+                ],
+                [
+                  "count",
+                  [
+                    "tree.callsOf",
+                    [
+                      "get",
+                      [
+                        "first",
+                        "$rows"
+                      ],
+                      "declared"
+                    ]
+                  ]
+                ]
+              ],
+              [
+                "proven",
+                [
+                  "picksAKind",
+                  [
+                    "get",
+                    [
+                      "first",
+                      "$rows"
+                    ],
+                    "value"
+                  ],
+                  [
+                    "get",
+                    [
+                      "first",
+                      "$rows"
+                    ],
+                    "declared"
+                  ],
+                  [
+                    "get",
+                    [
+                      "first",
+                      "$rows"
+                    ],
+                    "at"
+                  ]
                 ]
               ]
             ]

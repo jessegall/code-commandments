@@ -263,9 +263,10 @@
               "call"
             ],
             [
-              "=",
+              "in",
               "$c.callee.kind",
-              "access"
+              "access",
+              "reference"
             ],
             [
               "not",
@@ -277,7 +278,18 @@
           ]
         ],
         "c",
-        "$c.callee.member.name"
+        [
+          "case",
+          [
+            "=",
+            "$c.callee.kind",
+            "access"
+          ],
+          {
+            "true": "$c.callee.member.name"
+          },
+          "$c.callee.name"
+        ]
       ],
       "kept": true
     },

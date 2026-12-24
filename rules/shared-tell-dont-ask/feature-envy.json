@@ -113,6 +113,23 @@
               ]
             ]
           ]
+        ],
+        [
+          "not",
+          [
+            "proven",
+            [
+              "holdsNoMethodElsewhere",
+              [
+                "typeDeclaration",
+                [
+                  "typeName",
+                  "$r"
+                ]
+              ],
+              "$f"
+            ]
+          ]
         ]
       ]
     },
@@ -407,8 +424,15 @@
                 [
                   "proven",
                   [
-                    "projection",
-                    "$g.value"
+                    "or",
+                    [
+                      "projection",
+                      "$g.value"
+                    ],
+                    [
+                      "renders",
+                      "$g.value"
+                    ]
                   ]
                 ]
               ]
@@ -455,8 +479,15 @@
                     [
                       "proven",
                       [
-                        "projection",
-                        "$g.value"
+                        "or",
+                        [
+                          "projection",
+                          "$g.value"
+                        ],
+                        [
+                          "renders",
+                          "$g.value"
+                        ]
                       ]
                     ]
                   ]
@@ -535,8 +566,15 @@
                 [
                   "proven",
                   [
-                    "projection",
-                    "$g.value"
+                    "or",
+                    [
+                      "projection",
+                      "$g.value"
+                    ],
+                    [
+                      "renders",
+                      "$g.value"
+                    ]
                   ]
                 ]
               ]
@@ -1775,6 +1813,176 @@
         ],
         "n",
         "$n.value.value"
+      ]
+    },
+    "holdsNoMethodElsewhere": {
+      "args": [
+        "d",
+        "f"
+      ],
+      "expr": [
+        "or",
+        "$d.file.frozen",
+        [
+          "and",
+          [
+            "in",
+            "$d.file.language",
+            "typescript",
+            "vue"
+          ],
+          [
+            "or",
+            [
+              "=",
+              "$d.kind",
+              "alias"
+            ],
+            [
+              "=",
+              "$d.form",
+              "interface"
+            ]
+          ],
+          [
+            "=",
+            "$d.file.path",
+            "$f.file.path"
+          ],
+          [
+            "not",
+            [
+              "proven",
+              [
+                "changes",
+                "$f",
+                "$d"
+              ]
+            ]
+          ]
+        ]
+      ]
+    },
+    "rendered": {
+      "args": [
+        "v"
+      ],
+      "expr": [
+        "or",
+        [
+          "=",
+          "$v.kind",
+          "element"
+        ],
+        [
+          "and",
+          [
+            "=",
+            "$v.kind",
+            "conditional"
+          ],
+          [
+            "some",
+            [
+              "list",
+              "$v.consequent",
+              "$v.alternative"
+            ],
+            "b",
+            [
+              "=",
+              "$b.kind",
+              "element"
+            ]
+          ],
+          [
+            "every",
+            [
+              "list",
+              "$v.consequent",
+              "$v.alternative"
+            ],
+            "b",
+            [
+              "or",
+              [
+                "=",
+                "$b.kind",
+                "element"
+              ],
+              [
+                "tree.nullish",
+                "$b"
+              ]
+            ]
+          ]
+        ]
+      ]
+    },
+    "renders": {
+      "args": [
+        "g"
+      ],
+      "expr": [
+        "and",
+        [
+          "nonempty",
+          [
+            "resultsOf",
+            "$g"
+          ]
+        ],
+        [
+          "every",
+          [
+            "resultsOf",
+            "$g"
+          ],
+          "v",
+          [
+            "rendered",
+            "$v"
+          ]
+        ]
+      ]
+    },
+    "changes": {
+      "args": [
+        "f",
+        "d"
+      ],
+      "expr": [
+        "some",
+        [
+          "ownDescendants",
+          "$f",
+          "assignment"
+        ],
+        "a",
+        [
+          "some",
+          "$a.targets",
+          "g",
+          [
+            "and",
+            [
+              "=",
+              "$g.kind",
+              "access"
+            ],
+            [
+              "sameSymbol",
+              [
+                "typeDeclaration",
+                [
+                  "typeName",
+                  "$g.subject"
+                ]
+              ],
+              "$d"
+            ]
+          ]
+        ]
       ]
     }
   },

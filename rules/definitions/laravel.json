@@ -1294,6 +1294,35 @@
           ]
         ]
       ]
+    },
+    "inMigration": {
+      "args": [
+        "n"
+      ],
+      "expr": [
+        "some",
+        [
+          "list",
+          [
+            "enclosing",
+            "$n",
+            "type"
+          ]
+        ],
+        "t",
+        [
+          "and",
+          [
+            "exists",
+            "$t"
+          ],
+          [
+            "assignable",
+            "$t",
+            "migration"
+          ]
+        ]
+      ]
     }
   }
 }

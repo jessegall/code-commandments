@@ -27,6 +27,26 @@ func TestAnIndexedAccessToAnObjectTypeIsNoArray(t *testing.T) {
 	}
 }
 
+func TestAnIndexKeyOverPlainWordsIsLeftAlone(t *testing.T) {
+	codebase := frontendtest.FromSource(t, map[string]string{
+		"src/Notes.vue": `<script setup lang="ts">
+defineProps<{ notes: string[]; events: { label: string }[] }>();
+</script>
+<template>
+  <template v-for="(note, index) in notes" :key="index">
+    <p>{{ note }}</p>
+  </template>
+  <template v-for="(event, index) in events" :key="index">
+    <p>{{ event.label }}</p>
+  </template>
+</template>
+`,
+	})
+	if found := shipped(t, "index-as-key").Find(codebase); len(found) != 1 || found[0].Line() != 8 {
+		t.Fatalf("only the index key over records should be reported, found %v", found)
+	}
+}
+
 func TestIndexKeysDistinguishStatelessTextFromInputs(t *testing.T) {
 	codebase := frontendtest.FromSource(t, map[string]string{
 		"src/TerminalRow.vue": `<script setup lang="ts">

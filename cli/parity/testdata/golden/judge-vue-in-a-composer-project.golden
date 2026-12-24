@@ -5,8 +5,11 @@ exit: 1
   [1;36m↳ LOAD the skill `commandments-vue-vue-components` before fixing[0m
   [36mcomponents/AccountMenu.vue:25[0m  (file)  [2m[prop-drilling][0m
   [36mcomponents/BasketPromoBanner.vue:8[0m  (file)  [2m[duplicate-element][0m
+    [2m↳ same shape as: components/CheckoutPromoBanner.vue:8[0m
   [36mcomponents/BillingAddressPage.vue:10[0m  (file)  [2m[near-duplicate-element][0m
+    [2m↳ same shape as: components/ShippingAddressPage.vue:11[0m
   [36mcomponents/CheckoutPromoBanner.vue:8[0m  (file)  [2m[duplicate-element][0m
+    [2m↳ same shape as: components/BasketPromoBanner.vue:8[0m
   [36mcomponents/CheckoutStep.vue:27[0m  (file)  [2m[prop-mutation][0m
   [36mcomponents/CheckoutTotalsBreakdown.vue:12[0m  (file)  [2m[deep-nested][0m
   [36mcomponents/CustomerAccountPanel.vue:12[0m  (file)  [2m[oversized-component][0m
@@ -14,28 +17,39 @@ exit: 1
   [36mcomponents/DashboardMetricTile.vue:15[0m  (file)  [2m[deep-nested][0m
   [36mcomponents/DashboardMetricTile.vue:42[0m  (file)  [2m[prop-drilling][0m
   [36mcomponents/DeliverySlots.vue:11[0m  (file)  [2m[near-duplicate-element][0m
+    [2m↳ same shape as: components/DeliverySlots.vue:21[0m
   [36mcomponents/DeliverySlots.vue:21[0m  (file)  [2m[near-duplicate-element][0m
+    [2m↳ same shape as: components/DeliverySlots.vue:11[0m
   [36mcomponents/FilterSidebar.vue:16[0m  (file)  [2m[prop-mutation][0m
   [36mcomponents/FilterSidebar.vue:20[0m  (file)  [2m[duplicate-element][0m
+    [2m↳ same shape as: components/FilterSidebar.vue:26[0m
   [36mcomponents/FilterSidebar.vue:26[0m  (file)  [2m[duplicate-element][0m
+    [2m↳ same shape as: components/FilterSidebar.vue:20[0m
   [36mcomponents/InventoryFilterPanel.vue:16[0m  (file)  [2m[compound-inline-component][0m
   [36mcomponents/MediaPreview.vue:7[0m  (file)  [2m[inline-case-views][0m
   [36mcomponents/OrderDetailPanel.vue:12[0m  (file)  [2m[oversized-component][0m
   [36mcomponents/OrderDetailPanel.vue:21[0m  (file)  [2m[deep-data-reach][0m
   [36mcomponents/OrderLineItems.vue:16[0m  (file)  [2m[duplicate-element][0m
+    [2m↳ same shape as: components/OrderLineItems.vue:21[0m
   [36mcomponents/OrderLineItems.vue:21[0m  (file)  [2m[duplicate-element][0m
+    [2m↳ same shape as: components/OrderLineItems.vue:16[0m
   [36mcomponents/OrderSummaryPanel.vue:13[0m  (file)  [2m[compound-inline-component][0m
   [36mcomponents/OrderSummaryPanel.vue:36[0m  (file)  [2m[prop-drilling][0m
   [36mcomponents/ProductReviewList.vue:8[0m  (file)  [2m[duplicate-element][0m
+    [2m↳ same shape as: components/ProductReviewList.vue:16[0m
   [36mcomponents/ProductReviewList.vue:16[0m  (file)  [2m[duplicate-element][0m
+    [2m↳ same shape as: components/ProductReviewList.vue:8[0m
   [36mcomponents/ReaderPairingPanel.vue:16[0m  (file)  [2m[compound-inline-component][0m
   [36mcomponents/RefundWizard.vue:12[0m  (file)  [2m[inline-case-views][0m
   [36mcomponents/SettingsAccordionCard.vue:16[0m  (file)  [2m[deep-nested][0m
   [36mcomponents/SettingsAccordionCard.vue:47[0m  (file)  [2m[prop-mutation][0m
   [36mcomponents/ShipmentTracker.vue:7[0m  (file)  [2m[inline-case-views][0m
   [36mcomponents/ShippingAddressPage.vue:11[0m  (file)  [2m[near-duplicate-element][0m
+    [2m↳ same shape as: components/BillingAddressPage.vue:10[0m
   [36mcomponents/StockTables.vue:14[0m  (file)  [2m[near-duplicate-element][0m
+    [2m↳ same shape as: components/StockTables.vue:28[0m
   [36mcomponents/StockTables.vue:28[0m  (file)  [2m[near-duplicate-element][0m
+    [2m↳ same shape as: components/StockTables.vue:14[0m
   [36mcomponents/StorefrontHero.vue:29[0m  (file)  [2m[oversized-component][0m
   [36mcomponents/StorefrontHero.vue:37[0m  (file)  [2m[deep-data-reach][0m
 

@@ -515,6 +515,13 @@
             "countedTo",
             "$l"
           ]
+        ],
+        [
+          "proven",
+          [
+            "turnsAtMostOnce",
+            "$l"
+          ]
         ]
       ]
     },
@@ -937,6 +944,42 @@
                   0
                 ]
               ]
+            ]
+          ]
+        ]
+      ]
+    },
+    "turnsAtMostOnce": {
+      "args": [
+        "l"
+      ],
+      "expr": [
+        "or",
+        [
+          "assignable",
+          "$l.iterable.resolved",
+          "option"
+        ],
+        [
+          "and",
+          [
+            "not",
+            [
+              "completes",
+              "$l.body"
+            ]
+          ],
+          [
+            "none",
+            [
+              "ownDescendants",
+              "$l.body"
+            ],
+            "x",
+            [
+              "=",
+              "$x.kind",
+              "continue"
             ]
           ]
         ]

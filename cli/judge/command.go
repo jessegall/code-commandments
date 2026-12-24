@@ -220,6 +220,9 @@ func (c Command) Run(in *cli.Input, direct cli.Console) (int, error) {
 	if err != nil {
 		return 0, err
 	}
+	if missing, isMissing := config.MissingAt(configuredAt); isMissing {
+		console.Warn("⚠ There is no config at " + missing + ", so every rule is on and only the built-in folders are left out. A worktree is judged by the config of the project it belongs to, so that has to be readable from here.")
+	}
 
 	judged = judged.Judging(selected)
 
@@ -635,7 +638,7 @@ func languagesFor(selected []rule.Detector, project config.Config, root string) 
 func standOnTheTree(selected []rule.Detector) []string {
 	var standing []string
 	for _, detector := range selected {
-		_, grouped := detector.(rule.Grouped)
+		_, grouped := rule.GroupedBy(detector)
 		_, saysWhatItReads := detector.(catalog.ReadsAcrossFiles)
 		if rule.StandsOnTheTree(detector) || grouped || catalog.IsCrossFile(detector) && !saysWhatItReads {
 			standing = append(standing, catalog.Name(detector))

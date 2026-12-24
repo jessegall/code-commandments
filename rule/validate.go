@@ -556,7 +556,7 @@ func (c checker) stages(stages []stage, bound scope, at string) (scope, error) {
 			}
 		}
 		checked := slices.Concat(step.OrderBy, step.FirstBy)
-		for _, written := range []*Expr{step.GroupBy, step.Expand, step.Emit, step.Group, step.Distinct} {
+		for _, written := range []*Expr{step.GroupBy, step.Expand, step.Emit, step.Group, step.Advice, step.Distinct} {
 			if written != nil {
 				checked = append(checked, *written)
 			}

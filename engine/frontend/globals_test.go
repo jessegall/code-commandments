@@ -49,6 +49,25 @@ func TestAFilesTreeDoesNotAnswerForTheWholeProgram(t *testing.T) {
 	}
 }
 
+func TestAComponentsOwnNamesAreNotAnotherComponents(t *testing.T) {
+	root, err := filepath.EvalSymlinks(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range []string{"Actions.vue", "Toolbar.vue"} {
+		source := "<script setup lang=\"ts\">\nconst props = defineProps<{ listId: number }>()\n\nfunction read(): number {\n    return props.listId\n}\n</script>\n"
+		if err := os.WriteFile(filepath.Join(root, name), []byte(source), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	stream := written(t, Here(), root)
+	for name, other := range map[string]string{"Actions.vue": "Toolbar.vue", "Toolbar.vue": "Actions.vue"} {
+		if strings.Contains(recordOf(t, stream, name), other) {
+			t.Errorf("a name %s declares itself reads as the one of %s", name, other)
+		}
+	}
+}
+
 func recordOf(t *testing.T, stream string, name string) string {
 	t.Helper()
 	for _, line := range strings.Split(stream, "\n") {

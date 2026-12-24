@@ -54,6 +54,7 @@ func Run(tasks []Task, parallel int, progress *cli.Progress, warn io.Writer) Jud
 			judgement.Skipped = append(judgement.Skipped, result.skipped)
 		}
 	}
+	judgement.Findings = Twinned(judgement.Findings)
 
 	return judgement
 }
@@ -94,7 +95,7 @@ func try(task Task, warn io.Writer) (result attempt) {
 func findings(detector rule.Detector, matches []engine.Match) []engine.Finding {
 	sin := detector.Sin().Definition()
 	language, _ := rule.EngineOf(detector)
-	groups := groupsOf(detector, matches)
+	keys := groupKeysOf(detector, matches)
 	found := make([]engine.Finding, 0, len(matches))
 
 	for i, match := range matches {
@@ -103,27 +104,13 @@ func findings(detector rule.Detector, matches []engine.Match) []engine.Finding {
 		}
 
 		location := match.Location()
-		var twins []string
-
-		for _, member := range groups[i] {
-			if member != location {
-				twins = append(twins, member)
-			}
-		}
-
-		group := ""
-		if grouped, isGrouped := detector.(rule.Grouped); isGrouped {
-			if key, keyed := grouped.GroupKey(match); keyed {
-				group = key
-			}
-		}
 		advice := ""
 		if advises, ok := detector.(rule.AdvisingDetector); ok {
 			advice = advises.AdviceFor(match)
 		}
 
 		found = append(found, engine.Finding{
-			Group:    group,
+			Groups:   keys[i],
 			Detector: catalog.Name(detector),
 			Engine:   string(language),
 			Skill:    sin.Slug(),
@@ -132,7 +119,6 @@ func findings(detector rule.Detector, matches []engine.Match) []engine.Finding {
 			Line:     match.Line(),
 			Location: location,
 			Scope:    match.Scope(),
-			Twins:    twins,
 			Custom:   custom.Owns(detector),
 			Advice:   advice,
 		})
@@ -145,52 +131,43 @@ func Twinned(findings []engine.Finding) []engine.Finding {
 	type group struct{ detector, key string }
 	members := map[group][]string{}
 	for _, finding := range findings {
-		if finding.Group != "" {
-			members[group{finding.Detector, finding.Group}] = append(members[group{finding.Detector, finding.Group}], finding.Location)
+		for _, key := range finding.Groups {
+			members[group{finding.Detector, key}] = append(members[group{finding.Detector, key}], finding.Location)
 		}
 	}
 	for at, finding := range findings {
-		if finding.Group == "" {
-			continue
+		var together []string
+		for _, key := range finding.Groups {
+			together = append(together, members[group{finding.Detector, key}]...)
 		}
-		findings[at].Twins = nil
-		for _, member := range members[group{finding.Detector, finding.Group}] {
-			if member != finding.Location {
-				findings[at].Twins = append(findings[at].Twins, member)
-			}
-		}
+		findings[at].Twins = othersThan(finding.Location, together)
 	}
 
 	return findings
 }
 
-func groupsOf(detector rule.Detector, matches []engine.Match) [][]string {
-	grouped, isGrouped := detector.(rule.Grouped)
-	groups := make([][]string, len(matches))
+func othersThan(location string, members []string) []string {
+	var others []string
+	for _, member := range members {
+		if member != location && !slices.Contains(others, member) {
+			others = append(others, member)
+		}
+	}
 
+	return others
+}
+
+func groupKeysOf(detector rule.Detector, matches []engine.Match) [][]string {
+	keys := make([][]string, len(matches))
+	grouped, isGrouped := rule.GroupedBy(detector)
 	if !isGrouped {
-		return groups
+		return keys
+	}
+	for at, match := range matches {
+		keys[at] = grouped.GroupKeys(match)
 	}
 
-	byKey := map[string][]string{}
-	keys := make([]string, len(matches))
-	keyed := make([]bool, len(matches))
-
-	for i, match := range matches {
-		keys[i], keyed[i] = grouped.GroupKey(match)
-
-		if keyed[i] {
-			byKey[keys[i]] = append(byKey[keys[i]], match.Location())
-		}
-	}
-
-	for i := range matches {
-		if keyed[i] {
-			groups[i] = slices.Clone(byKey[keys[i]])
-		}
-	}
-
-	return groups
+	return keys
 }
 
 func onDisk(path string) bool {

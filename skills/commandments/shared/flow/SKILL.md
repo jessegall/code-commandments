@@ -259,7 +259,8 @@ return new Sticker(codeOf(parcel, route), DEPOT)
 
 A conditional expression with a branch that does work: a call or a construction with arguments. A conditional
 expression chooses between plain values; a choice that does work is a small function, named for what it gives back,
-that returns one branch early and then the other.
+that returns one branch early and then the other. Looking up a text in the language files is no work, also when
+the text takes a plain value.
 
 ```pseudo
 // Bad
@@ -473,7 +474,8 @@ for (session in expired) {
 ### query-in-loop
 
 A query that runs inside a loop: one query per turn. The code reads as one call, and the work grows with the data.
-Ask once, before the loop, for everything the loop needs, and let the loop read what is already in memory.
+Ask once, before the loop, for everything the loop needs, and let the loop read what is already in memory. A loop
+that turns at most once, over an optional value or with a body that always leaves, asks once already.
 
 ```pseudo
 // Bad

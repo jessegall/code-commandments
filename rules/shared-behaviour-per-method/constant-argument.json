@@ -41,6 +41,23 @@
             "=",
             "$v.subject.kind",
             "reference"
+          ],
+          [
+            "not",
+            [
+              "=",
+              "$v.subject.binding.kind",
+              "binding"
+            ]
+          ],
+          [
+            "not",
+            [
+              "in",
+              "$v.subject.name",
+              "this",
+              "static"
+            ]
           ]
         ]
       ]

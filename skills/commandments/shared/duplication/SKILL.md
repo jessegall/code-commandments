@@ -222,7 +222,8 @@ function of(request) {
 ### converted-argument
 
 Most callers convert a value the same way just to satisfy one parameter. The conversion belongs inside the
-function: take the original typed value and convert it where it is used.
+function: take the original typed value and convert it where it is used. A caller that wraps a value because others
+leave the parameter out converts nothing the function could.
 
 ```pseudo
 // Bad

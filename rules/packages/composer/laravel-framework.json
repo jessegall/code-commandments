@@ -2919,6 +2919,24 @@
       "name": "throwUnless",
       "effect": "raises-on-failure",
       "execution": "call"
+    },
+    {
+      "type": "",
+      "name": "__",
+      "effect": "looks-up-text",
+      "execution": "call"
+    },
+    {
+      "type": "",
+      "name": "trans",
+      "effect": "looks-up-text",
+      "execution": "call"
+    },
+    {
+      "type": "Illuminate\\Support\\Facades\\Lang",
+      "name": "get",
+      "effect": "looks-up-text",
+      "execution": "call"
     }
   ],
   "exemptions": [

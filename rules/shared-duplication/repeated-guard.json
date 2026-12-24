@@ -24,35 +24,6 @@
     }
   },
   "definitions": {
-    "inMigration": {
-      "args": [
-        "l"
-      ],
-      "expr": [
-        "some",
-        [
-          "list",
-          [
-            "enclosing",
-            "$l",
-            "type"
-          ]
-        ],
-        "t",
-        [
-          "and",
-          [
-            "exists",
-            "$t"
-          ],
-          [
-            "assignable",
-            "$t",
-            "migration"
-          ]
-        ]
-      ]
-    },
     "substantive": {
       "args": [
         "l"
@@ -301,7 +272,7 @@
           [
             "not",
             [
-              "inMigration",
+              "laravel.inMigration",
               "$l"
             ]
           ],

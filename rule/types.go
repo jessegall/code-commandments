@@ -58,6 +58,9 @@ func init() {
 			return known(resolved.Args[int(position)])
 		},
 		"elementType": typeComputation(func(_ evaluation, resolved *contract.Type) value {
+			if resolved.Element == nil && resolved.Kind == "array" && len(resolved.Args) == 1 {
+				return known(resolved.Args[0])
+			}
 			if resolved.Element == nil {
 				return known(nil)
 			}

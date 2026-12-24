@@ -531,6 +531,35 @@
             ]
           ]
         ]
+      ],
+      [
+        "not",
+        [
+          "case",
+          "$p.file.language",
+          {
+            "php": [
+              "and",
+              [
+                "=",
+                "$p.parent.effective.visibility",
+                "public"
+              ],
+              [
+                "exists",
+                "$owner"
+              ],
+              [
+                "proven",
+                [
+                  "decidesFor",
+                  "$owner"
+                ]
+              ]
+            ]
+          },
+          false
+        ]
       ]
     ],
     "emit": "$p",
@@ -712,6 +741,104 @@
                   "=",
                   "$m.name",
                   "$f.name"
+                ]
+              ]
+            ]
+          ]
+        ]
+      ]
+    },
+    "decidesFor": {
+      "args": [
+        "owner"
+      ],
+      "expr": [
+        "or",
+        [
+          "and",
+          [
+            "endsWith",
+            "$owner.symbol",
+            "Policy"
+          ],
+          [
+            "proven",
+            [
+              "assignable",
+              [
+                "typeDeclaration",
+                [
+                  "join",
+                  [
+                    "split",
+                    [
+                      "stripSuffix",
+                      "$owner.symbol",
+                      "Policy"
+                    ],
+                    "\\Policies\\"
+                  ],
+                  "\\Models\\"
+                ]
+              ],
+              "model"
+            ]
+          ]
+        ],
+        [
+          "some",
+          [
+            "referrers",
+            "$owner"
+          ],
+          "r",
+          [
+            "or",
+            [
+              "some",
+              [
+                "list",
+                [
+                  "enclosing",
+                  "$r",
+                  "annotation"
+                ]
+              ],
+              "a",
+              [
+                "=",
+                "$a.refers",
+                "Illuminate\\Database\\Eloquent\\Attributes\\UsePolicy"
+              ]
+            ],
+            [
+              "some",
+              [
+                "list",
+                [
+                  "enclosing",
+                  "$r",
+                  "call"
+                ]
+              ],
+              "c",
+              [
+                "and",
+                [
+                  "=",
+                  "$c.callee.kind",
+                  "access"
+                ],
+                [
+                  "=",
+                  "$c.callee.member.name",
+                  "policy"
+                ],
+                [
+                  "in",
+                  "$c.callee.subject.refers",
+                  "Illuminate\\Support\\Facades\\Gate",
+                  "Gate"
                 ]
               ]
             ]

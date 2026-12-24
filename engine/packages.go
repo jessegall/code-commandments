@@ -15,6 +15,8 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+
+	"github.com/jessegall/code-commandments/contract"
 )
 
 // PackageFacts is what one library states about its own symbols, for a version range: each entry an effect a call
@@ -163,8 +165,12 @@ func readPackageVersions(c *Codebase) map[string]map[string]string {
 	versions := map[string]map[string]string{}
 	visited := map[string]bool{}
 	for _, stream := range c.streams {
-		for _, root := range stream.Header.Roots {
-			for _, folder := range foldersUpFrom(root) {
+		var starts []string
+		for _, file := range stream.Files {
+			starts = append(starts, filepath.Dir(file.Path))
+		}
+		for _, start := range append(starts, stream.Header.Roots...) {
+			for _, folder := range foldersUpFrom(start) {
 				if visited[folder] {
 					break
 				}
@@ -699,9 +705,24 @@ func (m Match) receiverType() string {
 	return ""
 }
 
+func importedFunction(callee *contract.Node) (module, name string, imported bool) {
+	if callee.Kind != "reference" {
+		return "", "", false
+	}
+	at := strings.LastIndex(callee.Refers, ".")
+	if at < 1 {
+		return "", "", false
+	}
+
+	return callee.Refers[:at], callee.Refers[at+1:], true
+}
+
 func (m Match) writtenCallee() string {
 	callees, _ := m.node.Role("callee")
 	for _, callee := range callees {
+		if _, name, imported := importedFunction(callee); imported {
+			return name
+		}
 		if callee.Kind == "reference" {
 			return callee.Name
 		}
@@ -788,7 +809,13 @@ func (m Match) writtenReceiver() string {
 
 func (m Match) receiverAsWritten() string {
 	callees, _ := m.node.Role("callee")
-	if len(callees) != 1 || callees[0].Kind != "access" {
+	if len(callees) != 1 {
+		return ""
+	}
+	if module, _, imported := importedFunction(callees[0]); imported {
+		return module
+	}
+	if callees[0].Kind != "access" {
 		return ""
 	}
 	subjects, _ := callees[0].Role("subject")

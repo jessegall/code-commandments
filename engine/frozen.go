@@ -85,7 +85,11 @@ func declaresFreeze(comment string) bool {
 
 func headingOf(language contract.Language, source string) string {
 	var heading []string
-	for _, line := range strings.Split(trimBytes(source, "\xef\xbb\xbf"), "\n") {
+	lines := strings.Split(trimBytes(source, "\xef\xbb\xbf"), "\n")
+	if contract.OpensFirst(language, lines[0]) {
+		lines = lines[1:]
+	}
+	for _, line := range lines {
 		if strings.Trim(line, phpSpace) != "" && !contract.IsCommentLine(language, line) {
 			break
 		}

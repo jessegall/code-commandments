@@ -162,6 +162,44 @@
               "$d.symbol"
             ]
           ]
+        ],
+        [
+          "or",
+          [
+            "<",
+            [
+              "count",
+              "$folders"
+            ],
+            [
+              "count",
+              "$listed"
+            ]
+          ],
+          [
+            "every",
+            [
+              "subtypes",
+              "$s"
+            ],
+            "d",
+            [
+              "or",
+              [
+                "not",
+                [
+                  "concrete",
+                  "$d"
+                ]
+              ],
+              "$d.file.test",
+              [
+                "has",
+                "$listed",
+                "$d.symbol"
+              ]
+            ]
+          ]
         ]
       ]
     ],

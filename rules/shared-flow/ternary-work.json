@@ -58,6 +58,17 @@
             [
               "nonempty",
               "$d.arguments"
+            ],
+            [
+              "not",
+              [
+                "proven",
+                [
+                  "hasEffect",
+                  "$d",
+                  "looks-up-text"
+                ]
+              ]
             ]
           ]
         ]

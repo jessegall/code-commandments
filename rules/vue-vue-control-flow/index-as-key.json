@@ -13,6 +13,114 @@
     "description": "`:key` bound to the `v-for` index — a positional key corrupts state when the list reorders or an item is inserted",
     "rule": "Key a `v-for` by a stable identity (`:key=\"item.id\"`), never the loop index — unless plain strings or numbers are rendered as markup that keeps no state, where the place is their only identity."
   },
+  "definitions": {
+    "elementsOf": {
+      "args": [
+        "x"
+      ],
+      "expr": [
+        "flatten",
+        [
+          "list",
+          [
+            "list",
+            "$x"
+          ],
+          [
+            "descendants",
+            "$x",
+            "element"
+          ]
+        ]
+      ]
+    },
+    "holdsState": {
+      "args": [
+        "x"
+      ],
+      "expr": [
+        "some",
+        [
+          "elementsOf",
+          "$x"
+        ],
+        "held",
+        [
+          "or",
+          [
+            "=",
+            "$held.form",
+            "component"
+          ],
+          [
+            "in",
+            "$held.tag",
+            "slot",
+            "input",
+            "select",
+            "textarea"
+          ],
+          [
+            "some",
+            "$held.attributes",
+            "a",
+            [
+              "and",
+              [
+                "=",
+                "$a.kind",
+                "attribute"
+              ],
+              [
+                "=",
+                "$a.name",
+                "ref"
+              ]
+            ]
+          ],
+          [
+            "vue.hasDirective",
+            "$held",
+            "model"
+          ],
+          [
+            "exists",
+            [
+              "vue.bound",
+              "$held",
+              "ref"
+            ]
+          ]
+        ]
+      ]
+    },
+    "isInlineText": {
+      "args": [
+        "x"
+      ],
+      "expr": [
+        "every",
+        [
+          "elementsOf",
+          "$x"
+        ],
+        "held",
+        [
+          "in",
+          "$held.tag",
+          "template",
+          "span",
+          "b",
+          "strong",
+          "i",
+          "em",
+          "mark",
+          "code",
+          "small"
+        ]
+      ]
+    }
+  },
   "find": {
     "select": "element",
     "as": "e",
@@ -89,11 +197,46 @@
       [
         "not",
         [
-          "proven",
+          "and",
           [
-            "=",
-            "$loop.iterable.resolved.element.kind",
-            "keyword"
+            "not",
+            [
+              "holdsState",
+              "$e"
+            ]
+          ],
+          [
+            "or",
+            [
+              "proven",
+              [
+                "=",
+                [
+                  "get",
+                  [
+                    "elementType",
+                    "$loop.iterable.resolved"
+                  ],
+                  "kind"
+                ],
+                "keyword"
+              ]
+            ],
+            [
+              "and",
+              [
+                "=",
+                [
+                  "count",
+                  "$loop.bindings"
+                ],
+                2
+              ],
+              [
+                "isInlineText",
+                "$e"
+              ]
+            ]
           ]
         ]
       ]

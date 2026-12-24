@@ -200,6 +200,13 @@
             "selfOrConfig",
             "$x.callee.subject"
           ]
+        ],
+        [
+          "not",
+          [
+            "ofEnum",
+            "$x.callee.subject.resolved.name"
+          ]
         ]
       ]
     },
@@ -312,12 +319,13 @@
               [
                 "and",
                 [
-                  "=",
+                  "every",
+                  "$m.parameters",
+                  "p",
                   [
-                    "count",
-                    "$m.parameters"
-                  ],
-                  0
+                    "ofEnum",
+                    "$p.declaredType.refers"
+                  ]
                 ],
                 [
                   "some",
@@ -446,6 +454,23 @@
             ]
           ]
         ]
+      ]
+    },
+    "ofEnum": {
+      "args": [
+        "t"
+      ],
+      "expr": [
+        "=",
+        [
+          "get",
+          [
+            "typeDeclaration",
+            "$t"
+          ],
+          "form"
+        ],
+        "enum"
       ]
     }
   }

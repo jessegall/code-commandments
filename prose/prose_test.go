@@ -24,6 +24,7 @@ func TestHistoryIsToldFromARuntimeCondition(t *testing.T) {
 		"This method no longer reads the legacy format.":                                         true,
 		"Similarity matching no longer offers up a claimed candidate.":                           true,
 		"The executor no longer does instanceof unwraps.":                                        true,
+		"Takes away a profile an earlier version shipped and this one no longer does.":           false,
 		"Mark a reader unhealthy when it no longer does its checks.":                             false,
 		"// no longer an array":                                                                  true,
 		"No longer a singleton: each request builds its own.":                                    true,

@@ -372,6 +372,31 @@
               "DateTimeInterface"
             ]
           ]
+        ],
+        [
+          "not",
+          [
+            "proven",
+            [
+              "assignable",
+              [
+                "typeDeclaration",
+                "$class"
+              ],
+              "option"
+            ]
+          ]
+        ],
+        [
+          "not",
+          [
+            "proven",
+            [
+              "isSubtype",
+              "$class",
+              "PhpOption\\Option"
+            ]
+          ]
         ]
       ]
     },

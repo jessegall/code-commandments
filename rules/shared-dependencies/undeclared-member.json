@@ -403,6 +403,163 @@
         ]
       ],
       "kept": true
+    },
+    "givenBy": {
+      "args": [
+        "v"
+      ],
+      "expr": [
+        "case",
+        "$v.kind",
+        {
+          "call": [
+            "declarationOf",
+            "$v"
+          ],
+          "reference": [
+            "case",
+            [
+              "get",
+              [
+                "tree.heldValue",
+                [
+                  "declarationOf",
+                  "$v"
+                ]
+              ],
+              "kind"
+            ],
+            {
+              "call": [
+                "declarationOf",
+                [
+                  "tree.heldValue",
+                  [
+                    "declarationOf",
+                    "$v"
+                  ]
+                ]
+              ]
+            },
+            null
+          ]
+        },
+        null
+      ]
+    },
+    "isTemplateOf": {
+      "args": [
+        "name",
+        "d"
+      ],
+      "expr": [
+        "some",
+        [
+          "list",
+          "$d",
+          [
+            "enclosing",
+            "$d",
+            "type"
+          ]
+        ],
+        "holder",
+        [
+          "and",
+          [
+            "exists",
+            "$holder"
+          ],
+          [
+            "some",
+            [
+              "commentsOf",
+              "$holder"
+            ],
+            "c",
+            [
+              "some",
+              [
+                "get",
+                "$c",
+                "tags"
+              ],
+              "g",
+              [
+                "and",
+                [
+                  "in",
+                  [
+                    "get",
+                    "$g",
+                    "name"
+                  ],
+                  "template",
+                  "template-covariant",
+                  "phpstan-template",
+                  "psalm-template"
+                ],
+                [
+                  "startsWith",
+                  [
+                    "get",
+                    "$g",
+                    "text"
+                  ],
+                  [
+                    "concat",
+                    "$name",
+                    " "
+                  ]
+                ]
+              ]
+            ]
+          ]
+        ]
+      ]
+    },
+    "promisesMore": {
+      "args": [
+        "d"
+      ],
+      "expr": [
+        "some",
+        [
+          "commentsOf",
+          "$d"
+        ],
+        "c",
+        [
+          "some",
+          [
+            "get",
+            "$c",
+            "tags"
+          ],
+          "g",
+          [
+            "and",
+            [
+              "=",
+              [
+                "get",
+                "$g",
+                "name"
+              ],
+              "return"
+            ],
+            [
+              "isTemplateOf",
+              [
+                "get",
+                "$g",
+                "type"
+              ],
+              "$d"
+            ]
+          ]
+        ]
+      ]
     }
   },
   "find": {
@@ -573,6 +730,19 @@
                   "$m.name"
                 ]
               ]
+            ]
+          ]
+        ]
+      ],
+      [
+        "not",
+        [
+          "proven",
+          [
+            "promisesMore",
+            [
+              "givenBy",
+              "$a.subject"
             ]
           ]
         ]

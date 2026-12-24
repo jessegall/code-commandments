@@ -1,7 +1,8 @@
 namespace Shop;
 
 // @label op_return type-expression 17
-// @contract role/unsupported/parts at 1 -> [op_return]
+// @label op_given type-expression 24
+// @contract role/unsupported/parts at 1 -> [op_return, op_given]
 public delegate int Op(int a);
 
 public static class Maths

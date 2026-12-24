@@ -1415,6 +1415,67 @@
         "assertion",
         "pipe"
       ]
+    },
+    "areaOf": {
+      "args": [
+        "n"
+      ],
+      "expr": [
+        "concat",
+        [
+          "coalesce",
+          [
+            "at",
+            [
+              "split",
+              [
+                "coalesce",
+                "$n.file.module",
+                ""
+              ],
+              [
+                "case",
+                "$n.file.language",
+                {
+                  "php": "\\",
+                  "csharp": ".",
+                  "python": "."
+                },
+                "/"
+              ]
+            ],
+            0
+          ],
+          ""
+        ],
+        "/",
+        [
+          "coalesce",
+          [
+            "at",
+            [
+              "split",
+              [
+                "coalesce",
+                "$n.file.module",
+                ""
+              ],
+              [
+                "case",
+                "$n.file.language",
+                {
+                  "php": "\\",
+                  "csharp": ".",
+                  "python": "."
+                },
+                "/"
+              ]
+            ],
+            1
+          ],
+          ""
+        ]
+      ]
     }
   }
 }

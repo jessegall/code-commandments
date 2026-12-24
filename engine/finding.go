@@ -12,8 +12,8 @@ type Finding struct {
 	Scope    string
 	Twins    []string
 	Custom   bool
-	Group    string
-	Advice   string `json:",omitempty"`
+	Groups   []string `json:",omitempty"`
+	Advice   string   `json:",omitempty"`
 }
 
 func (f Finding) Rule() string {

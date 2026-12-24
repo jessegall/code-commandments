@@ -5,7 +5,9 @@ import (
 	"cmp"
 	"encoding/json"
 	"fmt"
+	"hash/fnv"
 	"slices"
+	"strconv"
 	"sync"
 
 	"github.com/jessegall/code-commandments/contract"
@@ -70,7 +72,7 @@ func (r relation) mapped(change func(Expr) Expr) relation {
 
 func (s stage) mapped(change func(Expr) Expr) stage {
 	changed := s
-	for _, written := range []**Expr{&changed.Reject, &changed.Where, &changed.Having, &changed.GroupBy, &changed.Expand, &changed.Emit, &changed.Group, &changed.Distinct} {
+	for _, written := range []**Expr{&changed.Reject, &changed.Where, &changed.Having, &changed.GroupBy, &changed.Expand, &changed.Emit, &changed.Group, &changed.Advice, &changed.Distinct} {
 		if *written != nil {
 			made := change(**written)
 			*written = &made
@@ -108,6 +110,7 @@ type stage struct {
 	Expand  *Expr           `json:"expand,omitempty"`
 	Emit    *Expr           `json:"emit,omitempty"`
 	Group   *Expr           `json:"group,omitempty"`
+	Advice  *Expr           `json:"advice,omitempty"`
 	Join    string          `json:"join,omitempty"`
 	On      map[string]Expr `json:"on,omitempty"`
 	As      string          `json:"as,omitempty"`
@@ -183,8 +186,15 @@ type rows struct {
 	built     map[string][]value
 }
 
-// judgeRows runs a find that reads rows: its source, then each stage in order. What an emit stage names is a finding,
-// each anchor once.
+const emittedRow, groupedRow, advisedRow = "\x00emit", "\x00group", "\x00advice"
+
+func digestOf(text string) string {
+	digest := fnv.New64a()
+	_, _ = digest.Write([]byte(text))
+
+	return strconv.FormatUint(digest.Sum64(), 36)
+}
+
 func judgeRows(asked file, codebase *engine.Codebase, parameters value) Judged {
 	walks := &fileWalks{}
 	defer walks.count()
@@ -194,8 +204,19 @@ func judgeRows(asked file, codebase *engine.Codebase, parameters value) Judged {
 	started := run.from(written.From, written.As)
 	var judged Judged
 	seen := map[*contract.Node]bool{}
-	for _, emitted := range run.through(started, written.Pipeline) {
-		if site, isNode := nodeOf(emitted); isNode && site.Exists() && !seen[site.Node()] {
+	for _, each := range run.stages(started, written.Pipeline) {
+		emitted, isEmitted := each.named(emittedRow)
+		site, isNode := nodeOf(emitted)
+		if !isEmitted || !isNode || !site.Exists() {
+			continue
+		}
+		if group, isGrouped := each.named(groupedRow); isGrouped && group.known {
+			site.Marked(asked.Sin.Name, engine.Mark{Groups: []string{digestOf(group.String())}})
+		}
+		if advice, isAdvised := each.named(advisedRow); isAdvised && stringOf(advice) != "" {
+			site.Marked(asked.Sin.Name, engine.Mark{Advice: []string{stringOf(advice)}})
+		}
+		if !seen[site.Node()] {
 			seen[site.Node()] = true
 			judged.Found = append(judged.Found, site)
 		}
@@ -331,18 +352,6 @@ func (r rows) aggregated(items []value, defined relation) []value {
 	return records
 }
 
-// through runs the stages and returns what the emit stages named.
-func (r rows) through(started []row, stages []stage) []value {
-	var emitted []value
-	for _, each := range r.stages(started, stages) {
-		if anchor, named := each.named("\x00emit"); named {
-			emitted = append(emitted, anchor)
-		}
-	}
-
-	return emitted
-}
-
 func (r rows) stages(current []row, stages []stage) []row {
 	for _, each := range stages {
 		current = r.stage(current, each)
@@ -375,7 +384,13 @@ func (r rows) stage(current []row, step stage) []row {
 		return r.expanded(current, *step.Expand)
 	case step.Emit != nil:
 		for at, each := range current {
-			current[at] = each.with("\x00emit", r.evaluate(*step.Emit, each.scope()))
+			current[at] = each.with(emittedRow, r.evaluate(*step.Emit, each.scope()))
+			if step.Group != nil {
+				current[at] = current[at].with(groupedRow, r.evaluate(*step.Group, each.scope()))
+			}
+			if step.Advice != nil {
+				current[at] = current[at].with(advisedRow, r.evaluate(*step.Advice, each.scope()))
+			}
 		}
 
 		return current

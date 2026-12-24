@@ -366,7 +366,8 @@ final class Types
                     $variables = $node instanceof Expr\ArrowFunction ? end($this->scopes)['variables'] : [];
                     foreach ($node->getParams() as $parameter) {
                         if ($parameter->var instanceof Expr\Variable && is_string($parameter->var->name)) {
-                            $variables[$parameter->var->name] = $this->types->narrowedBy($parameter->getAttribute('documented'), $this->types->written($parameter->type, $this->class));
+                            $given = $this->types->narrowedBy($parameter->getAttribute('documented'), $this->types->written($parameter->type, $this->class));
+                            $variables[$parameter->var->name] = $parameter->variadic ? ['keyword' => 'array', 'element' => $given] : $given;
                             $parameter->var->setAttribute('type', $variables[$parameter->var->name]);
                         }
                     }

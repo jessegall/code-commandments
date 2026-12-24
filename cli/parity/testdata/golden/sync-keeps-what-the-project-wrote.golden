@@ -19,7 +19,7 @@ sha256 093ab37e4d032207d8ecba3f30f90c47aa1d0be2635fae30f3b69b810421cee8
 === created .agents/skills/commandments-shared-class-layout/reference/detectors.md
 sha256 3eee901e696a50202ee427a78ccd41d62ded812225e70b02a06e84459727a071
 === created .agents/skills/commandments-shared-dependencies/SKILL.md
-sha256 98cb5eb5ab92fc50a7af5000bc1c25a52582e9c627f92fc12df2234b90e31489
+sha256 01bae9b1f635897ddbf096f65f58c892d9b614b2925d58cb576d33e47b3d437c
 === created .agents/skills/commandments-shared-dependencies/reference/detectors.md
 sha256 35dee28692453787f0f59af19a1b6ab5c98c4d8f3147bf125bc9347906552977
 === created .agents/skills/commandments-shared-documentation/SKILL.md
@@ -27,7 +27,7 @@ sha256 85a8abacc6f47fa6114c032ee831586826d76a952e10dd4818b12a1b758a8c86
 === created .agents/skills/commandments-shared-documentation/reference/detectors.md
 sha256 34974bbd823aa2ead6cc1af2b34de0620e06293753d5e9aa8cf23875b377199e
 === created .agents/skills/commandments-shared-duplication/SKILL.md
-sha256 c6c07f11b47db61e0ba6f63b2c74a6d91da119b8c5df2ff364002ae8bed41298
+sha256 1b7bfb339180fd6c88ff8b7c287b067690468cb659402402b3e7f558f58e1cfe
 === created .agents/skills/commandments-shared-duplication/reference/detectors.md
 sha256 3f0c02b8e8d5f5540c4b41185d4b7d0c08c3737c0ab92ffe95378bb8c406f0b1
 === created .agents/skills/commandments-shared-enums/SKILL.md
@@ -43,7 +43,7 @@ sha256 daab84aeb7ff0cf50020c618c9b3137017e316bed2cdaf512602fe7a9d7867d7
 === created .agents/skills/commandments-shared-fix-at-the-source/reference/detectors.md
 sha256 f3fbffbd734ca7dbc26b2ccccfc44cd0cfeb1afd4dcaeff800bee0496c982d0a
 === created .agents/skills/commandments-shared-flow/SKILL.md
-sha256 d02fa970ecc701d14d29c571897a9c7d32a9335ac10dd031f31a1add53b35406
+sha256 bf90fcc67834f4bb3b11f0f8a3e58ce852f9d56b1eef752241427a81e9107ed6
 === created .agents/skills/commandments-shared-flow/reference/detectors.md
 sha256 ab5e0760b65219ce91c5fe823f998a359d83bd456c71f981f423339ac1407cba
 === created .agents/skills/commandments-shared-method-mood/SKILL.md
@@ -63,7 +63,7 @@ sha256 2bc268091adac340e4d9ea3dd0c6712a40774e77637f67aaaf50df2c76f443ab
 === created .agents/skills/commandments-shared-settled-tests/reference/detectors.md
 sha256 e462e1feeaba301da9199a7ea29956a0ff3538bcaf3d812468478cb4d5fc237b
 === created .agents/skills/commandments-shared-tell-dont-ask/SKILL.md
-sha256 3a574edebd25e2d948d2c39e6a7085c747aa834546de0e43e11290c25d88415e
+sha256 1c98882156d0c79d2694a0f43388a286931d4c497035eac39b46de4d543fe572
 === created .agents/skills/commandments-shared-tell-dont-ask/reference/detectors.md
 sha256 7fb614edb5bac08a4233935ad7458653176f34cc1b0f56dc84a7fa809770389e
 === created .agents/skills/commandments-shared-templates/SKILL.md
@@ -79,7 +79,7 @@ sha256 6bb6c5d1b62c2e88cf62169ad5e72c65a4e6c607ad15f796f5009a5d31d80d89
 === created .agents/skills/commandments-shared-value-objects/reference/detectors.md
 sha256 bc0fd6f38bd9a2b230da934b2283adf0208360cd692d6e20ceeb73ba6b6bc606
 === created .agents/skills/commandments-writing-detectors/SKILL.md
-sha256 6d1fa6c6b633e99b73dc0a111f4183d29fe251939a324835a8c18a128920624f
+sha256 5ed5907a60b3aab7ad3f895bf5055310bc759edddc8d54a8563bc8454c56494e
 === created .agents/skills/commandments-writing-detectors/reference/examples.md
 sha256 3a2c2c5de44b4d8bfc31a8b02426525192a8b423ad533b5170c95c4f06d56a6a
 === created .agents/skills/commandments/SKILL.md

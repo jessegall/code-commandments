@@ -3,5 +3,6 @@ exit: 0
 [32m✓ Nothing to judge: no source file under the path is among the lines changed in the working tree.[0m
 
 --- stderr
+⚠ There is no config at <project>/.commandments/config.json, so every rule is on and only the built-in folders are left out. A worktree is judged by the config of the project it belongs to, so that has to be readable from here.
 
 --- files

@@ -2,6 +2,7 @@ package php
 
 import (
 	"bytes"
+	"slices"
 	"strings"
 
 	"github.com/jessegall/code-commandments/contract"
@@ -9,7 +10,12 @@ import (
 )
 
 func init() {
-	engine.Freezes(contract.PHP, declaresFrozen, func(_ string, source []byte) bool { return bytes.Contains(source, []byte("Frozen")) })
+	engine.Freezes(contract.PHP,
+		func(file *engine.File) bool { return isFirstTypeSigned(file) || declaresFrozen(file) },
+		func(_ string, source []byte) bool {
+			return bytes.Contains(source, []byte("Frozen")) || bytes.Contains(source, []byte("enerated"))
+		},
+	)
 }
 
 // declaresFrozen is a file holding an attribute group written `#[Frozen]`: the group's first attribute, spelled
@@ -27,6 +33,16 @@ func declaresFrozen(file *engine.File) bool {
 		opened := strings.HasSuffix(strings.TrimRight(string(source[:node.Span.Start]), " \t\r\n"), "#[")
 		if opened && (written == "Frozen" || strings.HasPrefix(written, "Frozen(")) {
 			return true
+		}
+	}
+
+	return false
+}
+
+func isFirstTypeSigned(file *engine.File) bool {
+	for node := range file.File.Nodes() {
+		if node.Kind == "type" {
+			return slices.ContainsFunc(file.Comments(node), func(comment contract.Comment) bool { return contract.IsSignedByGenerator(comment.Text) })
 		}
 	}
 

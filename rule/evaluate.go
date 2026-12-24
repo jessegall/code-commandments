@@ -91,12 +91,11 @@ type evaluation struct {
 	site        engine.Match
 	parameters  value
 	codebase    *engine.Codebase
-	// relations is the rows of a relation the find builds, by its name, for an expression that reads them.
-	relations func(name string) []value
-	graphs    *sync.Map
-	rowIndexes *sync.Map
-	kept      *keptAnswers
-	walks     *fileWalks
+	relations   func(name string) []value
+	graphs      *sync.Map
+	rowIndexes  *sync.Map
+	kept        *keptAnswers
+	walks       *fileWalks
 }
 
 // Judge asks the rule of every node it selects: selection first, then where, then the let bindings in order, then
@@ -147,16 +146,33 @@ func (r Rule) Judge(codebase *engine.Codebase) Judged {
 }
 
 // AdviceFor is the line the rule's advice expression writes for a finding, read with the finding bound as the
-// selected node; empty when the rule writes none or it says nothing.
+// selected node, or the lines its pipeline wrote for it; empty when the rule writes none or it says nothing.
 func (r Rule) AdviceFor(finding engine.Match) string {
 	asked := r.compiled()
-	if asked.Find.Advice == nil || !finding.Exists() {
+	if !finding.Exists() {
 		return ""
+	}
+	if asked.Find.Advice == nil {
+		return strings.Join(finding.MarkOf(asked.Sin.Name).Advice, " · ")
 	}
 	advice := evaluation{definitions: asked.Definitions, site: finding, parameters: r.parameters(), codebase: finding.Codebase()}
 	advice.relations = rows{advice, finding.Codebase(), asked.Find.Relations, map[string][]value{}}.relationRows
 
 	return stringOf(advice.evaluate(*asked.Find.Advice, bindings{}.with(asked.Find.As, known(finding))))
+}
+
+func (r Rule) GroupsFindings() bool {
+	return slices.ContainsFunc(r.compiled().Find.Pipeline, func(step stage) bool { return step.Group != nil })
+}
+
+func (r Rule) GroupKeys(finding engine.Match) []string {
+	return finding.MarkOf(r.compiled().Sin.Name).Groups
+}
+
+func (r Rule) MarksFindingsAs() (string, bool) {
+	asked := r.compiled()
+
+	return asked.Sin.Name, slices.ContainsFunc(asked.Find.Pipeline, func(step stage) bool { return step.Group != nil || step.Advice != nil })
 }
 
 func (r Rule) evaluate(codebase *engine.Codebase) []engine.Match {

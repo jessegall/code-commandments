@@ -57,7 +57,7 @@ func TestAGenericFunctionWrittenTwiceIsADuplicate(t *testing.T) {
 }
 
 func submit(route string, onError string) string {
-	return "export function submit (): void {\n  submitting.value = true\n\n  router.post(route('" + route + "'), form, {\n    preserveScroll: true,\n    onError (e) {\n" + onError + "    },\n    onSuccess () {\n      open.value = false\n      submitting.value = false\n    },\n  }\n  return h.render(Component, options)\n}\n"
+	return "export function submit (): void {\n  submitting.value = true\n\n  router.post(route('" + route + "'), form, {\n    preserveScroll: true,\n    onError (e) {\n" + onError + "    },\n    onSuccess () {\n      open.value = false\n      submitting.value = false\n    },\n  })\n}\n"
 }
 
 func TestAMethodInAnObjectLiteralIsReadWhole(t *testing.T) {
@@ -67,7 +67,10 @@ func TestAMethodInAnObjectLiteralIsReadWhole(t *testing.T) {
 		t.Errorf("two handlers that differ in a route name are found %d times", len(found))
 	}
 	other := frontendtest.FromSource(t, map[string]string{"src/print.ts": submit("store", handled), "src/relay.ts": submit("store", "      submitting.value = false\n")})
-	if found := shipped(t, "duplicate-function").Find(other); len(found) > 0 {
-		t.Errorf("two handlers whose error handling differs are read as duplicates at %s", found[0].Location())
+	for _, found := range shipped(t, "duplicate-function").Find(other) {
+		// The two onSuccess methods inside are copies of each other, and rightly found; the handlers around them are not.
+		if found.Line() == 1 {
+			t.Errorf("two handlers whose error handling differs are read as duplicates at %s", found.Location())
+		}
 	}
 }

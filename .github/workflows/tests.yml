@@ -1,0 +1,51 @@
+name: Tests
+
+# Every pull request runs what a release is gated on, so a test that fails is seen before the merge. It runs the way
+# CONTRIBUTING.md says to run it by hand: Go only in the capped dev container of scripts/dev.
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  suite:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the C# bridge's image, which the tests start beside the dev container
+        run: docker build -t "$(cat bridge/roslyn/IMAGE)" bridge/roslyn
+      - name: go vet
+        run: scripts/dev go vet ./...
+      - name: The whole suite
+        run: scripts/dev go test -timeout 60m ./...
+
+  plugin:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      # macOS runs the plugin's script under Python 3.9.
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.9"
+      - name: The plugin's script
+        run: python -m unittest discover -v -s .journal-plugin/tests
+
+  bundle:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: The bundled frontend bridge is built from its sources as they are
+        run: |
+          npm --prefix bridge/frontend ci
+          npm --prefix bridge/frontend run build
+          git diff --exit-code -- bridge/frontend/dist
