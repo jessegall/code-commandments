@@ -1,7 +1,7 @@
 exit: 1
 --- stdout
 
-[1;33mshared/absence[0m  (40)
+[1;33mshared/absence[0m  (44)
   [1;36m↳ LOAD the skill `commandments-shared-absence` before fixing[0m
   [36mshop/attachments.py:12[0m  shop.attachments.Mailer::send  [2m[coalesced-loop-subject][0m
   [36mshop/basket_codes.py:8[0m  (file)::has_coupon  [2m[cancelled-coalesce][0m
@@ -10,10 +10,13 @@ exit: 1
   [36mshop/carrier_labels.py:25[0m  (file)::label_size  [2m[match-default-returns-null][0m
   [36mshop/carrier_rates.py:14[0m  shop.carrier_rates.RateCache::rates  [2m[raw-decoded-array-return][0m
   [36mshop/categories.py:10[0m  (file)::descendants  [2m[coalesced-loop-subject][0m
+  [36mshop/charges.py:11[0m  (file)::charge  [2m[manufactured-fake-fill][0m
   [36mshop/closing.py:11[0m  (file)::close_till  [2m[nullable-callback][0m
+  [36mshop/couriers.py:10[0m  shop.couriers.Courier::book  [2m[blank-string-default][0m
   [36mshop/crate_registry.py:33[0m  shop.crate_registry.CrateRegistry::find  [2m[de-nulled-finder][0m
   [36mshop/crate_registry.py:35[0m  shop.crate_registry.CrateRegistry::find  [2m[nullable-registry-lookup][0m
   [36mshop/dispatch_probe.py:17[0m  shop.dispatch_probe.DispatchProbe  [2m[capability-probe-hub][0m
+  [36mshop/exports.py:13[0m  (file)::export_row  [2m[manufactured-fake-fill][0m
   [36mshop/gift_notes.py:10[0m  shop.gift_notes.GiftWrap  [2m[blank-string-default][0m
   [36mshop/headlines.py:6[0m  (file)::headline  [2m[blank-string-default][0m
   [36mshop/imports_progress.py:11[0m  shop.imports_progress.StockImport::run  [2m[nullable-callback][0m
@@ -31,6 +34,7 @@ exit: 1
   [36mshop/product_teasers.py:16[0m  (file)::teaser  [2m[placeholder-filled-data][0m
   [36mshop/quantities.py:14[0m  (file)::stock_rows  [2m[cancelled-coalesce][0m
   [36mshop/queue_tickets.py:8[0m  shop.queue_tickets.QueueTicket::__init__  [2m[phantom-nullable][0m
+  [36mshop/receipts.py:23[0m  (file)::send_receipt  [2m[manufactured-fake-fill][0m
   [36mshop/retries.py:7[0m  (file)::with_retries  [2m[nullable-callback][0m
   [36mshop/run_ledger.py:29[0m  shop.run_ledger.RunLedger::referenced  [2m[de-nulled-finder][0m
   [36mshop/scale_readers.py:11[0m  shop.scale_readers.ScaleReader  [2m[phantom-nullable][0m
@@ -50,21 +54,20 @@ exit: 1
   [36mshop/parcel_labels.py:5[0m  (file)::label_for  [2m[flag-argument][0m
   [36mshop/stock_queries.py:12[0m  (file)::units_in_stock  [2m[flag-argument][0m
 
-[1;33mshared/class-layout[0m  (7)
+[1;33mshared/class-layout[0m  (6)
   [1;36m↳ LOAD the skill `commandments-shared-class-layout` before fixing[0m
   [36mshop/basket_limits.py:12[0m  shop.basket_limits.Basket  [2m[member-out-of-order][0m
   [36mshop/carrier_profiles.py:11[0m  shop.carrier_profiles.CarrierProfile  [2m[member-out-of-order][0m
   [36mshop/checkout_settings.py:8[0m  shop.checkout_settings.CheckoutSettings  [2m[member-out-of-order][0m
   [36mshop/export_jobs.py:11[0m  shop.export_jobs.ExportJob  [2m[member-after-method][0m
-  [36mshop/export_jobs.py:39[0m  shop.export_jobs.ExportSlot  [2m[member-after-method][0m
   [36mshop/loyalty_cards.py:15[0m  shop.loyalty_cards.LoyaltyCard  [2m[member-after-method][0m
   [36mshop/retry_clients.py:17[0m  shop.retry_clients.SupplierClient  [2m[member-after-method][0m
 
-[1;33mshared/dependencies[0m  (14)
+[1;33mshared/dependencies[0m  (16)
   [1;36m↳ LOAD the skill `commandments-shared-dependencies` before fixing[0m
   [36mshop/bay_sheets.py:8[0m  shop.bay_sheets.BaySheets::__init__  [2m[concrete-cross-module-dependency][0m
   [36mshop/couriers/dispatch.py:4[0m  (file)  [2m[namespace-cycle][0m
-    [2m↳ The way back: shop.tracking.events imports shop.couriers.dispatch at project/shop/tracking/events.py:3.[0m
+    [2m↳ The way back: shop.tracking imports shop.couriers at project/shop/tracking/events.py:2, project/shop/tracking/events.py:3.[0m
   [36mshop/crate_labels.py:9[0m  shop.crate_labels.CrateLabels::__init__  [2m[concrete-cross-module-dependency][0m
   [36mshop/layout/grid.py:3[0m  (file)  [2m[namespace-dependency][0m
   [36mshop/layout/theme.py:3[0m  (file)  [2m[namespace-dependency][0m
@@ -74,25 +77,33 @@ exit: 1
   [36mshop/receipt_tree/__init__.py:21[0m  shop.receipt_tree.ReceiptTreeOwner::__init__  [2m[concrete-cross-module-dependency][0m
   [36mshop/run_reports.py:7[0m  shop.run_reports.RunReports::__init__  [2m[concrete-cross-module-dependency][0m
   [36mshop/slot_notices.py:8[0m  shop.slot_notices.SlotNotices::__init__  [2m[concrete-cross-module-dependency][0m
+  [36mshop/storefront/pages.py:7[0m  (file)::results_page  [2m[namespace-cycle][0m
+    [2m↳ The way back: shop.search imports shop.storefront at project/shop/search/engine.py:2, project/shop/search/engine.py:3.[0m
   [36mshop/voucher_tree/__init__.py:7[0m  shop.voucher_tree.VoucherTreePort  [2m[lone-implementer-interface][0m
   [36mshop/voucher_tree/__init__.py:40[0m  shop.voucher_tree.VoucherTreeOwner::__init__  [2m[concrete-cross-module-dependency][0m
+  [36mshop/warehouse/stock.py:4[0m  (file)  [2m[namespace-cycle][0m
+    [2m↳ The way back: shop.billing imports shop.warehouse at project/shop/billing/invoice.py:2, project/shop/billing/invoice.py:3.[0m
   [36mshop/widgets/card.py:14[0m  shop.widgets.card.Card::link  [2m[namespace-dependency][0m
 
-[1;33mshared/documentation[0m  (14)
+[1;33mshared/documentation[0m  (18)
   [1;36m↳ LOAD the skill `commandments-shared-documentation` before fixing[0m
+  [36mshop/basket_totals.py:9[0m  shop.basket_totals.Basket::total  [2m[ceremony-docblock][0m
+  [36mshop/courier_manifests.py:6[0m  (file)::manifest  [2m[dangling-doc-reference][0m
   [36mshop/currency_rounding.py:5[0m  shop.currency_rounding.CurrencyRounder  [2m[negative-space-comment][0m
   [36mshop/delivery_windows.py:7[0m  shop.delivery_windows.DeliveryWindow  [2m[bloated-docblock][0m
-  [36mshop/delivery_windows.py:20[0m  shop.delivery_windows.CourierWindow  [2m[bloated-docblock][0m
   [36mshop/feature_flags.py:12[0m  shop.feature_flags.FeatureFlags::enable  [2m[negative-space-comment][0m
   [36mshop/gift_messages.py:5[0m  shop.gift_messages.GiftMessage  [2m[archaeology-comment][0m
   [36mshop/invoice_numbers.py:7[0m  (file)::next_number  [2m[archaeology-comment][0m
   [36mshop/label_queue.py:14[0m  shop.label_queue.LabelQueue::pop  [2m[restated-comment][0m
   [36mshop/order_archive.py:7[0m  (file)::archive  [2m[restated-comment][0m
+  [36mshop/order_exports.py:10[0m  shop.order_exports.OrderExport::to_csv  [2m[dangling-doc-reference][0m
   [36mshop/refund_policies.py:7[0m  shop.refund_policies.RefundPolicy.Rule  [2m[bloated-docblock][0m
-  [36mshop/refund_policies.py:20[0m  shop.refund_policies.RefundPolicy.Window  [2m[bloated-docblock][0m
   [36mshop/reorder_alerts.py:5[0m  shop.reorder_alerts.ReorderAlert  [2m[bloated-docblock][0m
   [36mshop/retry_backoff.py:7[0m  (file)::backoff  [2m[negative-space-comment][0m
+  [36mshop/return_labels.py:5[0m  shop.return_labels.ReturnLabel  [2m[dangling-doc-reference][0m
+  [36mshop/shipping_quotes.py:11[0m  (file)::quote  [2m[ceremony-docblock][0m
   [36mshop/tax_totals.py:12[0m  shop.tax_totals.TaxTotal::amount  [2m[restated-comment][0m
+  [36mshop/voucher_codes.py:6[0m  (file)::is_valid  [2m[ceremony-docblock][0m
   [36mshop/wishlists.py:12[0m  shop.wishlists.Wishlist::add  [2m[archaeology-comment][0m
 
 [1;33mshared/duplication[0m  (49)
@@ -222,12 +233,12 @@ exit: 1
   [36mshop/feed_reader.py:18[0m  (file)::read_feed  [2m[wrapping-without-cause][0m
   [36mshop/label_queue.py:14[0m  shop.label_queue.LabelQueue::pop  [2m[message-at-throw][0m
   [36mshop/language_texts.py:31[0m  shop.language_texts.LanguageTexts::text_in  [2m[message-at-throw][0m
-  [36mshop/parcel_refunds.py:31[0m  (file)::refund  [2m[message-at-throw][0m
+  [36mshop/parcel_refunds.py:30[0m  (file)::refund  [2m[message-at-throw][0m
   [36mshop/parcel_tree/__init__.py:149[0m  (file)::seal_parcel_tree  [2m[message-at-throw][0m
   [36mshop/plugins.py:10[0m  (file)::run_plugins  [2m[swallow-catch][0m
   [36mshop/price_lists.py:23[0m  shop.price_lists.PriceList::price  [2m[wrapping-without-cause][0m
   [36mshop/quantity_parsing.py:16[0m  (file)::quantity  [2m[wrapping-without-cause][0m
-  [36mshop/receipt_tree/__init__.py:133[0m  (file)::seal_receipt_tree  [2m[message-at-throw][0m
+  [36mshop/receipt_tree/__init__.py:132[0m  (file)::seal_receipt_tree  [2m[message-at-throw][0m
   [36mshop/sessions.py:17[0m  (file)::basket  [2m[generic-exception][0m
   [36mshop/sessions.py:17[0m  (file)::basket  [2m[message-at-throw][0m
   [36mshop/shelf_imports.py:10[0m  (file)::import_plan  [2m[rethrown-unchanged][0m
@@ -237,7 +248,7 @@ exit: 1
   [36mshop/thumbnails.py:8[0m  (file)::make_thumbnail  [2m[swallow-catch][0m
   [36mshop/validation.py:9[0m  (file)::set_quantity  [2m[message-at-throw][0m
   [36mshop/validation.py:13[0m  (file)::set_quantity  [2m[message-at-throw][0m
-  [36mshop/voucher_tree/__init__.py:159[0m  (file)::seal_voucher_tree  [2m[message-at-throw][0m
+  [36mshop/voucher_tree/__init__.py:158[0m  (file)::seal_voucher_tree  [2m[message-at-throw][0m
   [36mshop/warehouse_api.py:11[0m  (file)::reserve  [2m[generic-exception][0m
   [36mshop/warehouse_api.py:11[0m  (file)::reserve  [2m[message-at-throw][0m
 
@@ -264,8 +275,9 @@ exit: 1
   [36mshop/tally_boards.py:10[0m  shop.tally_boards.TallyBoard::count  [2m[mutable-static-state][0m
   [36mshop/tax_rates.py:11[0m  shop.tax_rates.TaxTable::load  [2m[mutable-static-state][0m
 
-[1;33mshared/flow[0m  (41)
+[1;33mshared/flow[0m  (45)
   [1;36m↳ LOAD the skill `commandments-shared-flow` before fixing[0m
+  [36mshop/account_statements.py:14[0m  (file)::lookup_unfiled  [2m[query-in-loop][0m
   [36mshop/aisle_marks.py:10[0m  (file)::unblock  [2m[collection-mutated-while-iterated][0m
   [36mshop/aisle_marks.py:24[0m  (file)::restock  [2m[collection-mutated-while-iterated][0m
   [36mshop/audit.py:8[0m  (file)::audit  [2m[ternary-statement][0m
@@ -289,12 +301,13 @@ exit: 1
   [36mshop/parcel_postage.py:14[0m  (file)::label  [2m[duplicated-branch-tail][0m
   [36mshop/parcel_postage.py:32[0m  (file)::sorted_count  [2m[unreachable-statement][0m
   [36mshop/parcel_postage.py:50[0m  (file)::postage_cents  [2m[reassigned-parameter][0m
-  [36mshop/parcel_refunds.py:20[0m  (file)::restock  [2m[duplicated-branch-tail][0m
-  [36mshop/parcel_refunds.py:33[0m  (file)::refund  [2m[unreachable-statement][0m
-  [36mshop/parcel_refunds.py:50[0m  (file)::refund_note  [2m[reassigned-parameter][0m
+  [36mshop/parcel_refunds.py:19[0m  (file)::restock  [2m[duplicated-branch-tail][0m
+  [36mshop/parcel_refunds.py:32[0m  (file)::refund  [2m[unreachable-statement][0m
+  [36mshop/parcel_refunds.py:48[0m  (file)::refund_note  [2m[reassigned-parameter][0m
+  [36mshop/parcel_snapshots.py:13[0m  (file)::send_recent_parcels  [2m[query-in-loop][0m
   [36mshop/pending_orders.py:14[0m  shop.pending_orders.PendingOrders::release  [2m[collection-mutated-while-iterated][0m
   [36mshop/picking.py:10[0m  (file)::pick_list  [2m[redundant-else][0m
-  [36mshop/pricing.py:15[0m  (file)::price  [2m[redundant-else][0m
+  [36mshop/pricing.py:14[0m  (file)::price  [2m[redundant-else][0m
   [36mshop/refunds.py:11[0m  (file)::refund  [2m[redundant-else][0m
   [36mshop/reminders.py:7[0m  (file)::send_reminders  [2m[loop-inverted-guard][0m
   [36mshop/reservation_sweep.py:11[0m  (file)::sweep  [2m[collection-mutated-while-iterated][0m
@@ -303,17 +316,22 @@ exit: 1
   [36mshop/returns_desk.py:6[0m  (file)::process  [2m[subject-ladder][0m
   [36mshop/shift_ticks.py:21[0m  shop.shift_ticks.TickAnnouncer::on_ticked  [2m[unnamed-condition][0m
   [36mshop/startup.py:13[0m  (file)  [2m[short-circuit-statement][0m
+  [36mshop/statement_cutoffs.py:18[0m  (file)::archive_overdue  [2m[query-in-loop][0m
   [36mshop/status_colours.py:7[0m  (file)::badge  [2m[nested-ternary][0m
   [36mshop/statuses.py:7[0m  (file)::outcome  [2m[subject-ladder][0m
+  [36mshop/stock_movement_queries.py:14[0m  (file)::represented_bins  [2m[query-in-loop][0m
   [36mshop/subscriptions.py:11[0m  shop.subscriptions.Subscriptions::toggle  [2m[ternary-statement][0m
   [36mshop/tiers.py:11[0m  shop.tiers.Loyalty::rate  [2m[nested-ternary][0m
 
-[1;33mshared/method-mood[0m  (4)
+[1;33mshared/method-mood[0m  (7)
   [1;36m↳ LOAD the skill `commandments-shared-method-mood` before fixing[0m
   [36mshop/courier_slots.py:11[0m  shop.courier_slots.CourierSlot::ships  [2m[bare-state-predicate][0m
+  [36mshop/gift_notes.py:16[0m  shop.gift_notes.GiftWrap::carries  [2m[bare-state-predicate][0m
   [36mshop/parcel_locks.py:11[0m  shop.parcel_locks.LockerDoor::locks  [2m[bare-state-predicate][0m
   [36mshop/picking_queue.py:12[0m  shop.picking_queue.PickingQueue::sorts  [2m[narrated-command][0m
   [36mshop/shelf_labels.py:12[0m  shop.shelf_labels.ShelfLabel::reloads  [2m[narrated-command][0m
+  [36mshop/voucher_guards.py:17[0m  shop.voucher_guards.VoucherGuard::rejects  [2m[narrated-command][0m
+  [36mshop/warehouse_returns.py:10[0m  shop.warehouse_returns.ReturnsBatch::waits  [2m[bare-state-predicate][0m
 
 [1;33mshared/pass-the-object[0m  (14)
   [1;36m↳ LOAD the skill `commandments-shared-pass-the-object` before fixing[0m
@@ -359,7 +377,7 @@ exit: 1
   [36mshop/parcel_tree/__init__.py:147[0m  (file)::seal_parcel_tree  [2m[guard-beside-transition][0m
   [36mshop/receipt_tree/__init__.py:46[0m  shop.receipt_tree.ReceiptTreeForwarder  [2m[middle-man][0m
   [36mshop/receipt_tree/__init__.py:98[0m  (file)::read_receipt_tree  [2m[train-wreck][0m
-  [36mshop/receipt_tree/__init__.py:131[0m  (file)::seal_receipt_tree  [2m[guard-beside-transition][0m
+  [36mshop/receipt_tree/__init__.py:130[0m  (file)::seal_receipt_tree  [2m[guard-beside-transition][0m
   [36mshop/shift_rosters.py:23[0m  shop.shift_rosters.ShiftRoster::stamp_slots  [2m[feature-envy][0m
   [36mshop/shipments.py:25[0m  (file)::pack_order  [2m[feature-envy][0m
   [36mshop/stamp_cards.py:22[0m  shop.stamp_cards.RewardDesk::redeem  [2m[feature-envy][0m
@@ -368,7 +386,7 @@ exit: 1
   [36mshop/till_slips.py:35[0m  shop.till_slips.TillPricer::seal  [2m[feature-envy][0m
   [36mshop/voucher_tree/__init__.py:67[0m  shop.voucher_tree.VoucherTreeForwarder  [2m[middle-man][0m
   [36mshop/voucher_tree/__init__.py:126[0m  (file)::read_voucher_tree  [2m[train-wreck][0m
-  [36mshop/voucher_tree/__init__.py:157[0m  (file)::seal_voucher_tree  [2m[guard-beside-transition][0m
+  [36mshop/voucher_tree/__init__.py:156[0m  (file)::seal_voucher_tree  [2m[guard-beside-transition][0m
 
 [1;33mshared/templates[0m  (3)
   [1;36m↳ LOAD the skill `commandments-shared-templates` before fixing[0m
@@ -376,9 +394,10 @@ exit: 1
   [36mshop/packing_slips.py:8[0m  (file)::slip  [2m[assembled-template][0m
   [36mshop/receipt_banner.py:7[0m  (file)::banner  [2m[assembled-template][0m
 
-[1;33mshared/type-honesty[0m  (20)
+[1;33mshared/type-honesty[0m  (23)
   [1;36m↳ LOAD the skill `commandments-shared-type-honesty` before fixing[0m
   [36mshop/carrier_quotes.py:26[0m  shop.carrier_quotes.CarrierQuotes::spoken  [2m[impossible-guard][0m
+  [36mshop/category_walker.py:11[0m  shop.category_walker.CategoryWalker::visit  [2m[scratch-state-restore][0m
   [36mshop/dealer_facts.py:27[0m  shop.dealer_facts.DealerFacts::apply_plan  [2m[filled-parameter][0m
   [36mshop/dealer_facts.py:32[0m  shop.dealer_facts.DealerFacts::apply_language  [2m[filled-parameter][0m
   [36mshop/kiosk_sessions.py:17[0m  shop.kiosk_sessions.KioskScreen::minutes_left  [2m[impossible-guard][0m
@@ -387,6 +406,7 @@ exit: 1
   [36mshop/parcel_tree/__init__.py:70[0m  shop.parcel_tree.ParcelTreeBroken::read  [2m[refused-bequest][0m
   [36mshop/parcel_tree/__init__.py:124[0m  shop.parcel_tree.ParcelTreeSummary::_preflight  [2m[unused-private-member][0m
   [36mshop/receipt_arguments.py:4[0m  (file)::receipt  [2m[unused-parameter][0m
+  [36mshop/receipt_printing.py:14[0m  shop.receipt_printing.ReceiptPrinter::bundle  [2m[scratch-state-restore][0m
   [36mshop/receipt_tree/__init__.py:59[0m  shop.receipt_tree.ReceiptTreeBroken::read  [2m[refused-bequest][0m
   [36mshop/receipt_tree/__init__.py:110[0m  shop.receipt_tree.ReceiptTreeSummary::_draft  [2m[unused-private-member][0m
   [36mshop/report_formats.py:12[0m  shop.report_formats.SalesReport::opening_total  [2m[python-constant-property][0m
@@ -394,12 +414,13 @@ exit: 1
   [36mshop/restock_arguments.py:4[0m  (file)::restock  [2m[unused-parameter][0m
   [36mshop/session_limits.py:11[0m  shop.session_limits.Session::lifetime_seconds  [2m[python-constant-property][0m
   [36mshop/shift_rosters.py:23[0m  shop.shift_rosters.ShiftRoster::stamp_slots  [2m[filled-parameter][0m
+  [36mshop/tax_contexts.py:17[0m  shop.tax_contexts.Pricer::price_abroad  [2m[scratch-state-restore][0m
   [36mshop/till_slips.py:25[0m  shop.till_slips.TillPricer::add_lines  [2m[filled-parameter][0m
   [36mshop/till_slips.py:30[0m  shop.till_slips.TillPricer::add_tax  [2m[filled-parameter][0m
   [36mshop/voucher_tree/__init__.py:83[0m  shop.voucher_tree.VoucherTreeBroken::read  [2m[refused-bequest][0m
   [36mshop/voucher_tree/__init__.py:135[0m  shop.voucher_tree.VoucherTreeSummary::_largest  [2m[unused-private-member][0m
 
-[1;33mshared/value-objects[0m  (13)
+[1;33mshared/value-objects[0m  (16)
   [1;36m↳ LOAD the skill `commandments-shared-value-objects` before fixing[0m
   [36mshop/barcode_parsing.py:13[0m  shop.barcode_parsing.Scanner::parse  [2m[positional-tuple-return][0m
   [36mshop/customer_profiles.py:21[0m  shop.customer_profiles.Profile::with_email  [2m[hand-rolled-wither][0m
@@ -409,8 +430,11 @@ exit: 1
   [36mshop/delivery_addresses.py:19[0m  shop.delivery_addresses.DeliveryAddress::move  [2m[mutable-value-object][0m
   [36mshop/frozen_prices.py:12[0m  shop.frozen_prices.ShelfPrice::discount  [2m[mutable-value-object][0m
   [36mshop/invoice_split.py:8[0m  (file)::split_total  [2m[positional-tuple-return][0m
+  [36mshop/opening_hours.py:16[0m  shop.opening_hours.Weekday  [2m[coupled-fields][0m
+  [36mshop/parcel_routes.py:13[0m  shop.parcel_routes.ParcelBooking  [2m[coupled-fields][0m
   [36mshop/price_rules.py:21[0m  shop.price_rules.PriceRule::rerated  [2m[hand-rolled-wither][0m
   [36mshop/quotes.py:5[0m  (file)::quote  [2m[data-clump][0m
+  [36mshop/shelf_audits.py:11[0m  shop.shelf_audits.ShelfAudit  [2m[coupled-fields][0m
   [36mshop/shipment_records.py:20[0m  shop.shipment_records.Shipment::delivered  [2m[hand-rolled-wither][0m
   [36mshop/stock_counts.py:8[0m  (file)::count_stock  [2m[positional-tuple-return][0m
   [36mshop/wallet_balances.py:19[0m  shop.wallet_balances.Balance::deposit  [2m[mutable-value-object][0m
@@ -418,9 +442,9 @@ exit: 1
 [2m↳ the rule above all: trace each sin to where the value is BORN and fix it THERE — read fix-at-the-source.[0m
 [2m↳ don't recognise a rule above? `commandments info <sin>` — what it flags, why it is a sin, the fix, an example.[0m
 
-[1m322 sins[0m across 17 skills.
+[1m344 sins[0m across 17 skills.
 
 --- stderr
-· read 328 files in <took> (0 from the cache, 328 by the bridges), judged in <took> (793 rule answers from memory, 48407 asked): 322 sins
+· read 328 files in <took> (0 from the cache, 328 by the bridges), judged in <took> (793 rule answers from memory, 48407 asked): 344 sins
 
 --- files

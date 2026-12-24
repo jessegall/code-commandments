@@ -107,7 +107,7 @@ _207 sins across 28 skills._
 | `false-for-nothing` | PHP | A return typed `X\|false`: `false` stands in for "nothing" or "failed", and every caller must test for it. |
 | `falsely-optional-field` | Vue, TypeScript | A field declared optional (`x?: T`, `T \| null`) that is initialised where it is declared — it is never absent, and every `?.` and `??` downstream defends a case that cannot happen |
 | `made-null-then-checked` | PHP | A local is made null by a conditional (`c ? x : null`) and then checked against null again later in the same function |
-| `manufactured-fake-fill` | PHP, Vue, TypeScript, Python, C# | An empty scalar stands in for a missing key a lookup is asked for |
+| `manufactured-fake-fill` | PHP, Python, C# | An empty scalar stands in for a missing key a lookup is asked for |
 | `masked-invariant` | PHP, Vue, TypeScript, Python, C# | Masking an optional field behind a literal hides a value the design requires |
 | `match-default-returns-null` | PHP, Vue, TypeScript, Python, C#, Go | The default arm silently returns an absent value |
 | `nullable-callback` | PHP, Vue, TypeScript, Python, C# | A callback is declared optional, checked for absence, and then invoked |

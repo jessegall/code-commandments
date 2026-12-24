@@ -1,7 +1,7 @@
 exit: 1
 --- stdout
 
-[1;33mshared/value-objects[0m  (13)
+[1;33mshared/value-objects[0m  (16)
   [1;36m↳ LOAD the skill `commandments-shared-value-objects` before fixing[0m
   [36mshop/barcode_parsing.py:13[0m  shop.barcode_parsing.Scanner::parse  [2m[positional-tuple-return][0m
   [36mshop/customer_profiles.py:21[0m  shop.customer_profiles.Profile::with_email  [2m[hand-rolled-wither][0m
@@ -11,8 +11,11 @@ exit: 1
   [36mshop/delivery_addresses.py:19[0m  shop.delivery_addresses.DeliveryAddress::move  [2m[mutable-value-object][0m
   [36mshop/frozen_prices.py:12[0m  shop.frozen_prices.ShelfPrice::discount  [2m[mutable-value-object][0m
   [36mshop/invoice_split.py:8[0m  (file)::split_total  [2m[positional-tuple-return][0m
+  [36mshop/opening_hours.py:16[0m  shop.opening_hours.Weekday  [2m[coupled-fields][0m
+  [36mshop/parcel_routes.py:13[0m  shop.parcel_routes.ParcelBooking  [2m[coupled-fields][0m
   [36mshop/price_rules.py:21[0m  shop.price_rules.PriceRule::rerated  [2m[hand-rolled-wither][0m
   [36mshop/quotes.py:5[0m  (file)::quote  [2m[data-clump][0m
+  [36mshop/shelf_audits.py:11[0m  shop.shelf_audits.ShelfAudit  [2m[coupled-fields][0m
   [36mshop/shipment_records.py:20[0m  shop.shipment_records.Shipment::delivered  [2m[hand-rolled-wither][0m
   [36mshop/stock_counts.py:8[0m  (file)::count_stock  [2m[positional-tuple-return][0m
   [36mshop/wallet_balances.py:19[0m  shop.wallet_balances.Balance::deposit  [2m[mutable-value-object][0m
@@ -20,11 +23,11 @@ exit: 1
 [2m↳ the rule above all: trace each sin to where the value is BORN and fix it THERE — read fix-at-the-source.[0m
 [2m↳ don't recognise a rule above? `commandments info <sin>` — what it flags, why it is a sin, the fix, an example.[0m
 
-[1m13 sins[0m across 1 skill.
+[1m16 sins[0m across 1 skill.
 [2m↳ checklist written to <project>/.commandments/sessions/61bdc/sins/sins.md — fix each item, then delete its line[0m
 
 --- stderr
-· read 328 files in <took> (0 from the cache, 328 by the bridges), judged in <took> (0 rule answers from memory, 1640 asked): 13 sins
+· read 328 files in <took> (0 from the cache, 328 by the bridges), judged in <took> (0 rule answers from memory, 1640 asked): 16 sins
 
 --- files
 === created .commandments/sessions/61bdc/sins/README.md
@@ -41,7 +44,7 @@ newest five are kept and older ones are rotated out on their own.
 The whole folder is generated and gitignored. Deleting it is safe — the next judge run
 writes it again.
 === created .commandments/sessions/61bdc/sins/sins.md
-# Code Commandments — 13 sins to fix
+# Code Commandments — 16 sins to fix
 
 > 🔱 **The rule above all — `fix-at-the-source`.** Every sin below is a SYMPTOM. Before you change a line, trace the value to where it is BORN and fix it there; the symptom (and often others) then disappears on its own. Never silence it with a `?? default`, a cast, or a null-check.
 
@@ -68,8 +71,11 @@ Work **wave by wave.** ONLY when this list is EMPTY, run `commandments judge` ag
 - `<project>/shop/delivery_addresses.py:19`  shop.delivery_addresses.DeliveryAddress::move  [mutable-value-object]
 - `<project>/shop/frozen_prices.py:12`  shop.frozen_prices.ShelfPrice::discount  [mutable-value-object]
 - `<project>/shop/invoice_split.py:8`  (file)::split_total  [positional-tuple-return]
+- `<project>/shop/opening_hours.py:16`  shop.opening_hours.Weekday  [coupled-fields]
+- `<project>/shop/parcel_routes.py:13`  shop.parcel_routes.ParcelBooking  [coupled-fields]
 - `<project>/shop/price_rules.py:21`  shop.price_rules.PriceRule::rerated  [hand-rolled-wither]
 - `<project>/shop/quotes.py:5`  (file)::quote  [data-clump]
+- `<project>/shop/shelf_audits.py:11`  shop.shelf_audits.ShelfAudit  [coupled-fields]
 - `<project>/shop/shipment_records.py:20`  shop.shipment_records.Shipment::delivered  [hand-rolled-wither]
 - `<project>/shop/stock_counts.py:8`  (file)::count_stock  [positional-tuple-return]
 - `<project>/shop/wallet_balances.py:19`  shop.wallet_balances.Balance::deposit  [mutable-value-object]
