@@ -22,6 +22,7 @@ final readonly class Request
      * @param  list<string>  $write
      * @param  array<string, string>  $contents  absolute path => the text to read in place of the disk's
      * @param  array<string, string>  $declared  absolute path => what an earlier read kept of the file's declarations
+     * @param  bool  $sourceOnly  whether the project's files are only read, so its autoloader is neither looked for nor run
      * @param  bool  $keepsDeclared  whether the reader keeps a declared line, so the stream writes them
      */
     public function __construct(
@@ -33,6 +34,7 @@ final readonly class Request
         public array $declared = [],
         public bool $keepsDeclared = false,
         public ?string $trees = null,
+        public bool $sourceOnly = false,
     ) {
         $this->judged = array_fill_keys(array_map(static fn (string $path): string => rtrim($path, '/'), $write), true);
     }
@@ -47,9 +49,11 @@ final readonly class Request
         $autoload = null;
         $trees = null;
         $serve = false;
+        $sourceOnly = false;
         foreach ($arguments as $argument) {
             match (true) {
                 $argument === '--serve' => $serve = true,
+                $argument === '--source-only' => $sourceOnly = true,
                 str_starts_with($argument, '--write=') => $write[] = self::absolute(substr($argument, 8)),
                 str_starts_with($argument, '--autoload=') => $autoload = self::absolute(substr($argument, 11)),
                 str_starts_with($argument, '--trees=') => $trees = substr($argument, 8),
@@ -61,7 +65,7 @@ final readonly class Request
             throw BadRequest::forNothingToRead();
         }
 
-        return new self($paths, $write, $autoload, $serve, trees: $trees);
+        return new self($paths, $write, $autoload, $serve, trees: $trees, sourceOnly: $sourceOnly);
     }
 
     /**
@@ -85,6 +89,7 @@ final readonly class Request
             $request['declared'] ?? [],
             $request['keepsDeclared'] ?? false,
             $this->trees,
+            $this->sourceOnly,
         );
     }
 

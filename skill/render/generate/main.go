@@ -17,6 +17,24 @@ const published = "skills/commandments"
 
 func main() {
 	check := slices.Contains(os.Args[1:], "--check")
+	journalStale, err := generateJournal6(check)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "✗", err)
+		os.Exit(1)
+	}
+	if len(journalStale) > 0 {
+		fmt.Fprintln(os.Stderr, "✗ Stale Agent Journal 6 package (run the generator with `--journal-6`):")
+		for _, path := range journalStale {
+			fmt.Fprintln(os.Stderr, "  -", path)
+		}
+		os.Exit(1)
+	}
+	if slices.Contains(os.Args[1:], "--journal-6") {
+		fmt.Println("✓ Agent Journal 6 package is current.")
+
+		return
+	}
+
 	key, keyed := writtenFrom(published)
 	if keyed == nil && alreadyWrittenFrom(key) {
 		fmt.Println("✓ All SKILL.md are current — nothing the skills are written from has changed.")
@@ -61,20 +79,17 @@ func generate(into string, check bool) (stale []string, written int, err error) 
 		folder := filepath.Join(into, slug)
 		documents := render.Documents(teaching)
 		for _, name := range slices.Sorted(maps.Keys(documents)) {
-			rendered := documents[name]
 			path := filepath.Join(folder, name)
-			if current, _ := os.ReadFile(path); string(current) == rendered {
+			different, err := writeDocument(path, documents[name], check)
+			if err != nil {
+				return nil, written, err
+			}
+			if !different {
 				continue
 			}
 			if check {
 				stale = append(stale, filepath.Join(slug, name))
 				continue
-			}
-			if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
-				return nil, written, err
-			}
-			if err := os.WriteFile(path, []byte(rendered), 0o644); err != nil {
-				return nil, written, err
 			}
 			written++
 		}
@@ -96,4 +111,18 @@ func generate(into string, check bool) (stale []string, written int, err error) 
 	slices.Sort(stale)
 
 	return stale, written, nil
+}
+
+func writeDocument(path, content string, check bool) (bool, error) {
+	if current, err := os.ReadFile(path); err == nil && string(current) == content {
+		return false, nil
+	}
+	if check {
+		return true, nil
+	}
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		return false, err
+	}
+
+	return true, os.WriteFile(path, []byte(content), 0o644)
 }

@@ -158,9 +158,13 @@ final readonly class Stream
 
     /**
      * The scanned project's autoloader: the one asked for, else the nearest vendor/autoload.php above the first path.
+     * None when only the source is read, as loading it runs the project's own code.
      */
     private function autoload(): ?string
     {
+        if ($this->request->sourceOnly) {
+            return null;
+        }
         if ($this->request->autoload !== null) {
             return $this->request->autoload;
         }
@@ -196,6 +200,9 @@ final readonly class Stream
     {
         if ($outside->unlisted() === []) {
             return '';
+        }
+        if ($this->request->sourceOnly) {
+            return "only the source is read: the project's autoloader is not loaded";
         }
         if ($autoload !== null) {
             return $failure === '' ? '' : "the project's autoloader at {$autoload} does not load here: {$failure}";

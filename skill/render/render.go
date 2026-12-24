@@ -70,12 +70,16 @@ func path(name string) string {
 }
 
 func frontmatter(definition skill.Definition) string {
+	return skillFrontmatter(definition.ID(), definition.Trigger)
+}
+
+func skillFrontmatter(name, trigger string) string {
 	var description bytes.Buffer
 	encoder := json.NewEncoder(&description)
 	encoder.SetEscapeHTML(false)
-	_ = encoder.Encode(definition.Trigger)
+	_ = encoder.Encode(trigger)
 
-	return "---\nname: " + definition.ID() + "\ndescription: " + strings.TrimSuffix(description.String(), "\n") + "\n---"
+	return "---\nname: " + name + "\ndescription: " + strings.TrimSuffix(description.String(), "\n") + "\n---"
 }
 
 func commands(definition skill.Definition, taught []sins.Sin) string {
