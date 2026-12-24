@@ -5,6 +5,7 @@ import (
 	"io/fs"
 	"os"
 	"path"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -35,9 +36,9 @@ func TestJournal6ManifestFilesAreRegularAndWithinPackageLimits(t *testing.T) {
 	seen := map[string]bool{}
 	var total int64
 	for _, file := range manifest.Files {
-		if !fs.ValidPath(file) || path.Dir(file) != "skills" ||
-			strings.HasPrefix(path.Base(file), ".") || strings.Contains(file, "\\") || path.Ext(file) != ".md" {
-			t.Errorf("%q must name a Markdown file directly in skills/", file)
+		isSkill := path.Dir(file) == "skills" && path.Ext(file) == ".md"
+		if !fs.ValidPath(file) || strings.HasPrefix(path.Base(file), ".") || strings.Contains(file, "\\") || !isSkill && file != manifest.Checker.Rules {
+			t.Errorf("%q must name a Markdown file directly in skills/, or the rules", file)
 			continue
 		}
 		if seen[file] {
@@ -69,6 +70,9 @@ func TestJournal6SkillNamesMatchTheirFilesAndIndex(t *testing.T) {
 	names := map[string]bool{}
 	var index string
 	for _, file := range manifest.Files {
+		if file == manifest.Checker.Rules {
+			continue
+		}
 		name := strings.TrimSuffix(path.Base(file), ".md")
 		content, err := os.ReadFile(file)
 		if err != nil {
@@ -100,6 +104,21 @@ func TestJournal6SkillNamesMatchTheirFilesAndIndex(t *testing.T) {
 	}
 	for name := range names {
 		t.Errorf("index omits %q", name)
+	}
+}
+
+func TestTheJournal6ManifestAsksOnlyForWhatTheJournalKnows(t *testing.T) {
+	manifest := readJournalManifest(t)
+	for _, permission := range manifest.Permissions {
+		if !slices.Contains([]string{"project.read", "checks.run", "skills.publish", "tools.run"}, permission) {
+			t.Errorf("the journal refuses a package that asks for %q", permission)
+		}
+	}
+	if len(manifest.Tools) > 0 && !slices.Contains(manifest.Permissions, "tools.run") {
+		t.Error("a package with tools has to ask for tools.run")
+	}
+	if checker := manifest.Checker; checker.Key != manifest.Key || len(checker.Files) == 0 || checker.Settings == "" || !slices.Contains(manifest.Files, checker.Rules) {
+		t.Errorf("the checker does not say what it reads, or names rules the package does not hold: %+v", checker)
 	}
 }
 
