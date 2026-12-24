@@ -96,7 +96,7 @@ final class ProductImportMapper
     /**
      * A CROSS-SHAPE projection — the field mapping is hand-written as an inline array
      * literal, transforming one typed shape into another. `::collect()` maps rows through
-     * `from()` verbatim and cannot express the projection — NOT this sin (#341).
+     * `from()` verbatim and cannot express the projection — NOT this sin.
      *
      * @param  array<int, object>  $variants
      * @return array<int, ProductData>

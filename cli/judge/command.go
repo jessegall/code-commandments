@@ -3,9 +3,11 @@ package judge
 import (
 	"errors"
 	"fmt"
+	"io"
 	"maps"
 	"os"
 	"path/filepath"
+	"runtime/debug"
 	"slices"
 	"sort"
 	"strconv"
@@ -50,6 +52,8 @@ type Command struct {
 	Spending func(Spent)
 
 	Edited scope.Edits
+
+	Telling func(Told)
 }
 
 // Spent is where the time of one judging went: reading the sources and running the rules over them.
@@ -95,6 +99,7 @@ func (Command) Help() help.Help {
 		Option("--ignore-package-requirements", "keep package-gated rules even if this project lacks the package (cross-project calibration)").
 		Option("--checklist=FILE", "write the checklist here (default: your session's sins/sins.md, in .commandments/sessions/<id>/ or the journal plugin's data folder)").
 		Option("--no-checklist", "print only, don't write the checklist file").
+		Option("--progress", "say how far the run is on standard error, as the percentage terminals know (OSC 9;4)").
 		Option("--benchmark", "time each detector and print the slowest").
 		Option("--profile=FILE", "write a CPU profile of the whole judging, the read included, to FILE, read with `go tool pprof`").
 		Option("--rule-profile=FILE", "time each detector as --benchmark does, ask every rule in full, no remembered answer, and write each rule's checks to FILE "+
@@ -119,6 +124,11 @@ func (Command) Help() help.Help {
 }
 
 func (c Command) Run(in *cli.Input, direct cli.Console) (int, error) {
+	if in.HasFlag(cli.ProgressFlag) {
+		signal := cli.SignalProgress(direct.Err)
+		defer signal.Done()
+		direct.Err = signal.Stream()
+	}
 	progress := cli.NewProgress(direct.Err)
 	console := progress.Above(direct)
 	progress.Status("starting")
@@ -225,6 +235,9 @@ func (c Command) Run(in *cli.Input, direct cli.Console) (int, error) {
 	}
 
 	judged = judged.Judging(selected)
+	if c.Telling != nil {
+		judged = judged.LeftAsIs()
+	}
 
 	progress.Status("choosing the files")
 	targets, err := c.Edited.Scope(in.Raw(), options.path, worklist, judged.Excluded)
@@ -351,7 +364,7 @@ func (c Command) judge(options options, selected []rule.Detector, judged config.
 	targets = targets.WithParsedFiles(codebase.Files())
 	judgement.Findings = keep(asWalked(outside(judgement.Findings, readOnly), sources.GivenOf()), options.exclude, targets, judged)
 
-	if space.IsJournalDriven() {
+	if space.IsJournalDriven() && c.Telling == nil {
 		if err := dashboard.Record(space, judgement.Findings, judgedPaths(targets, sources)); err != nil {
 			return 0, err
 		}
@@ -372,6 +385,11 @@ func (c Command) judge(options options, selected []rule.Detector, judged config.
 	cli.SayJudged(console.Err, judging.Sub(parsing), judgingTook, len(judgement.Findings), work)
 
 	skipped := Skipped(joined(judgement.Skipped, options.unreadableRules...))
+	if c.Telling != nil {
+		c.Telling(Told{Rules: selected, Skipped: skipped, Findings: judgement.Findings, Files: judgedPaths(targets, sources), Languages: readOf(sources, codebase, csharpFiles)})
+
+		return 0, nil
+	}
 
 	if len(judgement.Findings) == 0 {
 		if len(filed) == 0 {
@@ -487,7 +505,7 @@ func (c Command) run(tasks []Task, options options, progress *cli.Progress, pars
 	if !options.benchmark {
 		judging := time.Now()
 		before := engine.Counted()
-		judgement := Run(tasks, options.parallel, progress, console.Err)
+		judgement := c.ran(tasks, options.parallel, progress, console.Err)
 		progress.Finish()
 		cli.SayWork(console, engine.Since(before))
 		countedTheWork(options.path, engine.Since(before))
@@ -504,6 +522,14 @@ func (c Command) run(tasks []Task, options options, progress *cli.Progress, pars
 	fmt.Fprint(console.Err, Profiles(profiles, parseSeconds))
 
 	return judgement
+}
+
+func (c Command) ran(tasks []Task, parallel int, progress *cli.Progress, warn io.Writer) Judgement {
+	if c.Telling != nil {
+		return sparing(tasks, roomForAnalyses(debug.SetMemoryLimit(-1)), progress, warn)
+	}
+
+	return Run(tasks, parallel, progress, warn)
 }
 
 func selectFrom(list []rule.Detector, skill string, sinQueries, tags []string) []rule.Detector {

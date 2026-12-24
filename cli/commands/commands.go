@@ -29,6 +29,7 @@ func Kernel(version string) *cli.Kernel {
 	commands := []cli.Command{
 		judge.Command{Scaffoldable: scaffold.Scaffoldable()},
 		judge.SourceOnly{Version: version},
+		judge.Check{Version: version},
 		makecommand.Command{},
 		scaffold.Command{},
 		report.Command{Version: version},

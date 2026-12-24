@@ -98,6 +98,12 @@ func Analysis[T any](c *Codebase, key any, build func(*Codebase) T) T {
 	return held.(T)
 }
 
+// LetGo drops every analysis the codebase holds, its languages' parts with theirs: the next rule that needs one builds it
+// again. It makes room between two rules, so none may be running.
+func (c *Codebase) LetGo() {
+	c.analyses.Clear()
+}
+
 func (c *Codebase) carriedFrom(key any) (any, bool) {
 	if c.over == nil || !c.carries[key] {
 		return nil, false

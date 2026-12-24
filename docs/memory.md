@@ -108,6 +108,26 @@ read through its units as one codebase, finds for every C# rule exactly what the
 Before this work neither judged whole under the limit: smart-farmers-pos peaked at 3,312 MiB and Chronos was
 killed still loading at 4,117 MB.
 
+## Checking a project in a small container
+
+`commandments check` runs where memory is short, such as a server that holds more than the checker. In a container with
+a limit it has Go clean up once a quarter of what is held is garbage, instead of as much again, and it runs the rules one
+after another. What they work out about the whole project goes once it takes more than half of the limit, and a rule that
+needs it works it out again (`cli/judge/sparing.go`). `TestLettingGoOfTheAnalysesChangesNoFinding` holds that to the same
+findings.
+
+Measured on a Laravel and Vue project of 8,573 files with every rule, on one core and without network, the cache on disk:
+
+| Limit | Cache | Time | Reading | Rules | Peak memory in use |
+|---|---|---|---|---|---|
+| 2 GB | empty | 368 s | 132 s | 234 s | 1,377 MiB |
+| 2 GB | filled | 54 s | 49 s | 2 s | 741 MiB |
+| 1 GB | empty | stopped after 11 minutes at the limit | | | |
+
+`judge` of 8.23.0 was killed at 2 GB on the same project. No rule needs much at once: over its 6,302 PHP files the tree
+is 337 MB, everything the rules keep brings it to 620 MB, and the rule that needs most reaches 694 MB. So a first check
+needs a limit of 2 GB, and one with a filled cache fits in 1 GB. Less than that takes a smaller tree.
+
 ## Every finding accounted for
 
 The PHP tool's pinned answer for Chronos (`engine/csharp/testdata/chronos.findings.each.gz`) judges each project on

@@ -1,0 +1,70 @@
+# The tools an agent gets in Agent Journal
+
+The plugin gives agents two tools of its own. `manifest.json` describes them, and each runs one command.
+
+## Check the code
+
+`commandments check <project> [--changes=FILE] [--progress]` judges the whole project with the rules its config turns on.
+
+- It writes nothing in the project. What it remembers goes in `$XDG_CACHE_HOME/code-commandments`, or `~/.cache` without
+  that variable. A cache of another release may stay: each release reads only what it can use of it.
+- It finds the folders to judge itself when the config names none, and needs neither `vendor` nor `node_modules`. With
+  them it knows more types. PHP loads the project's autoloader when there is one, so run it where that is safe.
+- `FILE` names the changed files, as in [Checking PHP from its source alone](source-only.md). The whole project is read,
+  and only findings on those files and lines are reported.
+- An empty `--changes=` is the whole project too, and a `FILE` that holds an empty list is a change with nothing to
+  check, which finds nothing.
+- Its progress comes as plain lines on standard error. With `--progress` it comes as the sequence terminals know for it:
+  `ESC ] 9 ; 4 ; 1 ; 45 BEL` is busy at 45 percent, `3;0` busy without a number yet, and `0;0` done. It counts the files
+  that are read and then the rules that are done, at most once a second, and never goes back. The last thing on standard output is one line of JSON.
+
+The report is the one of `check-source`, with these differences:
+
+| Field | Holds |
+|---|---|
+| `mode` | `project`. |
+| `rules.skipped` | Each a `rule` and a `reason`: `package-not-required`, `turned-off` or `rule-failed`. |
+| `files` | Only of a check with `--changes`. A file that the config leaves out, or that no rule reads, is in neither list. |
+| `languages` | Each a `language`, the `files` read and the ones `unread`, with a `reason` when it could not read them all: `language-unavailable` when nothing here can read the language, `file-unreadable` for a broken file. |
+
+The exit code is 0 for a complete report, whatever it found, and 3 for an incomplete one.
+
+## Report a finding that is wrong
+
+`commandments report draft --from=FILE [--files=FOLDER]` writes a report and sends nothing. The agent never copies code:
+it names the lines, and the tool reads them.
+
+```json
+{
+  "rule": "RedundantElseDetector",
+  "message": "The text of the finding, as the check gave it",
+  "wrong": "What is wrong about the finding",
+  "expected": "What the rule should have done",
+  "why": "Why that is right",
+  "places": [{"file": "app/Order.php", "from": 12, "to": 20}]
+}
+```
+
+`FOLDER` holds the named files at their own paths, and beside them `.commandments/config.json`, `composer.json`,
+`package.json`, `pyproject.toml` and `go.mod` when the project has them. Without it the project itself is read.
+
+**What it refuses:** a place outside the project or behind a link that leads out of it, files that hold keys by their
+nature such as `.env`, a file over 200 KB, more than 5 files, code it cannot read, and a report over 20,000 characters. Then there is no report
+at all: the reason is on standard error, and the exit code is 2.
+
+**What it hides:** keys and passwords, connection details, email addresses, web addresses and hosts, IP addresses,
+folder paths, names of people, long numbers, and the names of the project and its company. It finds them in code, in
+comments and in what the agent wrote, also when one is split over two strings or two lines. Each becomes a neutral word
+that keeps the code valid, the same one everywhere in the report. In doubt it hides.
+
+The names come from the project's manifests, its folder and its Git remote, or from `JOURNAL_PROJECT_NAMES`: a JSON list
+of names, such as `["acme/shop"]`, for a folder that holds no more than the named files.
+
+**What it answers:** one JSON object on standard output.
+
+| Field | Holds |
+|---|---|
+| `title`, `body` | The issue, exactly as it would be public. |
+| `stillFound` | Whether the rule gives its finding on exactly the code in the text. |
+| `masked` | What was hidden: each the `kind`, the text it was `in` and the `line`. It is for the agent, not for the issue. |
+| `notes` | What to look at before it is sent, such as names the tool could not know. |

@@ -10,7 +10,7 @@ use JesseGall\CodeCommandments\Testing\Sinful;
  * A shelf of named GraphQL documents — the righteous twin of a const class. Its consts are CONTENT,
  * not a closed set of values: nothing compares them, dispatches on them, or hangs behaviour off
  * them, and no enum could carry a twenty-line query as a case. A rule about closed sets must leave
- * it alone (#505, #508).
+ * it alone.
  */
 #[Sinful(LongComment::class)]
 #[Righteous(ConstClassEnum::class)]

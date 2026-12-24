@@ -134,8 +134,26 @@ func (c Config) rootsBeside(root string, judged []string) []string {
 	return beside
 }
 
+// LeftAsIs is the config for a run that may write nothing in the project: the folders it finds itself stay unwritten.
+func (c Config) LeftAsIs() Config {
+	c.leftAsIs = true
+
+	return c
+}
+
+func (c Config) foldersOf(root string) ([]string, error) {
+	switch {
+	case !c.leftAsIs:
+		return DeclaredRoots(root)
+	case len(c.Paths) > 0:
+		return Absolute(root, c.Paths), nil
+	default:
+		return Absolute(root, DetectRoots(root)), nil
+	}
+}
+
 func (c Config) judgedRoots(root string) ([]string, error) {
-	roots, err := DeclaredRoots(root)
+	roots, err := c.foldersOf(root)
 	if err != nil {
 		return nil, err
 	}

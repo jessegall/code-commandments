@@ -32,6 +32,8 @@ type Config struct {
 	ContractRegistrars map[catalog.Engine][]string
 	ContractReasons    map[catalog.Engine]map[string]string
 	Configurators      []Configurator
+
+	leftAsIs bool
 }
 
 func Load(dir string) (Config, error) {

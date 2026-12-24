@@ -12,6 +12,10 @@ Commands:
   check-source     Check changed PHP files by reading their source alone, and print a JSON report of
                    every rule and file checked or skipped. No code of the project runs. Exit code 0
                    when the report is complete, whatever it found, and 3 when it is incomplete.
+  check            Check a whole project, or the parts of it that changed, and end with one JSON
+                   report of what was read and found. It writes nothing in the project, and its
+                   progress comes as plain lines on standard error. Exit code 0 when the report is
+                   complete, whatever it found, and 3 when it is incomplete.
   make             Scaffold a commandment of your own — a rule naming its sin, and the skill that
                    teaches the fix, in `.commandments/custom/`, turned on in your config, with the
                    rest of the process printed for you.
