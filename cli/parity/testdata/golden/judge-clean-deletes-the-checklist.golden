@@ -3,6 +3,7 @@ exit: 0
 [32m✓ No sins found in 0 files.[0m
 
 --- stderr
+⚠ There is no config at <project>/.commandments/config.json, so every rule is on and only the built-in folders are left out. A worktree is judged by the config of the project it belongs to, so that has to be readable from here.
 · read 0 files in <took> (0 from the cache, 0 by the bridges), judged in <took> (0 rule answers from memory, 0 asked): 0 sins
 
 --- files

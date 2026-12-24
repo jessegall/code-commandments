@@ -310,6 +310,22 @@
         [
           "and",
           [
+            "exists",
+            [
+              "get",
+              "$e",
+              "declared"
+            ]
+          ],
+          [
+            "exists",
+            [
+              "get",
+              "$e",
+              "caller"
+            ]
+          ],
+          [
             "=",
             [
               "tree.areaOf",
@@ -437,26 +453,29 @@
               "within": [
                 "case",
                 [
-                  "=",
+                  "proven",
                   [
-                    "tree.areaOf",
+                    "=",
                     [
-                      "enclosing",
+                      "tree.areaOf",
                       [
-                        "declarationOf",
-                        "$g.value"
-                      ],
-                      "type"
+                        "enclosing",
+                        [
+                          "declarationOf",
+                          "$g.value"
+                        ],
+                        "type"
+                      ]
+                    ],
+                    [
+                      "tree.areaOf",
+                      "$g"
                     ]
-                  ],
-                  [
-                    "tree.areaOf",
-                    "$g"
                   ]
                 ],
                 {
                   "true": [
-                    "areaOf",
+                    "tree.areaOf",
                     "$g"
                   ]
                 },

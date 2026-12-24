@@ -32,6 +32,11 @@
       "type": "number",
       "default": 1,
       "description": "How many steps only the poorer function takes, at most."
+    },
+    "minOwn": {
+      "type": "number",
+      "default": 2,
+      "description": "How many of the shared steps are a plain function or the project's own, at least: methods of a library's object are how that library is used. One is enough when both functions are a single statement."
     }
   },
   "sin": {
@@ -871,14 +876,21 @@
             [
               "split",
               [
-                "coalesce",
-                "$s",
-                ""
+                "last",
+                [
+                  "split",
+                  [
+                    "coalesce",
+                    "$s",
+                    ""
+                  ],
+                  "\\"
+                ]
               ],
-              "\\"
+              "/"
             ]
           ],
-          "/"
+          "."
         ]
       ]
     },
@@ -1011,15 +1023,9 @@
       "expr": [
         "case",
         [
-          "and",
-          [
-            "oneStatement",
-            "$p"
-          ],
-          [
-            "oneStatement",
-            "$r"
-          ]
+          "bothOneStatement",
+          "$p",
+          "$r"
         ],
         {
           "true": [
@@ -1034,6 +1040,113 @@
             "$p",
             "$core"
           ]
+        ]
+      ]
+    },
+    "ownStep": {
+      "args": [
+        "n"
+      ],
+      "expr": [
+        "or",
+        [
+          "=",
+          [
+            "coalesce",
+            "$n.target.type",
+            ""
+          ],
+          ""
+        ],
+        [
+          "ofAModule",
+          "$n"
+        ],
+        [
+          "exists",
+          [
+            "declarationBySymbol",
+            "$n.target.symbol"
+          ]
+        ],
+        [
+          "exists",
+          [
+            "typeDeclaration",
+            "$n.target.type"
+          ]
+        ]
+      ]
+    },
+    "bothOneStatement": {
+      "args": [
+        "p",
+        "r"
+      ],
+      "expr": [
+        "and",
+        [
+          "oneStatement",
+          "$p"
+        ],
+        [
+          "oneStatement",
+          "$r"
+        ]
+      ]
+    },
+    "ownShared": {
+      "args": [
+        "p",
+        "core"
+      ],
+      "expr": [
+        "count",
+        [
+          "distinct",
+          [
+            "map",
+            [
+              "filter",
+              [
+                "taking",
+                "$p",
+                "$core"
+              ],
+              "n",
+              [
+                "proven",
+                [
+                  "ownStep",
+                  "$n"
+                ]
+              ]
+            ],
+            "n",
+            [
+              "stepOf",
+              "$n",
+              "$p"
+            ]
+          ]
+        ]
+      ]
+    },
+    "ofAModule": {
+      "args": [
+        "n"
+      ],
+      "expr": [
+        "and",
+        [
+          "in",
+          "$n.file.language",
+          "python",
+          "go"
+        ],
+        [
+          "exists",
+          "$n.callee.subject.refers"
         ]
       ]
     }
@@ -1439,6 +1552,33 @@
               "$core"
             ],
             "$param.minShared"
+          ],
+          [
+            ">=",
+            [
+              "ownShared",
+              "$poorer.fn",
+              "$core"
+            ],
+            [
+              "case",
+              [
+                "bothOneStatement",
+                "$poorer.fn",
+                "$richer.fn"
+              ],
+              {
+                "true": [
+                  "min",
+                  [
+                    "list",
+                    1,
+                    "$param.minOwn"
+                  ]
+                ]
+              },
+              "$param.minOwn"
+            ]
           ],
           [
             "not",

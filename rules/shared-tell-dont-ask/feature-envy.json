@@ -1848,6 +1848,17 @@
             "=",
             "$d.file.path",
             "$f.file.path"
+          ],
+          [
+            "not",
+            [
+              "proven",
+              [
+                "changes",
+                "$f",
+                "$d"
+              ]
+            ]
           ]
         ]
       ]
@@ -1931,6 +1942,45 @@
           [
             "rendered",
             "$v"
+          ]
+        ]
+      ]
+    },
+    "changes": {
+      "args": [
+        "f",
+        "d"
+      ],
+      "expr": [
+        "some",
+        [
+          "ownDescendants",
+          "$f",
+          "assignment"
+        ],
+        "a",
+        [
+          "some",
+          "$a.targets",
+          "g",
+          [
+            "and",
+            [
+              "=",
+              "$g.kind",
+              "access"
+            ],
+            [
+              "sameSymbol",
+              [
+                "typeDeclaration",
+                [
+                  "typeName",
+                  "$g.subject"
+                ]
+              ],
+              "$d"
+            ]
           ]
         ]
       ]

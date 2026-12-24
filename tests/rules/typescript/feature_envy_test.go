@@ -21,6 +21,10 @@ func TestAFunctionBelongsWithTheTypeItReads(t *testing.T) {
 		"beside the type, which can hold no method": {map[string]string{
 			"src/order.ts": orderType + "\n" + dearest,
 		}, nil},
+		"beside the type, but changing it": {map[string]string{
+			"src/order.ts": orderType + "\nexport function settle(order: Order, paid: number): boolean {\n  if (order.total <= paid) {\n    order.total = 0;\n    return true;\n  }\n" +
+				"  order.total -= paid;\n  return false;\n}\n",
+		}, []string{"src/order.ts:10"}},
 		"beside an alias": {map[string]string{
 			"src/order.ts": "export type Order = { lines: { price: number }[]; total: number };\n\n" + dearest,
 		}, nil},

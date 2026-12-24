@@ -14,6 +14,7 @@ exit: 1
 [1m4 sins[0m across 1 skill.
 
 --- stderr
+⚠ There is no config at <project>/shop/.commandments/config.json, so every rule is on and only the built-in folders are left out. A worktree is judged by the config of the project it belongs to, so that has to be readable from here.
 · read 328 files in <took> (0 from the cache, 328 by the bridges), judged in <took> (13 rule answers from memory, 315 asked): 4 sins
 
 --- files

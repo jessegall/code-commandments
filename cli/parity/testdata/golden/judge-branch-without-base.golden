@@ -2,6 +2,7 @@ exit: 2
 --- stdout
 
 --- stderr
+⚠ There is no config at <project>/.commandments/config.json, so every rule is on and only the built-in folders are left out. A worktree is judged by the config of the project it belongs to, so that has to be readable from here.
 Base ref 'nope' not found: <project>
 
 --- files

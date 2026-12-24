@@ -132,6 +132,30 @@
           2
         ]
       ]
+    },
+    "sameWherever": {
+      "args": [
+        "x"
+      ],
+      "expr": [
+        "or",
+        [
+          "tree.fixedValue",
+          "$x"
+        ],
+        [
+          "and",
+          [
+            "=",
+            "$x.kind",
+            "access"
+          ],
+          [
+            "exists",
+            "$x.member.refers"
+          ]
+        ]
+      ]
     }
   },
   "find": {
@@ -202,7 +226,7 @@
               "$v.entries",
               "e",
               [
-                "tree.fixedValue",
+                "sameWherever",
                 "$e.value"
               ]
             ],

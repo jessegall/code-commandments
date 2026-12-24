@@ -187,6 +187,7 @@ cart.add(line)
 - **C#.** LINQ over another object's collection, written outside that object, is the usual form: give the owner a
   method that returns the answer.
 - **TypeScript.** `a.b?.c?.d` across your own types is the same chain with `?.` added. A `type` or an `interface` holds no
-  method, so a function that works on one belongs in the file that declares it. A component that only renders an object
-  is no envy.
+  method, so a function that only reads one belongs in the file that declares it. One that changes its fields keeps the
+  state of the data somewhere else: return a new value, or make it a class. A component that only renders an object is
+  no envy.
 - **Go.** A function in one package reaching through another package's struct fields: give that type a method.

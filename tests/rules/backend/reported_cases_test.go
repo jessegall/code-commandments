@@ -52,6 +52,68 @@ final class OfferReader
         return $offers;
     }
 }`},
+		{"divergent-twin", "one object of a library, set up twice", `
+final class Prices
+{
+    public function configure(\NumberFormatter $format): void
+    {
+        $format->setAttribute(1, 2);
+        $format->setSymbol(1, ',');
+        $format->setPattern('#');
+        $format->setTextAttribute(1, 'x');
+    }
+}
+
+final class Weights
+{
+    public function prepare(\NumberFormatter $format): void
+    {
+        $format->setAttribute(1, 3);
+        $format->setSymbol(1, '.');
+        $format->setPattern('0');
+        $format->setTextAttribute(1, 'y');
+        $format->getLocale();
+    }
+}`},
+		{"divergent-twin", "two copies in plain functions of which one forgets a check", `
+final class Feed
+{
+    public function rows(string $path): array // <-
+    {
+        $handle = fopen($path, 'r');
+
+        if (! is_resource($handle)) {
+            return [];
+        }
+
+        $rows = [];
+
+        while (($row = fgetcsv($handle)) !== false) {
+            $rows[] = rtrim((string) $row[0]);
+        }
+
+        fclose($handle);
+
+        return $rows;
+    }
+}
+
+final class Roster
+{
+    public function lines(string $path): array // <-
+    {
+        $handle = fopen($path, 'r');
+        $rows = [];
+
+        while (($row = fgetcsv($handle)) !== false) {
+            $rows[] = rtrim((string) $row[0]);
+        }
+
+        fclose($handle);
+
+        return $rows;
+    }
+}`},
 		{"divergent-twin", "two handlers of which one forgets a step", `
 final class Order { public function lock(): void {} public function markCancelled(): void {} }
 final class Stock { public function release(Order $order): void {} }
@@ -509,6 +571,31 @@ final class Settings
     public function noComments(string $title): NoticeData
     {
         return NoticeData::from(['title' => $title, 'icon' => 'speech', 'text' => 'No comments']); // <-
+    }
+}`},
+		{"repeated-record-shape", "a member of a type is the same value in every place", `
+final class ReplyData
+{
+    public static function from(array $values): self { return new self(); }
+}
+
+final class Call
+{
+    public function __construct(public readonly string $token) {}
+}
+
+final class Replies
+{
+    public function refused(Call $call, string $why): ReplyData
+    {
+        return ReplyData::from(['token' => $call->token, 'status' => 'refused', 'value' => $why]); // <-
+    }
+
+    public function printed(Call $call, string $label): ReplyData
+    {
+        $value = strtoupper($label);
+
+        return ReplyData::from(['token' => $call->token, 'status' => 'printed', 'value' => $value]); // <-
     }
 }`},
 		{"lone-implementation-named-otherwise", "an interface with more than one implementer", `

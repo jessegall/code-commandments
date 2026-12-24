@@ -104,46 +104,79 @@ exit: 1
 [1;33mshared/duplication[0m  (42)
   [1;36m↳ LOAD the skill `commandments-shared-duplication` before fixing[0m
   [36mShop/Documents/Invoice.cs:13[0m  global::Shop.Documents.Invoice::Lines  [2m[duplicate-function][0m
+    [2m↳ same shape as: Shop/Documents/PackingSlip.cs:11[0m
   [36mShop/Documents/LabelFooters.cs:9[0m  global::Shop.Documents.LabelPrinter::Footer  [2m[repeated-guard][0m
+    [2m↳ same shape as: Shop/Shipping/TrackingLinks.cs:9[0m
   [36mShop/Documents/PackingSlip.cs:11[0m  global::Shop.Documents.PackingSlip::Rows  [2m[duplicate-function][0m
+    [2m↳ same shape as: Shop/Documents/Invoice.cs:13[0m
   [36mShop/Notifications/ChannelNames.cs:23[0m  global::Shop.Notifications.OrderAlerts::Textable  [2m[unnamed-vocabulary-literal][0m
   [36mShop/Notifications/DeliveredMail.cs:12[0m  global::Shop.Notifications.DeliveredMail::Compose  [2m[near-duplicate-function][0m
+    [2m↳ same shape as: Shop/Notifications/ShippedMail.cs:11[0m
   [36mShop/Notifications/Promises.cs:9[0m  global::Shop.Notifications.CustomerDesk::CanPromiseToday  [2m[repeated-guard][0m
+    [2m↳ same shape as: Shop/Orders/Dispatch.cs:21[0m
   [36mShop/Notifications/ShippedMail.cs:11[0m  global::Shop.Notifications.ShippedMail::Render  [2m[near-duplicate-function][0m
+    [2m↳ same shape as: Shop/Notifications/DeliveredMail.cs:12[0m
   [36mShop/Orders/Dispatch.cs:21[0m  global::Shop.Orders.Warehouse::Status  [2m[repeated-guard][0m
+    [2m↳ same shape as: Shop/Notifications/Promises.cs:9[0m
   [36mShop/Orders/ParkedRuns.cs:19[0m  global::Shop.Orders.ParkedRuns::Of  [2m[repeated-guard][0m
+    [2m↳ same shape as: Shop/Orders/ParkedRuns.cs:22[0m
   [36mShop/Orders/ParkedRuns.cs:22[0m  global::Shop.Orders.ParkedRuns::Sweeps  [2m[repeated-guard][0m
+    [2m↳ same shape as: Shop/Orders/ParkedRuns.cs:19[0m
   [36mShop/Pricing/CreditNotes.cs:23[0m  global::Shop.Pricing.CreditNoteBuilder::For  [2m[converted-argument][0m
   [36mShop/Pricing/CreditNotes.cs:33[0m  global::Shop.Pricing.CreditNoteBuilder::Single  [2m[converted-argument][0m
   [36mShop/Pricing/Discounts.cs:10[0m  global::Shop.Pricing.Discounts::Wholesale  [2m[near-duplicate-function][0m
+    [2m↳ same shape as: Shop/Pricing/Discounts.cs:32[0m
   [36mShop/Pricing/Discounts.cs:32[0m  global::Shop.Pricing.Discounts::Retail  [2m[near-duplicate-function][0m
+    [2m↳ same shape as: Shop/Pricing/Discounts.cs:10[0m
   [36mShop/Reports/CreditSummaries.cs:12[0m  global::Shop.Reports.CreditSummary::Credited  [2m[converted-argument][0m
   [36mShop/Reports/Damage.cs:15[0m  global::Shop.Reports.DamageReport::ToInspect  [2m[repeated-type-guard][0m
+    [2m↳ same shape as: Shop/Shipping/Crates.cs:26, Shop/Stock/Palletising.cs:11[0m
   [36mShop/Reports/ReportKinds.cs:20[0m  global::Shop.Reports.ReportSchedule::EndOfMonth  [2m[unnamed-vocabulary-literal][0m
   [36mShop/Shelving/OpeningHours.cs:13[0m  global::Shop.Shelving.OpeningHours::Status  [2m[repeated-static-factory][0m
   [36mShop/Shipping/Carriers.cs:12[0m  global::Shop.Shipping.PostalCarrier::Surcharge  [2m[duplicate-function][0m
+    [2m↳ same shape as: Shop/Shipping/Carriers.cs:35[0m
   [36mShop/Shipping/Carriers.cs:35[0m  global::Shop.Shipping.CourierCarrier::Surcharge  [2m[duplicate-function][0m
+    [2m↳ same shape as: Shop/Shipping/Carriers.cs:12[0m
   [36mShop/Shipping/CashReconcile.cs:15[0m  global::Shop.Shipping.CashReconcile::ReconcileTill  [2m[divergent-twin][0m
+    [2m↳ same shape as: Shop/Shipping/TillAudit.cs:6[0m
+    [2m↳ only TillAudit.AuditTill() takes ICashReconcileSteps.RecordDifference(); CashReconcile.ReconcileTill() does not[0m
   [36mShop/Shipping/CouponSourceCatalog.cs:40[0m  global::Shop.Shipping.CouponSourceCatalog::All  [2m[list-mirrors-folder][0m
   [36mShop/Shipping/Crates.cs:26[0m  global::Shop.Shipping.CrateHandling::Instructions  [2m[repeated-type-guard][0m
+    [2m↳ same shape as: Shop/Reports/Damage.cs:15, Shop/Stock/Palletising.cs:11[0m
   [36mShop/Shipping/GiftwrapSizeCatalog.cs:41[0m  global::Shop.Shipping.GiftwrapSizeCatalog::SizesFor  [2m[list-mirrors-folder][0m
   [36mShop/Shipping/LabelArchive.cs:12[0m  global::Shop.Shipping.LabelArchive::Write  [2m[repeated-folder-path][0m
   [36mShop/Shipping/LabelPurge.cs:14[0m  global::Shop.Shipping.LabelPurge::RemoveExpired  [2m[repeated-folder-path][0m
   [36mShop/Shipping/LabelReprint.cs:10[0m  global::Shop.Shipping.LabelReprint::Print  [2m[repeated-folder-path][0m
   [36mShop/Shipping/ParcelNoticeCatalog.cs:41[0m  global::Shop.Shipping.ParcelNoticeCatalog::Post  [2m[list-mirrors-folder][0m
   [36mShop/Shipping/ParcelReadiness.cs:15[0m  global::Shop.Shipping.ParcelReadiness::DispatchParcel  [2m[divergent-twin][0m
+    [2m↳ same shape as: Shop/Shipping/ParcelReadiness.cs:24[0m
+    [2m↳ only ParcelReadiness.DispatchInsuredParcel() takes IParcelReadinessSteps.Insure(); ParcelReadiness.DispatchParcel() does not[0m
   [36mShop/Shipping/ParcelReadiness.cs:24[0m  global::Shop.Shipping.ParcelReadiness::DispatchInsuredParcel  [2m[divergent-twin][0m
+    [2m↳ same shape as: Shop/Shipping/ParcelReadiness.cs:15[0m
+    [2m↳ only ParcelReadiness.DispatchInsuredParcel() takes IParcelReadinessSteps.Insure(); ParcelReadiness.DispatchParcel() does not[0m
   [36mShop/Shipping/StockDelivery.cs:15[0m  global::Shop.Shipping.StockDelivery::ReceiveStock  [2m[divergent-twin][0m
+    [2m↳ same shape as: Shop/Shipping/StockDelivery.cs:24[0m
+    [2m↳ only StockDelivery.ReceiveOrderStock() takes IStockDeliverySteps.NotifyBuyer(); StockDelivery.ReceiveStock() does not[0m
   [36mShop/Shipping/StockDelivery.cs:24[0m  global::Shop.Shipping.StockDelivery::ReceiveOrderStock  [2m[divergent-twin][0m
+    [2m↳ same shape as: Shop/Shipping/StockDelivery.cs:15[0m
+    [2m↳ only StockDelivery.ReceiveOrderStock() takes IStockDeliverySteps.NotifyBuyer(); StockDelivery.ReceiveStock() does not[0m
   [36mShop/Shipping/TillAudit.cs:6[0m  global::Shop.Shipping.TillAudit::AuditTill  [2m[divergent-twin][0m
+    [2m↳ same shape as: Shop/Shipping/CashReconcile.cs:15[0m
+    [2m↳ only TillAudit.AuditTill() takes ICashReconcileSteps.RecordDifference(); CashReconcile.ReconcileTill() does not[0m
   [36mShop/Shipping/TrackingLinks.cs:9[0m  global::Shop.Shipping.TrackingLinks::IsShowable  [2m[repeated-guard][0m
+    [2m↳ same shape as: Shop/Documents/LabelFooters.cs:9[0m
   [36mShop/Stock/BinImports.cs:17[0m  global::Shop.Stock.BinImport::Load  [2m[converted-argument][0m
   [36mShop/Stock/BinImports.cs:21[0m  global::Shop.Stock.BinImport::Reload  [2m[converted-argument][0m
   [36mShop/Stock/Ledgers.cs:8[0m  global::Shop.Stock.Ledgers::Counts  [2m[near-duplicate-function][0m
+    [2m↳ same shape as: Shop/Stock/Ledgers.cs:29[0m
   [36mShop/Stock/Ledgers.cs:29[0m  global::Shop.Stock.Ledgers::Reservations  [2m[near-duplicate-function][0m
+    [2m↳ same shape as: Shop/Stock/Ledgers.cs:8[0m
   [36mShop/Stock/Palletising.cs:11[0m  global::Shop.Stock.PalletPlan::SlotsFor  [2m[repeated-type-guard][0m
+    [2m↳ same shape as: Shop/Reports/Damage.cs:15, Shop/Shipping/Crates.cs:26[0m
   [36mShop/Stock/Replenishment.cs:10[0m  global::Shop.Stock.Replenishment::Shortfall  [2m[duplicate-function][0m
+    [2m↳ same shape as: Shop/Stock/Replenishment.cs:24[0m
   [36mShop/Stock/Replenishment.cs:24[0m  global::Shop.Stock.Replenishment::Shortfall  [2m[duplicate-function][0m
+    [2m↳ same shape as: Shop/Stock/Replenishment.cs:10[0m
   [36mShop/Stock/StockZones.cs:33[0m  global::Shop.Stock.Receiving::Pallet  [2m[unnamed-vocabulary-literal][0m
 
 [1;33mshared/enums[0m  (22)

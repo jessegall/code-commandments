@@ -211,7 +211,14 @@
               "proven",
               [
                 "=",
-                "$loop.iterable.resolved.element.kind",
+                [
+                  "get",
+                  [
+                    "elementType",
+                    "$loop.iterable.resolved"
+                  ],
+                  "kind"
+                ],
                 "keyword"
               ]
             ],
