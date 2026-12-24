@@ -73,15 +73,15 @@ export class VueWriter {
     /**
      * The names a template reads from the script, each to the node written for its declaration: every top-level
      * variable of the script, and every prop `defineProps<…>()` declares, by the compiler's reading of its type. Beside
-     * them `scopeTypes` holds the type each has in the template.
+     * them `scopeTypes` holds the type each has in the template, also for a prop of an inline `{ … }`, which has no node.
      */
     setupScope() {
         const scope = new Map()
         this.scopeTypes = new Map()
         const bindings = this.tree.bindings ?? new Map()
         const declare = (name) => {
-            if (!name || !bindings.has(name)) return
-            scope.set(name.text, bindings.get(name))
+            if (!name) return
+            if (bindings.has(name)) scope.set(name.text, bindings.get(name))
             const type = this.scripts.typeInTemplate(name)
             if (type !== undefined) this.scopeTypes.set(name.text, type)
         }

@@ -106,7 +106,7 @@ export class Translator {
     linkedToBinding(name, reference) {
         const declaration = this.checker?.getSymbolAtLocation(name)?.declarations?.[0]
         const bound = (declaration?.name && this.tree.bindings?.get(declaration.name)) || (!this.checker && this.scope?.get(name.text))
-        if (!this.checker && bound) reference.fact('resolvedType', this.scopeTypes?.get(name.text))
+        if (!this.checker) reference.fact('resolvedType', this.scopeTypes?.get(name.text))
 
         return bound ? reference.link('binding', bound) : reference
     }
