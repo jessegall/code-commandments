@@ -1,0 +1,1460 @@
+{
+  "skills": {
+    "commandments-php-concurrent-state": "Concurrent state",
+    "commandments-php-laravel-idioms": "Laravel idioms",
+    "commandments-php-page-objects": "Page Objects",
+    "commandments-php-route-actions": "Route Actions",
+    "commandments-php-spatie-data": "Spatie Data",
+    "commandments-php-spatie-data-hydration": "Spatie data hydration",
+    "commandments-shared-absence": "Absence",
+    "commandments-shared-behaviour-per-method": "Behaviour per method",
+    "commandments-shared-class-layout": "Class layout",
+    "commandments-shared-dependencies": "Dependencies",
+    "commandments-shared-documentation": "Documentation",
+    "commandments-shared-duplication": "Duplication",
+    "commandments-shared-enums": "Enums",
+    "commandments-shared-exceptions": "Exceptions",
+    "commandments-shared-fix-at-the-source": "Fix at the source",
+    "commandments-shared-flow": "Flow",
+    "commandments-shared-method-mood": "Method mood",
+    "commandments-shared-pass-the-object": "Pass the object",
+    "commandments-shared-role-vocabulary": "Role vocabulary",
+    "commandments-shared-settled-tests": "Settled tests",
+    "commandments-shared-tell-dont-ask": "Tell, don't ask",
+    "commandments-shared-templates": "Templates",
+    "commandments-shared-type-honesty": "Type honesty",
+    "commandments-shared-value-objects": "Value objects"
+  },
+  "rules": {
+    "absence-after-fixed-wait": {
+      "name": "Absence after fixed wait",
+      "meaning": "A test asserts that something did not happen after a fixed sleep, with nothing in between to show the work under test has run.",
+      "repair": "Wait for an outcome the same run must produce, assert it, and only then assert what must be absent.",
+      "skill": "commandments-shared-settled-tests",
+      "wrong": "render(PendingToasts, { operations: [expired, noWindow, irreversible] })\nsleep(20)\nassert count(shownToasts()) == 0                       ← true before the query answers, too",
+      "right": "render(PendingToasts, { operations: [expired, noWindow, irreversible, stillOpen] })\nwaitUntil(() => count(shownToasts()) == 1)              ← the work has run\nassert shownToasts()[0].title == stillOpen.title        ← and only the one that should raise a toast did"
+    },
+    "all-nullable-data": {
+      "name": "All nullable data",
+      "meaning": "All-nullable \"god\" DTO — every field `?T`/defaulted (type doesn't tell the truth).",
+      "repair": "Use non-nullable types for values the class guarantees. Use `T|Optional = new Optional()` for omitted fields in any Data class. A single required nullable value can carry an explicit state, such as clearing a selection. Give empty filters, collections, or money breakdowns a typed identity where one exists.",
+      "skill": "commandments-php-spatie-data",
+      "wrong": "final class GridData extends Data\n{\n    public function __construct(\n        public readonly ?int $columns = null,      // ← a grid always has columns\n        public readonly ?int $gap = null,\n        public readonly ?string $align = null,\n    ) {}\n}",
+      "right": "final class GridData extends Data\n{\n    public function __construct(\n        public readonly int $columns = 1,\n        public readonly int $gap = 0,\n        public readonly Alignment $align = Alignment::Start,\n    ) {}\n}"
+    },
+    "all-optional-data": {
+      "name": "All optional data",
+      "meaning": "Every field of a `Data` object is `T|Optional` — the type promises nothing is ever present; the absence belongs on the CONTAINER field where it's used.",
+      "repair": "Give a Data object the fields it needs to be valid. When the whole object can be absent, put `Optional` on the enclosing field. A partial update can make every field optional when its consumer applies each supplied field independently and preserves the current value for each omitted field.",
+      "skill": "commandments-php-spatie-data",
+      "wrong": "final class GridData extends Data\n{\n    public function __construct(\n        public readonly int|Optional $columns = new Optional(),   // ← every field can be missing\n        public readonly int|Optional $gap = new Optional(),\n    ) {}\n}",
+      "right": "final class LayoutData extends Data\n{\n    public function __construct(\n        public readonly GridData|Optional $grid = new Optional(),\n    ) {}\n}"
+    },
+    "archaeology-comment": {
+      "name": "Archaeology comment",
+      "meaning": "A comment narrates the history of the code.",
+      "repair": "Explain why the code is written this way today.",
+      "skill": "commandments-shared-documentation",
+      "wrong": "// Previously this used the legacy mailer, but we switched to the queue in v2 after the outage.\nqueue.push(mail)",
+      "right": "queue.push(mail)"
+    },
+    "assembled-template": {
+      "name": "Assembled template",
+      "meaning": "A multi-line template assembled as an array of line fragments and joined with a newline — the output is unreadable in the source that emits it.",
+      "repair": "State a fixed multi-line string as one multi-line literal, at its real indentation, and interpolate what varies; never as a list of line fragments joined by a newline.",
+      "skill": "commandments-shared-templates",
+      "wrong": "function classFile(name, fields): string {\n    lines = []\n    lines.add(\"class \" + name)   // ← the output cannot be seen in the source\n    lines.add(\"{\")\n    for (field in fields) {\n        lines.add(\"    public \" + field.type + \" \" + field.name + \";\")\n    }\n    lines.add(\"}\")\n\n    return lines.join(\"\\n\")\n}",
+      "right": "function classFile(name, fields): string {\n    properties = fields.map(field => \"    public \" + field.type + \" \" + field.name + \";\").join(\"\\n\")\n\n    return \"\"\"\n        class {name}   // ← the text as it will be written\n        {\n        {properties}\n        }\n        \"\"\"\n}"
+    },
+    "bare-scope-escape": {
+      "name": "Bare scope escape",
+      "meaning": "An Eloquent query drops every global scope, including ones added later.",
+      "repair": "Name the scope a query steps out of (`withoutGlobalScope(OwnerScope::class)`), or pass whose rows it reads as an argument; never drop every global scope at once.",
+      "skill": "commandments-php-laravel-idioms",
+      "wrong": "$subscriptions->withoutGlobalScopes()->whereBetween('ended_at', [$from, $until])->get();   // ← drops all of them",
+      "right": "$subscriptions->withoutGlobalScope(OwnerScope::class)->whereBetween('ended_at', [$from, $until])->get();"
+    },
+    "bare-state-predicate": {
+      "name": "Bare state predicate",
+      "meaning": "A `bool` about the object's own state named as a bare verb — `binds()`, `spins()` — where a question belongs.",
+      "repair": "A `bool` answering about the object itself wears a question: `isBound()`, `isSpinning()`, `hasParent()`, `awaitsAnswer()`. (A predicate that takes what it compares against — `contains(\\$item)`, `matches(\\$name)` — is already a sentence and stays as it is.).",
+      "skill": "commandments-shared-method-mood",
+      "wrong": "if (wheel.spins()) { … }   // ← a question, or does it start the wheel?\nif (field.binds()) { … }\nif (job.retries()) { … }",
+      "right": "if (wheel.isSpinning()) { … }\nif (field.isBound()) { … }\nif (job.canRetry()) { … }"
+    },
+    "blank-string-default": {
+      "name": "Blank string default",
+      "meaning": "A blank string default stands for a missing required value.",
+      "repair": "Require the text or give absence its own type.",
+      "skill": "commandments-shared-absence",
+      "wrong": "function invite(email: string, name: string = \"\") { … }   // ← forget the name and a blank travels on as data",
+      "right": "function invite(email: string, name: string) { … }"
+    },
+    "blank-string-on-the-wire": {
+      "name": "Blank string on the wire",
+      "meaning": "A string sent over the wire that the frontend reads as absent when it is blank.",
+      "repair": "A field that crosses the wire says absence in its TYPE; never ship a blank for the far side to decode as missing.",
+      "skill": "commandments-shared-absence",
+      "wrong": "final class ProfileData extends Data\n{\n    public function __construct(public readonly string $avatarUrl = '') {}\n    // ↑ '' means \"no avatar\", and only the frontend knows it\n}",
+      "right": "final class ProfileData extends Data\n{\n    public function __construct(public readonly ?string $avatarUrl = null) {}\n}"
+    },
+    "bloated-docblock": {
+      "name": "Bloated docblock",
+      "meaning": "A type has several paragraphs of description.",
+      "repair": "Keep the type description short.",
+      "skill": "commandments-shared-documentation",
+      "wrong": "/**\n * The Scheduler.\n *\n * The scheduler is responsible for … (four paragraphs on the retry policy, the queue layout,\n * the history of the cron format and three usage examples)\n */\nclass Scheduler",
+      "right": "/** Runs each due job once and reschedules it by its own interval. */\nclass Scheduler"
+    },
+    "boundary-duplicated-operation": {
+      "name": "Boundary duplicated operation",
+      "meaning": "The same domain operation hand-rolled at two DIFFERENT entry boundaries (a console command and an MCP tool, a controller and a command) — one operation with two implementations that drift.",
+      "repair": "One operation, one implementation. A boundary translates its own protocol and calls the shared application service; it does not re-spell the operation.",
+      "skill": "commandments-php-route-actions",
+      "wrong": "final class ArchiveOrdersCommand extends Command\n{\n    public function handle(): int\n    {\n        $orders = Order::olderThan($this->option('days'))->get();\n        $orders->each->archive();                          // ← the operation, written here\n        $this->audit->record('orders.archived', $orders->count());\n\n        return self::SUCCESS;\n    }\n}\n\nfinal class ArchiveOrdersTool\n{\n    public function handle(ArchiveOrdersRequest $request): string\n    {\n        $orders = Order::olderThan($request->days())->get();\n        $orders->each->archive();                          // ← and written again here\n        $this->audit->record('orders.archived', $orders->count());\n\n        return \"Archived {$orders->count()} orders\";\n    }\n}",
+      "right": "final class ArchiveOrders\n{\n    public function olderThan(int $days): int { … }\n}\n\nfinal class ArchiveOrdersCommand extends Command\n{\n    public function handle(ArchiveOrders $archive): int\n    {\n        $archive->olderThan((int) $this->option('days'));\n\n        return self::SUCCESS;\n    }\n}"
+    },
+    "cancelled-coalesce": {
+      "name": "Cancelled coalesce",
+      "meaning": "A fallback compared against the same value it falls back to (`(name ?? '') !== ''`, `(name or \"\") != \"\"`): missing and empty end up in one branch without saying so.",
+      "repair": "Ask about absence directly; never fall back to a value only to compare against that same value.",
+      "skill": "commandments-shared-absence",
+      "wrong": "if ((name ?? \"\") != \"\") {   // ← falls back to \"\" only to compare with \"\"\n    greet(name)\n}",
+      "right": "if (name != null && name != \"\") {\n    greet(name)\n}"
+    },
+    "capability-probe-hub": {
+      "name": "Capability probe hub",
+      "meaning": "Several methods each ask the same field if it has a capability before using it.",
+      "repair": "Decide which capabilities an object provides when giving it to its owner.",
+      "skill": "commandments-shared-absence",
+      "wrong": "class ExportPreferences {\n    settings: object   // ← typed so loosely that every method must ask what it is\n\n    function canEmail()   { return this.settings is ExportSettings && this.settings.email }\n    function canArchive() { return this.settings is ExportSettings && this.settings.archive }\n}",
+      "right": "class ExportPreferences {\n    settings: ExportSettings   // ← decided once, where it is handed over\n\n    function canEmail()   { return this.settings.email }\n    function canArchive() { return this.settings.archive }\n}"
+    },
+    "ceremony-docblock": {
+      "name": "Ceremony docblock",
+      "meaning": "A doc comment repeats the function signature.",
+      "repair": "Keep documentation for information the signature does not already say.",
+      "skill": "commandments-shared-documentation",
+      "wrong": "/**\n * Find a customer.\n *\n * @param id    int       The id\n * @return      Customer  The customer\n */\nfunction find(id: int): Customer",
+      "right": "/** The customer with this id; fails with CustomerNotFound when there is none. */\nfunction find(id: int): Customer"
+    },
+    "chain-switch": {
+      "name": "Chain switch",
+      "meaning": "A method of a fluent class hands back another fluent class, so the chain switches its subject halfway.",
+      "repair": "A fluent chain keeps one subject: open an inner subject in a closure that receives it, and return the chain's own subject.",
+      "skill": "commandments-shared-flow",
+      "wrong": "kitchen.cook(\"soup\").oven().heat(200)   // ← the chain is now the oven's",
+      "right": "kitchen.cook(\"soup\").bake(oven => oven.heat(200))   // ← the kitchen stays the subject"
+    },
+    "checked-then-read": {
+      "name": "Checked then read",
+      "meaning": "One lookup is asked twice: a key is tested (`has(k)`, `isset($a[k])`) and then read with the same key, instead of one read that answers with the absence handled.",
+      "repair": "Ask for a value once: read it in a way that says it may be missing (an Option, a default the owner gives), never test for it first and then read it again.",
+      "skill": "commandments-shared-absence",
+      "wrong": "header = request.headers.has(PROJECT) ? request.headers.get(PROJECT) : none   // ← asks the store twice",
+      "right": "class ProjectCall {\n    function project(): Option<string> { return Option.of(this.headers.get(PROJECT)) }\n}\n\nheader = call.project()"
+    },
+    "coalesced-loop-subject": {
+      "name": "Coalesced loop subject",
+      "meaning": "The loop header replaces a missing collection with an empty one.",
+      "repair": "Handle missing input before iteration or require a collection.",
+      "skill": "commandments-shared-absence",
+      "wrong": "for (parcel in manifest[carrier] ?? []) {   // ← a missing carrier quietly loops zero times\n    queue(parcel)\n}",
+      "right": "for (parcel in manifest.parcelsFor(carrier)) {\n    queue(parcel)\n}"
+    },
+    "coalesced-past-default": {
+      "name": "Coalesced past default",
+      "meaning": "A call's missing result coalesced with a fallback the called method would take as its own default argument (`$headers->get('X') ?? $fallback`).",
+      "repair": "Hand the fallback to the method's default parameter instead of coalescing the null it returns for want of one.",
+      "skill": "commandments-shared-absence",
+      "wrong": "key = request.headers.get(IDEMPOTENCY_HEADER) ?? newUlid()   // ← get() takes the fallback itself",
+      "right": "key = request.headers.get(IDEMPOTENCY_HEADER, newUlid())"
+    },
+    "compare-self": {
+      "name": "Compare self",
+      "meaning": "A strict comparison bypasses an enum's verified comparison method.",
+      "repair": "Use the enum's comparison method when the comparison carries no type narrowing.",
+      "skill": "commandments-shared-enums",
+      "wrong": "if ($order->status === OrderStatus::Paid) { … }   // ← the enum has is() for this",
+      "right": "if ($order->status->is(OrderStatus::Paid)) { … }"
+    },
+    "computed-boolean-argument": {
+      "name": "Computed boolean argument",
+      "meaning": "A parameter that's just true/false, computed by every caller from the same object it could be given instead.",
+      "repair": "Take the SUBJECT and ask it — never a bool every caller derives from that same object.",
+      "skill": "commandments-shared-pass-the-object",
+      "wrong": "inset = cornerInset(editor.isFullscreen() && !editor.hasSidebar())   // ← every caller repeats this rule\n\nfunction cornerInset(compact: bool): Inset { … }",
+      "right": "inset = cornerInset(editor)\n\nfunction cornerInset(editor: Editor): Inset {\n    compact = editor.isFullscreen() && !editor.hasSidebar()\n    …\n}"
+    },
+    "concrete-cross-module-dependency": {
+      "name": "Concrete cross module dependency",
+      "meaning": "A constructor takes another module's concrete service.",
+      "repair": "Take a contract for the cross-module dependency.",
+      "skill": "commandments-shared-dependencies",
+      "wrong": "module Checkout {\n    import Payments.StripeGateway\n\n    class PlaceOrder {\n        constructor(gateway: StripeGateway) { … }   // ← tied to one implementation in another module\n    }\n}",
+      "right": "module Checkout {\n    import Payments.PaymentGateway\n\n    class PlaceOrder {\n        constructor(gateway: PaymentGateway) { … }   // ← a contract\n    }\n}"
+    },
+    "concurrent-subclass": {
+      "name": "Concurrent subclass",
+      "meaning": "Class `extends Concurrent` instead of composing `Concurrent<self>`.",
+      "repair": "Compose `Concurrent<self>` via a `::for()` factory; never `extends Concurrent`.",
+      "skill": "commandments-php-concurrent-state",
+      "wrong": "final class LiveOrderStage extends Concurrent   // ← the domain class is the handle\n{\n    public function __construct(string $orderId)\n    {\n        parent::__construct(key: \"order-stage:{$orderId}\", default: 'received');\n    }\n}",
+      "right": "final class LiveOrderStage\n{\n    private string $stage = 'received';\n\n    /** @return Concurrent<self> */\n    public static function for(string $orderId): Concurrent\n    {\n        return new Concurrent(key: \"order-stage:{$orderId}\", default: new self());   // ← the one place the key is written\n    }\n\n    public function advance(string $stage): void\n    {\n        $this->stage = $stage;\n    }\n\n    #[ReadonlyMethod]\n    public function current(): string\n    {\n        return $this->stage;\n    }\n}\n\nLiveOrderStage::for($order->id)->advance('packed');"
+    },
+    "conditional-array-spread": {
+      "name": "Conditional array spread",
+      "meaning": "A spread branch supplies an empty collection as a placeholder.",
+      "repair": "Build the collection from an explicit conditional contribution.",
+      "skill": "commandments-shared-absence",
+      "wrong": "query = { sort: sort, ...(brand == null ? {} : { brand: brand }) }\n// ↑ an empty map is spread in, only to say \"no brand\"",
+      "right": "query = { sort: sort }\n\nif (brand != null) {\n    query.brand = brand\n}"
+    },
+    "config-read": {
+      "name": "Config read",
+      "meaning": "`config('…')` read inside a class.",
+      "repair": "Inject a typed config object; never read `config('…')` inside a class.",
+      "skill": "commandments-php-laravel-idioms",
+      "wrong": "final class InvoiceNumberer\n{\n    public function next(): string\n    {\n        return config('billing.prefix').$this->sequence->next();   // ← a hidden dependency on a string key\n    }\n}",
+      "right": "final class InvoiceNumberer\n{\n    public function __construct(\n        private readonly BillingSettings $settings,\n        private readonly Sequence $sequence,\n    ) {}\n\n    public function next(): string\n    {\n        return $this->settings->prefix.$this->sequence->next();\n    }\n}"
+    },
+    "const-class-enum": {
+      "name": "Const class enum",
+      "meaning": "A class of constants defines a closed set of cases.",
+      "repair": "Declare the cases as an enum.",
+      "skill": "commandments-shared-enums",
+      "wrong": "class Role {\n    const ADMIN  = \"admin\"\n    const EDITOR = \"editor\"\n    const VIEWER = \"viewer\"\n}\n\nfunction grant(role: string) { … }   // ← any string still fits",
+      "right": "enum Role { Admin, Editor, Viewer }\n\nfunction grant(role: Role) { … }"
+    },
+    "constant-argument": {
+      "name": "Constant argument",
+      "meaning": "Every caller of one of the project's methods passes the same constant for one parameter, so the parameter is not a choice.",
+      "repair": "A value every caller passes is not a parameter: name the method for it, or give the choice a name of its own.",
+      "skill": "commandments-shared-behaviour-per-method",
+      "wrong": "period.label(\"Y-m-d\")\nexport.label(\"Y-m-d\")\nwindow.label(\"Y-m-d\")   // ← every caller passes the same format",
+      "right": "function dateLabel() { return this.label(\"Y-m-d\") }\n\nperiod.dateLabel()"
+    },
+    "constructor-orchestration": {
+      "name": "Constructor orchestration",
+      "meaning": "A page object fills a public slot imperatively in the constructor (`$this->x = $this->projector->…()`) where a `#[Computed]` property hook would describe it in place.",
+      "repair": "Project each self-contained page-object slot in a `#[Computed]` get-hook, not an imperative constructor assignment.",
+      "skill": "commandments-php-page-objects",
+      "wrong": "public array $shippingOptions;\n\npublic function __construct(public readonly OrderResource $order, ShippingQuotes $quotes)\n{\n    $this->shippingOptions = $quotes->for($order);   // ← filled here, declared somewhere else\n}",
+      "right": "#[Computed]\npublic array $shippingOptions { get => $this->quotes->for($this->order); }"
+    },
+    "constructor-side-effect": {
+      "name": "Constructor side effect",
+      "meaning": "A constructor that performs a side effect on a collaborator and throws away the result, so simply creating the object changes something outside it.",
+      "repair": "Let a constructor establish what the object IS; never let building one change anything outside it.",
+      "skill": "commandments-shared-fix-at-the-source",
+      "wrong": "class Importer {\n    constructor(queue: Queue) {\n        queue.clear()   // ← creating an Importer empties the queue\n    }\n}",
+      "right": "class Importer {\n    constructor(queue: Queue) {\n        this.queue = queue\n    }\n\n    function start() {\n        this.queue.clear()\n    }\n}"
+    },
+    "container-reach": {
+      "name": "Container reach",
+      "meaning": "`app()`, `resolve()` or a container's `make()` reach inside a container-resolved class.",
+      "repair": "Declare dependencies in the constructor; never reach into the container with `app()`/`resolve()` from a resolved class.",
+      "skill": "commandments-shared-dependencies",
+      "wrong": "class InvoiceSender {\n    function send(invoice) {\n        mailer = container.make(Mailer)   // ← a dependency the constructor does not show\n        mailer.send(invoice.asMail())\n    }\n}",
+      "right": "class InvoiceSender {\n    constructor(mailer: Mailer) { this.mailer = mailer }\n\n    function send(invoice) {\n        this.mailer.send(invoice.asMail())\n    }\n}"
+    },
+    "converted-argument": {
+      "name": "Converted argument",
+      "meaning": "Most callers convert a value the same way for one parameter.",
+      "repair": "Accept the value the callers already have and let the callee own the conversion.",
+      "skill": "commandments-shared-duplication",
+      "wrong": "schedule(date.toIsoString())\nschedule(deadline.toIsoString())\nschedule(reminder.at.toIsoString())   // ← every caller converts in the same way\n\nfunction schedule(at: string) { … }",
+      "right": "schedule(date)\nschedule(deadline)\nschedule(reminder.at)\n\nfunction schedule(at: Date) { … }"
+    },
+    "coupled-fields": {
+      "name": "Coupled fields",
+      "meaning": "A class's own fields always change and get checked together — one concept split across several fields — and should be folded into a single value object.",
+      "repair": "Fields that always change together are really one type — extract them into a value object and use it directly; don't keep a field that just duplicates a nested object's property.",
+      "skill": "commandments-shared-value-objects",
+      "wrong": "class Shift {\n    opensAt: int\n    closesAt: int   // ← always read and changed together with opensAt\n\n    function stretch(from, until) {\n        if (from < this.opensAt || until > this.closesAt) {\n            this.opensAt = min(from, this.opensAt)\n            this.closesAt = max(until, this.closesAt)\n        }\n    }\n}",
+      "right": "class Shift {\n    hours: Period\n\n    function stretch(period: Period) {\n        this.hours = this.hours.covering(period)\n    }\n}"
+    },
+    "dangling-doc-reference": {
+      "name": "Dangling doc reference",
+      "meaning": "A document reference points at a declaration the project does not have.",
+      "repair": "Keep references tied to existing declarations.",
+      "skill": "commandments-shared-documentation",
+      "wrong": "/** @see LegacyTaxTable.rateFor */        // ← LegacyTaxTable no longer exists\nfunction rate(country)",
+      "right": "/** @see TaxRates.for */\nfunction rate(country)"
+    },
+    "dangling-route-name": {
+      "name": "Dangling route name",
+      "meaning": "A `route('x')` lookup naming a route no registration mints — a stringly cross-reference that only fails at runtime, as a 500.",
+      "repair": "The route-name vocabulary is a CLOSED set: every name looked up must be a name some route registers. Renaming a route means renaming its references in the same breath.",
+      "skill": "commandments-php-route-actions",
+      "wrong": "Route::get('/orders/{order}', [OrderController::class, 'show'])->name('orders.show');\n\nreturn redirect()->route('order.show', $order);   // ← no route is named order.show",
+      "right": "return redirect()->route('orders.show', $order);"
+    },
+    "data-clump": {
+      "name": "Data clump",
+      "meaning": "The same group of scalar parameters appears on different types.",
+      "repair": "Pass a value that owns the group of fields.",
+      "skill": "commandments-shared-value-objects",
+      "wrong": "function book(street, houseNumber, postcode, city) { … }   // ← the same four parameters\nfunction quote(street, houseNumber, postcode, city, weight) { … }\nfunction label(street, houseNumber, postcode, city) { … }   // ← on every function: they are one Address",
+      "right": "function book(address: Address) { … }\nfunction quote(address: Address, weight) { … }\nfunction label(address: Address) { … }"
+    },
+    "data-collection-type": {
+      "name": "Data collection type",
+      "meaning": "A `Data` property is TYPED as `DataCollection` — it should be `array` (or `Collection`) with `#[DataCollectionOf(X)]`; the `DataCollection` type emits malformed TypeScript and skips element-typed hydration.",
+      "repair": "Never type a `Data` property as `DataCollection`. Type it `array` (preferred) or `Collection` and add `#[DataCollectionOf(X::class)]` — element typing drives hydration, nested validation, and clean TypeScript.",
+      "skill": "commandments-php-spatie-data",
+      "wrong": "public readonly DataCollection $nodes;   // ← items of what?",
+      "right": "#[DataCollectionOf(NodeData::class)]\npublic readonly array $nodes;"
+    },
+    "data-method-hint-collision": {
+      "name": "Data method hint collision",
+      "meaning": "`@method` tag that re-declares a real method (names the concrete factory, not the magic `from`/`collect`).",
+      "repair": "A `@method` hint must name the magic `from`/`collect`, never re-declare a real method (no IDE collision).",
+      "skill": "commandments-php-spatie-data",
+      "wrong": "/**\n * @method static array rules()            ← rules() is a real method below\n */\nfinal class CouponData extends Data\n{\n    public static function rules(): array { … }\n}",
+      "right": "/**\n * @method static self from(array $payload)\n */\nfinal class CouponData extends Data\n{\n    public static function rules(): array { … }\n}"
+    },
+    "data-to-array-roundtrip": {
+      "name": "Data to array roundtrip",
+      "meaning": "A `X::from(...)->toArray()` sits in a `::from` slot typed `X` that re-hydrates it — build → array → build.",
+      "repair": "Don't `->toArray()` a `Data` into a slot that re-hydrates it; pass the object (or the source array) directly.",
+      "skill": "commandments-php-spatie-data-hydration",
+      "wrong": "InvoiceData::from(['customer' => CustomerData::from($customer)->toArray()]);   // ← built, flattened, built again",
+      "right": "InvoiceData::from(['customer' => $customer]);"
+    },
+    "de-nulled-finder": {
+      "name": "De nulled finder",
+      "meaning": "Every caller takes a nullable result as present.",
+      "repair": "Make the finder provide a value or report the miss.",
+      "skill": "commandments-shared-absence",
+      "wrong": "function byBarcode(barcode): Product? {   // ← says the product may be missing\n    return products.firstWhere(barcode)\n}\n\nname = byBarcode(code).name   // ← and every caller acts as if it never is\nstock = byBarcode(code).stock",
+      "right": "function byBarcode(barcode): Product {\n    return products.firstWhere(barcode) ?? throw ProductNotFound.withBarcode(barcode)\n}"
+    },
+    "dead-config-key": {
+      "name": "Dead config key",
+      "meaning": "A config key nothing reads — dead surface left behind by a deleted feature, which new code may wrongly adopt.",
+      "repair": "Config is an interface: every key exists because something reads it. When the last reader goes, the key goes with it.",
+      "skill": "commandments-php-laravel-idioms",
+      "wrong": "// config/shop.php\nreturn [\n    'currency' => env('SHOP_CURRENCY', 'EUR'),\n    'legacy_tax_mode' => env('SHOP_LEGACY_TAX', false),   // ← nothing reads shop.legacy_tax_mode\n];",
+      "right": "return [\n    'currency' => env('SHOP_CURRENCY', 'EUR'),\n];"
+    },
+    "dead-event-wiring": {
+      "name": "Dead event wiring",
+      "meaning": "A listener wired to an event class no live code path can fire (`Event::listen`, or an entry of an event service provider's `$listen`) — a listener chain that dead-ends but reads as live wiring.",
+      "repair": "A listener exists to answer a dispatch. When the last dispatcher goes, the listener goes with it.",
+      "skill": "commandments-php-laravel-idioms",
+      "wrong": "protected $listen = [\n    ShelfRestocked::class => [NotifyShelfStaff::class],   // ← nothing dispatches ShelfRestocked\n];",
+      "right": "protected $listen = [];"
+    },
+    "decided-condition": {
+      "name": "Decided condition",
+      "meaning": "A condition that tests again what an early exit above it already decided.",
+      "repair": "Drop the part of a condition that an if above already decided by leaving: after `if (! $a) { return; }`, `$a` is true for the rest of the block.",
+      "skill": "commandments-shared-flow",
+      "wrong": "if (!counter.open) { throw Closed() }\nif (counter.open && queue > staff * 4) { return 20 }    // ← open was settled above",
+      "right": "if (!counter.open) { throw Closed() }\nif (queue > staff * 4) { return 20 }"
+    },
+    "deep-nesting": {
+      "name": "Deep nesting",
+      "meaning": "A decision sits deep inside other decisions in one function.",
+      "repair": "Flatten with guards that leave early, or extract the inner decision into a function of its own.",
+      "skill": "commandments-shared-flow",
+      "wrong": "for (customer in customers) {\n    if (customer.isActive()) {\n        for (order in customer.orders) {\n            if (order.isOverdue()) {\n                if (order.total > limit) {   // ← five levels deep\n                    escalate(order)\n                }\n            }\n        }\n    }\n}",
+      "right": "for (customer in customers) {\n    if (!customer.isActive()) {\n        continue\n    }\n\n    escalateOverdue(customer.orders, limit)\n}\n\nfunction escalateOverdue(orders, limit) {\n    for (order in orders) {\n        if (!order.isOverdue() || order.total <= limit) {\n            continue\n        }\n\n        escalate(order)\n    }\n}"
+    },
+    "derived-argument": {
+      "name": "Derived argument",
+      "meaning": "Passing the same object twice, once whole and once broken into a piece, or broken into several pieces at once, when the callee could derive each piece itself from the one object.",
+      "repair": "Pass the object itself, not values derived from it — if a callee needs several pieces off one object, give it the object once and let it work out the rest.",
+      "skill": "commandments-shared-pass-the-object",
+      "wrong": "render(invoice, invoice.customer.name, invoice.lines.count)   // ← the last two come from the first\n\nfunction render(invoice: Invoice, customerName: string, lineCount: int) { … }",
+      "right": "render(invoice)\n\nfunction render(invoice: Invoice) {\n    customerName = invoice.customer.name\n    lineCount = invoice.lines.count\n    …\n}"
+    },
+    "derived-collection-cast": {
+      "name": "Derived collection cast",
+      "meaning": "A `#[DataCollectionOf]` is filled by mapping a factory over inputs at the call site, where a `#[WithCast]` should own the derivation.",
+      "repair": "Move an element derivation (`array_map(E::for(...), $xs)`) into a `#[WithCast]` / `IterableItemCast` on the collection property; pass the raw list.",
+      "skill": "commandments-php-spatie-data-hydration",
+      "wrong": "MenuData::from(['items' => array_map(fn (string $slug) => MenuItem::for($slug), $slugs)]);   // ← derived by the caller",
+      "right": "final class MenuData extends Data\n{\n    public function __construct(\n        #[WithCast(MenuItemsCast::class)]\n        public readonly array $items,\n    ) {}\n}\n\nMenuData::from(['items' => $slugs]);"
+    },
+    "divergent-twin": {
+      "name": "Divergent twin",
+      "meaning": "Two functions share most of their uncommon steps, but one misses a step the other takes.",
+      "repair": "Put the steps that define one job in a single function.",
+      "skill": "commandments-shared-duplication",
+      "wrong": "function cancelByCustomer(order) {\n    order.markCancelled()\n    stock.release(order)\n    refunds.issue(order)\n    mail.sendCancellation(order)\n}\n\nfunction cancelByAdmin(order) {\n    order.markCancelled()\n    refunds.issue(order)                 // ← stock is never released\n    mail.sendCancellation(order)\n}",
+      "right": "function cancel(order, by: Actor) {\n    order.markCancelledBy(by)\n    stock.release(order)\n    refunds.issue(order)\n    mail.sendCancellation(order)\n}"
+    },
+    "dto-named-data": {
+      "name": "Dto named data",
+      "meaning": "A Spatie `Dto` whose name ends in `Data`.",
+      "repair": "A `Data` suffix says the values leave the server or are stored; a `Dto` does neither, so its name never ends in `Data`.",
+      "skill": "commandments-php-spatie-data",
+      "wrong": "final readonly class ProblemViewData extends Dto   // ← the name promises values that leave\n{\n    public function __construct(public string $title) {}\n}",
+      "right": "final readonly class ProblemView extends Dto\n{\n    public function __construct(public string $title) {}\n}"
+    },
+    "duplicate-function": {
+      "name": "Duplicate function",
+      "meaning": "Two functions repeat the same body.",
+      "repair": "Write a shared function and call it from the places that need it.",
+      "skill": "commandments-shared-duplication",
+      "wrong": "class InvoiceMailer {\n    function footer() { return company.name + \" · \" + company.vatNumber + \" · \" + company.address }\n}\n\nclass QuoteMailer {\n    function footer() { return company.name + \" · \" + company.vatNumber + \" · \" + company.address }\n    // ↑ the same body as InvoiceMailer.footer()\n}",
+      "right": "class Company {\n    function letterFooter() { return this.name + \" · \" + this.vatNumber + \" · \" + this.address }\n}"
+    },
+    "duplicate-route": {
+      "name": "Duplicate route",
+      "meaning": "Two route registrations of the same verb bind different URLs to the SAME `[Controller, method]` — two names for one handler (invokable single-action controllers, commonly aliased to several canonical URLs, are exempt).",
+      "repair": "Register a `[Controller, method]` action once; a second URL onto the same handler is a maintenance trap (names, middleware, constraints drift). An invokable controller mapped to several canonical URLs is fine.",
+      "skill": "commandments-php-route-actions",
+      "wrong": "Route::get('/reports/daily', [ReportController::class, 'daily'])->name('reports.daily');\nRoute::get('/daily-report', [ReportController::class, 'daily']);   // ← a second URL for the same handler",
+      "right": "Route::get('/reports/daily', [ReportController::class, 'daily'])->name('reports.daily');\nRoute::redirect('/daily-report', '/reports/daily');"
+    },
+    "duplicate-route-action": {
+      "name": "Duplicate route action",
+      "meaning": "Two route actions in different controllers thinly delegate to the SAME operation (`return $this->exporter->export(...)`) — the same entry point twice.",
+      "repair": "One operation, one entry point — collapse duplicate thin actions to a single action (or two routes onto one), with the work in the shared service.",
+      "skill": "commandments-php-route-actions",
+      "wrong": "final class WorkflowExportController\n{\n    public function export(Workflow $workflow): Response\n    {\n        return $this->exporter->export($workflow);\n    }\n}\n\nfinal class WorkflowEditorExportController\n{\n    public function export(Workflow $workflow): Response\n    {\n        return $this->exporter->export($workflow);   // ← the same action, a second time\n    }\n}",
+      "right": "Route::get('/workflows/{workflow}/export', [WorkflowExportController::class, 'export'])->name('workflows.export');"
+    },
+    "duplicated-branch-head": {
+      "name": "Duplicated branch head",
+      "meaning": "Every branch of an `if`/`else` starts with the same statement: it runs whichever way the condition goes.",
+      "repair": "A statement every branch starts with belongs before the conditional, written once.",
+      "skill": "commandments-shared-flow",
+      "wrong": "if (twoSided) {\n    printer.wake()           // ← the first line of this branch\n    printer.duplex(copies)\n} else {\n    printer.wake()           // ← and of this one\n    printer.batch(copies)\n}",
+      "right": "printer.wake()               // ← once, before the choice\nif (twoSided) {\n    printer.duplex(copies)\n} else {\n    printer.batch(copies)\n}"
+    },
+    "duplicated-branch-tail": {
+      "name": "Duplicated branch tail",
+      "meaning": "Every branch of an `if`/`else` ends with the same statement: it runs whichever way the condition goes.",
+      "repair": "A statement every branch ends with belongs after the conditional, written once.",
+      "skill": "commandments-shared-flow",
+      "wrong": "if (order.isExpress()) {\n    courier.book(order)\n    notify(order.customer)   // ← the last line of this branch\n} else {\n    post.book(order)\n    notify(order.customer)   // ← and of this one\n}",
+      "right": "if (order.isExpress()) {\n    courier.book(order)\n} else {\n    post.book(order)\n}\n\nnotify(order.customer)   // ← once, after the choice"
+    },
+    "duplicated-config-default": {
+      "name": "Duplicated config default",
+      "meaning": "A config key whose default is stated TWICE — once in the config file, again as the reader's inline fallback — two sources of truth that drift silently.",
+      "repair": "The config FILE owns the default. A reader asks for the value; it does not restate what the value should be when absent.",
+      "skill": "commandments-php-laravel-idioms",
+      "wrong": "// config/relay.php\n'heartbeat_seconds' => env('RELAY_HEARTBEAT', 30),\n\n// elsewhere\n$seconds = config('relay.heartbeat_seconds', 15);   // ← a second default, and a different one",
+      "right": "$seconds = config('relay.heartbeat_seconds');"
+    },
+    "enum-case-or-chain": {
+      "name": "Enum case or chain",
+      "meaning": "An or-chain asks about several cases of one enum.",
+      "repair": "Give that group of cases a named test on the enum.",
+      "skill": "commandments-shared-enums",
+      "wrong": "if (status == Status.Paid || status == Status.Shipped || status == Status.Delivered) { … }\n// ↑ a group of cases that has no name",
+      "right": "if (status.isSettled()) { … }\n\nenum Status {\n    function isSettled(): bool { return this in [Paid, Shipped, Delivered] }\n}"
+    },
+    "enum-value-match": {
+      "name": "Enum value match",
+      "meaning": "A `match` or `switch` over an enum's backing value at the call site: logic that belongs on the enum but lives elsewhere instead.",
+      "repair": "Put per-case behaviour on the enum; never `match` or `switch` over its backing value at a call site.",
+      "skill": "commandments-shared-enums",
+      "wrong": "label = match (order.status.value) {   // ← what each case means, written far from the cases\n    \"pending\" => \"Waiting for payment\"\n    \"paid\"    => \"Paid\"\n    \"shipped\" => \"On its way\"\n}",
+      "right": "label = order.status.label()\n\nenum Status {\n    function label(): string {\n        return match (this) {\n            Pending => \"Waiting for payment\"\n            Paid    => \"Paid\"\n            Shipped => \"On its way\"\n        }\n    }\n}"
+    },
+    "erased-null-object": {
+      "name": "Erased null object",
+      "meaning": "A blank-rendering Null Object written into a `string` slot — coerced back to `''`.",
+      "repair": "A Null Object only models absence while the TYPE admits it; never hand one to a `string`-typed slot, which coerces it to `''` and erases it.",
+      "skill": "commandments-shared-absence",
+      "wrong": "public function __construct(public readonly string $nickname) {}\n\nnew Profile(nickname: (string) new NoNickname);   // ← the cast turns the object back into ''",
+      "right": "public function __construct(public readonly Nickname $nickname) {}\n\nnew Profile(nickname: new NoNickname);"
+    },
+    "facade-call": {
+      "name": "Facade call",
+      "meaning": "Laravel facade call (`Cache::`, `Log::`, `Mail::` …).",
+      "repair": "Inject the dependency; never call a Laravel facade (`Cache::`, `Log::`, `Mail::`) inside a class.",
+      "skill": "commandments-php-laravel-idioms",
+      "wrong": "final class RateBook\n{\n    public function rateFor(string $currency): float\n    {\n        return Cache::remember(\"rate.{$currency}\", 3600, fn () => $this->fetch($currency));   // ← hidden dependency\n    }\n}",
+      "right": "final class RateBook\n{\n    public function __construct(private readonly Repository $cache) {}\n\n    public function rateFor(string $currency): float\n    {\n        return $this->cache->remember(\"rate.{$currency}\", 3600, fn () => $this->fetch($currency));\n    }\n}"
+    },
+    "false-for-nothing": {
+      "name": "False for nothing",
+      "meaning": "A return typed `X|false`: `false` stands in for \"nothing\" or \"failed\", and every caller must test for it.",
+      "repair": "Never return `false` to say nothing was found or something failed — throw a named exception, return an empty value, or return an Option.",
+      "skill": "commandments-shared-absence",
+      "wrong": "public function position(string $sku): int|false   // ← false stands for \"not found\"\n{\n    return array_search($sku, $this->skus, true);\n}",
+      "right": "public function position(string $sku): int\n{\n    $position = array_search($sku, $this->skus, true);\n\n    return $position === false ? throw UnknownSku::named($sku) : $position;\n}"
+    },
+    "feature-envy": {
+      "name": "Feature envy",
+      "meaning": "Exiled behaviour / feature envy — a method operating on ONE other owned object's internals that belongs ON that object.",
+      "repair": "Behaviour belongs with its data — move a method that loops or queries one other owned object onto that object.",
+      "skill": "commandments-shared-tell-dont-ask",
+      "wrong": "class GraphPrinter {\n    function edgesOf(node: Node): Edge[] {\n        edges = []\n        for (port in node.ports) {   // ← walks the inside of a Node from outside it\n            for (edge in port.edges) {\n                edges.add(edge)\n            }\n        }\n        return edges\n    }\n}",
+      "right": "class Node {\n    function edges(): Edge[] {\n        return this.ports.flatMap(port => port.edges)\n    }\n}"
+    },
+    "filled-parameter": {
+      "name": "Filled parameter",
+      "meaning": "A `void` method that writes a property of an object it was handed, whose caller then reads what it handed over — the signature says the object goes in and nothing says it comes out changed.",
+      "repair": "A method that works something out gives it back: return the value, and let the caller decide where it goes.",
+      "skill": "commandments-shared-type-honesty",
+      "wrong": "function fillCounts(state: ExportState, run: string): void {\n    state.rows = api.countRows(run)   // ← changes the caller's object; the signature does not say so\n}\n\nstate = ExportState()\nfillCounts(state, run)\nprint(state.rows)",
+      "right": "function countedRows(run: string): int {\n    return api.countRows(run)\n}\n\nstate = ExportState(rows: countedRows(run))"
+    },
+    "flag-argument": {
+      "name": "Flag argument",
+      "meaning": "A method whose whole body branches on a `bool` parameter — or on whether a nullable one was given — two methods sharing one name.",
+      "repair": "Split a method whose body is one branch on a flag into two NAMED methods — never make a call site say `true`, and never widen a required parameter to `?T = null` so that leaving it out means 'all of them'.",
+      "skill": "commandments-shared-behaviour-per-method",
+      "wrong": "function export(orders, asCsv: bool) {\n    if (asCsv) {   // ← the flag splits the body in two\n        return csv(orders.map(order => order.toRow()))\n    }\n\n    return json(orders.map(order => order.toMap()))\n}\n\nfunction archive(customer: Customer? = null) {\n    if (customer == null) {   // ← leaving the argument out picks another behaviour\n        archiveEveryone()\n        return\n    }\n\n    archiveOne(customer)\n}",
+      "right": "function exportCsv(orders)  { return csv(orders.map(order => order.toRow())) }\nfunction exportJson(orders) { return json(orders.map(order => order.toMap())) }\n\nfunction archive(customer: Customer) { … }\nfunction archiveAll() { … }"
+    },
+    "flat-field-cluster": {
+      "name": "Flat field cluster",
+      "meaning": "A `#[TypeScript]` `Data` class spreads a value object it already models flat across sibling scalar fields sharing a camelCase prefix (`wireType` + `wireLabel`) instead of nesting the existing `Wire{type, label}`.",
+      "repair": "When scalar fields on a Data class share a prefix that names a value object the codebase already declares, they restate that object flat. Nest them into the existing sub-object and shed the prefix — `wireType`/`wireLabel` become `wire: Wire{type, label}`.",
+      "skill": "commandments-shared-value-objects",
+      "wrong": "final class PortView extends Data\n{\n    public function __construct(\n        public readonly string $wireType,   // ← three fields with one prefix: a Wire, spread flat\n        public readonly string $wireSocket,\n        public readonly string $wireLabel,\n        public readonly int $index,\n    ) {}\n}",
+      "right": "final class PortView extends Data\n{\n    public function __construct(\n        public readonly Wire $wire,\n        public readonly int $index,\n    ) {}\n}"
+    },
+    "flattened-subject": {
+      "name": "Flattened subject",
+      "meaning": "A method of a fluent class names an inner subject it opens elsewhere in a closure, so the chain does that subject's work under its own name.",
+      "repair": "A chain does an inner subject's work inside the closure that opens it, through the inner subject's own method.",
+      "skill": "commandments-shared-flow",
+      "wrong": "journal.seed().releaseTurnsOnHost()   // ← the host's verb, flattened into the journal",
+      "right": "journal.seed().onHost(host => host.releaseTurns())"
+    },
+    "generic-exception": {
+      "name": "Generic exception",
+      "meaning": "A throw of the language's catch-all failure (`Exception`, `RuntimeException`, `Error`, `RuntimeError`) instead of a named one.",
+      "repair": "Throw a named failure, never the language's catch-all one.",
+      "skill": "commandments-shared-exceptions",
+      "wrong": "throw Exception(\"Order \" + id + \" not found\")   // ← nothing to catch it by, only a string",
+      "right": "throw OrderNotFound.withId(id)"
+    },
+    "guard-beside-transition": {
+      "name": "Guard beside transition",
+      "meaning": "A caller checks an object's state against an enum case and throws, then tells that object to change: the rule sits outside the transition it guards.",
+      "repair": "The method that changes an object's state carries the rule for when it may; a caller tells the object and lets it refuse.",
+      "skill": "commandments-shared-tell-dont-ask",
+      "wrong": "if (sample.status != Status.Pending) {   // ← the rule for approve() stands outside approve()\n    throw SampleRefused.notPending(sample)\n}\n\nsample.approve()",
+      "right": "sample.approve()\n\nclass Sample {\n    function approve() {\n        if (this.status != Status.Pending) {\n            throw SampleRefused.notPending(this)\n        }\n\n        this.status = Status.Approved\n    }\n}"
+    },
+    "guard-not-named-assert": {
+      "name": "Guard not named assert",
+      "meaning": "A method whose only job is to throw when something does not hold, named as a requirement or a check (require, ensure, check, guard, refuse, verify) rather than an assertion.",
+      "repair": "A method that only throws when something does not hold is named assert<What>: assertStarted(), not requireStarted() or ensureStarted().",
+      "skill": "commandments-shared-method-mood",
+      "wrong": "function requireDeposit(paid, asked) {   // ← reads as if it fetches a deposit\n    if (paid < asked) {\n        throw DepositDue(asked)\n    }\n}",
+      "right": "function assertDepositPaid(paid, asked) {\n    if (paid < asked) {\n        throw DepositDue(asked)\n    }\n}"
+    },
+    "hand-built-request": {
+      "name": "Hand built request",
+      "meaning": "An HTTP request is written by hand as text or onto a socket instead of through an HTTP client.",
+      "repair": "Send an HTTP request through the project's HTTP client, never as text written onto a socket.",
+      "skill": "commandments-shared-dependencies",
+      "wrong": "socket = openSocket(\"unix:///var/run/docker.sock\")\nsocket.write(\"POST /exec/\" + id + \"/start HTTP/1.1\\r\\n\\r\\n\")   // ← the protocol, written by hand",
+      "right": "http.withUnixSocket(\"/var/run/docker.sock\").post(\"http://docker/exec/\" + id + \"/start\")"
+    },
+    "hand-key-remap": {
+      "name": "Hand key remap",
+      "meaning": "A `::from([...])` mechanically renames `$src['snake_key']` → `camelKey` by hand, instead of a class-level `#[MapInputName]`.",
+      "repair": "Map a snake_case boundary with one class-level `#[MapInputName(SnakeCaseMapper::class)]` + `::from($src)`, not a hand-written key translation.",
+      "skill": "commandments-php-spatie-data-hydration",
+      "wrong": "CustomerData::from([\n    'firstName' => $row['first_name'],   // ← a rename, key by key\n    'lastName' => $row['last_name'],\n    'postalCode' => $row['postal_code'],\n]);",
+      "right": "#[MapInputName(SnakeCaseMapper::class)]\nfinal class CustomerData extends Data { … }\n\nCustomerData::from($row);"
+    },
+    "hand-rolled-registry": {
+      "name": "Hand rolled registry",
+      "meaning": "A class writes its own keyed store (fill under a key, throw on a missing key) instead of extending the one Registry base.",
+      "repair": "A keyed store extends the project's one `Registry` base and states only what it holds; the register/get/has plumbing is written once.",
+      "skill": "commandments-shared-role-vocabulary",
+      "wrong": "class PaymentHandlers {\n    private handlers: map<string, PaymentHandler> = {}   // ← the same store every registry writes again\n\n    function register(method: string, handler: PaymentHandler) {\n        this.handlers[method] = handler\n    }\n\n    function get(method: string): PaymentHandler {\n        if (method not in this.handlers) {\n            throw UnknownPaymentMethod.named(method)\n        }\n\n        return this.handlers[method]\n    }\n\n    function has(method: string): bool {\n        return method in this.handlers\n    }\n}",
+      "right": "class PaymentHandlerRegistry extends Registry<string, PaymentHandler> {\n// ↑ it only says what it holds\n}"
+    },
+    "hand-rolled-wither": {
+      "name": "Hand rolled wither",
+      "meaning": "A wither method rebuilds the whole object by re-listing every constructor field, so adding a new field means updating every wither in the class.",
+      "repair": "A wither should only say what changes: copying the object with the one field replaced states the intent, while re-listing every field just repeats the constructor in every wither.",
+      "skill": "commandments-shared-value-objects",
+      "wrong": "function withValue(value): Socket {\n    return Socket(this.id, this.label, this.type, this.required, this.order, value)\n    // ↑ lists every field again; a new field must be added here too\n}",
+      "right": "function withValue(value): Socket {\n    return copy(this, value: value)\n}"
+    },
+    "handed-out-collection": {
+      "name": "Handed out collection",
+      "meaning": "A getter whose whole body returns the object's own mutable collection, untouched: every caller holds the same one and may add, remove or reorder it behind the object's back.",
+      "repair": "An object keeps its own collection: hand out something a caller cannot change, and give the object the methods callers were reaching in to use.",
+      "skill": "commandments-shared-tell-dont-ask",
+      "wrong": "class Cart {\n    private lines: Line[]\n\n    function lines(): Line[] { return this.lines }   // ← the caller gets the cart's own list\n}\n\ncart.lines().add(line)",
+      "right": "class Cart {\n    private lines: Line[]\n\n    function lines(): ReadOnlyList<Line> { return readOnly(this.lines) }\n\n    function add(line: Line) { this.lines.add(line) }\n}\n\ncart.add(line)"
+    },
+    "hard-coded-route-path": {
+      "name": "Hard coded route path",
+      "meaning": "A path written out by hand where a named route already declares it.",
+      "repair": "A route's path is declared once, in its registration; everywhere else builds it from the route's name.",
+      "skill": "commandments-php-laravel-idioms",
+      "wrong": "return redirect(\"/sharing/shares/{$share->id}\");   // ← the path of shares.show, written again",
+      "right": "return redirect()->route('shares.show', $share);"
+    },
+    "hook-missing-computed": {
+      "name": "Hook missing computed",
+      "meaning": "A get-only property HOOK on a `Data` class lacks `#[Computed]` — Spatie reads the virtual property as a hydration INPUT, expects it in `::from()`, and crashes or silently drops it.",
+      "repair": "Mark every get-only property hook on a `Data` class `#[Computed]`, so Spatie treats it as an output-only computed value, not a required hydration input.",
+      "skill": "commandments-php-spatie-data",
+      "wrong": "public array $docks { get => $this->dockSet->all(); }   // ← read as a required input",
+      "right": "#[Computed]\npublic array $docks { get => $this->dockSet->all(); }"
+    },
+    "if-else-ladder": {
+      "name": "If else ladder",
+      "meaning": "If/elseif ladder of 4+ branches (should be match/dispatch).",
+      "repair": "Replace a 4+ branch if/elseif ladder with a `match`, a method on the type, or polymorphic dispatch.",
+      "skill": "commandments-shared-flow",
+      "wrong": "if (status == \"draft\") {\n    label = \"Concept\"\n} else if (status == \"sent\") {   // ← the same subject, compared again\n    label = \"Sent\"\n} else if (status == \"paid\") {\n    label = \"Paid\"\n} else if (status == \"void\") {\n    label = \"Cancelled\"\n}",
+      "right": "enum Status {\n    Draft, Sent, Paid, Void\n\n    function label() {\n        return match (this) {\n            Draft => \"Concept\"\n            Sent  => \"Sent\"\n            Paid  => \"Paid\"\n            Void  => \"Cancelled\"\n        }\n    }\n}\n\nlabel = status.label()"
+    },
+    "impossible-guard": {
+      "name": "Impossible guard",
+      "meaning": "`if ($order === null)` where `$order` is typed `Order`, with no `?` — one of the two is wrong, and both are worth knowing.",
+      "repair": "A guard answers a question the type leaves open: if the type says the value is there, delete the guard; if the value really can be missing, say so in the type.",
+      "skill": "commandments-shared-type-honesty",
+      "wrong": "function ship(order: Order) {\n    if (order == null) {   // ← the type says this cannot happen\n        return\n    }\n\n    courier.book(order)\n}",
+      "right": "function ship(order: Order) {\n    courier.book(order)\n}"
+    },
+    "in-array-mirrors-enum": {
+      "name": "In array mirrors enum",
+      "meaning": "A literal membership check repeats declared enum values.",
+      "repair": "Use the named cases or a named group of cases.",
+      "skill": "commandments-shared-enums",
+      "wrong": "if (status in [\"paid\", \"shipped\", \"delivered\"]) { … }   // ← repeats values the enum declares",
+      "right": "if (status.isSettled()) { … }"
+    },
+    "injected-service-not-hidden": {
+      "name": "Injected service not hidden",
+      "meaning": "A page object injects a service (`#[FromContainer]`, …) into a public property without `#[Hidden]` — it leaks into the generated TypeScript type.",
+      "repair": "Every injected collaborator on a page object carries `#[Hidden]`, so the service never serializes or reaches the frontend type.",
+      "skill": "commandments-php-page-objects",
+      "wrong": "#[FromContainer(ShippingQuotes::class)]\npublic readonly ShippingQuotes $quotes,   // ← the service is sent to the page",
+      "right": "#[Hidden]\n#[FromContainer(ShippingQuotes::class)]\npublic readonly ShippingQuotes $quotes,"
+    },
+    "inline-argument": {
+      "name": "Inline argument",
+      "meaning": "An argument that works something out inline: a call over several lines, a call that builds a string, or work inside an argument of a call spread over several lines.",
+      "repair": "An argument is a value already named: work it out in a private method or a local variable, and pass the result.",
+      "skill": "commandments-shared-flow",
+      "wrong": "return new Sticker(\n    upper(route + \"-\" + parcel),   // ← work inside an argument\n    DEPOT,\n)",
+      "right": "return new Sticker(codeOf(parcel, route), DEPOT)"
+    },
+    "inline-docblock": {
+      "name": "Inline docblock",
+      "meaning": "A docblock whose delimiter shares a line with its text — a one-liner, or a block that opens or closes next to content.",
+      "repair": "Write a docblock as a block: the opening delimiter on its own line, one star per line of content, the closing delimiter on its own line.",
+      "skill": "commandments-shared-documentation",
+      "wrong": "/** The amount a customer pays, tax included. */\npublic function total(): Money",
+      "right": "/**\n * The amount a customer pays, tax included.\n */\npublic function total(): Money"
+    },
+    "inline-throw": {
+      "name": "Inline throw",
+      "meaning": "`?? throw` fed into a call or dereferenced on the same line (inline throw mid-expression).",
+      "repair": "Guard at the top with an early `throw`; don't bury a `?? throw` mid-expression feeding further work.",
+      "skill": "commandments-shared-flow",
+      "wrong": "$total = $this->pricing->totalFor($request->order ?? throw MissingOrder::in($request));\n// ↑ the check that stops the method hides inside the call",
+      "right": "$order = $request->order ?? throw MissingOrder::in($request);\n\n$total = $this->pricing->totalFor($order);"
+    },
+    "interface-overlap": {
+      "name": "Interface overlap",
+      "meaning": "An interface repeats the signatures of a contract it can reuse.",
+      "repair": "Use the accessible contract for identical signatures. Extend it to add the remaining signatures.",
+      "skill": "commandments-shared-dependencies",
+      "wrong": "interface Exportable  { function toRow(): Row }\ninterface CsvWritable { function toRow(): Row }   // ← the same promise as Exportable",
+      "right": "interface Exportable  { function toRow(): Row }\n\nfunction writeCsv(records: Exportable[]) { … }"
+    },
+    "leaving-dto": {
+      "name": "Leaving dto",
+      "meaning": "A Spatie `Dto` whose values leave the server or are stored.",
+      "repair": "A `Dto` never leaves the server and is never stored. A value that goes to a page, to a client or into storage is a `Data`, or a `Resource` when it stands for a model and is never read back.",
+      "skill": "commandments-php-spatie-data",
+      "wrong": "final class DeliverySlot extends Dto { … }                       // ← sent to the browser below\n\nreturn new JsonResponse(array_map(DeliverySlot::between(...), $starts, $ends));",
+      "right": "final class DeliverySlot extends Data { … }\n\nreturn new JsonResponse(array_map(DeliverySlot::between(...), $starts, $ends));"
+    },
+    "list-mirrors-folder": {
+      "name": "List mirrors folder",
+      "meaning": "A hand-written class list repeats every concrete class of one type in its folders.",
+      "repair": "Keep the declarations as the source of truth for the classes that belong to the group.",
+      "skill": "commandments-shared-duplication",
+      "wrong": "HANDLERS = [CardHandler, IdealHandler, PaypalHandler, BankTransferHandler]\n// ↑ a new handler must be remembered here",
+      "right": "HANDLERS = implementationsOf(PaymentHandler)"
+    },
+    "lone-implementation-named-otherwise": {
+      "name": "Lone implementation named otherwise",
+      "meaning": "The only implementation of an interface carries a name of its own instead of the interface's.",
+      "repair": "The only class that implements an interface is what the interface says: give it the interface's name, and import the interface under a Contract alias.",
+      "skill": "commandments-shared-dependencies",
+      "wrong": "interface Contracts.TastingNotes { function scoreOf(wine): int }\nclass StoredTastingNotes implements TastingNotes { … }   // ← the one implementation, under a name of its own",
+      "right": "import Contracts.TastingNotes as TastingNotesContract\nclass TastingNotes implements TastingNotesContract { … }"
+    },
+    "lone-implementer-interface": {
+      "name": "Lone implementer interface",
+      "meaning": "An interface has only one local implementation.",
+      "repair": "Use the implementation directly unless the interface is a boundary.",
+      "skill": "commandments-shared-dependencies",
+      "wrong": "interface PriceCalculatorInterface {   // ← one implementation, no boundary: a jump for nothing\n    function priceOf(cart): Money\n}\n\nclass PriceCalculator implements PriceCalculatorInterface { … }   // ← the only code there is\n\nclass Checkout {\n    constructor(calculator: PriceCalculatorInterface) { … }\n}",
+      "right": "class PriceCalculator { … }\n\nclass Checkout {\n    constructor(calculator: PriceCalculator) { … }   // ← the class is used directly\n}"
+    },
+    "long-comment": {
+      "name": "Long comment",
+      "meaning": "A doc comment runs past three lines of prose.",
+      "repair": "A doc comment says what the code is for in one or two lines, three at most; what needs more belongs in a document.",
+      "skill": "commandments-shared-documentation",
+      "wrong": "/**\n * Sends the invoice. It first renders the PDF, which takes the\n * template from the customer's locale, then attaches it, then picks\n * the mail driver from config, and retries three times on failure\n * because the provider drops connections at night.   // ← four lines of what the code already says\n */\nfunction send(invoice)",
+      "right": "/** Sends the invoice to its customer by mail. */\nfunction send(invoice)"
+    },
+    "loop-inverted-guard": {
+      "name": "Loop inverted guard",
+      "meaning": "A loop whose whole body is one `if` (no `else`) around real work: the iteration pushed a level deep behind a condition.",
+      "repair": "Use a `continue` guard so the loop body stays flat; don't wrap the whole body in an `if`.",
+      "skill": "commandments-shared-flow",
+      "wrong": "for (line in invoice.lines) {\n    if (line.isTaxable()) {   // ← the whole body of the loop sits inside this\n        tax = tax + line.tax()\n        taxed.add(line)\n    }\n}",
+      "right": "for (line in invoice.lines) {\n    if (!line.isTaxable()) {\n        continue   // ← leave this turn early\n    }\n\n    tax = tax + line.tax()\n    taxed.add(line)\n}"
+    },
+    "made-null-then-checked": {
+      "name": "Made null then checked",
+      "meaning": "A local is made null by a conditional (`c ? x : null`) and then checked against null again later in the same function.",
+      "repair": "Decide on the condition once: return early (or branch once) where the value would be absent, so from there on the value is certain.",
+      "skill": "commandments-shared-absence",
+      "wrong": "turn = stop.hasClosingWords() ? turns.find(stop.turnId) : none   // ← a null made from a condition\nif (turn != none and not turn.hasOffered(words)) { offer(words) }\nif (turn != none and turn.hasOffered(words) and turn.isPending()) { keepPrivate() }   // ← asked again",
+      "right": "if (not stop.hasClosingWords()) { return }\nturn = turns.find(stop.turnId)\nif (turn == none) { return }\nif (not turn.hasOffered(words)) { offer(words); return }\nif (turn.isPending()) { keepPrivate() }"
+    },
+    "manual-hydration-loop": {
+      "name": "Manual hydration loop",
+      "meaning": "Collections hydrated with `::from()` per item instead of `#[DataCollectionOf]` + `::collect()`.",
+      "repair": "Hydrate a collection with `#[DataCollectionOf]` + `::collect()`, not a per-item `::from()` loop.",
+      "skill": "commandments-php-spatie-data",
+      "wrong": "$lines = array_map(fn (array $row) => OrderLineData::from($row), $rows);   // ← one ::from per item, by hand",
+      "right": "$lines = OrderLineData::collect($rows);"
+    },
+    "manual-input-cast": {
+      "name": "Manual input cast",
+      "meaning": "A `Data` value-object property is hand-built at every construction site, instead of a `#[WithCast]` / `Castable` that owns the hydration once.",
+      "repair": "Hydrate a value-object property with a `#[WithCast]` (or a `Castable` value object), never by hand-building it at every `new`/`::from` call site.",
+      "skill": "commandments-php-spatie-data",
+      "wrong": "InboundOrderData::from(['price' => new Money($request->integer('price'))]);   // ← every caller builds the Money",
+      "right": "final class InboundOrderData extends Data\n{\n    public function __construct(\n        #[WithCast(MoneyCast::class)]\n        public readonly Money $price,\n    ) {}\n}\n\nInboundOrderData::from($request);"
+    },
+    "manual-output-transform": {
+      "name": "Manual output transform",
+      "meaning": "A `Data` computed slot hand-flattens a value object into a wire array, instead of a `#[WithTransformer]` that owns the serialized shape.",
+      "repair": "Shape a property's wire output with a `#[WithTransformer]` (+ a matching `#[TypeScriptType]`), never a computed getter that hand-builds the reshaped array.",
+      "skill": "commandments-php-page-objects",
+      "wrong": "#[Computed]\npublic array $total { get => ['amount' => $this->order->total->cents, 'currency' => $this->order->total->currency]; }\n// ↑ the Money is taken apart by hand",
+      "right": "#[WithTransformer(MoneyTransformer::class)]\n#[TypeScriptType('{ amount: number, currency: string }')]\npublic readonly Money $total,"
+    },
+    "manufactured-fake-fill": {
+      "name": "Manufactured fake fill",
+      "meaning": "An empty scalar stands in for a missing key a lookup is asked for.",
+      "repair": "Keep absence explicit and resolve it before the lookup.",
+      "skill": "commandments-shared-absence",
+      "wrong": "customer = customers.byEmail(row[\"email\"] ?? \"\")   // ← asks for the customer whose email is empty",
+      "right": "email = row[\"email\"] ?? throw RowWithoutEmail.at(row)\n\ncustomer = customers.byEmail(email)"
+    },
+    "masked-invariant": {
+      "name": "Masked invariant",
+      "meaning": "Masking an optional field behind a literal hides a value the design requires.",
+      "repair": "Keep required state non-null, or pass it directly to the operation that uses it.",
+      "skill": "commandments-shared-absence",
+      "wrong": "function covers(date): bool {\n    return this.period?.includes(date) ?? false   // ← a missing period answers \"no\" instead of failing\n}",
+      "right": "function covers(date): bool {\n    if (this.period == null) {\n        throw LedgerNotFocused.beforeCovers()\n    }\n\n    return this.period.includes(date)\n}"
+    },
+    "mass-update-at-call-site": {
+      "name": "Mass update at call site",
+      "meaning": "Bare `$model->update([...])` mass-array update at a call site.",
+      "repair": "Mutate a model through an intention method; never `$model->update([...])` an anonymous array of columns at a call site.",
+      "skill": "commandments-php-laravel-idioms",
+      "wrong": "$order->update(['status' => 'paid', 'paid_at' => now()]);   // ← the caller writes the model's columns",
+      "right": "$order->markPaid();\n\nfinal class Order extends Model\n{\n    public function markPaid(): void\n    {\n        $this->update(['status' => OrderStatus::Paid, 'paid_at' => now()]);\n    }\n}"
+    },
+    "match-default-returns-null": {
+      "name": "Match default returns null",
+      "meaning": "The default arm silently returns an absent value.",
+      "repair": "Handle the expected cases explicitly and signal an unexpected value.",
+      "skill": "commandments-shared-absence",
+      "wrong": "function carrierFor(zone): Carrier? {\n    return match (zone) {\n        \"eu\"    => Carrier.Post\n        \"world\" => Carrier.Air\n        default => null   // ← an unknown zone becomes \"no carrier\"\n    }\n}",
+      "right": "function carrierFor(zone): Carrier {\n    return match (zone) {\n        \"eu\"    => Carrier.Post\n        \"world\" => Carrier.Air\n        default => throw UnknownZone.named(zone)\n    }\n}"
+    },
+    "member-after-method": {
+      "name": "Member after method",
+      "meaning": "A trait use, constant, property, property hook, or enum case declared below a method — so the reader only meets that state after seeing the behaviour that uses it.",
+      "repair": "Declare what a class HAS above what it DOES: trait uses, constants, properties and hooks stand at the top, above the constructor — never between two methods or appended at the bottom.",
+      "skill": "commandments-shared-class-layout",
+      "wrong": "class Session {\n    function start() { this.startedAt = now() }\n\n    private startedAt: Time   // ← used above, declared here\n\n    function isRunning() { return this.startedAt != null }\n}",
+      "right": "class Session {\n    private startedAt: Time\n\n    function start() { this.startedAt = now() }\n\n    function isRunning() { return this.startedAt != null }\n}"
+    },
+    "member-out-of-order": {
+      "name": "Member out of order",
+      "meaning": "A declaration in the head of a class that arrives after something belonging below it — a constant under a property, a public field under a private one, a hook above the fields it reads.",
+      "repair": "Order the head of a class the same way every time: trait uses, enum cases, constants, static properties, then instance properties public → protected → private, and hooked (derived) properties last, after the fields they read from.",
+      "skill": "commandments-shared-class-layout",
+      "wrong": "class Customer {\n    private notes: string[]\n    get fullName() { return this.first + \" \" + this.last }   // ← reads fields that are declared below it\n    public first: string\n    public last: string\n    const MAX_NOTES = 20   // ← a constant under the fields\n}",
+      "right": "class Customer {\n    const MAX_NOTES = 20\n\n    public first: string\n    public last: string\n    private notes: string[]\n\n    get fullName() { return this.first + \" \" + this.last }\n}"
+    },
+    "message-at-throw": {
+      "name": "Message at throw",
+      "meaning": "A failure's message written as a string at the throw, not by a named constructor given the values involved.",
+      "repair": "Pass the values involved to a named constructor on the failure; never write the message at the throw.",
+      "skill": "commandments-shared-exceptions",
+      "wrong": "throw OrderNotFound(\"No order with id \" + id + \" for customer \" + customer.name)\n// ↑ the sentence is written here, and again at the next throw",
+      "right": "throw OrderNotFound.forCustomer(id, customer)\n\nclass OrderNotFound extends Failure {\n    static function forCustomer(id, customer) {\n        return OrderNotFound(\"No order with id \" + id + \" for customer \" + customer.name)\n    }\n}"
+    },
+    "middle-man": {
+      "name": "Middle man",
+      "meaning": "A class whose every public method only hands its arguments, unchanged, to the same field: it adds nothing between the caller and the object that does the work.",
+      "repair": "A class earns its place by doing something; one that only forwards every call to one collaborator is a middle man — let callers talk to that collaborator.",
+      "skill": "commandments-shared-tell-dont-ask",
+      "wrong": "class OrderService {\n    constructor(orders: OrderRepository) { this.orders = orders }\n\n    function find(id)    { return this.orders.find(id) }   // ← only forwards\n    function save(order) { return this.orders.save(order) }\n    function all()       { return this.orders.all() }   // ← and so does every other method\n}",
+      "right": "class CheckoutController {\n    constructor(orders: OrderRepository) { this.orders = orders }\n}"
+    },
+    "model-mutation-at-call-site": {
+      "name": "Model mutation at call site",
+      "meaning": "Set-property-then-`save()` at a call site (should be an intention method).",
+      "repair": "Mutate a model through an intention method; don't set-property-then-`save()` at a call site.",
+      "skill": "commandments-php-laravel-idioms",
+      "wrong": "$customer->suspended_at = now();          // ← the caller sets the columns\n$customer->suspension_reason = $reason;\n$customer->save();",
+      "right": "$customer->suspend($reason);\n\nfinal class Customer extends Model\n{\n    public function suspend(string $reason): void\n    {\n        $this->suspended_at = now();\n        $this->suspension_reason = $reason;\n        $this->save();\n    }\n}"
+    },
+    "model-throws-outside-assert": {
+      "name": "Model throws outside assert",
+      "meaning": "A model method that throws without being an assert method.",
+      "repair": "A model throws only inside a method named assert<What>, which its other methods call.",
+      "skill": "commandments-php-laravel-idioms",
+      "wrong": "public function end(string $returnedOn): void\n{\n    if ($this->ended_on !== null) {\n        throw AgreementEnded::for($this);   // ← the check lives inside the mutation\n    }\n    $this->ended_on = $returnedOn;\n}",
+      "right": "public function end(string $returnedOn): void\n{\n    $this->assertStillRunning();\n    $this->ended_on = $returnedOn;\n}\n\nprivate function assertStillRunning(): void\n{\n    if ($this->ended_on !== null) {\n        throw AgreementEnded::for($this);\n    }\n}"
+    },
+    "mutable-dto-property": {
+      "name": "Mutable dto property",
+      "meaning": "A property of a Spatie `Dto` that is not `readonly`.",
+      "repair": "A `Dto` never leaves the server and is never changed: every property, promoted or declared in the body, is `readonly`.",
+      "skill": "commandments-php-spatie-data",
+      "wrong": "final class StartLocation extends Dto\n{\n    public function __construct(\n        public readonly string $path,\n        public string $branch,                     // ← a Dto property that can change\n    ) {}\n}",
+      "right": "final readonly class StartLocation extends Dto\n{\n    public function __construct(\n        public string $path,\n        public string $branch,\n    ) {}\n}"
+    },
+    "mutable-static-state": {
+      "name": "Mutable static state",
+      "meaning": "A write to a static property — really a global variable with a namespace attached — where whichever write happens last wins, so the order code runs in changes the result.",
+      "repair": "Hold changing state on an INSTANCE someone owns and passes; never write a static property.",
+      "skill": "commandments-shared-fix-at-the-source",
+      "wrong": "class Tenant {\n    static current: Tenant\n\n    static function switchTo(tenant) { Tenant.current = tenant }   // ← whoever writes last wins\n}\n\nreport = Report.for(Tenant.current)",
+      "right": "class TenantContext {\n    constructor(tenant: Tenant) { this.tenant = tenant }\n}\n\nclass ReportBuilder {\n    constructor(context: TenantContext) { this.context = context }\n}"
+    },
+    "mutable-value-object": {
+      "name": "Mutable value object",
+      "meaning": "A value type that mutates its own field after construction, so two things holding what should be the same value can end up different — one changes without the other knowing.",
+      "repair": "Make a value immutable: build it complete and derive a NEW one to change it; never write its fields after construction.",
+      "skill": "commandments-shared-value-objects",
+      "wrong": "class Money {\n    amount: int\n\n    function add(other: Money) {\n        this.amount = this.amount + other.amount   // ← changes a value someone else may be holding\n    }\n}",
+      "right": "class Money {\n    readonly amount: int\n\n    function plus(other: Money): Money {\n        return Money(this.amount + other.amount)\n    }\n}"
+    },
+    "name-repeats-context": {
+      "name": "Name repeats context",
+      "meaning": "A parameter's name opens with a word its class or method already says.",
+      "repair": "Leave out of a parameter's name the word its class or method name already says: `GreenhouseClimate::keepWarm($nightCelsius)`, not `$greenhouseNightCelsius`.",
+      "skill": "commandments-shared-role-vocabulary",
+      "wrong": "class GreenhouseClimate {\n    function keepWarm(greenhouseNightCelsius: int)   // ← the class already says greenhouse\n}",
+      "right": "class GreenhouseClimate {\n    function keepWarm(nightCelsius: int)\n}"
+    },
+    "namespace-cycle": {
+      "name": "Namespace cycle",
+      "meaning": "Two independent modules import each other.",
+      "repair": "Give the dependency one direction.",
+      "skill": "commandments-shared-dependencies",
+      "wrong": "module Orders   { import Invoices.Invoice }\nmodule Invoices { import Orders.Order }   // ← each needs the other before it can load",
+      "right": "module Billing  { interface Billable { function total(): Money } }\nmodule Orders   { import Billing.Billable }\nmodule Invoices { import Billing.Billable }"
+    },
+    "namespace-dependency": {
+      "name": "Namespace dependency",
+      "meaning": "A declared layer references a layer it may not use (the arrow points back up).",
+      "repair": "Reference only DOWN the declared stack — a layer may use the layers it declared in `mayUse`, and nothing else that is declared.",
+      "skill": "commandments-shared-dependencies",
+      "wrong": "module Ui.Elements {\n    import Ui.Shared.Theme   // ← Elements may not use Shared\n\n    class Button {\n        function colour() { return Theme.current().primary }\n    }\n}",
+      "right": "module Ui.Elements {\n    class Button {\n        constructor(colour: Colour) { this.colour = colour }\n    }\n}"
+    },
+    "narrated-command": {
+      "name": "Narrated command",
+      "meaning": "A command named in the third person — `hides()`, `entersTestMode()` — where a call is an order, not a description of one.",
+      "repair": "Name a command in the imperative: `hide()`, `enterTestMode()`, `openFor(\\$user)` — never the third-person `hides()`, and never a participle.",
+      "skill": "commandments-shared-method-mood",
+      "wrong": "panel.hides()   // ← describes; a call gives an order\nsession.entersTestMode()\ndoor.opensFor(user)",
+      "right": "panel.hide()\nsession.enterTestMode()\ndoor.openFor(user)"
+    },
+    "narrated-steps": {
+      "name": "Narrated steps",
+      "meaning": "A comment narrates the steps the code takes.",
+      "repair": "A comment says what the code is for, never the steps it takes; the code already says those.",
+      "skill": "commandments-shared-documentation",
+      "wrong": "// First, we read the order. Then we refund what was paid.   // ← the steps, told again\nrefund(read(order))",
+      "right": "refund(read(order))"
+    },
+    "near-duplicate-function": {
+      "name": "Near duplicate function",
+      "meaning": "Two functions run the same code with different names or data.",
+      "repair": "Share the body and pass what differs as parameters.",
+      "skill": "commandments-shared-duplication",
+      "wrong": "function exportOrders() {\n    rows = orders.all().map(order => order.toRow())\n    file.write(\"exports/orders.csv\", csv(rows))\n}\n\nfunction exportInvoices() {\n    rows = invoices.all().map(invoice => invoice.toRow())\n    file.write(\"exports/invoices.csv\", csv(rows))   // ← the same steps; only the name and the records differ\n}",
+      "right": "function export(name: string, records: Exportable[]) {\n    rows = records.map(record => record.toRow())\n    file.write(\"exports/\" + name + \".csv\", csv(rows))\n}"
+    },
+    "negated-condition": {
+      "name": "Negated condition",
+      "meaning": "A not in front of a comparison that has an opposite operator, or in front of an and/or.",
+      "repair": "Write the condition the code means: the opposite comparison instead of a negated one, and each side negated with the operator swapped instead of a negated and/or.",
+      "skill": "commandments-shared-flow",
+      "wrong": "if (!(count < limit)) { … }                  // ← the reader flips it\nif (!(label != null && label != \"\")) { … }",
+      "right": "if (count >= limit) { … }\nif (label == null || label == \"\") { … }"
+    },
+    "negative-space-comment": {
+      "name": "Negative space comment",
+      "meaning": "A comment defends the code against an assumption the reader has no reason to make.",
+      "repair": "Say what the code does.",
+      "skill": "commandments-shared-documentation",
+      "wrong": "// Note: this does not send an email, and it does not touch the inventory.\nfunction markPaid(order) { order.status = Status.Paid }",
+      "right": "function markPaid(order) { order.status = Status.Paid }"
+    },
+    "nested-call": {
+      "name": "Nested call",
+      "meaning": "A call nested on another call's result: a null-safe call on a call, a call on a row read in the same expression, or a row read passed straight into another call.",
+      "repair": "Bind a call's result before using it: a row read to a variable, and a result that may be missing to a variable you leave early on.",
+      "skill": "commandments-shared-flow",
+      "wrong": "ship(parcels.query().findOrFail(id))   // ← the read hides inside the call\nparcels.find(id)?.label()              // ← a missing parcel and a label in one expression",
+      "right": "parcel = parcels.query().findOrFail(id)\nship(parcel)"
+    },
+    "nested-closure": {
+      "name": "Nested closure",
+      "meaning": "A closure that reads inside out: kept in a local variable, holding another closure, or given to a loop on one side of && or ||.",
+      "repair": "Name the work as a private method and pass it on as a first-class callable, `$this->method(...)`.",
+      "skill": "commandments-shared-flow",
+      "wrong": "return code != \"\" && any(codes, fn (known) => known == code)   // ← a loop and its closure inside a condition",
+      "right": "return code != \"\" && knows(code)\n\nfunction knows(code) {\n    return codes.contains(code)\n}"
+    },
+    "nested-ternary": {
+      "name": "Nested ternary",
+      "meaning": "A conditional expression (`a ? b : c`, `b if a else c`) with another inside it: several decisions folded into one expression.",
+      "repair": "Use one conditional expression for one choice; for more, use a `match`/`switch`, a lookup, or guards that return early.",
+      "skill": "commandments-shared-flow",
+      "wrong": "rate = customer.isBusiness() ? (order.isExport() ? 0 : 21) : (order.isBook() ? 9 : 21)\n// ↑ three decisions in one expression",
+      "right": "function rateFor(customer, order) {\n    if (customer.isBusiness() && order.isExport()) {\n        return 0\n    }\n    if (!customer.isBusiness() && order.isBook()) {\n        return 9\n    }\n\n    return 21\n}"
+    },
+    "nested-type-missing-typescript": {
+      "name": "Nested type missing typescript",
+      "meaning": "A `#[TypeScript]` Data has a property typed as a nested `Data` class that itself lacks `#[TypeScript]` — the transformer emits it as `undefined`, a silent hole in the generated type (a nested enum is fine; the enum collector auto-generates it).",
+      "repair": "Every nested `Data` reachable on the wire from a `#[TypeScript]` class must ALSO be `#[TypeScript]` (or the property must declare its shape with `#[LiteralTypeScriptType]`), or it generates as `undefined`. Enums need no tag — they auto-generate.",
+      "skill": "commandments-php-spatie-data",
+      "wrong": "#[TypeScript]\nfinal class OrderData extends Data\n{\n    public function __construct(public readonly CustomerData $customer) {}   // ← CustomerData has no #[TypeScript]\n}",
+      "right": "#[TypeScript]\nfinal class CustomerData extends Data { … }"
+    },
+    "new-data-object": {
+      "name": "New data object",
+      "meaning": "`new <Data subclass>` instead of `::from()` / a `fromX()` factory.",
+      "repair": "Build a rich `Data` object via `::from()`/a `fromX()` factory, never `new`.",
+      "skill": "commandments-php-spatie-data",
+      "wrong": "$customer = new CustomerData($row['name'], $row['email']);   // ← no casts, no mapping, no validation",
+      "right": "$customer = CustomerData::from($row);"
+    },
+    "non-counting-for": {
+      "name": "Non counting for",
+      "meaning": "A `for` loop whose step assigns the next item instead of moving a counter: a walk written as a count.",
+      "repair": "Keep `for` for a counted loop, whose step advances a counter; walk with a `while`, or let the type hand out its own sequence.",
+      "skill": "commandments-shared-flow",
+      "wrong": "for (node = list.head; node != null; node = node.next) {\n// ↑ the step moves to the next item; nothing is counted\n    visit(node)\n}",
+      "right": "for (node in list.nodes()) {\n    visit(node)\n}"
+    },
+    "non-final-data": {
+      "name": "Non final data",
+      "meaning": "Data class not `final`, or a promoted property not `readonly` on a Data object others can hold.",
+      "repair": "Seal a Data class `final` with `readonly` promoted props; only a Data object held by one private property, never handed out, may change in place.",
+      "skill": "commandments-php-spatie-data",
+      "wrong": "class AddressData extends Data                     // ← can be extended\n{\n    public string $street;                         // ← can be changed after it is built\n    public string $city;\n}",
+      "right": "final class AddressData extends Data\n{\n    public function __construct(\n        public readonly string $street,\n        public readonly string $city,\n    ) {}\n}"
+    },
+    "null-to-optional-map": {
+      "name": "Null to optional map",
+      "meaning": "A producer hand-maps null→`new Optional` — `$x === null ? new Optional : Foo::from($x)` or `expr() ?? new Optional` — instead of one named factory (Spatie's `optional()` maps null→null, the opposite of what a `T|Optional` slot needs).",
+      "repair": "Map an absent value onto `Optional` in ONE named factory, not a ternary at every producer. Use the scaffolded `optionalOrMissing()` (null → `new Optional`, else `::from`), the omit-from-wire counterpart to Spatie's `optional()`.",
+      "skill": "commandments-php-spatie-data",
+      "wrong": "chrome: $row->chrome === null ? new Optional : UiChrome::from($row->chrome),   // ← repeated at every producer",
+      "right": "chrome: UiChrome::optionalOrMissing($row->chrome),"
+    },
+    "nullable-callback": {
+      "name": "Nullable callback",
+      "meaning": "A callback is declared optional, checked for absence, and then invoked.",
+      "repair": "Give a callback a usable default when every caller must be able to invoke it.",
+      "skill": "commandments-shared-absence",
+      "wrong": "function run(work, onRetry: Callback? = null) {\n    try { work() } catch (failure) {\n        if (onRetry != null) {   // ← every call of the callback needs this check\n            onRetry(failure)\n        }\n    }\n}",
+      "right": "function run(work, onRetry: Callback = NoOp) {   // ← a default that does nothing\n    try { work() } catch (failure) {\n        onRetry(failure)\n    }\n}"
+    },
+    "nullable-registry-lookup": {
+      "name": "Nullable registry lookup",
+      "meaning": "A keyed store returns absence on a miss.",
+      "repair": "Resolve a required key or fail by name.",
+      "skill": "commandments-shared-absence",
+      "wrong": "class TariffBook {\n    function forZone(zone): Tariff? {\n        return this.tariffs[zone] ?? null   // ← an unknown zone becomes a null the caller must remember to check\n    }\n}",
+      "right": "class TariffBook {\n    function forZone(zone): Tariff {\n        return this.tariffs[zone] ?? throw UnknownZone.named(zone)   // ← a miss fails by name\n    }\n\n    function has(zone): bool {\n        return zone in this.tariffs\n    }\n}"
+    },
+    "nullable-wire-object": {
+      "name": "Nullable wire object",
+      "meaning": "A nested Data or pure enum on a `#[TypeScript]` Data is typed `T | null` — it ships `null` on the wire where `T | Optional` would OMIT it (what the frontend's `x?.` reads for \"absent\").",
+      "repair": "On a `#[TypeScript]` (frontend-bound) Data, type a genuinely-absent nested Data or pure enum `T | Optional = new Optional()`, not `T | null` — so the wire omits it rather than carrying a `null`. A backed enum carries a scalar or null, so `?Status` stays.",
+      "skill": "commandments-php-spatie-data",
+      "wrong": "public readonly ?UiChrome $chrome = null;                       // ← ships \"chrome\": null",
+      "right": "public readonly UiChrome|Optional $chrome = new Optional();     // the key is left out"
+    },
+    "option-as-nullable": {
+      "name": "Option as nullable",
+      "meaning": "`Option<T>` used as if it were nullable — `?Option`, `Option | null`, `unwrapOr(null)`.",
+      "repair": "Use `Option` as a real option (`some`/`none`/`match`); never `?Option`/`Option | null`/`unwrapOr(null)`.",
+      "skill": "commandments-shared-absence",
+      "wrong": "public function coupon(): ?Option { … }   // ← a maybe inside a maybe\n\n$code = $order->coupon()?->unwrapOr(null);",
+      "right": "public function coupon(): Option\n{\n    return Option::fromNullable($this->couponCode);\n}\n\n$label = $order->coupon()->match(\n    some: fn (string $code) => \"Coupon {$code}\",\n    none: fn () => 'No coupon',\n);"
+    },
+    "orphaned-binding": {
+      "name": "Orphaned binding",
+      "meaning": "A container binding whose abstract nothing ever resolves — dead wiring that reads as load-bearing and survives every refactor.",
+      "repair": "Wiring is code: a binding exists to answer a resolve. When the last consumer goes, the binding goes with it.",
+      "skill": "commandments-shared-dependencies"
+    },
+    "page-object-missing-typescript": {
+      "name": "Page object missing typescript",
+      "meaning": "A page object travels back in a response but carries no `#[TypeScript]` — the `.vue` page reads it as untyped `any`, so the whole page-prop contract goes unchecked.",
+      "repair": "Annotate every page object `#[TypeScript]` so it generates a frontend type the page binds against — a response-bound Data with no annotation is a type-safety hole.",
+      "skill": "commandments-php-page-objects",
+      "wrong": "final class OrderPage extends Data { … }   // ← the .vue page gets no type",
+      "right": "#[TypeScript]\nfinal class OrderPage extends Data { … }"
+    },
+    "param-resolved-from-param": {
+      "name": "Param resolved from param",
+      "meaning": "Unpacking the target out of a container parameter: a method takes a container and a key (a workflow and a node id) and resolves the node itself, when it could just receive the node.",
+      "repair": "Demand the resolved object you need; don't take a container + key and unpack the target yourself — the caller resolves once and passes it.",
+      "skill": "commandments-shared-pass-the-object",
+      "wrong": "function rename(workflow: Workflow, nodeId: string, name: string) {\n    node = workflow.graph.node(nodeId)   // ← it wanted the node all along\n    node.name = name\n}\n\nrename(workflow, id, \"Start\")",
+      "right": "function rename(node: Node, name: string) {\n    node.name = name\n}\n\nrename(workflow.graph.node(id), \"Start\")"
+    },
+    "phantom-nullable": {
+      "name": "Phantom nullable",
+      "meaning": "Every dereference assumes the declared optional value is present.",
+      "repair": "Make the field's declared type agree with the values it can hold.",
+      "skill": "commandments-shared-absence",
+      "wrong": "class Invoice {\n    customer: Customer?   // ← declared optional\n\n    function recipient() { return this.customer.name }   // ← read as if it is always there\n    function address()   { return this.customer.address }\n}",
+      "right": "class Invoice {\n    customer: Customer\n\n    constructor(customer: Customer) { this.customer = customer }\n}"
+    },
+    "placeholder-filled-data": {
+      "name": "Placeholder filled data",
+      "meaning": "A blank string fills a required string field in a data type.",
+      "repair": "Supply the required value or make its absence part of the type.",
+      "skill": "commandments-shared-absence",
+      "wrong": "draft = Customer(name: form.name, email: \"\", country: \"\")   // ← looks complete and is not",
+      "right": "draft = CustomerDraft(name: form.name)\n\ncustomer = draft.completedWith(email, country)"
+    },
+    "positional-tuple-return": {
+      "name": "Positional tuple return",
+      "meaning": "Returning a positional TUPLE — `return [$node, $key, $inputs, $outputs]` — bundling independent values as a keyless list the caller destructures by position.",
+      "repair": "Return a typed object, not a positional tuple `[$a, $b, $c]` the caller destructures by position.",
+      "skill": "commandments-shared-value-objects",
+      "wrong": "function resolve(path) {\n    return [node, key, inputs, outputs]   // ← four values, told apart only by position\n}\n\n[node, key, inputs, outputs] = resolve(path)",
+      "right": "function resolve(path): Resolved {\n    return Resolved(node, key, inputs, outputs)\n}\n\nresolved = resolve(path)"
+    },
+    "prefer-optional-create": {
+      "name": "Prefer optional create",
+      "meaning": "A raw `new Optional` is constructed in a runtime expression where Spatie's built-in `Optional::create()` factory reads clearer.",
+      "repair": "Use `Optional::create()`, not `new Optional`, everywhere a static call is legal — a parameter/property default must stay `new Optional` (a factory call is illegal there), everywhere else prefer the factory.",
+      "skill": "commandments-php-spatie-data",
+      "wrong": "return $coupon === null ? new Optional : $coupon;   // ← a runtime expression",
+      "right": "return $coupon ?? Optional::create();"
+    },
+    "query-in-loop": {
+      "name": "Query in loop",
+      "meaning": "A query run inside a loop — one query per turn, so the work grows with the data while the code reads as though it were one call.",
+      "repair": "Ask the database once for everything the loop needs, before the loop.",
+      "skill": "commandments-shared-flow",
+      "wrong": "for (order in orders) {\n    customer = customers.find(order.customerId)   // ← one query for every order\n    send(order, customer)\n}",
+      "right": "customersById = customers.findMany(orders.map(order => order.customerId)).keyBy(customer => customer.id)\n\nfor (order in orders) {\n    send(order, customersById[order.customerId])\n}"
+    },
+    "raw-decoded-array-return": {
+      "name": "Raw decoded array return",
+      "meaning": "A function returns decoded data before checking and giving it a type.",
+      "repair": "Validate decoded data at the boundary and return the type the caller can rely on.",
+      "skill": "commandments-shared-absence",
+      "wrong": "function settings(): map {\n    return json.decode(file.read(\"settings.json\"))   // ← unchecked data leaves the boundary\n}\n\nlimit = settings()[\"limit\"] ?? 10   // ← so every caller guesses which keys exist",
+      "right": "function settings(): Settings {\n    return Settings.from(json.decode(file.read(\"settings.json\")))\n}\n\nlimit = settings().limit"
+    },
+    "raw-request-input": {
+      "name": "Raw request input",
+      "meaning": "Raw `->input()/->get()/->query()/->post()` on a Request.",
+      "repair": "Read request input through a typed accessor (`$request->string('x')`); never raw `->input()`/`->get()`/`->query()`.",
+      "skill": "commandments-php-laravel-idioms",
+      "wrong": "$productId = $request->input('product_id');   // ← mixed: a string, an array, or null",
+      "right": "final class AddToCartRequest extends FormRequest\n{\n    public function productId(): int\n    {\n        return $this->integer('product_id');\n    }\n}\n\n$productId = $request->productId();"
+    },
+    "readonly-data-body-property": {
+      "name": "Readonly data body property",
+      "meaning": "A `readonly` property declared in the body of a Spatie `Data` or `Resource`.",
+      "repair": "Spatie fills a `Data` or `Resource` body property after construction, and skips a `readonly` one without a word: only a promoted constructor parameter may be `readonly`.",
+      "skill": "commandments-php-spatie-data",
+      "wrong": "final class NewChatPage extends Data\n{\n    #[Resolver(DefaultProfileResolver::class)]\n    public readonly string $selectedProfileKey;    // ← Spatie skips it: the prop arrives empty\n\n    public function __construct(public readonly Collection $profiles) {}\n}",
+      "right": "final class NewChatPage extends Data\n{\n    #[Resolver(DefaultProfileResolver::class)]\n    public string $selectedProfileKey;\n\n    public function __construct(public readonly Collection $profiles) {}\n}"
+    },
+    "reassigned-parameter": {
+      "name": "Reassigned parameter",
+      "meaning": "A parameter overwritten inside its function, so one name holds the value the caller passed and later a different one.",
+      "repair": "A parameter keeps the value its caller passed; a new value gets a name of its own.",
+      "skill": "commandments-shared-flow",
+      "wrong": "function register(name) {\n    name = trim(name)   // ← from here on, name is no longer what the caller passed\n    name = lowercase(name)\n\n    return Account.named(name)\n}",
+      "right": "function register(name) {\n    normalised = lowercase(trim(name))\n\n    return Account.named(normalised)\n}"
+    },
+    "recast-result": {
+      "name": "Recast result",
+      "meaning": "Most callers convert what one of the project's methods returns the same way, instead of the method returning that type.",
+      "repair": "Convert a result once, where it is made: have the method return the type its callers need.",
+      "skill": "commandments-shared-duplication",
+      "wrong": "function code(): string | null { return this.code }\n\nprint(\"[\" + string(tag.code()) + \"]\")\nsheet.add(upper(string(tag.code())))   // ← every caller converts the same result",
+      "right": "function code(): string { return string(this.code) }\n\nprint(\"[\" + tag.code() + \"]\")\nsheet.add(upper(tag.code()))"
+    },
+    "redundant-else": {
+      "name": "Redundant else",
+      "meaning": "An `else` after an `if` branch that already left (it returns, throws, breaks or continues): it indents the rest for nothing.",
+      "repair": "Drop the `else` after a branch that returns, throws, continues or breaks; let the rest run at the function's own level.",
+      "skill": "commandments-shared-flow",
+      "wrong": "if (order.isPaid()) {\n    return order.receipt()\n} else {   // ← the branch above already returned\n    charge(order)\n}",
+      "right": "if (order.isPaid()) {\n    return order.receipt()\n}\n\ncharge(order)"
+    },
+    "redundant-enum-unwrap": {
+      "name": "Redundant enum unwrap",
+      "meaning": "An enum is unwrapped to `->value` at a hydration site (`'status' => $order->status->value`) where the property is typed as that enum — Spatie re-casts the scalar straight back to the enum.",
+      "repair": "Pass the enum itself to an enum slot — Spatie's enum cast keeps it; don't destructure it to `->value` at the hydration site only for it to be re-hydrated.",
+      "skill": "commandments-php-spatie-data-hydration",
+      "wrong": "OrderData::from(['status' => $order->status->value]);   // ← unwrapped, only to be wrapped again",
+      "right": "OrderData::from(['status' => $order->status]);"
+    },
+    "redundant-native-cast": {
+      "name": "Redundant native cast",
+      "meaning": "An enum / date is constructed at a hydration site (`Enum::from($x)`, `new DateTime($x)`) where the property auto-casts the raw scalar.",
+      "repair": "Pass the raw scalar to an enum / `DateTimeInterface` slot — Spatie auto-casts it; don't construct the value at the hydration site.",
+      "skill": "commandments-php-spatie-data-hydration",
+      "wrong": "OrderData::from([\n    'status' => OrderStatus::from($row['status']),   // ← the enum slot casts the string\n    'paidAt' => new DateTimeImmutable($row['paid_at']),\n]);",
+      "right": "OrderData::from([\n    'status' => $row['status'],\n    'paidAt' => $row['paid_at'],\n]);"
+    },
+    "redundant-nested-from": {
+      "name": "Redundant nested from",
+      "meaning": "A nested `X::from([...])` fills a slot the parent `::from` already auto-hydrates from the array.",
+      "repair": "Pass the plain array for a nested `Data` / `#[DataCollectionOf]` slot — don't wrap it in `X::from([...])`.",
+      "skill": "commandments-php-spatie-data-hydration",
+      "wrong": "OrderData::from([\n    'number' => $row['number'],\n    'customer' => CustomerData::from($row['customer']),   // ← the parent ::from does this\n]);",
+      "right": "OrderData::from([\n    'number' => $row['number'],\n    'customer' => $row['customer'],\n]);"
+    },
+    "refused-bequest": {
+      "name": "Refused bequest",
+      "meaning": "A method that overrides or implements an inherited one only to throw: the class claims a contract it refuses to keep.",
+      "repair": "A subtype keeps every promise its parent makes; a method that only throws to refuse its inheritance says the class is not that type.",
+      "skill": "commandments-shared-type-honesty",
+      "wrong": "class ReadOnlyLedger extends Ledger {\n    function post(amount) {\n        throw LedgerIsReadOnly.forPosting(amount)   // ← inherits post() only to refuse it\n    }\n}",
+      "right": "class LedgerReport {\n    constructor(ledger: Ledger) { this.ledger = ledger }\n\n    function balance() { return this.ledger.balance() }\n}"
+    },
+    "repeated-folder-path": {
+      "name": "Repeated folder path",
+      "meaning": "One folder is spelled out at three or more sites across separate scopes.",
+      "repair": "Name a folder in one place and share that name wherever code reaches it.",
+      "skill": "commandments-shared-duplication",
+      "wrong": "file.read(\"storage/exports/\" + name)\nfile.delete(\"storage/exports/\" + old)\nfile.list(\"storage/exports\")   // ← the third copy of this folder",
+      "right": "class Exports {\n    const FOLDER = \"storage/exports\"\n\n    static function path(name) { return FOLDER + \"/\" + name }\n}\n\nfile.read(Exports.path(name))"
+    },
+    "repeated-guard": {
+      "name": "Repeated guard",
+      "meaning": "A compound condition about an object is written out at more than one site.",
+      "repair": "Give a repeated condition one name and have the callers use it.",
+      "skill": "commandments-shared-duplication",
+      "wrong": "if (user.isActive && user.emailVerifiedAt != null && !user.isBanned) { … }\n…\nif (user.isActive && user.emailVerifiedAt != null && !user.isBanned) { … }\n// ↑ the same three checks, written again",
+      "right": "if (user.canSignIn()) { … }"
+    },
+    "repeated-if-body": {
+      "name": "Repeated if body",
+      "meaning": "Adjacent ifs that leave the same way, each under its own condition.",
+      "repair": "Write adjacent ifs that do the same thing and leave as one if, with their conditions joined by ||.",
+      "skill": "commandments-shared-flow",
+      "wrong": "if (grams <= 0) { throw OutOfRange() }\nif (grams > MAX_GRAMS) { throw OutOfRange() }     // ← the same exit again",
+      "right": "if (grams <= 0 || grams > MAX_GRAMS) { throw OutOfRange() }"
+    },
+    "repeated-leading-condition": {
+      "name": "Repeated leading condition",
+      "meaning": "Adjacent ifs whose && conditions start with the same check.",
+      "repair": "Test a check that several adjacent ifs start with once: lift it into one outer if and nest the rest of each condition inside it.",
+      "skill": "commandments-shared-flow",
+      "wrong": "if (!locker.online && !locker.keypad) { throw Offline() }     // ← the same check starts both\nif (!locker.online && locker.keypadCode == code) { return true }",
+      "right": "if (!locker.online) {\n    if (!locker.keypad) { throw Offline() }\n    if (locker.keypadCode == code) { return true }\n}"
+    },
+    "repeated-named-call": {
+      "name": "Repeated named call",
+      "meaning": "The same `with`-style method is called with the same named argument at 2+ sites, instead of a named helper on the type.",
+      "repair": "Promote a repeated call of a `with…` method with the same named argument into a method on the receiver's type that hides the call and its construction boilerplate.",
+      "skill": "commandments-shared-duplication",
+      "wrong": "event = event.with(metadata: payload.metadata())\n…\njob = job.with(metadata: payload.metadata())   // ← the same call, spelled out again",
+      "right": "event = event.withMetadataOf(payload)\n…\njob = job.withMetadataOf(payload)"
+    },
+    "repeated-query-chain": {
+      "name": "Repeated query chain",
+      "meaning": "One Eloquent query chain written alike at three or more sites outside its model.",
+      "repair": "A query several callers run is one named finder or scope on the model, written once.",
+      "skill": "commandments-php-laravel-idioms",
+      "wrong": "CommandRequest::query()->where('command_id', $id)->whereNull('released_at')->lockForUpdate()->first();\n// ↑ the same chain stands in two other classes",
+      "right": "final class CommandRequest extends Model\n{\n    public static function lockedFor(string $id): ?self\n    {\n        return self::query()->where('command_id', $id)->whereNull('released_at')->lockForUpdate()->first();\n    }\n}\n\nCommandRequest::lockedFor($id);"
+    },
+    "repeated-record-shape": {
+      "name": "Repeated record shape",
+      "meaning": "One call is handed a keyed array of the same keys, with a part of the same values, at more than one site, instead of a named constructor on the type it fills.",
+      "repair": "Build a record of one shape in one place: give the type it fills a named constructor for each case, and call that.",
+      "skill": "commandments-shared-duplication",
+      "wrong": "return Reply.from({ token: call.token, status: \"unavailable\", value: none })\n…\nreturn Reply.from({ token: call.token, status: \"invalid\", value: none })   // ← the same record, built again",
+      "right": "class Reply {\n    static unavailable(call) { return Reply.from({ token: call.token, status: \"unavailable\", value: none }) }\n    static invalid(call) { return Reply.from({ token: call.token, status: \"invalid\", value: none }) }\n}\n\nreturn Reply.unavailable(call)"
+    },
+    "repeated-static-factory": {
+      "name": "Repeated static factory",
+      "meaning": "One function asks a static factory for the same value twice, with the same arguments, instead of holding the first.",
+      "repair": "Call a static factory once per function for one set of arguments, keep the value it returns in a variable, and use that.",
+      "skill": "commandments-shared-duplication",
+      "wrong": "name = Reflector.of(type).shortName()\nparent = Reflector.of(type).parent()   // ← asks the factory for the same object again",
+      "right": "reflected = Reflector.of(type)\n\nname = reflected.shortName()\nparent = reflected.parent()"
+    },
+    "repeated-type-guard": {
+      "name": "Repeated type guard",
+      "meaning": "The same compound type check is written out at more than one site.",
+      "repair": "Give a repeated type test one name and use it at each site.",
+      "skill": "commandments-shared-duplication",
+      "wrong": "if (node is Element && node.parent is Form) { … }\n…\nif (node is Element && node.parent is Form) { … }   // ← the same check, a second time",
+      "right": "if (isFormField(node)) { … }\n\nfunction isFormField(node): bool {\n    return node is Element && node.parent is Form\n}"
+    },
+    "request-accessor-recast": {
+      "name": "Request accessor recast",
+      "meaning": "Casting the Stringable returned by a typed request accessor instead of using its `toString()` method.",
+      "repair": "Use `toString()` to read a plain string from the typed request accessor.",
+      "skill": "commandments-php-laravel-idioms",
+      "wrong": "$nodeId = (string) $request->string('nodeId');   // ← a cast where toString() says the same",
+      "right": "$nodeId = $request->string('nodeId')->toString();"
+    },
+    "restated-comment": {
+      "name": "Restated comment",
+      "meaning": "A comment repeats the words of the statement it documents.",
+      "repair": "Give the statement clear names and let it speak for itself.",
+      "skill": "commandments-shared-documentation",
+      "wrong": "// increment the retry count\nretries = retries + 1",
+      "right": "retries = retries + 1\n\n// The gateway counts the first attempt as a retry, so we start at one.\nretries = 1"
+    },
+    "rethrown-unchanged": {
+      "name": "Rethrown unchanged",
+      "meaning": "A `catch` whose whole body throws back the failure it caught: it adds nothing, which is what writing no clause does.",
+      "repair": "Catch a failure only to do something about it: handle it, add what the caller needs, or let it pass by writing no clause.",
+      "skill": "commandments-shared-exceptions",
+      "wrong": "try {\n    ledger.post(entry)\n} catch (failure) {\n    throw failure   // ← does exactly what writing no catch does\n}",
+      "right": "ledger.post(entry)"
+    },
+    "route-delegates-to-controller": {
+      "name": "Route delegates to controller",
+      "meaning": "A route action forwards to ANOTHER controller's action (`return $this->otherController->action(...)`) — a redundant entry point onto an operation that already has one.",
+      "repair": "A route action delegates INTO the domain (a service/action class), never sideways into another controller.",
+      "skill": "commandments-php-route-actions",
+      "wrong": "final class ShopQuickPadController\n{\n    public function __construct(private readonly QuickPadController $quickPads) {}\n\n    public function moveKey(Shop $shop, QuickPad $quickPad, MoveKeyRequest $request): JsonResponse\n    {\n        return $this->quickPads->moveKey($request, $quickPad);   // ← a controller calling a controller\n    }\n}",
+      "right": "final class ShopQuickPadController\n{\n    public function __construct(private readonly MoveQuickPadKey $moveKey) {}\n\n    public function moveKey(Shop $shop, QuickPad $quickPad, MoveKeyRequest $request): JsonResponse\n    {\n        return new JsonResponse($this->moveKey->handle($quickPad, $request->move()));\n    }\n}"
+    },
+    "scratch-state-restore": {
+      "name": "Scratch state restore",
+      "meaning": "Scratch state on the object: a method saves one of its own fields to a local and restores it later, the field really a per-call input.",
+      "repair": "Pass a per-call value as a parameter; don't save-and-restore one of your own fields as scratch state.",
+      "skill": "commandments-shared-type-honesty",
+      "wrong": "class Router {\n    prefix: string\n\n    function nest(segment, routes) {\n        parent = this.prefix   // ← saved here\n        this.prefix = parent + \"/\" + segment\n\n        try {\n            return routes.map(route => this.prefix + \"#\" + route)\n        } finally {\n            this.prefix = parent   // ← and put back here: it was never the object's state\n        }\n    }\n}",
+      "right": "class Router {\n    function nest(prefix, segment, routes) {\n        nested = prefix + \"/\" + segment\n\n        return routes.map(route => nested + \"#\" + route)\n    }\n}"
+    },
+    "sentence-assertion": {
+      "name": "Sentence assertion",
+      "meaning": "A test pins a failure's message to a sentence written out in the test.",
+      "repair": "Assert the failure's class and the fields it carries; never the sentence its message reads.",
+      "skill": "commandments-shared-exceptions",
+      "wrong": "expectMessage(\"Order 7 was not found.\")   // ← breaks when the sentence is reworded",
+      "right": "expectFailure(OrderNotFound)\nassertSame(7, failure.orderId)"
+    },
+    "service-location-in-page-object": {
+      "name": "Service location in page object",
+      "meaning": "A page object reaches into the container with `app()`/`resolve()` instead of injecting the collaborator via `#[FromContainer]`.",
+      "repair": "A page object pulls every collaborator through `#[FromContainer]` (hidden), never `app()`/`resolve()` inside a getter.",
+      "skill": "commandments-php-page-objects",
+      "wrong": "#[Computed]\npublic array $shippingOptions { get => app(ShippingQuotes::class)->for($this->order); }   // ← reaches into the container",
+      "right": "public function __construct(\n    public readonly OrderResource $order,\n    #[Hidden]\n    #[FromContainer(ShippingQuotes::class)]\n    public readonly ShippingQuotes $quotes,\n) {}"
+    },
+    "shared-request-method": {
+      "name": "Shared request method",
+      "meaning": "One method sends several outgoing HTTP requests.",
+      "repair": "Build and send each outgoing request in a method of its own, named for the call.",
+      "skill": "commandments-shared-dependencies",
+      "wrong": "function replace(sku, count) {\n    http.delete(\"stock/\" + sku)\n    http.post(\"stock\", { sku, count })   // ← a second request in the same method\n}",
+      "right": "function replace(sku, count) { withdraw(sku); offer(sku, count) }\nfunction withdraw(sku) { http.delete(\"stock/\" + sku) }\nfunction offer(sku, count) { return http.post(\"stock\", { sku, count }) }"
+    },
+    "short-circuit-statement": {
+      "name": "Short circuit statement",
+      "meaning": "A bare `a && b()` or `a || b()` statement: a short-circuit whose value nothing reads, so the operator is an `if` in disguise.",
+      "repair": "Branch with an `if`; never run work off the right side of a bare `&&`/`||` (`and`/`or`) whose value nothing reads.",
+      "skill": "commandments-shared-flow",
+      "wrong": "order.isPaid() && ship(order)   // ← an if, written as an operator\ncache.has(key) || cache.fill(key)",
+      "right": "if (order.isPaid()) {\n    ship(order)\n}\nif (!cache.has(key)) {\n    cache.fill(key)\n}"
+    },
+    "side-table-trait": {
+      "name": "Side table trait",
+      "meaning": "A separate list repeats which cases have a trait.",
+      "repair": "Keep the trait beside the cases it describes.",
+      "skill": "commandments-shared-enums",
+      "wrong": "REFUNDABLE = [Status.Paid, Status.Shipped]   // ← a new case will not appear here by itself\n\nif (order.status in REFUNDABLE) { … }",
+      "right": "enum Status {\n    function isRefundable(): bool { return this in [Paid, Shipped] }\n}\n\nif (order.status.isRefundable()) { … }"
+    },
+    "single-key-spread": {
+      "name": "Single key spread",
+      "meaning": "An array spreads a method of its own class that only ever gives one fixed key.",
+      "repair": "Name the key where the array is built and have the class's own method return its value; never spread a method of the class that gives one fixed key.",
+      "skill": "commandments-shared-flow",
+      "wrong": "function printed() { return [...this.heading(), dishes: this.dishes] }\nfunction heading() { return [heading: \"Menu of \" + this.day] }   // ← one fixed key, spread into the caller",
+      "right": "function printed() { return [heading: this.heading(), dishes: this.dishes] }\nfunction heading() { return \"Menu of \" + this.day }"
+    },
+    "stacked-docblock": {
+      "name": "Stacked docblock",
+      "meaning": "Several doc comments describe one declaration.",
+      "repair": "Keep one doc comment per declaration.",
+      "skill": "commandments-shared-documentation",
+      "wrong": "/** Sends the invoice. */\n/** @deprecated use deliver() */\n/** Send an invoice to the customer by mail. */\nfunction send(invoice)",
+      "right": "/** Sends the invoice to its customer by mail. */\nfunction send(invoice)"
+    },
+    "string-match-mirrors-enum": {
+      "name": "String match mirrors enum",
+      "meaning": "A switch repeats literal values already declared as cases.",
+      "repair": "Dispatch on the declared type and its named cases.",
+      "skill": "commandments-shared-enums",
+      "wrong": "switch (payment.method) {\n    case \"card\":   return chargeCard(payment)   // ← Method.Card exists; the string repeats it\n    case \"ideal\":  return redirectToBank(payment)\n    case \"paypal\": return redirectToPaypal(payment)\n}",
+      "right": "switch (payment.method) {\n    case Method.Card:   return chargeCard(payment)\n    case Method.Ideal:  return redirectToBank(payment)\n    case Method.Paypal: return redirectToPaypal(payment)\n}"
+    },
+    "swallow-catch": {
+      "name": "Swallow catch",
+      "meaning": "A `catch` whose body is empty, or only returns `null`/`false`/an empty value or moves on: the failure becomes something that looks like an answer.",
+      "repair": "Let a failure throw, or surface it named with its cause; never swallow a catch into an empty body or an absent value.",
+      "skill": "commandments-shared-exceptions",
+      "wrong": "function rate(currency): Rate? {\n    try {\n        return exchange.fetch(currency)\n    } catch (failure) {\n        return null   // ← the failure now looks like \"no rate\"\n    }\n}",
+      "right": "function rate(currency): Rate {\n    try {\n        return exchange.fetch(currency)\n    } catch (failure: ExchangeDown) {\n        throw RateUnavailable.for(currency, cause: failure)\n    }\n}"
+    },
+    "ternary-statement": {
+      "name": "Ternary statement",
+      "meaning": "A bare conditional expression as a statement (`cond ? doThis() : doThat()`): its value is never read, so it chooses an action, not a value.",
+      "repair": "Choose an action with `if`/`else`; a conditional expression chooses a value, so never write one whose value nothing reads.",
+      "skill": "commandments-shared-flow",
+      "wrong": "order.isPaid() ? ship(order) : remind(order)   // ← nothing reads the value: this picks an action",
+      "right": "if (order.isPaid()) {\n    ship(order)\n} else {\n    remind(order)\n}"
+    },
+    "ternary-work": {
+      "name": "Ternary work",
+      "meaning": "A conditional expression with a branch that does work (a call with arguments).",
+      "repair": "A conditional expression chooses between plain values; a choice that does work is a small function that returns one branch early and then the other.",
+      "skill": "commandments-shared-flow",
+      "wrong": "target = number == null ? null : messages.inInbox(inbox).withNumber(number).first()   // ← work in a branch",
+      "right": "target = targetFor(number)\n\nfunction targetFor(number) {\n    if (number == null) {\n        return null\n    }\n\n    return messages.inInbox(inbox).withNumber(number).first()\n}"
+    },
+    "train-wreck": {
+      "name": "Train wreck",
+      "meaning": "A call chain through three of the project's own types (`order.customer().address().city()`), so a change three objects away reaches this caller.",
+      "repair": "Ask the object you have for the answer you want; never walk through its neighbours to find it.",
+      "skill": "commandments-shared-tell-dont-ask",
+      "wrong": "city = order.customer().address().city()   // ← knows how three other types are wired together",
+      "right": "city = order.shippingCity()\n\nclass Order {\n    function shippingCity() { return this.customer.city() }\n}\n\nclass Customer {\n    function city() { return this.address.city }\n}"
+    },
+    "transformer-without-ts-type": {
+      "name": "Transformer without ts type",
+      "meaning": "On a Data class exported with `#[TypeScript]`, a custom `#[WithTransformer]` changes the wire shape and the generated type still describes the PHP value.",
+      "repair": "On Data classes exported to TypeScript, pair a custom `#[WithTransformer]` with `#[TypeScriptType]` or `#[LiteralTypeScriptType]` that declares the wire shape.",
+      "skill": "commandments-php-page-objects",
+      "wrong": "#[WithTransformer(MoneyTransformer::class)]\npublic readonly Money $total,   // ← the generated type still says Money",
+      "right": "#[WithTransformer(MoneyTransformer::class)]\n#[TypeScriptType('{ amount: number, currency: string }')]\npublic readonly Money $total,"
+    },
+    "type-switch": {
+      "name": "Type switch",
+      "meaning": "Dispatch branches test the same value against several concrete types.",
+      "repair": "Put the behavior on the type that owns it.",
+      "skill": "commandments-shared-enums",
+      "wrong": "function price(freight): Money {\n    if (freight is Parcel) { return parcelRate(freight.weight) }   // ← asks what it is, then does its work for it\n    if (freight is Pallet) { return palletRate(freight.count) }\n    if (freight is Letter) { return letterRate() }\n}",
+      "right": "interface Freight {\n    function price(): Money\n}\n\nfunction price(freight: Freight): Money {\n    return freight.price()\n}"
+    },
+    "undeclared-member": {
+      "name": "Undeclared member",
+      "meaning": "A member access the receiver's declared type neither declares nor inherits.",
+      "repair": "Read what the declared type guarantees. When only some implementers carry the member, give them a contract that declares it and type the receiver by that contract.",
+      "skill": "commandments-shared-dependencies",
+      "wrong": "public function label(Shape $shape): string\n{\n    return $shape->radius . ' cm';       // ← only Circle has a radius\n}",
+      "right": "interface Sized\n{\n    public function size(): string;\n}\n\npublic function label(Sized $shape): string\n{\n    return $shape->size();\n}"
+    },
+    "unnamed-condition": {
+      "name": "Unnamed condition",
+      "meaning": "A condition of three or more parts over two or more objects whose decision has no name.",
+      "repair": "Give a compound condition a name that says what it decides.",
+      "skill": "commandments-shared-flow",
+      "wrong": "if (user.isActive() && !user.isSuspended() && order.total < account.limit && account.isOpen()) {\n// ↑ four checks over three objects: what is being decided?\n    approve(order)\n}",
+      "right": "if (account.canPlace(order, user)) {   // ← the decision has a name\n    approve(order)\n}"
+    },
+    "unnamed-vocabulary-literal": {
+      "name": "Unnamed vocabulary literal",
+      "meaning": "A string literal fills a parameter that already has a named constant for that value.",
+      "repair": "Use the vocabulary the parameter already has.",
+      "skill": "commandments-shared-duplication",
+      "wrong": "queue.push(job, \"high-priority\")   // ← Queue.HIGH_PRIORITY already holds this value",
+      "right": "queue.push(job, Queue.HIGH_PRIORITY)"
+    },
+    "unreachable-statement": {
+      "name": "Unreachable statement",
+      "meaning": "A statement after one that never completes (a return, throw, break or continue, an if whose every arm leaves, a loop that never ends): it can never run.",
+      "repair": "Every statement in a block can run; code after the block has left is dead.",
+      "skill": "commandments-shared-flow",
+      "wrong": "function close(account) {\n    if (account.hasBalance()) {\n        throw BalanceLeft.for(account)\n        log(\"refused to close\", account)   // ← never runs: the throw above already left\n    }\n\n    return account.closed()\n    audit(account)   // ← never runs: it stands after the return\n}",
+      "right": "function close(account) {\n    if (account.hasBalance()) {\n        log(\"refused to close\", account)\n        throw BalanceLeft.for(account)\n    }\n\n    audit(account)\n\n    return account.closed()\n}"
+    },
+    "unread-collaborator": {
+      "name": "Unread collaborator",
+      "meaning": "A collaborator promoted into a private field by the constructor and never read anywhere in the class — the class asks for something it does not use, and only a search of the whole type says so.",
+      "repair": "A constructor asks for what the class uses, and nothing more: a collaborator no method reads is removed, along with what the callers pass.",
+      "skill": "commandments-shared-fix-at-the-source",
+      "wrong": "class InvoiceMailer {\n    constructor(mailer: Mailer, clock: Clock) {\n        this.mailer = mailer\n        this.clock = clock          // ← never read\n    }\n\n    function send(invoice) { this.mailer.send(invoice.asMail()) }\n}",
+      "right": "class InvoiceMailer {\n    constructor(mailer: Mailer) {\n        this.mailer = mailer\n    }\n}"
+    },
+    "untyped-class-constant": {
+      "name": "Untyped class constant",
+      "meaning": "A class constant declared without a type.",
+      "repair": "Every class constant declares its type: `public const int MOST = 5;`, never `public const MOST = 5;`.",
+      "skill": "commandments-shared-type-honesty",
+      "wrong": "private const ATTEMPTS = 5;        // ← what it holds is left to the reader",
+      "right": "private const int ATTEMPTS = 5;"
+    },
+    "unused-parameter": {
+      "name": "Unused parameter",
+      "meaning": "A parameter of a method no subclass can override that its body never reads: every caller must pass a value nothing uses.",
+      "repair": "A signature asks only for what its body uses; a parameter no override can need and nothing reads is dead.",
+      "skill": "commandments-shared-type-honesty",
+      "wrong": "function charge(token: string, amount: Money): string {   // ← amount is never read\n    return gateway.send(token)\n}",
+      "right": "function charge(token: string, amount: Money): string {\n    return gateway.send(token, amount)\n}"
+    },
+    "unused-private-member": {
+      "name": "Unused private member",
+      "meaning": "A private method nothing in its class calls, or a private property nothing in its class reads: dead code the class still carries.",
+      "repair": "A class carries only what it uses; a private member nothing reads is dead and is deleted.",
+      "skill": "commandments-shared-type-honesty",
+      "wrong": "class Cart {\n    private lines: Line[]\n    private lastTouched: Time          // ← never read\n\n    private function recalculate() { … }   // ← never called\n}",
+      "right": "class Cart {\n    private lines: Line[]\n}"
+    },
+    "useless-property-hook": {
+      "name": "Useless property hook",
+      "meaning": "A property's getter that reads nothing from the object: a stored property wearing computed syntax.",
+      "repair": "A property getter must earn its body: one that reads none of the object's state computes nothing from the object and yields the same value however the instance is configured, so it is a plain property in disguise. This usually happens when an interface declares a getter and the implementer mimics the syntax; a plain property satisfies it just as well.",
+      "skill": "commandments-shared-type-honesty",
+      "wrong": "class LabelDefaults {\n    get maxWeight(): Weight {\n        return Weight(23000)   // ← reads nothing from the object\n    }\n}",
+      "right": "class LabelDefaults {\n    maxWeight: Weight = Weight(23000)\n}"
+    },
+    "wrapping-without-cause": {
+      "name": "Wrapping without cause",
+      "meaning": "A new failure thrown inside a `catch` without the caught one as its cause: the trace of where it started is lost.",
+      "repair": "When wrapping a caught failure, hand the original over as its cause; never drop the trace.",
+      "skill": "commandments-shared-exceptions",
+      "wrong": "try {\n    gateway.charge(order)\n} catch (failure: GatewayTimeout) {\n    throw PaymentFailed.for(order)   // ← the timeout that caused it is lost\n}",
+      "right": "try {\n    gateway.charge(order)\n} catch (failure: GatewayTimeout) {\n    throw PaymentFailed.for(order, cause: failure)   // ← the cause goes along\n}"
+    }
+  }
+}
