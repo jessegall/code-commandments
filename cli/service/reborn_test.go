@@ -70,7 +70,7 @@ func TestAServiceWhoseBridgeIsGoneStartsANewOneAndAnswersOn(t *testing.T) {
 	serve := Serve{Bridge{Kind: "php", Label: "PHP", Reach: reborn{&started}}}
 	warned := &bytes.Buffer{}
 
-	go serve.answering(listener, t.TempDir(), goneBridge{}, cli.Console{Out: &bytes.Buffer{}, Err: warned})
+	go serve.answering(listener, folder, goneBridge{}, cli.Console{Out: &bytes.Buffer{}, Err: warned})
 
 	asked := func() string {
 		connection, err := net.Dial("unix", listener.Addr().String())
