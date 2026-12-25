@@ -68,10 +68,15 @@ esac
 scratch=$(cd "$(mktemp -d "${TMPDIR:-/tmp}/commandments-dev.XXXXXX")" && pwd -P)
 running=""
 
-# A stopped client leaves its container working, so whatever ends this script removes the container it started.
+# A stopped client leaves its container working, so whatever ends this script removes the container it started. On
+# Linux what a run left in the temp folder is the container's root's, which this user may not remove, so a container
+# empties it then; a folder that stays never makes a run that passed fail.
 leave() {
     [ -z "$running" ] || docker rm -f "$running" > /dev/null 2>&1 || true
-    rm -rf "$scratch"
+    if ! rm -rf "$scratch" 2> /dev/null; then
+        docker run --rm -v "$scratch:$scratch" "$image" find "$scratch" -mindepth 1 -delete > /dev/null 2>&1 || true
+        rm -rf "$scratch" 2> /dev/null || true
+    fi
 }
 
 trap leave EXIT
