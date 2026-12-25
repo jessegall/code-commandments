@@ -1,13 +1,14 @@
 exit: 1
 --- stdout
 
-[1;33mshared/absence[0m  (41)
+[1;33mshared/absence[0m  (46)
   [1;36m↳ LOAD the skill `commandments-shared-absence` before fixing[0m
   [36mShop/Addresses/PostcodeChecks.cs:7[0m  global::Shop.Addresses.PostcodeChecks::HasPostcode  [2m[cancelled-coalesce][0m
   [36mShop/Documents/Headings.cs:7[0m  global::Shop.Documents.Headings::Of  [2m[blank-string-default][0m
   [36mShop/Documents/LabelTemplates.cs:10[0m  global::Shop.Documents.TemplateShelf::Named  [2m[de-nulled-finder][0m
   [36mShop/Notifications/Digests.cs:11[0m  global::Shop.Notifications.DigestBuilder::Empty  [2m[placeholder-filled-data][0m
   [36mShop/Notifications/Mailing.cs:10[0m  global::Shop.Notifications.Mailing::Emails  [2m[csharp-null-forgiven][0m
+  [36mShop/Notifications/Receipts.cs:14[0m  global::Shop.Notifications.Receipts::Send  [2m[manufactured-fake-fill][0m
   [36mShop/Notifications/SmsSettings.cs:7[0m  global::Shop.Notifications.SmsSettings  [2m[blank-string-default][0m
   [36mShop/Orders/Customers.cs:14[0m  global::Shop.Orders.Customers::Named  [2m[csharp-null-forgiven][0m
   [36mShop/Orders/GiftMessages.cs:9[0m  global::Shop.Orders.GiftMessage::IsBlank  [2m[cancelled-coalesce][0m
@@ -17,6 +18,7 @@ exit: 1
   [36mShop/Pricing/CouponBooks.cs:19[0m  global::Shop.Pricing.CouponCounter::PercentFor  [2m[csharp-null-forgiven][0m
   [36mShop/Pricing/CouponBooks.cs:22[0m  global::Shop.Pricing.CouponCounter::Describe  [2m[csharp-null-forgiven][0m
   [36mShop/Pricing/DiscountCodes.cs:9[0m  global::Shop.Pricing.DiscountCode::IsUnused  [2m[cancelled-coalesce][0m
+  [36mShop/Pricing/Labels.cs:12[0m  global::Shop.Pricing.Labels::For  [2m[manufactured-fake-fill][0m
   [36mShop/Pricing/TierImport.cs:16[0m  global::Shop.Pricing.TierImport::Read  [2m[match-default-returns-null][0m
   [36mShop/Reports/Granularity.cs:24[0m  global::Shop.Reports.BucketFormats::FormatFor  [2m[match-default-returns-null][0m
   [36mShop/Shipping/BillingOptionalState.cs:13[0m  global::Shop.Absence.BillingState  [2m[phantom-nullable][0m
@@ -30,11 +32,13 @@ exit: 1
   [36mShop/Shipping/DispatchOptionalState.cs:25[0m  global::Shop.Absence.DispatchState::AssignedStopCount  [2m[masked-invariant][0m
   [36mShop/Shipping/DispatchOptionalState.cs:35[0m  global::Shop.Absence.DispatchState::SendToGate  [2m[nullable-callback][0m
   [36mShop/Shipping/DispatchOptionalState.cs:51[0m  global::Shop.Absence.DispatchState::LatestAt  [2m[nullable-registry-lookup][0m
+  [36mShop/Shipping/DispatchOptionalState.cs:57[0m  global::Shop.Absence.DispatchState::ParseDispatch  [2m[raw-decoded-array-return][0m
   [36mShop/Shipping/DispatchOptionalState.cs:72[0m  global::Shop.Absence.DispatchProbe  [2m[capability-probe-hub][0m
   [36mShop/Shipping/InventoryOptionalState.cs:12[0m  global::Shop.Absence.InventoryState  [2m[phantom-nullable][0m
   [36mShop/Shipping/InventoryOptionalState.cs:28[0m  global::Shop.Absence.InventoryState::QuantityLastCounted  [2m[masked-invariant][0m
   [36mShop/Shipping/InventoryOptionalState.cs:32[0m  global::Shop.Absence.InventoryState::Replay  [2m[nullable-callback][0m
   [36mShop/Shipping/InventoryOptionalState.cs:46[0m  global::Shop.Absence.InventoryState::Snapshot  [2m[nullable-registry-lookup][0m
+  [36mShop/Shipping/InventoryOptionalState.cs:52[0m  global::Shop.Absence.InventoryState::ReadLedger  [2m[raw-decoded-array-return][0m
   [36mShop/Shipping/InventoryOptionalState.cs:61[0m  global::Shop.Absence.InventoryProbe  [2m[capability-probe-hub][0m
   [36mShop/Shipping/ParcelLabels.cs:12[0m  global::Shop.Shipping.ParcelLabels::Marks  [2m[coalesced-loop-subject][0m
   [36mShop/Shipping/Pickups.cs:21[0m  global::Shop.Shipping.Pickups::Booked  [2m[placeholder-filled-data][0m
@@ -42,13 +46,15 @@ exit: 1
   [36mShop/Stock/Aisles.cs:6[0m  global::Shop.Stock.StorageAisle  [2m[blank-string-default][0m
   [36mShop/Stock/BinResolvers.cs:8[0m  global::Shop.Stock.IBinResolver::Resolve  [2m[de-nulled-finder][0m
   [36mShop/Stock/PickLists.cs:11[0m  global::Shop.Stock.PickLists::Lines  [2m[coalesced-loop-subject][0m
+  [36mShop/Stock/Reservations.cs:14[0m  global::Shop.Stock.Reservations::Report  [2m[manufactured-fake-fill][0m
   [36mShop/Stock/ShelfNotes.cs:9[0m  global::Shop.Stock.ShelfNote::ShelfNote  [2m[blank-string-default][0m
   [36mShop/Tagging/TagStore.cs:37[0m  global::Shop.Tagging.TagReader::Last  [2m[csharp-null-forgiven][0m
 
-[1;33mshared/behaviour-per-method[0m  (2)
+[1;33mshared/behaviour-per-method[0m  (3)
   [1;36m↳ LOAD the skill `commandments-shared-behaviour-per-method` before fixing[0m
   [36mShop/Documents/Summaries.cs:7[0m  global::Shop.Documents.Summaries::Line  [2m[flag-argument][0m
   [36mShop/Shipping/Manifests.cs:7[0m  global::Shop.Shipping.ManifestCheck::Covers  [2m[flag-argument][0m
+  [36mShop/Stock/Counters.cs:7[0m  global::Shop.Stock.ShelfCounter::Count  [2m[flag-argument][0m
 
 [1;33mshared/class-layout[0m  (7)
   [1;36m↳ LOAD the skill `commandments-shared-class-layout` before fixing[0m
@@ -85,14 +91,18 @@ exit: 1
   [36mShop/TypeTree/VoucherSettingsTree.cs:8[0m  global::Shop.LocalTree.IVoucherSettingsTreePort  [2m[lone-implementer-interface][0m
   [36mShop/TypeTree/VoucherSettingsTree.cs:30[0m  global::Shop.LocalTree.VoucherSettingsTreeOwner::VoucherSettingsTreeOwner  [2m[concrete-cross-module-dependency][0m
 
-[1;33mshared/documentation[0m  (13)
+[1;33mshared/documentation[0m  (18)
   [1;36m↳ LOAD the skill `commandments-shared-documentation` before fixing[0m
+  [36mShop/Documents/Reprints.cs:14[0m  global::Shop.Documents.Reprints::Queue  [2m[ceremony-docblock][0m
+  [36mShop/Notifications/Broadcasts.cs:10[0m  global::Shop.Notifications.Broadcasts::SendMessage  [2m[ceremony-docblock][0m
   [36mShop/Orders/Checkouts.cs:10[0m  global::Shop.Orders.Checkout  [2m[bloated-docblock][0m
   [36mShop/Orders/GiftWrapping.cs:5[0m  global::Shop.Orders.WrapStation  [2m[dangling-doc-reference][0m
   [36mShop/Orders/Gratuities.cs:9[0m  global::Shop.Orders.Gratuity::On  [2m[restated-comment][0m
   [36mShop/Orders/RefundWindows.cs:8[0m  global::Shop.Orders.RefundWindows::Days  [2m[archaeology-comment][0m
   [36mShop/Pricing/PrizeDraws.cs:9[0m  global::Shop.Pricing.PrizeDraw::Winner  [2m[negative-space-comment][0m
+  [36mShop/Pricing/VolumeBands.cs:6[0m  global::Shop.Pricing.VolumeBand  [2m[ceremony-docblock][0m
   [36mShop/Reports/Rounding.cs:7[0m  global::Shop.Reports.ReportRounding::Cents  [2m[negative-space-comment][0m
+  [36mShop/Shipping/ColdChain.cs:7[0m  global::Shop.Shipping.ChilledParcels  [2m[negative-space-comment][0m
   [36mShop/Shipping/Consignments.cs:10[0m  global::Shop.Shipping.Consignment::TotalWeight  [2m[restated-comment][0m
   [36mShop/Shipping/Couriers.cs:9[0m  global::Shop.Shipping.BookableCourier  [2m[bloated-docblock][0m
   [36mShop/Shipping/FreightZones.cs:9[0m  global::Shop.Shipping.FreightZones::ZoneOf  [2m[dangling-doc-reference][0m
@@ -100,15 +110,16 @@ exit: 1
   [36mShop/Stock/BinLocations.cs:5[0m  global::Shop.Stock.BinLocation  [2m[archaeology-comment][0m
   [36mShop/Stock/BinSweeps.cs:11[0m  global::Shop.Stock.BinSweep::Empty  [2m[restated-comment][0m
   [36mShop/Stock/ShelfAudits.cs:16[0m  global::Shop.Stock.AuditPlanner::Recount  [2m[dangling-doc-reference][0m
+  [36mShop/Stock/Suppliers.cs:8[0m  global::Shop.Stock.ISupplier  [2m[bloated-docblock][0m
 
 [1;33mshared/duplication[0m  (42)
   [1;36m↳ LOAD the skill `commandments-shared-duplication` before fixing[0m
-  [36mShop/Documents/Invoice.cs:13[0m  global::Shop.Documents.Invoice::Lines  [2m[duplicate-function][0m
-    [2m↳ same shape as: Shop/Documents/PackingSlip.cs:11[0m
+  [36mShop/Documents/Invoice.cs:12[0m  global::Shop.Documents.Invoice::Lines  [2m[duplicate-function][0m
+    [2m↳ same shape as: Shop/Documents/PackingSlip.cs:10[0m
   [36mShop/Documents/LabelFooters.cs:9[0m  global::Shop.Documents.LabelPrinter::Footer  [2m[repeated-guard][0m
     [2m↳ same shape as: Shop/Shipping/TrackingLinks.cs:9[0m
-  [36mShop/Documents/PackingSlip.cs:11[0m  global::Shop.Documents.PackingSlip::Rows  [2m[duplicate-function][0m
-    [2m↳ same shape as: Shop/Documents/Invoice.cs:13[0m
+  [36mShop/Documents/PackingSlip.cs:10[0m  global::Shop.Documents.PackingSlip::Rows  [2m[duplicate-function][0m
+    [2m↳ same shape as: Shop/Documents/Invoice.cs:12[0m
   [36mShop/Notifications/ChannelNames.cs:23[0m  global::Shop.Notifications.OrderAlerts::Textable  [2m[unnamed-vocabulary-literal][0m
   [36mShop/Notifications/DeliveredMail.cs:12[0m  global::Shop.Notifications.DeliveredMail::Compose  [2m[near-duplicate-function][0m
     [2m↳ same shape as: Shop/Notifications/ShippedMail.cs:11[0m
@@ -118,10 +129,6 @@ exit: 1
     [2m↳ same shape as: Shop/Notifications/DeliveredMail.cs:12[0m
   [36mShop/Orders/Dispatch.cs:21[0m  global::Shop.Orders.Warehouse::Status  [2m[repeated-guard][0m
     [2m↳ same shape as: Shop/Notifications/Promises.cs:9[0m
-  [36mShop/Orders/ParkedRuns.cs:19[0m  global::Shop.Orders.ParkedRuns::Of  [2m[repeated-guard][0m
-    [2m↳ same shape as: Shop/Orders/ParkedRuns.cs:22[0m
-  [36mShop/Orders/ParkedRuns.cs:22[0m  global::Shop.Orders.ParkedRuns::Sweeps  [2m[repeated-guard][0m
-    [2m↳ same shape as: Shop/Orders/ParkedRuns.cs:19[0m
   [36mShop/Pricing/CreditNotes.cs:23[0m  global::Shop.Pricing.CreditNoteBuilder::For  [2m[converted-argument][0m
   [36mShop/Pricing/CreditNotes.cs:33[0m  global::Shop.Pricing.CreditNoteBuilder::Single  [2m[converted-argument][0m
   [36mShop/Pricing/Discounts.cs:10[0m  global::Shop.Pricing.Discounts::Wholesale  [2m[near-duplicate-function][0m
@@ -133,6 +140,8 @@ exit: 1
     [2m↳ same shape as: Shop/Shipping/Crates.cs:26, Shop/Stock/Palletising.cs:11[0m
   [36mShop/Reports/ReportKinds.cs:20[0m  global::Shop.Reports.ReportSchedule::EndOfMonth  [2m[unnamed-vocabulary-literal][0m
   [36mShop/Shelving/OpeningHours.cs:13[0m  global::Shop.Shelving.OpeningHours::Status  [2m[repeated-static-factory][0m
+  [36mShop/Shelving/PickRoute.cs:6[0m  global::Shop.Shelving.PickRoute::Stop  [2m[repeated-static-factory][0m
+  [36mShop/Shelving/ReceiptLine.cs:11[0m  global::Shop.Shelving.ReceiptLine::Describe  [2m[repeated-static-factory][0m
   [36mShop/Shipping/Carriers.cs:12[0m  global::Shop.Shipping.PostalCarrier::Surcharge  [2m[duplicate-function][0m
     [2m↳ same shape as: Shop/Shipping/Carriers.cs:35[0m
   [36mShop/Shipping/Carriers.cs:35[0m  global::Shop.Shipping.CourierCarrier::Surcharge  [2m[duplicate-function][0m
@@ -179,7 +188,7 @@ exit: 1
     [2m↳ same shape as: Shop/Stock/Replenishment.cs:10[0m
   [36mShop/Stock/StockZones.cs:33[0m  global::Shop.Stock.Receiving::Pallet  [2m[unnamed-vocabulary-literal][0m
 
-[1;33mshared/enums[0m  (22)
+[1;33mshared/enums[0m  (23)
   [1;36m↳ LOAD the skill `commandments-shared-enums` before fixing[0m
   [36mShop/Checkout/SourceOwners.cs:19[0m  global::Shop.Checkout.SourceOwners::Of  [2m[type-switch][0m
   [36mShop/Notifications/ChannelNames.cs:4[0m  global::Shop.Notifications.NotifyChannel  [2m[const-class-enum][0m
@@ -194,6 +203,7 @@ exit: 1
   [36mShop/Orders/StatusFeed.cs:10[0m  global::Shop.Orders.StatusFeed::Handle  [2m[string-match-mirrors-enum][0m
   [36mShop/Pricing/Promotions.cs:35[0m  global::Shop.Pricing.PromotionLabels::Label  [2m[type-switch][0m
   [36mShop/Pricing/TierImport.cs:9[0m  global::Shop.Pricing.TierImport::Read  [2m[string-match-mirrors-enum][0m
+  [36mShop/Reports/Closures.cs:9[0m  global::Shop.Reports.Closures::Closed  [2m[in-array-mirrors-enum][0m
   [36mShop/Reports/PromotionReport.cs:17[0m  global::Shop.Reports.PromotionReport::Count  [2m[type-switch][0m
   [36mShop/Reports/ReportKinds.cs:4[0m  global::Shop.Reports.ReportKind  [2m[const-class-enum][0m
   [36mShop/Shipping/InsuredCouriers.cs:19[0m  global::Shop.Shipping.InsuredCouriers  [2m[side-table-trait][0m
@@ -230,7 +240,7 @@ exit: 1
   [36mShop/Stock/StockImport.cs:16[0m  global::Shop.Stock.StockImport::Read  [2m[wrapping-without-cause][0m
   [36mShop/Stock/StockImport.cs:30[0m  global::Shop.Stock.StockImport::ReadKeepingTheCause  [2m[message-at-throw][0m
 
-[1;33mshared/fix-at-the-source[0m  (15)
+[1;33mshared/fix-at-the-source[0m  (16)
   [1;36m↳ LOAD the skill `commandments-shared-fix-at-the-source` before fixing[0m
   [36mShop/Feeds/CourierFeeds.cs:15[0m  global::Shop.Feeds.CourierBooker::Book  [2m[csharp-blocked-await][0m
   [36mShop/Feeds/CourierFeeds.cs:24[0m  global::Shop.Feeds.CourierBooker::Book  [2m[csharp-blocked-await][0m
@@ -245,10 +255,11 @@ exit: 1
   [36mShop/Packing/PackDesk.cs:11[0m  global::Shop.Packing.PackDesk  [2m[unread-collaborator][0m
   [36mShop/Packing/StocktakeSheets.cs:10[0m  global::Shop.Packing.StocktakeSheets  [2m[unread-collaborator][0m
   [36mShop/Pricing/PriceBoard.cs:25[0m  global::Shop.Pricing.PriceBoard::PriceBoard  [2m[constructor-side-effect][0m
+  [36mShop/Pricing/TaxTable.cs:11[0m  global::Shop.Pricing.TaxTable::Load  [2m[mutable-static-state][0m
   [36mShop/Shipping/LabelConverter.cs:26[0m  global::Shop.Shipping.LabelPrinter::Print  [2m[csharp-blocked-await][0m
   [36mShop/Stock/ShelfSensors.cs:24[0m  global::Shop.Stock.ShelfSensor::ShelfSensor  [2m[constructor-side-effect][0m
 
-[1;33mshared/flow[0m  (42)
+[1;33mshared/flow[0m  (46)
   [1;36m↳ LOAD the skill `commandments-shared-flow` before fixing[0m
   [36mShop/Addresses/CountryCodes.cs:9[0m  global::Shop.Addresses.CountryCodes::Upper  [2m[csharp-inline-throw][0m
   [36mShop/Addresses/Quotes.cs:8[0m  global::Shop.Addresses.Quotes::Price  [2m[nested-ternary][0m
@@ -281,6 +292,10 @@ exit: 1
   [36mShop/Pricing/Rounding.cs:9[0m  global::Shop.Pricing.Rounding::ToNickel  [2m[redundant-else][0m
   [36mShop/Pricing/Units.cs:18[0m  global::Shop.Pricing.Units::Suffix  [2m[subject-ladder][0m
   [36mShop/Reports/PageReader.cs:20[0m  global::Shop.Reports.PageReader::CountRows  [2m[non-counting-for][0m
+  [36mShop/Services/AccountStatementServices.cs:33[0m  global::Shop.Services.AccountStatementReader::Read  [2m[query-in-loop][0m
+  [36mShop/Services/ParcelSnapshotServices.cs:30[0m  global::Shop.Services.ParcelSnapshotReader::ReadParcels  [2m[query-in-loop][0m
+  [36mShop/Services/StockMovementServices.cs:33[0m  global::Shop.Services.StockMovementReader::Replay  [2m[query-in-loop][0m
+  [36mShop/Services/TillEntries.cs:40[0m  global::Shop.Services.TillEntries::Pack  [2m[query-in-loop][0m
   [36mShop/Shipping/CarrierCodes.cs:12[0m  global::Shop.Shipping.CarrierCodes::TrackingUrl  [2m[subject-ladder][0m
   [36mShop/Shipping/CarrierPick.cs:11[0m  global::Shop.Shipping.CarrierPick::Book  [2m[csharp-inline-throw][0m
   [36mShop/Shipping/Carriers.cs:15[0m  global::Shop.Shipping.PostalCarrier::Surcharge  [2m[nested-ternary][0m
@@ -293,7 +308,7 @@ exit: 1
   [36mShop/Stock/Restock.cs:20[0m  global::Shop.Stock.Restock::Reorders  [2m[deep-nesting][0m
   [36mShop/Stock/StockLevels.cs:9[0m  global::Shop.Stock.StockLevels::Message  [2m[nested-ternary][0m
 
-[1;33mshared/method-mood[0m  (6)
+[1;33mshared/method-mood[0m  (7)
   [1;36m↳ LOAD the skill `commandments-shared-method-mood` before fixing[0m
   [36mShop/Flow/ReceiptRouting.cs:42[0m  global::Shop.Flow.ReceiptRouting::Dispatches  [2m[narrated-command][0m
   [36mShop/Flow/StockRouting.cs:58[0m  global::Shop.Flow.StockRouting::Updates  [2m[narrated-command][0m
@@ -301,6 +316,7 @@ exit: 1
   [36mShop/Orders/Returns.cs:7[0m  global::Shop.Orders.ReturnWindow::Closes  [2m[bare-state-predicate][0m
   [36mShop/Pricing/PromotionRules.cs:7[0m  global::Shop.Pricing.PromotionRule::Publishes  [2m[bare-state-predicate][0m
   [36mShop/Shipping/Lockers.cs:7[0m  global::Shop.Shipping.Locker::Accepts  [2m[bare-state-predicate][0m
+  [36mShop/Stock/Shelving.cs:14[0m  global::Shop.Stock.ShelfPlan::Alarms  [2m[bare-state-predicate][0m
 
 [1;33mshared/pass-the-object[0m  (15)
   [1;36m↳ LOAD the skill `commandments-shared-pass-the-object` before fixing[0m
@@ -322,7 +338,7 @@ exit: 1
 
 [1;33mshared/role-vocabulary[0m  (4)
   [1;36m↳ LOAD the skill `commandments-shared-role-vocabulary` before fixing[0m
-  [36mShop/TypeTree/ParcelSettingsTree.cs:54[0m  global::Shop.LocalTree.ParcelSettingsTreeRegistry  [2m[hand-rolled-registry][0m
+  [36mShop/TypeTree/ParcelSettingsTree.cs:55[0m  global::Shop.LocalTree.ParcelSettingsTreeRegistry  [2m[hand-rolled-registry][0m
   [36mShop/TypeTree/StockSettingsTree.cs:95[0m  global::Shop.LocalTree.StockSettingsTreeRegistry  [2m[hand-rolled-registry][0m
   [36mShop/TypeTree/TillReconciliation.cs:82[0m  global::Shop.LocalTree.CountedReceipts  [2m[hand-rolled-registry][0m
   [36mShop/TypeTree/VoucherSettingsTree.cs:86[0m  global::Shop.LocalTree.VoucherSettingsTreeRegistry  [2m[hand-rolled-registry][0m
@@ -349,8 +365,8 @@ exit: 1
   [36mShop/Returns/ReturnInspections.cs:13[0m  global::Shop.Returns.ReturnInspector::NeedsRestocking  [2m[feature-envy][0m
   [36mShop/Stock/Totes.cs:16[0m  global::Shop.Stock.ToteWeigher::Weigh  [2m[feature-envy][0m
   [36mShop/TypeTree/ParcelSettingsTree.cs:39[0m  global::Shop.LocalTree.ParcelSettingsTreeForwarder  [2m[middle-man][0m
-  [36mShop/TypeTree/ParcelSettingsTree.cs:77[0m  global::Shop.LocalTree.ParcelSettingsTreeDisplay::Read  [2m[train-wreck][0m
-  [36mShop/TypeTree/ParcelSettingsTree.cs:103[0m  global::Shop.LocalTree.ParcelSettingsTreeSender::Dispatch  [2m[guard-beside-transition][0m
+  [36mShop/TypeTree/ParcelSettingsTree.cs:78[0m  global::Shop.LocalTree.ParcelSettingsTreeDisplay::Read  [2m[train-wreck][0m
+  [36mShop/TypeTree/ParcelSettingsTree.cs:104[0m  global::Shop.LocalTree.ParcelSettingsTreeSender::Dispatch  [2m[guard-beside-transition][0m
   [36mShop/TypeTree/StockSettingsTree.cs:65[0m  global::Shop.LocalTree.StockSettingsTreeForwarder  [2m[middle-man][0m
   [36mShop/TypeTree/StockSettingsTree.cs:125[0m  global::Shop.LocalTree.StockSettingsTreeDisplay::Load  [2m[train-wreck][0m
   [36mShop/TypeTree/StockSettingsTree.cs:162[0m  global::Shop.LocalTree.StockSettingsTreeSender::Dispatch  [2m[guard-beside-transition][0m
@@ -367,7 +383,7 @@ exit: 1
   [36mShop/Reports/DailySummary.cs:7[0m  global::Shop.Reports.DailySummary::Render  [2m[assembled-template][0m
   [36mShop/Shipping/CarrierConfig.cs:7[0m  global::Shop.Shipping.CarrierConfig::For  [2m[assembled-template][0m
 
-[1;33mshared/type-honesty[0m  (32)
+[1;33mshared/type-honesty[0m  (33)
   [1;36m↳ LOAD the skill `commandments-shared-type-honesty` before fixing[0m
   [36mShop/Boards/KioskScreens.cs:13[0m  global::Shop.Boards.KioskScreen::MinutesLeft  [2m[impossible-guard][0m
   [36mShop/Boards/LanguageTexts.cs:12[0m  global::Shop.Boards.LanguageTexts::HasTranslation  [2m[impossible-guard][0m
@@ -390,8 +406,9 @@ exit: 1
   [36mShop/Packing/TillSlips.cs:20[0m  global::Shop.Packing.TillPricer::AddLines  [2m[filled-parameter][0m
   [36mShop/Packing/TillSlips.cs:27[0m  global::Shop.Packing.TillPricer::AddTax  [2m[filled-parameter][0m
   [36mShop/Shipping/Carriers.cs:30[0m  global::Shop.Shipping.CourierCarrier::Name  [2m[useless-property-hook][0m
-  [36mShop/TypeTree/ParcelSettingsTree.cs:81[0m  global::Shop.LocalTree.ParcelSettingsTreeDisplay::Draft  [2m[unused-private-member][0m
-  [36mShop/TypeTree/ParcelSettingsTree.cs:86[0m  global::Shop.LocalTree.ParcelSettingsTreeDisplay::Weight  [2m[useless-property-hook][0m
+  [36mShop/TypeTree/ParcelSettingsTree.cs:50[0m  global::Shop.LocalTree.ParcelSettingsTreeBroken::Read  [2m[refused-bequest][0m
+  [36mShop/TypeTree/ParcelSettingsTree.cs:82[0m  global::Shop.LocalTree.ParcelSettingsTreeDisplay::Draft  [2m[unused-private-member][0m
+  [36mShop/TypeTree/ParcelSettingsTree.cs:87[0m  global::Shop.LocalTree.ParcelSettingsTreeDisplay::Weight  [2m[useless-property-hook][0m
   [36mShop/TypeTree/StockSettingsTree.cs:83[0m  global::Shop.LocalTree.StockSettingsTreeBroken::Read  [2m[refused-bequest][0m
   [36mShop/TypeTree/StockSettingsTree.cs:130[0m  global::Shop.LocalTree.StockSettingsTreeDisplay::Draft  [2m[unused-private-member][0m
   [36mShop/TypeTree/StockSettingsTree.cs:138[0m  global::Shop.LocalTree.StockSettingsTreeDisplay::Weight  [2m[useless-property-hook][0m
@@ -402,7 +419,7 @@ exit: 1
   [36mShop/TypeTree/VoucherSettingsTree.cs:120[0m  global::Shop.LocalTree.VoucherSettingsTreeDisplay::Draft  [2m[unused-private-member][0m
   [36mShop/TypeTree/VoucherSettingsTree.cs:128[0m  global::Shop.LocalTree.VoucherSettingsTreeDisplay::Prefix  [2m[useless-property-hook][0m
 
-[1;33mshared/value-objects[0m  (14)
+[1;33mshared/value-objects[0m  (19)
   [1;36m↳ LOAD the skill `commandments-shared-value-objects` before fixing[0m
   [36mShop/Addresses/LabelPrinter.cs:8[0m  global::Shop.Addresses.LabelPrinter::Print  [2m[data-clump][0m
   [36mShop/Addresses/Quotes.cs:6[0m  global::Shop.Addresses.Quotes::Price  [2m[data-clump][0m
@@ -410,21 +427,26 @@ exit: 1
   [36mShop/Flow/StockRouting.cs:67[0m  global::Shop.Flow.StockRouting::WithReserve  [2m[hand-rolled-wither][0m
   [36mShop/Flow/TransferRouting.cs:46[0m  global::Shop.Flow.TransferRouting::WithOffice  [2m[hand-rolled-wither][0m
   [36mShop/Notifications/QuietHours.cs:9[0m  global::Shop.Notifications.QuietHours  [2m[coupled-fields][0m
+  [36mShop/Orders/Baskets.cs:7[0m  global::Shop.Orders.Basket  [2m[mutable-value-object][0m
   [36mShop/Orders/SupplierInvoices.cs:6[0m  global::Shop.Orders.SupplierInvoice  [2m[coupled-fields][0m
   [36mShop/Pricing/Quotas.cs:14[0m  global::Shop.Pricing.Quota::Spend  [2m[mutable-value-object][0m
   [36mShop/Pricing/VatSplits.cs:7[0m  global::Shop.Pricing.VatSplits::Split  [2m[positional-tuple-return][0m
   [36mShop/Reports/SalesReport.cs:8[0m  global::Shop.Reports.SalesReport::Total  [2m[data-clump][0m
   [36mShop/Reports/SalesReport.cs:15[0m  global::Shop.Reports.ReturnsReport::Count  [2m[data-clump][0m
   [36mShop/Reports/SalesReport.cs:22[0m  global::Shop.Reports.IPeriodic::Sum  [2m[data-clump][0m
+  [36mShop/Shipping/DeliverySlots.cs:9[0m  global::Shop.Shipping.DeliverySlot  [2m[coupled-fields][0m
+  [36mShop/Shipping/Weighings.cs:7[0m  global::Shop.Shipping.Weighing::Tare  [2m[mutable-value-object][0m
+  [36mShop/Shipping/Windows.cs:7[0m  global::Shop.Shipping.PickupWindow::Today  [2m[positional-tuple-return][0m
+  [36mShop/Stock/Counts.cs:7[0m  global::Shop.Stock.ShelfCount::TallyAsync  [2m[positional-tuple-return][0m
   [36mShop/Stock/Listings.cs:8[0m  global::Shop.Stock.ShelfListing::Page  [2m[data-clump][0m
   [36mShop/Stock/Listings.cs:15[0m  global::Shop.Stock.BackorderListing::Page  [2m[data-clump][0m
 
 [2m↳ the rule above all: trace each sin to where the value is BORN and fix it THERE — read fix-at-the-source.[0m
 [2m↳ don't recognise a rule above? `commandments info <sin>` — what it flags, why it is a sin, the fix, an example.[0m
 
-[1m331 sins[0m across 17 skills.
+[1m355 sins[0m across 17 skills.
 
 --- stderr
-· read 270 files in <took> (0 from the cache, 270 by the bridges), judged in <took> (0 rule answers from memory, 24030 asked): 331 sins
+· read 270 files in <took> (0 from the cache, 270 by the bridges), judged in <took> (0 rule answers from memory, 24030 asked): 355 sins
 
 --- files

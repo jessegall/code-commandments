@@ -164,6 +164,41 @@
           ]
         ]
       ]
+    },
+    "filledType": {
+      "args": [
+        "c"
+      ],
+      "expr": [
+        "case",
+        [
+          "and",
+          [
+            "=",
+            "$c.resolved.kind",
+            "object"
+          ],
+          [
+            "=",
+            "$c.parent.kind",
+            "declarator"
+          ]
+        ],
+        {
+          "true": [
+            "coalesce",
+            "$c.parent.parent.declaredType.resolved",
+            [
+              "typeOf",
+              "$c"
+            ]
+          ]
+        },
+        [
+          "typeOf",
+          "$c"
+        ]
+      ]
     }
   },
   "find": {
@@ -254,7 +289,14 @@
             "and",
             [
               "!=",
-              "$c.resolved.kind",
+              [
+                "get",
+                [
+                  "filledType",
+                  "$c"
+                ],
+                "kind"
+              ],
               "object"
             ],
             [
@@ -272,7 +314,7 @@
                   [
                     "fieldType",
                     [
-                      "typeOf",
+                      "filledType",
                       "$c"
                     ],
                     "$e.key.name"

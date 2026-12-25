@@ -1305,9 +1305,12 @@ public sealed partial class ContractWriter
                     comment["attached"] = led.Id;
                 }
 
-                if (trivia.GetStructure() is DocumentationCommentTriviaSyntax documentation && References(documentation) is { Count: > 0 } references)
+                if (trivia.GetStructure() is DocumentationCommentTriviaSyntax documentation)
                 {
-                    comment["refs"] = references;
+                    foreach (var (role, said) in new Documentation(documentation).Facts().Append(("refs", References(documentation))).Where(fact => fact.Item2.Count > 0))
+                    {
+                        comment[role] = said;
+                    }
                 }
 
                 if (form != "doc")

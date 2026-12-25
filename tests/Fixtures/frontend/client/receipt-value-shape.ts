@@ -43,7 +43,6 @@ class ReceiptShapeFields {
     constructor(readonly copies: number, readonly counterId: number, readonly destination: ReceiptDestination) {}
 }
 
-// @sin FeatureEnvy
 export function receiptDescription(fields: ReceiptShapeFields): string {
     if (fields.copies <= 0) {
         return 'No copies for counter ' + fields.counterId
@@ -74,11 +73,30 @@ export class ReceiptShapeValidator {
     }
 }
 
+export class ReceiptShapeHolder {
+    private name = 'walk-in'
+    private address = 'counter'
+
+    // @sin CoupledFields
+    hand(name: string, address: string): string {
+        this.name = name.trim()
+        this.address = address.trim()
+        if (this.name === '' || this.address === '') {
+            return 'nobody'
+        }
+        return this.name + ', ' + this.address
+    }
+
+    withdraw(): void {
+        this.name = 'walk-in'
+        this.address = 'counter'
+    }
+}
+
 export class ReceiptShapeState {
     private counter = 0
     private title = ''
 
-    // @sin CoupledFields
     accept(counter: number, title: string): boolean {
         this.counter = counter
         this.title = title

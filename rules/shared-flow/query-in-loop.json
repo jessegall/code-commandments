@@ -781,6 +781,27 @@
               ]
             ]
           ]
+        ],
+        [
+          "or",
+          [
+            "not",
+            [
+              "in",
+              "$l.condition.operator",
+              "greater",
+              "greater-or-equal"
+            ]
+          ],
+          [
+            "!=",
+            "$l.form",
+            "for"
+          ],
+          [
+            "startsFixed",
+            "$l"
+          ]
         ]
       ]
     },
@@ -981,6 +1002,43 @@
               "$x.kind",
               "continue"
             ]
+          ]
+        ]
+      ]
+    },
+    "startsFixed": {
+      "args": [
+        "l"
+      ],
+      "expr": [
+        "none",
+        [
+          "flatten",
+          [
+            "map",
+            "$l.initializer",
+            "i",
+            [
+              "tree.insideOf",
+              "$i"
+            ]
+          ]
+        ],
+        "x",
+        [
+          "and",
+          [
+            "in",
+            "$x.kind",
+            "reference",
+            "access",
+            "call",
+            "index"
+          ],
+          [
+            "!=",
+            "$x.role",
+            "targets"
           ]
         ]
       ]

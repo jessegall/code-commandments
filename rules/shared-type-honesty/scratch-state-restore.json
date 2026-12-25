@@ -404,7 +404,14 @@
         "t",
         [
           "some",
-          "$t.writtenMembers",
+          [
+            "flatten",
+            [
+              "list",
+              "$t.writtenMembers",
+              "$t.implicitMembers"
+            ]
+          ],
           "m",
           [
             "or",
@@ -436,6 +443,19 @@
               [
                 "=",
                 "$m.binding.name",
+                "$field"
+              ]
+            ],
+            [
+              "and",
+              [
+                "=",
+                "$m.kind",
+                "reference"
+              ],
+              [
+                "=",
+                "$m.name",
                 "$field"
               ]
             ]

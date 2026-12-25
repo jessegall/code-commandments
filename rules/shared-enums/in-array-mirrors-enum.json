@@ -161,6 +161,35 @@
             [
               "list"
             ]
+          ],
+          "logical": [
+            "case",
+            [
+              "asksOneSubject",
+              "$x"
+            ],
+            {
+              "true": [
+                "texts",
+                [
+                  "map",
+                  [
+                    "leaves",
+                    "$x",
+                    "logical"
+                  ],
+                  "c",
+                  [
+                    "at",
+                    "$c.operands",
+                    1
+                  ]
+                ]
+              ]
+            },
+            [
+              "list"
+            ]
           ]
         },
         [
@@ -214,12 +243,89 @@
           ]
         ]
       ]
+    },
+    "asksOneSubject": {
+      "args": [
+        "l"
+      ],
+      "expr": [
+        "and",
+        [
+          "=",
+          "$l.file.language",
+          "csharp"
+        ],
+        [
+          "=",
+          "$l.operator",
+          "or"
+        ],
+        [
+          "!=",
+          "$l.parent.kind",
+          "logical"
+        ],
+        [
+          "every",
+          [
+            "leaves",
+            "$l",
+            "logical"
+          ],
+          "c",
+          [
+            "and",
+            [
+              "=",
+              "$c.kind",
+              "comparison"
+            ],
+            [
+              "every",
+              "$c.operators",
+              "o",
+              [
+                "in",
+                "$o",
+                "equal",
+                "identical"
+              ]
+            ]
+          ]
+        ],
+        [
+          "=",
+          [
+            "distinctCount",
+            [
+              "map",
+              [
+                "leaves",
+                "$l",
+                "logical"
+              ],
+              "c",
+              [
+                "fingerprint",
+                [
+                  "at",
+                  "$c.operands",
+                  0
+                ],
+                "exact"
+              ]
+            ]
+          ],
+          1
+        ]
+      ]
     }
   },
   "find": {
     "select": [
       "comparison",
-      "call"
+      "call",
+      "logical"
     ],
     "as": "m",
     "where": [

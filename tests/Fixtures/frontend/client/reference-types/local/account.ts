@@ -52,6 +52,10 @@ export class AccountReferenceTreeBroken extends AccountReferenceTreeSource {
         // @sin MessageAtThrow
         throw new Error('Unavailable')
     }
+
+    label(): string {
+        return 'sealed'
+    }
 }
 
 // @sin HandRolledRegistry

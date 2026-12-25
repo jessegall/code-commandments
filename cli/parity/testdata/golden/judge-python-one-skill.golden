@@ -1,7 +1,7 @@
 exit: 1
 --- stdout
 
-[1;33mshared/absence[0m  (40)
+[1;33mshared/absence[0m  (44)
   [1;36m↳ LOAD the skill `commandments-shared-absence` before fixing[0m
   [36mshop/attachments.py:12[0m  shop.attachments.Mailer::send  [2m[coalesced-loop-subject][0m
   [36mshop/basket_codes.py:8[0m  (file)::has_coupon  [2m[cancelled-coalesce][0m
@@ -10,10 +10,13 @@ exit: 1
   [36mshop/carrier_labels.py:25[0m  (file)::label_size  [2m[match-default-returns-null][0m
   [36mshop/carrier_rates.py:14[0m  shop.carrier_rates.RateCache::rates  [2m[raw-decoded-array-return][0m
   [36mshop/categories.py:10[0m  (file)::descendants  [2m[coalesced-loop-subject][0m
+  [36mshop/charges.py:11[0m  (file)::charge  [2m[manufactured-fake-fill][0m
   [36mshop/closing.py:11[0m  (file)::close_till  [2m[nullable-callback][0m
+  [36mshop/couriers.py:10[0m  shop.couriers.Courier::book  [2m[blank-string-default][0m
   [36mshop/crate_registry.py:33[0m  shop.crate_registry.CrateRegistry::find  [2m[de-nulled-finder][0m
   [36mshop/crate_registry.py:35[0m  shop.crate_registry.CrateRegistry::find  [2m[nullable-registry-lookup][0m
   [36mshop/dispatch_probe.py:17[0m  shop.dispatch_probe.DispatchProbe  [2m[capability-probe-hub][0m
+  [36mshop/exports.py:13[0m  (file)::export_row  [2m[manufactured-fake-fill][0m
   [36mshop/gift_notes.py:10[0m  shop.gift_notes.GiftWrap  [2m[blank-string-default][0m
   [36mshop/headlines.py:6[0m  (file)::headline  [2m[blank-string-default][0m
   [36mshop/imports_progress.py:11[0m  shop.imports_progress.StockImport::run  [2m[nullable-callback][0m
@@ -31,6 +34,7 @@ exit: 1
   [36mshop/product_teasers.py:16[0m  (file)::teaser  [2m[placeholder-filled-data][0m
   [36mshop/quantities.py:14[0m  (file)::stock_rows  [2m[cancelled-coalesce][0m
   [36mshop/queue_tickets.py:8[0m  shop.queue_tickets.QueueTicket::__init__  [2m[phantom-nullable][0m
+  [36mshop/receipts.py:23[0m  (file)::send_receipt  [2m[manufactured-fake-fill][0m
   [36mshop/retries.py:7[0m  (file)::with_retries  [2m[nullable-callback][0m
   [36mshop/run_ledger.py:29[0m  shop.run_ledger.RunLedger::referenced  [2m[de-nulled-finder][0m
   [36mshop/scale_readers.py:11[0m  shop.scale_readers.ScaleReader  [2m[phantom-nullable][0m
@@ -47,9 +51,9 @@ exit: 1
 [2m↳ the rule above all: trace each sin to where the value is BORN and fix it THERE — read fix-at-the-source.[0m
 [2m↳ don't recognise a rule above? `commandments info <sin>` — what it flags, why it is a sin, the fix, an example.[0m
 
-[1m40 sins[0m across 1 skill.
+[1m44 sins[0m across 1 skill.
 
 --- stderr
-· read 328 files in <took> (0 from the cache, 328 by the bridges), judged in <took> (104 rule answers from memory, 7112 asked): 40 sins
+· read 328 files in <took> (0 from the cache, 328 by the bridges), judged in <took> (104 rule answers from memory, 7112 asked): 44 sins
 
 --- files

@@ -1,7 +1,7 @@
 namespace Shop.Shipping;
 
 /// <summary>
-/// The parcels that travel chilled. Frozen goods are deliberately not included: they ship with their own courier.
+/// The parcels that travel chilled, up to eight degrees. The limit is no accident.
 /// </summary>
 // @sin NegativeSpaceComment
 public sealed class ChilledParcels(IEnumerable<(string Sku, int Celsius)> parcels)

@@ -50,7 +50,6 @@ class WrappingShapeFields {
     ) {}
 }
 
-// @sin FeatureEnvy
 export function wrappingDescription(fields: WrappingShapeFields): string {
     const summary = `${fields.sku}: ${reading.format(fields.rollCount)} rolls lined with ${fields.contents.liner}`
     return [summary, ...fields.contents.instructions].join(', ')
@@ -75,12 +74,28 @@ export class WrappingShapeValidator {
     }
 }
 
+export class WrappingShapeSpan {
+    private from = 0
+    private until = 0
+
+    // @sin CoupledFields
+    move(from: number, until: number): boolean {
+        this.from = from
+        this.until = until
+        return this.from >= 0 && this.until > this.from
+    }
+
+    clear(): void {
+        this.from = 0
+        this.until = 0
+    }
+}
+
 export class WrappingShapeState {
     private rolls = 0
     private reserved = 0
     private sealed = false
 
-    // @sin CoupledFields
     approve(rolls: number, reserved: number): number {
         this.rolls = rolls
         this.reserved = reserved

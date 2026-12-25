@@ -1,12 +1,18 @@
+using Microsoft.EntityFrameworkCore;
+
 namespace Shop.Stock;
 
-// A reservation counts what is held for an order — and an order nobody counted is reported as zero
-// reserved, the same answer as an order that really reserved nothing.
-public sealed class Reservations(Action<string, int> report)
+public sealed class HeldStock {}
+
+// A reservation reports what is held for an order. An order nobody numbered is looked up as order zero, and
+// whatever is held there is reported as its own.
+public sealed class Reservations(DbSet<HeldStock> stock, Action<string> report)
 {
-    public void Report(string sku, int? held)
+    public void Report(string sku, int? order)
     {
         // @sin InventedDefault
-        report(sku, held is null ? 0 : held.Value);
+        var held = stock.Find(order == null ? 0 : order.Value);
+
+        report($"{sku}: {held}");
     }
 }

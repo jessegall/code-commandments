@@ -56,7 +56,7 @@ func ScopeScenarios(codebase *engine.Codebase, detector Rule) ([]Scenario, error
 		}
 		text := span.Lines()
 		for _, method := range scope.Methods() {
-			if method.EnclosingType().Identity() == scope.Identity() {
+			if method.Closest(engine.TypeDeclaration).Identity() == scope.Identity() {
 				continue
 			}
 			if body, err := method.Span(); err == nil {

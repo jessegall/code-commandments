@@ -10,4 +10,12 @@ public sealed class ShelfCount(IReadOnlyList<int> scanned, int expected)
 
         return (scanned.Sum(), expected);
     }
+
+    // @righteous PositionalTupleReturn
+    public async Task<List<(int, int)>> PairsAsync()
+    {
+        await Task.Yield();
+
+        return [.. scanned.Select(count => (count, expected))];
+    }
 }

@@ -3,8 +3,7 @@
   "engine": [
     "csharp",
     "php",
-    "python",
-    "typescript"
+    "python"
   ],
   "sin": {
     "name": "manufactured-fake-fill",
@@ -188,7 +187,7 @@
             "literal"
           ],
           [
-            "=",
+            "in",
             [
               "fingerprint",
               "$x",
@@ -197,6 +196,14 @@
             [
               "fingerprint",
               "$f.consequent",
+              "exact"
+            ],
+            [
+              "fingerprint",
+              [
+                "converted",
+                "$f.consequent"
+              ],
               "exact"
             ]
           ]
@@ -336,6 +343,65 @@
             "$x.parent.parent"
           ]
         ]
+      ]
+    },
+    "converted": {
+      "args": [
+        "v"
+      ],
+      "expr": [
+        "case",
+        "$v.kind",
+        {
+          "cast": "$v.operand",
+          "call": [
+            "case",
+            [
+              "=",
+              [
+                "count",
+                "$v.arguments"
+              ],
+              1
+            ],
+            {
+              "true": [
+                "get",
+                [
+                  "at",
+                  "$v.arguments",
+                  0
+                ],
+                "value"
+              ]
+            },
+            null
+          ],
+          "construction": [
+            "case",
+            [
+              "=",
+              [
+                "count",
+                "$v.arguments"
+              ],
+              1
+            ],
+            {
+              "true": [
+                "get",
+                [
+                  "at",
+                  "$v.arguments",
+                  0
+                ],
+                "value"
+              ]
+            },
+            null
+          ]
+        },
+        null
       ]
     }
   },

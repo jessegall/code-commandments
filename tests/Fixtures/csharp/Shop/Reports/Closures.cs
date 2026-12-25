@@ -7,4 +7,7 @@ public static class Closures
 {
     // @sin InArrayMirrorsEnum
     public static int Closed(IEnumerable<ExportRow> rows) => rows.Count(row => row.Status is "Delivered" or "Cancelled");
+
+    // @righteous InArrayMirrorsEnum
+    public static int Exported(IEnumerable<ExportRow> rows) => rows.Count(row => row.OrderId is "first" or "last");
 }

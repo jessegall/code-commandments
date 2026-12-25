@@ -85,12 +85,28 @@ func (VesselShapeValidator) Check(street string, district string, code string) b
 	return street != district && len(code) > 1
 }
 
+type VesselShapeBerth struct {
+	quay string
+	slip string
+}
+
+// @sin CoupledFields
+func (b *VesselShapeBerth) Moor(quay string, slip string) bool {
+	b.quay = quay
+	b.slip = slip
+	return b.quay != "" && b.slip != ""
+}
+
+func (b *VesselShapeBerth) Leave() {
+	b.quay = ""
+	b.slip = ""
+}
+
 type VesselShapeState struct {
 	open   bool
 	signed bool
 }
 
-// @sin CoupledFields
 func (s *VesselShapeState) Accept(open bool, signed bool) bool {
 	s.open = open
 	s.signed = signed

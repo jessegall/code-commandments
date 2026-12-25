@@ -655,6 +655,27 @@
             "static",
             "const"
           ]
+        ],
+        [
+          "or",
+          [
+            "=",
+            [
+              "count",
+              "$m.accessors"
+            ],
+            0
+          ],
+          [
+            "some",
+            "$m.accessors",
+            "a",
+            [
+              "=",
+              "$a.kind",
+              "set"
+            ]
+          ]
         ]
       ]
     },

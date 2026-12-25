@@ -62,15 +62,6 @@ func (d *ParcelGraphDirectory) Lookup(key string) string {
 	return d.entries[key]
 }
 
-type ParcelGraphLabel struct{ Text string }
-type ParcelGraphBin struct{ Label ParcelGraphLabel }
-type ParcelGraphShelf struct{ Bin ParcelGraphBin }
-
-func readParcelGraph(shelf ParcelGraphShelf) string {
-	// @sin TrainWreck
-	return shelf.Bin.Label.Text
-}
-
 type ParcelGraphDisplay struct {
 	// @sin UnreadCollaborator
 	source *ParcelGraphSource
@@ -87,27 +78,6 @@ const (
 	ParcelGraphOpen ParcelGraphStage = iota
 	ParcelGraphClosed
 )
-
-type ParcelGraphBatch struct{ Stage ParcelGraphStage }
-
-func (b *ParcelGraphBatch) Seal() {
-	b.Stage = ParcelGraphClosed
-}
-
-func sealParcelGraph(batches map[int]*ParcelGraphBatch, requested []int) {
-	for _, number := range requested {
-		batch, exists := batches[number]
-		if !exists {
-			continue
-		}
-		// @sin GuardBesideTransition
-		if batch.Stage != ParcelGraphOpen {
-			panic("already closed")
-		}
-		batch.Seal()
-		delete(batches, number)
-	}
-}
 
 func captionParcelGraph(state ParcelGraphStage) *string {
 	switch state {

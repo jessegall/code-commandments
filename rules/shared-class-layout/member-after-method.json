@@ -360,9 +360,10 @@
           [
             "and",
             [
-              "=",
+              "in",
               "$d.initializer.kind",
-              "call"
+              "call",
+              "construction"
             ],
             [
               "some",
@@ -380,9 +381,25 @@
                     "function"
                   ],
                   [
-                    "=",
-                    "$w.symbol",
-                    "$a.value.refers"
+                    "or",
+                    [
+                      "=",
+                      "$w.symbol",
+                      "$a.value.refers"
+                    ],
+                    [
+                      "and",
+                      [
+                        "=",
+                        "$a.value.kind",
+                        "reference"
+                      ],
+                      [
+                        "=",
+                        "$w.name",
+                        "$a.value.name"
+                      ]
+                    ]
                   ]
                 ]
               ]

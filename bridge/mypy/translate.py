@@ -6,13 +6,13 @@ from __future__ import annotations
 
 import ast
 import bisect
-import inspect
 import io
 import re
 import tokenize
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 
+import docstrings
 from session import Named, ResolvedType
 
 COMPARISONS = {
@@ -73,13 +73,14 @@ class Translator:
                  targets: dict[tuple[int, int], dict[str, str]] | None = None, names: dict[tuple[int, int], str] | None = None,
                  obligations: dict[str, list[dict[str, str]]] | None = None, enum_members: dict[str, list[str]] | None = None,
                  module_paths: dict[str, str] | None = None, constants: dict[tuple[int, int], dict[str, object]] | None = None,
-                 instance_field_classes: frozenset[str] = frozenset()) -> None:
+                 instance_field_classes: frozenset[str] = frozenset(), references: docstrings.References | None = None) -> None:
         self.source = source
         self.obligations = obligations or {}
         self.enum_members = enum_members or {}
         self.module_paths = module_paths or {}
         self.constants = constants or {}
         self.instance_field_classes = instance_field_classes
+        self.references = references
         self.classes: list[str] = []
         self.targets = targets or {}
         self.names = names or {}
@@ -370,7 +371,7 @@ class Translator:
         inner = [*scope, statement.name]
         node.parts = {}
         if statement.bases:
-            node.parts["bases"] = [self.type(base) for base in statement.bases]
+            node.parts["bases"] = [self.base(base) for base in statement.bases]
         if statement.decorator_list:
             node.parts["attributes"] = [self.annotation(each) for each in statement.decorator_list]
         if statement.type_params:
@@ -620,6 +621,21 @@ class Translator:
             node.facts["resolvedType"] = self.typed({"text": ast.unparse(annotation), "kind": "named", "name": refers, "nullable": False,
                                                       "origin": "compiler"})
         return node
+
+    def base(self, written: ast.expr) -> Node:
+        """A class's base; one of a library mypy cannot find is named as the module's imports write it."""
+        node = self.type(written)
+        if node.kind == "type-expression" and node.facts.get("form") == "named" and "refers" not in node.facts:
+            full = self.imported(written)
+            if full is not None:
+                node.facts["refers"] = full
+        return node
+
+    def imported(self, expression: ast.expr) -> str | None:
+        if isinstance(expression, ast.Attribute):
+            owner = self.imported(expression.value)
+            return f"{owner}.{expression.attr}" if owner else None
+        return self.names.get(self.span(expression)) if isinstance(expression, ast.Name) else None
 
     def typed(self, resolved: dict[str, object]) -> int:
         """The position of a resolved type in the file's type table, added the first time it is seen."""
@@ -1067,12 +1083,12 @@ class Translator:
             end = start + len(token.string.encode())
             owner, trailing = self.owner_of(start, end, nodes)
             found.append((start, end, "line", owner, trailing))
-        described: dict[int, list[str]] = {}
+        described: dict[int, dict[str, object]] = {}
         for literal, owner in self.docstrings:
             start, end = self.span(literal)
             found.append((start, end, "doc", owner, False))
             if isinstance(literal.value, str):
-                described[start] = docstring_description(literal.value)
+                described[start] = self.described(literal.value)
         comments = []
         for index, (start, end, form, owner, trailing) in enumerate(sorted(found, key=lambda each: each[0])):
             comment = {"id": index, "form": form, "text": self.text(start, end), "span": [start, end, self.line(start)]}
@@ -1082,10 +1098,17 @@ class Translator:
                 comment["trailing"] = True
             if form == "line":
                 comment["fragment"] = fragment(self.text(start, end)[1:])
-            if form == "doc" and described.get(start):
-                comment["description"] = described[start]
+            if form == "doc":
+                comment.update(described.get(start, {}))
             comments.append(comment)
         return comments
+
+    def described(self, text: str) -> dict[str, object]:
+        """What a docstring says, as the contract writes it: its prose, its tagged parts and what it points at."""
+        read = docstrings.read(text)
+        refs = self.references.of(text) if self.references is not None else []
+        said = {"description": read.description, "tags": [tag.wire() for tag in read.tags], "refs": refs}
+        return {key: value for key, value in said.items() if value}
 
     def owner_of(self, start: int, end: int, nodes: list[Node]) -> tuple[Node | None, bool]:
         line_start = self.source.rfind(b"\n", 0, start) + 1
@@ -1159,32 +1182,6 @@ def written_name(annotation: ast.expr) -> str:
     if isinstance(annotation, ast.Constant) and isinstance(annotation.value, str):
         return annotation.value
     return ast.unparse(annotation)
-
-
-VERSION_NOTE = re.compile(r"^([ \t]*)\.\. (?:versionadded|versionchanged|deprecated)::")
-
-
-def docstring_description(text: str) -> list[str]:
-    """What a docstring says in prose: its cleaned lines, a version note (``.. versionadded::`` and its kin) and the
-    lines indented under it left out as a blank line, with no blank line first or last."""
-    lines = inspect.cleandoc(text).split("\n")
-    kept: list[str] = []
-    at = 0
-    while at < len(lines):
-        note = VERSION_NOTE.match(lines[at])
-        if note is None:
-            kept.append(lines[at].strip())
-            at += 1
-            continue
-        kept.append("")
-        at += 1
-        while at < len(lines) and (lines[at].strip() == "" or (lines[at].startswith(note.group(1)) and lines[at][len(note.group(1)):][:1] in (" ", "\t"))):
-            at += 1
-    while kept and kept[0] == "":
-        kept.pop(0)
-    while kept and kept[-1] == "":
-        kept.pop()
-    return kept
 
 
 def assigned_names(function: ast.AST) -> set[str]:

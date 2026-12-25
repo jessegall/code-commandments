@@ -429,11 +429,14 @@ func (c *Codebase) Reports(file *File) bool {
 	return !file.dependency && (len(c.reporting) == 0 || c.reporting[file.Path])
 }
 
-// ResolvedImport is one import that reaches a file of the project: the module it is written in and the module it reaches.
+// ResolvedImport is one import that reaches a file of the project: the module it is written in and the module it
+// reaches, and the two units it ties together, which can only be taken apart when neither reaches back.
 type ResolvedImport struct {
 	At          Match
 	From        string
 	To          string
+	FromUnit    string
+	ToUnit      string
 	Associative bool
 }
 
@@ -467,9 +470,43 @@ func ResolvedImports(codebase *Codebase) []ResolvedImport {
 			}
 			resolved = append(resolved, codebase.writtenInFull(file, from, reached, byPath)...)
 		}
+		for at, each := range resolved {
+			resolved[at].FromUnit, resolved[at].ToUnit = codebase.unitsOf(each)
+		}
 
 		return resolved
 	})
+}
+
+// unitsOf are the units an import ties together: the modules themselves, or, where a module is one file of a package,
+// the packages of two that lie apart.
+func (c *Codebase) unitsOf(imported ResolvedImport) (from, to string) {
+	if imported.At.Source().Language() != contract.Python {
+		return imported.From, imported.To
+	}
+	from, to = c.pythonPackage(imported.From), c.pythonPackage(imported.To)
+	if from == "" || to == "" || Within(from, to) || Within(to, from) {
+		return imported.From, imported.To
+	}
+
+	return from, to
+}
+
+// pythonPackage is the package a Python module lies in: itself when it is one, which its __init__.py says.
+func (c *Codebase) pythonPackage(module string) string {
+	packages := Analysis(c, "python-packages", func(codebase *Codebase) map[string]bool {
+		packages := map[string]bool{}
+		for _, file := range codebase.Of(contract.Python).Files() {
+			packages[FileModule(file)] = path.Base(file.Path) == "__init__.py"
+		}
+
+		return packages
+	})
+	if packages[module] {
+		return module
+	}
+
+	return Before(module, ".")
 }
 
 func namesOnlyAssociations(file *File, imported Match) bool {
@@ -563,6 +600,9 @@ func FilePackage(file *File) string {
 
 func (c *Codebase) reached(imported Match, byPath map[string]string, modules map[string]bool) []string {
 	node := imported.node
+	if named := modulesNamed(imported, byPath, modules); len(named) > 0 {
+		return named
+	}
 	if to, reaches := byPath[node.Resolves]; reaches && node.Resolves != "" {
 		return []string{to}
 	}
@@ -587,6 +627,26 @@ func (c *Codebase) reached(imported Match, byPath map[string]string, modules map
 	}
 
 	return reached
+}
+
+// modulesNamed are the modules a Python import names one by one, as `from shop.search import engine` names the module
+// shop.search.engine, with the package they come from when it takes more from it than modules.
+func modulesNamed(imported Match, byPath map[string]string, modules map[string]bool) []string {
+	if imported.Source().Language() != contract.Python {
+		return nil
+	}
+	var named []string
+	bindings, _ := imported.node.Role("bindings")
+	for _, binding := range bindings {
+		if modules[binding.Refers] {
+			named = append(named, binding.Refers)
+		}
+	}
+	if from := byPath[imported.node.Resolves]; from != "" && len(named) > 0 && len(named) < len(bindings) {
+		named = append(named, from)
+	}
+
+	return named
 }
 
 func (m Match) statedChildren() []Match {

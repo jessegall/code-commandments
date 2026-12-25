@@ -207,6 +207,60 @@
       "name": "all",
       "effect": "deferred-query",
       "execution": "iteration"
+    },
+    {
+      "type": "django.db.models.manager.Manager",
+      "name": "get",
+      "effect": "database-read",
+      "execution": "call"
+    },
+    {
+      "type": "django.db.models.manager.Manager",
+      "name": "get_or_create",
+      "effect": "database-read",
+      "execution": "call"
+    },
+    {
+      "type": "django.db.models.manager.Manager",
+      "name": "update_or_create",
+      "effect": "database-read",
+      "execution": "call"
+    },
+    {
+      "type": "django.db.models.query.QuerySet",
+      "name": "get",
+      "effect": "database-read",
+      "execution": "call"
+    },
+    {
+      "type": "django.db.models.query.QuerySet",
+      "name": "get_or_create",
+      "effect": "database-read",
+      "execution": "call"
+    },
+    {
+      "type": "django.db.models.query.QuerySet",
+      "name": "update_or_create",
+      "effect": "database-read",
+      "execution": "call"
+    }
+  ],
+  "forwards": [
+    {
+      "type": "django.db.models.manager.Manager",
+      "to": "django.db.models.query.QuerySet"
+    }
+  ],
+  "attributes": [
+    {
+      "type": "django.db.models.Model",
+      "name": "objects",
+      "holds": "django.db.models.manager.Manager"
+    },
+    {
+      "type": "django.db.models.base.Model",
+      "name": "objects",
+      "holds": "django.db.models.manager.Manager"
     }
   ]
 }

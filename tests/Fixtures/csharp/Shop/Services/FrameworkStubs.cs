@@ -23,7 +23,7 @@ namespace Microsoft.Extensions.DependencyInjection
 
 namespace Microsoft.EntityFrameworkCore
 {
-    public sealed class DbSet<T>
+    public sealed class DbSet<TEntity>
     {
         public string Find(int identifier)
         {

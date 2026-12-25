@@ -1,24 +1,28 @@
+using Microsoft.EntityFrameworkCore;
+
 namespace Shop.Notifications;
 
-// A receipt goes to the customer's email — and when there is none, it is "sent" to an empty address the
-// mailer cannot tell from a real one.
-public sealed class Receipts(Action<string, string> mail)
+public sealed class ReceiptAddress {}
+
+// A receipt goes to the customer's address. A receipt with no customer is sent to customer zero, whom nobody
+// entered.
+public sealed class Receipts(DbSet<ReceiptAddress> addresses, Action<string, string> mail)
 {
-    public void Send(string? email, string body)
+    public void Send(int? customer, string body)
     {
         // @sin InventedDefault
-        mail(email ?? "", body);
+        mail(addresses.Find(customer ?? 0), body);
     }
 
-    public void SendIfAddressed(string? email, string body)
+    public void SendIfAddressed(int? customer, string body)
     {
-        if (email is null)
+        if (customer is null)
         {
             return;
         }
 
         // @fixed InventedDefault
-        mail(email, body);
+        mail(addresses.Find(customer.Value), body);
     }
 
     public void SendIn(string? currency, string body)

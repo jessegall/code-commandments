@@ -12,8 +12,3 @@ def text_of(raw: dict, *keys) -> str:
 
 def summary(payload: dict) -> str:
     return f"{text_of(payload, 'number')}: {text_of(payload, 'customer', 'email')}"
-
-
-def note_for(order, notes) -> None:
-    # @sin InventedDefault
-    notes.append(order.gift_message if order.gift_message else "")

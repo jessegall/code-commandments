@@ -32,6 +32,15 @@ type PackageFacts struct {
 	Identities []PackageIdentity  `json:"identities,omitempty"`
 	Forwards   []PackageForward   `json:"forwards,omitempty"`
 	Relations  []PackageRelation  `json:"relations,omitempty"`
+	Attributes []PackageAttribute `json:"attributes,omitempty"`
+}
+
+// PackageAttribute is an attribute a library gives every class built on one of its types, and the type it holds, as
+// Django gives a model its `objects` manager: nothing in the class writes it, and an untyped library says nothing of it.
+type PackageAttribute struct {
+	Type  string `json:"type"`
+	Name  string `json:"name"`
+	Holds string `json:"holds"`
 }
 
 // PackageRelation is a library type that answers a property it does not declare with the results of the relation the
@@ -832,6 +841,23 @@ func (m Match) receiverAsWritten() string {
 	}
 	if subject.Kind == "call" && subject.Target == nil {
 		return held.forwardedResult()
+	}
+
+	return held.givenAttribute()
+}
+
+// givenAttribute is the type of an attribute read off a class that its library gives it, none for any other read.
+func (m Match) givenAttribute() string {
+	owner, read := m.Child("subject"), m.Child("member").Name()
+	if m.node.Kind != "access" || owner.Refers() == "" {
+		return ""
+	}
+	for _, facts := range registeredPackageFacts() {
+		for _, attribute := range facts.Attributes {
+			if attribute.Name == read && m.declaredBy(owner.Refers(), attribute.Type) {
+				return attribute.Holds
+			}
+		}
 	}
 
 	return ""

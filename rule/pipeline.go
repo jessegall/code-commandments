@@ -15,7 +15,8 @@ import (
 )
 
 // importsSource is the relation of every project import that reaches another project file: one record per import,
-// with the module it is written in (from), the module it reaches (to), the import itself (anchor), its file, the
+// with the module it is written in (from), the module it reaches (to), the units those two tie together (fromUnit,
+// toUnit), which are packages where a module is one file of a package, the import itself (anchor), its file, the
 // file's place among the files (fileOrder), its place in the file (sourceOrder), whether the file is a test (test) and
 // whether the run reports the file (held).
 const importsSource = "imports"
@@ -572,6 +573,8 @@ func importRecords(codebase *engine.Codebase) []value {
 			"anchor":      known(each.At),
 			"from":        known(each.From),
 			"to":          known(each.To),
+			"fromUnit":    known(each.FromUnit),
+			"toUnit":      known(each.ToUnit),
 			"file":        known(file.Path),
 			"fileOrder":   known(float64(order[file])),
 			"sourceOrder": known(float64(each.At.Node().Span.Start)),

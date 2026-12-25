@@ -484,13 +484,27 @@
               "fallback"
             ],
             [
-              "exists",
+              "or",
               [
-                "selfMember",
+                "exists",
                 [
-                  "at",
-                  "$a.targets",
-                  0
+                  "selfMember",
+                  [
+                    "at",
+                    "$a.targets",
+                    0
+                  ]
+                ]
+              ],
+              [
+                "proven",
+                [
+                  "tree.selfField",
+                  [
+                    "at",
+                    "$a.targets",
+                    0
+                  ]
                 ]
               ]
             ],
@@ -555,19 +569,64 @@
     }
   },
   "find": {
-    "select": "function",
+    "select": [
+      "function",
+      "field"
+    ],
     "as": "f",
     "where": [
-      "and",
-      [
-        "tree.method",
-        "$f"
-      ],
-      [
-        "!=",
-        "$f.form",
-        "get"
-      ]
+      "case",
+      "$f.kind",
+      {
+        "function": [
+          "and",
+          [
+            "tree.method",
+            "$f"
+          ],
+          [
+            "!=",
+            "$f.form",
+            "get"
+          ]
+        ],
+        "field": [
+          "and",
+          [
+            "=",
+            "$f.file.language",
+            "csharp"
+          ],
+          [
+            "=",
+            "$f.parent.form",
+            "record"
+          ],
+          [
+            "some",
+            "$f.accessors",
+            "a",
+            [
+              "and",
+              [
+                "=",
+                "$a.kind",
+                "set"
+              ],
+              [
+                "!=",
+                [
+                  "get",
+                  "$a",
+                  "visibility"
+                ],
+                "private"
+              ]
+            ]
+          ]
+        ]
+      },
+      false
     ],
     "let": [
       [
@@ -582,20 +641,31 @@
     "having": [
       "and",
       [
-        "valueType",
-        "$f",
-        "$owner"
-      ],
-      [
-        ">",
+        "or",
         [
-          "count",
-          [
-            "writes",
-            "$f"
-          ]
+          "=",
+          "$f.kind",
+          "field"
         ],
-        0
+        [
+          "and",
+          [
+            "valueType",
+            "$f",
+            "$owner"
+          ],
+          [
+            ">",
+            [
+              "count",
+              [
+                "writes",
+                "$f"
+              ]
+            ],
+            0
+          ]
+        ]
       ],
       [
         "not",

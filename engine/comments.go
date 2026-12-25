@@ -31,7 +31,7 @@ func (c *Codebase) CommentRuns() []Commented {
 	for _, file := range c.owned() {
 		for _, comment := range file.File.Comments {
 			current := Commented{Comment: comment, File: file}
-			if current.Prose() == "" {
+			if current.Prose() == "" && len(comment.Tags) == 0 {
 				continue
 			}
 			if at := len(comments) - 1; at >= 0 && comments[at].continuesWith(current) {

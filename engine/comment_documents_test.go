@@ -22,3 +22,13 @@ func TestACommentDocumentsOnlyTheNodeItsBridgeAttachedItTo(t *testing.T) {
 		t.Errorf("the attached doc comment documents %q, not the function it is attached to", documented.Kind())
 	}
 }
+
+func TestADocCommentOfEmptyTagsAloneIsStillAComment(t *testing.T) {
+	file := strings.Replace(versionFiveReader, `"comments": []`, `"comments": [
+		{"id": 0, "form": "doc", "text": "/// <summary></summary>", "span": [0, 8, 1]},
+		{"id": 1, "form": "doc", "text": "/// <param name=\"stock\"></param>", "span": [9, 10, 1], "attached": 2, "tags": [{"name": "param", "subject": "stock"}]}]`, 1)
+	runs := versionFiveCodebase(t, file).CommentRuns()
+	if len(runs) != 1 || runs[0].Documents().Kind() != "function" {
+		t.Fatalf("read %d comment runs, not the one with a tag alone", len(runs))
+	}
+}

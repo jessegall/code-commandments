@@ -16,6 +16,22 @@
     {
       "name": "expression-tree",
       "type": "global::System.Linq.Expressions.Expression"
+    },
+    {
+      "name": "untyped-json",
+      "type": "global::System.Text.Json.JsonElement"
+    },
+    {
+      "name": "untyped-json",
+      "type": "global::System.Text.Json.JsonDocument"
+    },
+    {
+      "name": "untyped-json",
+      "type": "global::System.Text.Json.Nodes.JsonNode"
+    },
+    {
+      "name": "untyped-json",
+      "type": "global::System.Text.Json.Nodes.JsonObject"
     }
   ]
 }

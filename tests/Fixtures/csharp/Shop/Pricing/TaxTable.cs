@@ -1,15 +1,15 @@
 namespace Shop.Pricing;
 
-// The VAT rates, read once from the tax file.
+// The VAT rates, read from the tax file by whoever loads them last.
 public static class TaxTable
 {
-    private static Dictionary<string, int>? rates;
+    private static Dictionary<string, int> rates = [];
 
-    public static int RateFor(string category)
+    public static void Load(Dictionary<string, int> read)
     {
         // @sin MutableStaticState
-        rates ??= new Dictionary<string, int> { ["food"] = 9, ["other"] = 21 };
-
-        return rates[category];
+        rates = read;
     }
+
+    public static int RateFor(string category) => rates[category];
 }

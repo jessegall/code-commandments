@@ -23,6 +23,7 @@ from typing import Iterator
 from mypy.build import State
 from mypy.version import __version__ as MYPY_VERSION
 
+from docstrings import References
 from session import Session, TypedModule, real_path, resolver, spans, states
 from translate import Translator, numbered, wire
 
@@ -144,6 +145,7 @@ def stream(session: Session, paths: list[str], write: list[str]) -> Iterator[dic
     checked = states(project.graph, set(named))
     checkout = session.checkout_of(paths)
     pins = pinned(checkout)
+    references = References(lambda: session.modules(found))
     seen = resolved = unjoined = files = 0
     for path in asked:
         try:
@@ -152,7 +154,7 @@ def stream(session: Session, paths: list[str], write: list[str]) -> Iterator[dic
         except OSError:
             continue
         state = checked.get(path)
-        line = line_of(text, named.get(path) or module_name(path), state, project.types, path, is_test(path, checkout))
+        line = line_of(text, named.get(path) or module_name(path), state, project.types, path, is_test(path, checkout), references)
         seen, resolved, unjoined = seen + line.expressions, resolved + line.typed, unjoined + line.unjoined
         files += 1
         yield placed(line, path, reads_of(state, project.graph, checkout, path) + pins)
@@ -194,11 +196,11 @@ class WrittenLine:
     unjoined: int
 
 
-def line_of(text: bytes, module: str, state: State | None, types: dict, path: str, test: bool) -> WrittenLine:
+def line_of(text: bytes, module: str, state: State | None, types: dict, path: str, test: bool, references: References) -> WrittenLine:
     """A module's file line with its path and context left out, and the counts the trailer adds up for it."""
     typed = spans(path, state, types) if state is not None else TypedModule(0, {})
     ran = state is not None and state.tree is not None
-    translator = Translator(text, module, resolver(state if ran else None), typed.by_span, typed.targets or {}, typed.names or {}, typed.obligations or {}, typed.enum_members or {}, typed.module_paths or {}, typed.constants or {}, typed.instance_field_classes)
+    translator = Translator(text, module, resolver(state if ran else None), typed.by_span, typed.targets or {}, typed.names or {}, typed.obligations or {}, typed.enum_members or {}, typed.module_paths or {}, typed.constants or {}, typed.instance_field_classes, references)
     try:
         root = translator.file(ast.parse(text))
     except SyntaxError:

@@ -78,22 +78,6 @@ export function repeatStockCode(sku: string, copies: number): string[] {
     return Array.from({ length: copies }, () => sku)
 }
 
-function printStock(raw: string): string {
-    return raw.trim().toUpperCase()
-}
-
-export function issueOptionalStockCodes(...codes: Array<string | undefined>): string[] {
-    return codes.map(code => {
-        // @sin ManufacturedFakeFill
-        return printStock(code ?? '')
-    })
-}
-
-export function issueKnownStockCodes(codes: string[]): string[] {
-    // @fixed ManufacturedFakeFill
-    return codes.map(printStock)
-}
-
 class StockLedger {
     constructor(private readonly counts: StockCount[]) {}
 
