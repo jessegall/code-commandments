@@ -122,6 +122,9 @@ func TestTheJournal6ManifestAsksOnlyForWhatTheJournalKnows(t *testing.T) {
 	if checker := manifest.Checker; checker.Key != manifest.Key || len(checker.Files) == 0 || checker.Settings == "" || !slices.Contains(manifest.Files, checker.Rules) {
 		t.Errorf("the checker does not say what it reads, or names rules the package does not hold: %+v", checker)
 	}
+	if label := manifest.Checker.Label; label == "" || len(label) > 30 {
+		t.Errorf("the journal shows no button named %q: it takes 1 to 30 characters", label)
+	}
 }
 
 func TestTheJournal6CheckerAsksForTheFilesOfEveryLanguageInAnyFolder(t *testing.T) {

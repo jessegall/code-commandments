@@ -27,6 +27,7 @@
   ],
   "checker": {
     "key": "code-commandments",
+    "label": "Scan for sins",
     "files": [
       "**/*.php",
       "**/*.vue",

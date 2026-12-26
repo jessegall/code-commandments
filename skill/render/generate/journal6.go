@@ -31,10 +31,12 @@ type journalManifest struct {
 	Tools           []journalTool  `json:"tools"`
 }
 
-// journalChecker tells Agent Journal which of its checkers reads the package, which files of a project that checker
-// needs, where the project keeps its settings, and which file of the package describes the rules.
+// journalChecker tells Agent Journal which of its checkers reads the package, the words on the button that starts it,
+// which files of a project it needs, where the project keeps its settings, and which file of the package describes
+// the rules.
 type journalChecker struct {
 	Key      string   `json:"key"`
+	Label    string   `json:"label"`
 	Files    []string `json:"files"`
 	Settings string   `json:"settings"`
 	Rules    string   `json:"rules"`
@@ -63,7 +65,7 @@ func generateJournal6(check bool) ([]string, error) {
 		ProtocolVersion: 1,
 		Files:           slices.Sorted(maps.Keys(documents)),
 		Permissions:     []string{"project.read", "checks.run", "skills.publish", "tools.run"},
-		Checker:         journalChecker{Key: journalPluginKey, Files: filesJudged(), Settings: ".commandments/config.json", Rules: journalRulesPath},
+		Checker:         journalChecker{Key: journalPluginKey, Label: "Scan for sins", Files: filesJudged(), Settings: ".commandments/config.json", Rules: journalRulesPath},
 		Tools:           journalTools(),
 	}
 	if documents[journalManifestPath], err = written(manifest); err != nil {
