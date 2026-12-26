@@ -6,6 +6,8 @@ import (
 	"slices"
 	"strings"
 	"testing"
+
+	"github.com/jessegall/code-commandments/cli/source"
 )
 
 func aTreeOf(t *testing.T, tree map[string]string) string {
@@ -165,6 +167,42 @@ func TestTheFoldersLeftOutAreNamedByKindAndNotOneAtATime(t *testing.T) {
 	for _, absent := range []string{"**/.next", "**/venv", "**/coverage"} {
 		if slices.Contains(left, absent) {
 			t.Errorf("the folders left out name %s, which this project has nowhere", absent)
+		}
+	}
+}
+
+func TestEveryLanguageIsReadFromTheFoldersTheProjectNamesAndFromNoOther(t *testing.T) {
+	tree := map[string]string{".commandments/config.json": `{"paths": ["resources/js", "modules/*/src"], "exclude": ["**/tests", "**/generated"]}`, "go.mod": "module shop\n"}
+	for _, language := range source.Languages {
+		extension := language.Extensions()[0]
+		for _, folder := range []string{"resources/js", "modules/orders/src", "modules/orders/src/tests", "resources/js/deep/generated", "modules/orders/lib", "app"} {
+			tree[folder+"/order."+extension] = "\n"
+		}
+	}
+	root := aTreeOf(t, tree)
+	project, err := Load(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	folders, err := project.LeftAsIs().WalkedRoots(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var read []string
+	for _, folder := range folders {
+		read = append(read, source.Sources(folder, project.Exclusions(root))...)
+	}
+	for _, language := range source.Languages {
+		extension := language.Extensions()[0]
+		for folder, judged := range map[string]bool{"resources/js": true, "modules/orders/src": true, "modules/orders/src/tests": false, "resources/js/deep/generated": false, "modules/orders/lib": false, "app": false} {
+			file := root + "/" + folder + "/order." + extension
+			if got := slices.Contains(read, file); got != judged {
+				t.Errorf("a scan reads %s of %s=%v, want %v", folder, language.Label(), got, judged)
+			}
+			if got := project.IsJudged(root, file); got != judged {
+				t.Errorf("an edit in %s of %s is judged=%v, want %v", folder, language.Label(), got, judged)
+			}
 		}
 	}
 }

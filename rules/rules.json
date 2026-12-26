@@ -23,7 +23,11 @@
     "commandments-shared-tell-dont-ask": "Tell, don't ask",
     "commandments-shared-templates": "Templates",
     "commandments-shared-type-honesty": "Type honesty",
-    "commandments-shared-value-objects": "Value objects"
+    "commandments-shared-value-objects": "Value objects",
+    "commandments-vue-mirrored-server-type": "Mirrored server type",
+    "commandments-vue-server-calls": "Server calls",
+    "commandments-vue-vue-components": "Vue components",
+    "commandments-vue-vue-control-flow": "Vue control flow"
   },
   "rules": {
     "absence-after-fixed-wait": {
@@ -170,6 +174,14 @@
       "wrong": "key = request.headers.get(IDEMPOTENCY_HEADER) ?? newUlid()   // ← get() takes the fallback itself",
       "right": "key = request.headers.get(IDEMPOTENCY_HEADER, newUlid())"
     },
+    "collection-mutated-while-iterated": {
+      "name": "Collection mutated while iterated",
+      "meaning": "A `foreach` that adds to or removes from the very collection it walks — the enumerator reads a collection that moved under it, which throws InvalidOperationException.",
+      "repair": "Never change the collection a `foreach` walks while it walks it: decide inside the loop and change afterwards.",
+      "skill": "commandments-shared-flow",
+      "wrong": "for (session in sessions) {\n    if (session.isExpired()) {\n        sessions.remove(session)   // ← changes the collection the loop is walking\n    }\n}",
+      "right": "expired = sessions.filter(session => session.isExpired())\n\nfor (session in expired) {\n    sessions.remove(session)\n}"
+    },
     "compare-self": {
       "name": "Compare self",
       "meaning": "A strict comparison bypasses an enum's verified comparison method.",
@@ -177,6 +189,12 @@
       "skill": "commandments-shared-enums",
       "wrong": "if ($order->status === OrderStatus::Paid) { … }   // ← the enum has is() for this",
       "right": "if ($order->status->is(OrderStatus::Paid)) { … }"
+    },
+    "compound-inline-component": {
+      "name": "Compound inline component",
+      "meaning": "A compound primitive (`Dialog`/`Card`/`Sheet`/`Tabs`…) assembled inline with a substantial body — extract it into its own named component.",
+      "repair": "Lift a compound primitive (`Dialog`/`Card`/`Sheet`/`Tabs`) assembled inline into its own named component.",
+      "skill": "commandments-vue-vue-components"
     },
     "computed-boolean-argument": {
       "name": "Computed boolean argument",
@@ -258,6 +276,12 @@
       "wrong": "class InvoiceSender {\n    function send(invoice) {\n        mailer = container.make(Mailer)   // ← a dependency the constructor does not show\n        mailer.send(invoice.asMail())\n    }\n}",
       "right": "class InvoiceSender {\n    constructor(mailer: Mailer) { this.mailer = mailer }\n\n    function send(invoice) {\n        this.mailer.send(invoice.asMail())\n    }\n}"
     },
+    "control-flow-on-element": {
+      "name": "Control flow on element",
+      "meaning": "`v-if`/`v-for`/`v-else`/`v-else-if` on an HTML/component tag instead of a `<template>`.",
+      "repair": "Put `v-if`/`v-for`/`v-else`/`v-else-if` on a `<template>`, never directly on an HTML or component tag.",
+      "skill": "commandments-vue-vue-control-flow"
+    },
     "converted-argument": {
       "name": "Converted argument",
       "meaning": "Most callers convert a value the same way for one parameter.",
@@ -273,6 +297,30 @@
       "skill": "commandments-shared-value-objects",
       "wrong": "class Shift {\n    opensAt: int\n    closesAt: int   // ← always read and changed together with opensAt\n\n    function stretch(from, until) {\n        if (from < this.opensAt || until > this.closesAt) {\n            this.opensAt = min(from, this.opensAt)\n            this.closesAt = max(until, this.closesAt)\n        }\n    }\n}",
       "right": "class Shift {\n    hours: Period\n\n    function stretch(period: Period) {\n        this.hours = this.hours.covering(period)\n    }\n}"
+    },
+    "csharp-blocked-await": {
+      "name": "Csharp blocked await",
+      "meaning": "`.Result`, `.Wait()` or `.GetAwaiter().GetResult()` on a task — the thread it blocks is the one the work needed back, so it deadlocks under load and nowhere else.",
+      "repair": "Work in flight is awaited, never blocked on: `await` it, and make the caller async too, however far up that goes.",
+      "skill": "commandments-shared-fix-at-the-source",
+      "wrong": "public Invoice Load(int id)\n{\n    return repository.FindAsync(id).Result;   // ← blocks the thread the task needs back\n}",
+      "right": "public async Task<Invoice> Load(int id)\n{\n    return await repository.FindAsync(id);\n}"
+    },
+    "csharp-inline-throw": {
+      "name": "Csharp inline throw",
+      "meaning": "A `?? throw` inside a call's argument or in front of a member call — the check that stops the method is hidden in the middle of the work.",
+      "repair": "Check at the top and throw there; don't hide a `?? throw` inside the expression that does the work.",
+      "skill": "commandments-shared-flow",
+      "wrong": "var total = pricing.TotalFor(request.Order ?? throw MissingOrder.In(request));\n// ↑ the check that stops the method hides inside the call",
+      "right": "var order = request.Order ?? throw MissingOrder.In(request);\n\nvar total = pricing.TotalFor(order);"
+    },
+    "csharp-null-forgiven": {
+      "name": "Csharp null forgiven",
+      "meaning": "The null-forgiving `!` on a value declared nullable — the compiler told the caller it may be null, and `!` silences it instead of deciding.",
+      "repair": "Never silence a nullable warning with `!` — decide the missing case where the value is created, or handle it here.",
+      "skill": "commandments-shared-absence",
+      "wrong": "var customer = customers.Find(id)!;   // ← silences the compiler and decides nothing",
+      "right": "var customer = customers.Find(id) ?? throw CustomerNotFound.WithId(id);"
     },
     "dangling-doc-reference": {
       "name": "Dangling doc reference",
@@ -354,6 +402,18 @@
       "wrong": "if (!counter.open) { throw Closed() }\nif (counter.open && queue > staff * 4) { return 20 }    // ← open was settled above",
       "right": "if (!counter.open) { throw Closed() }\nif (queue > staff * 4) { return 20 }"
     },
+    "deep-data-reach": {
+      "name": "Deep data reach",
+      "meaning": "A group of elements in a sizeable template that all reach deep into the same nested object (≥2 distinct fields) — extract the shared mid-object into a component that takes it as a prop.",
+      "repair": "Pass the mid-object as a prop; don't reach deep into nested data from the template.",
+      "skill": "commandments-vue-vue-components"
+    },
+    "deep-nested": {
+      "name": "Deep nested",
+      "meaning": "Template markup nested far too deep — extract a subtree as its own component.",
+      "repair": "Extract a far-too-deeply-nested subtree into its own component.",
+      "skill": "commandments-vue-vue-components"
+    },
     "deep-nesting": {
       "name": "Deep nesting",
       "meaning": "A decision sits deep inside other decisions in one function.",
@@ -361,6 +421,14 @@
       "skill": "commandments-shared-flow",
       "wrong": "for (customer in customers) {\n    if (customer.isActive()) {\n        for (order in customer.orders) {\n            if (order.isOverdue()) {\n                if (order.total > limit) {   // ← five levels deep\n                    escalate(order)\n                }\n            }\n        }\n    }\n}",
       "right": "for (customer in customers) {\n    if (!customer.isActive()) {\n        continue\n    }\n\n    escalateOverdue(customer.orders, limit)\n}\n\nfunction escalateOverdue(orders, limit) {\n    for (order in orders) {\n        if (!order.isOverdue() || order.total <= limit) {\n            continue\n        }\n\n        escalate(order)\n    }\n}"
+    },
+    "defended-certain-field": {
+      "name": "Defended certain field",
+      "meaning": "An `?.` on a field the class declares as always present — a defence against a case the type says cannot happen, so the code doubts something the design already rules out.",
+      "repair": "Reach for `?.` only where the type admits absence; on a field declared total, it is noise that makes the next reader wonder if it can be missing.",
+      "skill": "commandments-shared-absence",
+      "wrong": "class Cart {\n    private lines?: Line[] = []   // ← optional, yet always set\n\n    total(): number {\n        return this.lines?.reduce((sum, line) => sum + line.price, 0) ?? 0\n        // ↑ defends a case that cannot happen\n    }\n}",
+      "right": "class Cart {\n    private lines: Line[] = []\n\n    total(): number {\n        return this.lines.reduce((sum, line) => sum + line.price, 0)\n    }\n}"
     },
     "derived-argument": {
       "name": "Derived argument",
@@ -393,6 +461,12 @@
       "skill": "commandments-php-spatie-data",
       "wrong": "final readonly class ProblemViewData extends Dto   // ← the name promises values that leave\n{\n    public function __construct(public string $title) {}\n}",
       "right": "final readonly class ProblemView extends Dto\n{\n    public function __construct(public string $title) {}\n}"
+    },
+    "duplicate-element": {
+      "name": "Duplicate element",
+      "meaning": "Identical markup (3+ elements) repeated 2+ times — within a template or across components — extract one component.",
+      "repair": "Extract repeated identical markup into one component.",
+      "skill": "commandments-vue-vue-components"
     },
     "duplicate-function": {
       "name": "Duplicate function",
@@ -481,6 +555,14 @@
       "skill": "commandments-shared-absence",
       "wrong": "public function position(string $sku): int|false   // ← false stands for \"not found\"\n{\n    return array_search($sku, $this->skus, true);\n}",
       "right": "public function position(string $sku): int\n{\n    $position = array_search($sku, $this->skus, true);\n\n    return $position === false ? throw UnknownSku::named($sku) : $position;\n}"
+    },
+    "falsely-optional-field": {
+      "name": "Falsely optional field",
+      "meaning": "A field declared optional (`x?: T`, `T | null`) that is initialised where it is declared — it is never absent, and every `?.` and `??` downstream defends a case that cannot happen.",
+      "repair": "Do not declare a field optional when it always has a value: drop the `?` and the `| null`, and the defences downstream go with them.",
+      "skill": "commandments-shared-absence",
+      "wrong": "class Cart {\n    private lines?: Line[] = []   // ← optional, yet always set\n\n    total(): number {\n        return this.lines?.reduce((sum, line) => sum + line.price, 0) ?? 0\n        // ↑ defends a case that cannot happen\n    }\n}",
+      "right": "class Cart {\n    private lines: Line[] = []\n\n    total(): number {\n        return this.lines.reduce((sum, line) => sum + line.price, 0)\n    }\n}"
     },
     "feature-envy": {
       "name": "Feature envy",
@@ -594,6 +676,14 @@
       "wrong": "return redirect(\"/sharing/shares/{$share->id}\");   // ← the path of shares.show, written again",
       "right": "return redirect()->route('shares.show', $share);"
     },
+    "hard-coded-server-url": {
+      "name": "Hard coded server url",
+      "meaning": "A string written out as the path of a route the server declares by name.",
+      "repair": "Every server address comes from the generated routes, never a path written by hand.",
+      "skill": "commandments-vue-server-calls",
+      "wrong": "const url = '/plans/' + card.id                             // ← the path of plans.show, typed by hand",
+      "right": "const url = route('plans.show', { plan: card.number })\n</script>"
+    },
     "hook-missing-computed": {
       "name": "Hook missing computed",
       "meaning": "A get-only property HOOK on a `Data` class lacks `#[Computed]` — Spatie reads the virtual property as a hydration INPUT, expects it in `::from()`, and crashes or silently drops it.",
@@ -626,6 +716,12 @@
       "wrong": "if (status in [\"paid\", \"shipped\", \"delivered\"]) { … }   // ← repeats values the enum declares",
       "right": "if (status.isSettled()) { … }"
     },
+    "index-as-key": {
+      "name": "Index as key",
+      "meaning": "`:key` bound to the `v-for` index — a positional key corrupts state when the list reorders or an item is inserted.",
+      "repair": "Key a `v-for` by a stable identity (`:key=\"item.id\"`), never the loop index — unless plain strings or numbers are rendered as markup that keeps no state, where the place is their only identity.",
+      "skill": "commandments-vue-vue-control-flow"
+    },
     "injected-service-not-hidden": {
       "name": "Injected service not hidden",
       "meaning": "A page object injects a service (`#[FromContainer]`, …) into a public property without `#[Hidden]` — it leaks into the generated TypeScript type.",
@@ -641,6 +737,12 @@
       "skill": "commandments-shared-flow",
       "wrong": "return new Sticker(\n    upper(route + \"-\" + parcel),   // ← work inside an argument\n    DEPOT,\n)",
       "right": "return new Sticker(codeOf(parcel, route), DEPOT)"
+    },
+    "inline-case-views": {
+      "name": "Inline case views",
+      "meaning": "A dispatch whose cases each render a whole view inline — one component doing a job per case.",
+      "repair": "Give each case of a dispatch that renders a whole view its own component; the dispatch only picks one.",
+      "skill": "commandments-vue-vue-components"
     },
     "inline-docblock": {
       "name": "Inline docblock",
@@ -713,6 +815,12 @@
       "skill": "commandments-shared-flow",
       "wrong": "for (line in invoice.lines) {\n    if (line.isTaxable()) {   // ← the whole body of the loop sits inside this\n        tax = tax + line.tax()\n        taxed.add(line)\n    }\n}",
       "right": "for (line in invoice.lines) {\n    if (!line.isTaxable()) {\n        continue   // ← leave this turn early\n    }\n\n    tax = tax + line.tax()\n    taxed.add(line)\n}"
+    },
+    "loop-with-condition": {
+      "name": "Loop with condition",
+      "meaning": "`v-for` and `v-if`/`v-else-if` on the same element — the condition is re-evaluated every iteration.",
+      "repair": "Never put `v-if` on a `v-for` element; filter in a computed, or wrap the `v-for` in a `<template>` and put the `v-if` on the child.",
+      "skill": "commandments-vue-vue-control-flow"
     },
     "made-null-then-checked": {
       "name": "Made null then checked",
@@ -810,6 +918,14 @@
       "wrong": "class OrderService {\n    constructor(orders: OrderRepository) { this.orders = orders }\n\n    function find(id)    { return this.orders.find(id) }   // ← only forwards\n    function save(order) { return this.orders.save(order) }\n    function all()       { return this.orders.all() }   // ← and so does every other method\n}",
       "right": "class CheckoutController {\n    constructor(orders: OrderRepository) { this.orders = orders }\n}"
     },
+    "mirrored-server-type": {
+      "name": "Mirrored server type",
+      "meaning": "A hand-written TypeScript type mirrors a backend `Data` class one-to-one — two sources of truth for one contract that drift the moment the server shape changes.",
+      "repair": "Let the server own the shape: mark the `Data` class `#[TypeScript]`, generate the type, and import the generated one. Never hand-maintain a copy of a server contract.",
+      "skill": "commandments-vue-mirrored-server-type",
+      "wrong": "export interface OrderData {      // ← a copy of App\\Data\\OrderData, kept by hand\n  number: string\n  total: number\n  status: 'pending' | 'paid' | 'shipped'\n}",
+      "right": "import type { OrderData } from '@/types/generated'"
+    },
     "model-mutation-at-call-site": {
       "name": "Model mutation at call site",
       "meaning": "Set-property-then-`save()` at a call site (should be an intention method).",
@@ -889,6 +1005,12 @@
       "skill": "commandments-shared-documentation",
       "wrong": "// First, we read the order. Then we refund what was paid.   // ← the steps, told again\nrefund(read(order))",
       "right": "refund(read(order))"
+    },
+    "near-duplicate-element": {
+      "name": "Near duplicate element",
+      "meaning": "Markup with one skeleton repeated 2+ times — the same tags, attributes and nesting binding different data — within a template, across components, or as two components' whole templates.",
+      "repair": "Extract markup that repeats with different data into one component, and pass what differs as props.",
+      "skill": "commandments-vue-vue-components"
     },
     "near-duplicate-function": {
       "name": "Near duplicate function",
@@ -1016,6 +1138,12 @@
       "repair": "Wiring is code: a binding exists to answer a resolve. When the last consumer goes, the binding goes with it.",
       "skill": "commandments-shared-dependencies"
     },
+    "oversized-component": {
+      "name": "Oversized component",
+      "meaning": "A component whose template renders more elements than the project's declared budget — one component doing several jobs.",
+      "repair": "Split a component past the project's element budget into single-purpose children; the parent only composes them.",
+      "skill": "commandments-vue-vue-components"
+    },
     "page-object-missing-typescript": {
       "name": "Page object missing typescript",
       "meaning": "A page object travels back in a response but carries no `#[TypeScript]` — the `.vue` page reads it as untyped `any`, so the whole page-prop contract goes unchecked.",
@@ -1064,6 +1192,42 @@
       "wrong": "return $coupon === null ? new Optional : $coupon;   // ← a runtime expression",
       "right": "return $coupon ?? Optional::create();"
     },
+    "prop-drilling": {
+      "name": "Prop drilling",
+      "meaning": "A prop forwarded through a chain of 2+ components, none of which read it — passed down through components that only pass it further.",
+      "repair": "Don't thread a prop through a component that doesn't use it; provide/inject it, or give the child the data directly.",
+      "skill": "commandments-vue-vue-components"
+    },
+    "prop-mutation": {
+      "name": "Prop mutation",
+      "meaning": "A prop is written to — `v-model` bound to it, or `@event=\"prop = …\"` — but props are read-only (a build error or a silent no-op).",
+      "repair": "Never write a prop. For two-way state use `defineModel`; otherwise emit an `update:` event and let the parent own the value.",
+      "skill": "commandments-vue-vue-components"
+    },
+    "python-blocked-await": {
+      "name": "Python blocked await",
+      "meaning": "`time.sleep`, `requests.get` or `subprocess.run` inside an `async def` — the thread it stops is the event loop, so every coroutine waiting on it stops too.",
+      "repair": "A coroutine never stops its own thread: await the asynchronous counterpart, or hand the blocking work to a thread.",
+      "skill": "commandments-shared-fix-at-the-source"
+    },
+    "python-constant-property": {
+      "name": "Python constant property",
+      "meaning": "An `@property` whose body never reads `self` — `return \"box\"` — a stored value made to look like a computed one.",
+      "repair": "A `@property` must derive from the object; a value it never reads `self` for is a class attribute.",
+      "skill": "commandments-shared-type-honesty"
+    },
+    "python-frozen-default": {
+      "name": "Python frozen default",
+      "meaning": "A parameter defaulted to `datetime.now()`, `uuid4()` or another call that answers differently each time — it runs once when the def is defined, so every call that omits it gets the moment the module was imported.",
+      "repair": "A default is a value, not a computation: anything that must be worked out per call is worked out in the body.",
+      "skill": "commandments-shared-fix-at-the-source"
+    },
+    "python-mutable-default": {
+      "name": "Python mutable default",
+      "meaning": "A parameter defaulted to a `[]`, `{}` or `set()` — one container, made once, shared by every call that omits it.",
+      "repair": "Default a parameter to an immutable value; never to a container, which is built once when the def is defined and outlives every call.",
+      "skill": "commandments-shared-fix-at-the-source"
+    },
     "query-in-loop": {
       "name": "Query in loop",
       "meaning": "A query run inside a loop — one query per turn, so the work grows with the data while the code reads as though it were one call.",
@@ -1080,6 +1244,14 @@
       "wrong": "function settings(): map {\n    return json.decode(file.read(\"settings.json\"))   // ← unchecked data leaves the boundary\n}\n\nlimit = settings()[\"limit\"] ?? 10   // ← so every caller guesses which keys exist",
       "right": "function settings(): Settings {\n    return Settings.from(json.decode(file.read(\"settings.json\")))\n}\n\nlimit = settings().limit"
     },
+    "raw-fetch-in-component": {
+      "name": "Raw fetch in component",
+      "meaning": "A Vue component calls the global `fetch` itself instead of the one client module.",
+      "repair": "Components never talk to the server with `fetch`; one client module owns the headers, the errors and the parsing.",
+      "skill": "commandments-vue-server-calls",
+      "wrong": "async function archive() {\n  const response = await fetch(`/plans/${plan.id}/archive`, {   // ← the component talks to the server itself\n    method: 'POST',\n    headers: { 'X-CSRF-TOKEN': token, Accept: 'application/json' },\n  })\n  plan.value = await response.json()\n}",
+      "right": "async function archive() {\n  plan.value = await client.post(route('plans.archive', { plan: plan.number }))\n}\n</script>"
+    },
     "raw-request-input": {
       "name": "Raw request input",
       "meaning": "Raw `->input()/->get()/->query()/->post()` on a Request.",
@@ -1087,6 +1259,12 @@
       "skill": "commandments-php-laravel-idioms",
       "wrong": "$productId = $request->input('product_id');   // ← mixed: a string, an array, or null",
       "right": "final class AddToCartRequest extends FormRequest\n{\n    public function productId(): int\n    {\n        return $this->integer('product_id');\n    }\n}\n\n$productId = $request->productId();"
+    },
+    "re-tested-switch-case": {
+      "name": "Re tested switch case",
+      "meaning": "A `<SwitchCase>` case that tests again the value the `<SwitchCase>` already dispatched on.",
+      "repair": "A `<SwitchCase>` slot already knows which case it is; a `v-if` on the same value inside it is a second, drifting copy of the dispatch.",
+      "skill": "commandments-vue-vue-control-flow"
     },
     "readonly-data-body-property": {
       "name": "Readonly data body property",
@@ -1328,6 +1506,14 @@
       "wrong": "switch (payment.method) {\n    case \"card\":   return chargeCard(payment)   // ← Method.Card exists; the string repeats it\n    case \"ideal\":  return redirectToBank(payment)\n    case \"paypal\": return redirectToPaypal(payment)\n}",
       "right": "switch (payment.method) {\n    case Method.Card:   return chargeCard(payment)\n    case Method.Ideal:  return redirectToBank(payment)\n    case Method.Paypal: return redirectToPaypal(payment)\n}"
     },
+    "subject-ladder": {
+      "name": "Subject ladder",
+      "meaning": "An `if`/`else if` chain of four or more rungs that each test the same subject for equality with a constant: a dispatch written as a ladder.",
+      "repair": "Dispatch on a value with a type that answers per case, a lookup keyed by the value, or a `switch`/`match` on it; never a ladder of equality tests on one subject.",
+      "skill": "commandments-shared-flow",
+      "wrong": "if (status == \"draft\") {\n    label = \"Concept\"\n} else if (status == \"sent\") {   // ← the same subject, compared again\n    label = \"Sent\"\n} else if (status == \"paid\") {\n    label = \"Paid\"\n} else if (status == \"void\") {\n    label = \"Cancelled\"\n}",
+      "right": "enum Status {\n    Draft, Sent, Paid, Void\n\n    function label() {\n        return match (this) {\n            Draft => \"Concept\"\n            Sent  => \"Sent\"\n            Paid  => \"Paid\"\n            Void  => \"Cancelled\"\n        }\n    }\n}\n\nlabel = status.label()"
+    },
     "swallow-catch": {
       "name": "Swallow catch",
       "meaning": "A `catch` whose body is empty, or only returns `null`/`false`/an empty value or moves on: the failure becomes something that looks like an answer.",
@@ -1335,6 +1521,12 @@
       "skill": "commandments-shared-exceptions",
       "wrong": "function rate(currency): Rate? {\n    try {\n        return exchange.fetch(currency)\n    } catch (failure) {\n        return null   // ← the failure now looks like \"no rate\"\n    }\n}",
       "right": "function rate(currency): Rate {\n    try {\n        return exchange.fetch(currency)\n    } catch (failure: ExchangeDown) {\n        throw RateUnavailable.for(currency, cause: failure)\n    }\n}"
+    },
+    "switch-case": {
+      "name": "Switch case",
+      "meaning": "A `v-if`/`v-else-if` chain re-testing the same subject (should be `<SwitchCase :value>`).",
+      "repair": "Dispatch on a value with `<SwitchCase :value>` (a slot per case); never a `v-if`/`v-else-if` chain re-testing the same subject.",
+      "skill": "commandments-vue-vue-control-flow"
     },
     "ternary-statement": {
       "name": "Ternary statement",

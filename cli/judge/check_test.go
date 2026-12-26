@@ -81,6 +81,35 @@ func TestACheckOfTheChangesReportsOnlyOnTheirLines(t *testing.T) {
 	}
 }
 
+func TestACheckFindsSinsInVueInTheFoldersTheProjectNames(t *testing.T) {
+	list := "<script setup lang=\"ts\">\ndefineProps<{ orders: { id: number; note: string }[] }>()\n</script>\n\n<template>\n  <ul>\n    <li v-for=\"(order, index) in orders\" :key=\"index\"><input :value=\"order.note\"></li>\n  </ul>\n</template>\n"
+	root, _ := sourceProject(t, map[string]string{
+		".commandments/config.json":              `{"paths": ["resources/js", "modules/*/js"], "exclude": ["**/tests"]}`,
+		"app/Sinful.php":                         sinfulPHP,
+		"resources/js/Orders.vue":                list,
+		"resources/js/tests/Orders.vue":          list,
+		"modules/orders/js/OrderNotes.vue":       list,
+		"modules/orders/js/tests/OrderNotes.vue": list,
+		"modules/orders/views/Orders.vue":        list,
+	})
+
+	report, code := checked(t, root, "")
+
+	var found []string
+	for _, finding := range report.Findings {
+		if finding.Rule == "index-as-key" {
+			found = append(found, finding.Path)
+		}
+		if strings.Contains(finding.Path, "tests/") || strings.Contains(finding.Path, "views/") || strings.Contains(finding.Path, "app/") {
+			t.Errorf("%s is judged, outside the folders the project names", finding.Path)
+		}
+	}
+	slices.Sort(found)
+	if want := []string{"modules/orders/js/OrderNotes.vue", "resources/js/Orders.vue"}; !slices.Equal(found, want) || !report.Complete || code != 0 {
+		t.Errorf("the index as key is found in %q, want %q; the check was complete=%v with exit %d", found, want, report.Complete, code)
+	}
+}
+
 func filesIn(t *testing.T, root string) []string {
 	t.Helper()
 	var files []string

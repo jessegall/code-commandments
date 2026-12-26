@@ -8,6 +8,7 @@ import (
 
 	"github.com/jessegall/code-commandments/catalog"
 	"github.com/jessegall/code-commandments/cli/doc"
+	"github.com/jessegall/code-commandments/contract"
 	"github.com/jessegall/code-commandments/skill/render"
 )
 
@@ -48,7 +49,7 @@ func generateJournal6(check bool) ([]string, error) {
 	for name, content := range render.SourceOnlySkills(journalPluginKey) {
 		documents["skills/"+name+".md"] = content
 	}
-	rules, err := written(render.RuleBookOf(catalog.PHP))
+	rules, err := written(render.RuleBookOf(catalog.Engines...))
 	if err != nil {
 		return nil, err
 	}
@@ -62,7 +63,7 @@ func generateJournal6(check bool) ([]string, error) {
 		ProtocolVersion: 1,
 		Files:           slices.Sorted(maps.Keys(documents)),
 		Permissions:     []string{"project.read", "checks.run", "skills.publish", "tools.run"},
-		Checker:         journalChecker{Key: journalPluginKey, Files: []string{"**/*.php"}, Settings: ".commandments/config.json", Rules: journalRulesPath},
+		Checker:         journalChecker{Key: journalPluginKey, Files: filesJudged(), Settings: ".commandments/config.json", Rules: journalRulesPath},
 		Tools:           journalTools(),
 	}
 	if documents[journalManifestPath], err = written(manifest); err != nil {
@@ -81,6 +82,17 @@ func generateJournal6(check bool) ([]string, error) {
 	}
 
 	return stale, nil
+}
+
+func filesJudged() []string {
+	var patterns []string
+	for _, language := range contract.Languages {
+		for _, extension := range contract.ExtensionsOf(language) {
+			patterns = append(patterns, "**/*."+extension)
+		}
+	}
+
+	return patterns
 }
 
 // written is a document as JSON a person reads: its code and its quotes as they are, not escaped for a web page.

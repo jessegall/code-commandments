@@ -270,6 +270,8 @@ when you install, with a schema beside it, so your editor can complete every nam
 
 - `paths`: the folders judge reads when you give it no folder.
 - `exclude`: folders and files judge never reads.
+- Both take wildcards, for every language: `modules/*/src` is the source of every module, and `**/tests` every folder
+  of that name.
 - `disable`: rules to switch off, by problem, by skill, or a whole language.
 - `parallel`: how many rules run at once.
 - `base`: the branch `--branch` compares against.

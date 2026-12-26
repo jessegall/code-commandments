@@ -1,13 +1,13 @@
 ---
 name: code-commandments
-description: "Read when starting PHP work or responding to a Code Commandments finding in Agent Journal."
+description: "Read when starting work on code or responding to a Code Commandments finding in Agent Journal."
 ---
 
-# Code Commandments for PHP
+# Code Commandments
 
-Agent Journal runs the check after edits or when the owner starts it. It reads changed PHP source and applies shipped rules that can answer from a single file. Rules for Composer packages apply when the project declares the required dependency.
+Agent Journal runs the check after edits or when the owner starts it. It reads PHP, Vue, TypeScript, Python, C# and Go, in the folders the project's `.commandments/config.json` names under `paths` and without those it names under `exclude`. A rule for a package applies when the project declares the dependency.
 
-Load the skill for the PHP code you are about to write or the rule reported by the check. When a finding points to a symptom, trace the value or contract to its source and fix it there.
+A finding says what is wrong and how it is repaired. Load the skill for the PHP code you are about to write or the rule reported by the check. When a finding points to a symptom, trace the value or contract to its source and fix it there.
 
 ## PHP skills
 

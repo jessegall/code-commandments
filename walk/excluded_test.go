@@ -3,7 +3,7 @@ package walk
 import "testing"
 
 func TestAnExclusionIsAppliedInsideTheRootItIsShiftedTo(t *testing.T) {
-	given := []string{"**/dist", "**/vendor", "legacy/*", "generated", "src/viewer/tests/sample-window", "tests"}
+	given := []string{"**/dist", "**/vendor", "legacy/*", "generated", "src/viewer/tests/sample-window", "tests", "draft-?"}
 
 	for _, root := range []string{
 		"/project",
@@ -22,6 +22,8 @@ func TestAnExclusionIsAppliedInsideTheRootItIsShiftedTo(t *testing.T) {
 			"generated/deep/down/made.py":           true,
 			"src/viewer/tests/sample-window/a.ts":   true,
 			"tests/test_order.py":                   true,
+			"draft-1/order.py":                      true,
+			"draft-10/order.py":                     false,
 			"src/order.py":                          false,
 			"src/distant/order.py":                  false,
 			"src/vendored/order.py":                 false,
