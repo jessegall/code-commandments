@@ -21,7 +21,8 @@ import (
 
 // PackageFacts is what one library states about its own symbols, for a version range: each entry an effect a call
 // bound to one of its methods has, and when it happens. It names the declaration a call resolves to and never the
-// code around the call: a package entry cannot say that a loop is wrong.
+// code around the call: a package entry cannot say that a loop is wrong. Writes are the folders the library's own
+// commands write code into, relative to the project.
 type PackageFacts struct {
 	Package    string             `json:"package"`
 	Ecosystem  string             `json:"ecosystem"`
@@ -33,6 +34,7 @@ type PackageFacts struct {
 	Forwards   []PackageForward   `json:"forwards,omitempty"`
 	Relations  []PackageRelation  `json:"relations,omitempty"`
 	Attributes []PackageAttribute `json:"attributes,omitempty"`
+	Writes     []string           `json:"writes,omitempty"`
 }
 
 // PackageAttribute is an attribute a library gives every class built on one of its types, and the type it holds, as
@@ -701,6 +703,19 @@ func PackagesIn(folder string) map[string]map[string]string {
 	readManifests(folder, versions)
 
 	return versions
+}
+
+func FoldersWritten(folder string) []string {
+	var written []string
+	held := PackagesIn(folder)
+	for _, facts := range registeredPackageFacts() {
+		version, isHeld := held[facts.Ecosystem][strings.ToLower(facts.Package)]
+		if isHeld && InVersionRange(version, facts.Versions) {
+			written = append(written, facts.Writes...)
+		}
+	}
+
+	return written
 }
 
 func (m Match) receiverType() string {

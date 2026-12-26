@@ -1,6 +1,7 @@
 package engine
 
 import (
+	"slices"
 	"strings"
 
 	"github.com/jessegall/code-commandments/contract"
@@ -16,6 +17,10 @@ const (
 )
 
 var testFolders = []string{"tests", "test", "__tests__"}
+
+func TestFolders() []string {
+	return slices.Clone(testFolders)
+}
 
 // Purpose is derived once per file from its evidence: a fixture folder under a test folder or a testdata folder makes a
 // fixture; the bridge's test fact, a name the language's test tools run, or a test folder makes a test.

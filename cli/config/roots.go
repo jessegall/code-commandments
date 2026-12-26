@@ -19,6 +19,14 @@ var (
 )
 
 func DetectRoots(root string) []string {
+	if named := namedFolders(root); len(named) > 0 {
+		return named
+	}
+
+	return []string{"."}
+}
+
+func namedFolders(root string) []string {
 	found := map[string]bool{}
 
 	for _, dir := range source.ComposerFolders(root, "autoload") {
@@ -54,10 +62,6 @@ func DetectRoots(root string) []string {
 	}
 
 	sort.Strings(roots)
-
-	if len(roots) == 0 {
-		return []string{"."}
-	}
 
 	return roots
 }

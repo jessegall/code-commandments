@@ -14,6 +14,13 @@
   ]
  },
  {
+  "name": "detect-folders-help",
+  "args": [
+   "detect-folders",
+   "--help"
+  ]
+ },
+ {
   "name": "journal-skills-help",
   "args": [
    "journal-skills",

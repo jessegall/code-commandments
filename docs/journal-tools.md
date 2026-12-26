@@ -7,6 +7,23 @@ journal can hand a tool the files it names.
 finding is repaired, with an example of both, for every language. It is made from the rules and their lessons at every
 release.
 
+## Pick the folders of a new project
+
+`commandments detect-folders --json <project>` says which folders of a project to check and which to leave out, so a
+project starts with a config that fits it:
+
+```json
+{"paths": ["app", "domain", "resources/js"], "exclude": ["**/migrations", "**/tests", "**/vendor"]}
+```
+
+- It writes nothing, and needs neither Git nor a network. Standard output holds only that object; any exit code but 0
+  means there is no answer.
+- `paths` holds the project's own source in every language: the folders its `composer.json` names, and every other
+  folder with code, each as short as it can be. Folders of docs, examples, scripts and tools are not in it.
+- `exclude` holds what this project really has of tests, libraries, build output, generated files and migrations.
+- Both lists are empty for a project without code yet. Ask again later, and write no config.
+- A list that the project's `.commandments/config.json` already names is answered as it stands there.
+
 ## Check the code
 
 `commandments check <project> [--changes=FILE] [--progress]` judges the whole project with the rules its config turns on.

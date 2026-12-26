@@ -1,0 +1,8 @@
+{
+  "package": "laravel/wayfinder",
+  "ecosystem": "composer",
+  "versions": ">=0.1",
+  "provenance": "vendor/laravel/wayfinder/src/GenerateCommand.php writes actions, routes and wayfinder under resources/js unless --path names another folder",
+  "entries": [],
+  "writes": ["resources/js/actions", "resources/js/routes", "resources/js/wayfinder"]
+}
