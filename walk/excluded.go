@@ -113,8 +113,30 @@ func fits(pattern, candidate string) bool {
 }
 
 func fnmatch(pattern, name string, pathname bool) bool {
-	any, one := ".*", "."
-	if pathname {
+	matcher := glob{pattern, pathname}.compiled()
+
+	return matcher != nil && matcher.MatchString(name)
+}
+
+// glob is an exclusion pattern as it is matched: over whole paths, or with a wildcard that stops at a folder.
+type glob struct {
+	pattern  string
+	pathname bool
+}
+
+func (g glob) compiled() *regexp.Regexp {
+	if held, ok := patterns.Load(g); ok {
+		return held.(*regexp.Regexp)
+	}
+	matcher, _ := regexp.Compile(g.expression())
+	patterns.Store(g, matcher)
+
+	return matcher
+}
+
+func (g glob) expression() string {
+	pattern, any, one := g.pattern, ".*", "."
+	if g.pathname {
 		any, one = "[^/]*", "[^/]"
 	}
 
@@ -151,24 +173,9 @@ func fnmatch(pattern, name string, pathname bool) bool {
 		}
 	}
 
-	matcher, err := compiled(expression.String() + "$")
-
-	return err == nil && matcher.MatchString(name)
+	return expression.String() + "$"
 }
 
-// patterns holds each exclusion pattern compiled once a process: the walker matches every pattern against every folder
-// above every file it meets.
+// patterns holds each glob compiled once a process: the walker matches every pattern against every folder above every
+// file it meets.
 var patterns sync.Map
-
-func compiled(expression string) (*regexp.Regexp, error) {
-	if held, ok := patterns.Load(expression); ok {
-		return held.(*regexp.Regexp), nil
-	}
-	matcher, err := regexp.Compile(expression)
-	if err != nil {
-		return nil, err
-	}
-	patterns.Store(expression, matcher)
-
-	return matcher, nil
-}

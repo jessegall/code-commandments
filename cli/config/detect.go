@@ -263,12 +263,13 @@ func (l layout) generated() []string {
 		}
 	}
 
+	allByHand := "/" + strings.Join(byHand, "\n/")
 	for _, file := range written {
 		folder, pattern := folderOf(file), patternOf(file)
 		name := sharedName(folder, folders)
 
 		switch {
-		case strings.Contains(name, "/") && !slices.ContainsFunc(byHand, func(other string) bool { return strings.Contains("/"+other, "/"+name+"/") }):
+		case strings.Contains(name, "/") && !strings.Contains(allByHand, "/"+name+"/"):
 			left = append(left, "**/"+name)
 		case made[folder] >= leastFilesOfAKind:
 			left = append(left, folder)
@@ -278,8 +279,9 @@ func (l layout) generated() []string {
 			left = append(left, file)
 		}
 	}
+	slices.Sort(left)
 
-	return left
+	return slices.Compact(left)
 }
 
 func sharedName(folder string, folders []string) string {

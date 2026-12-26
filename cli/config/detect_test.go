@@ -188,6 +188,14 @@ func TestTheFoldersAConfigNamesAreAnsweredAsTheyStand(t *testing.T) {
 	}
 }
 
+func TestAFolderOfGeneratedFilesIsNamedOnce(t *testing.T) {
+	root := aTreeOf(t, map[string]string{"app/Order.php": class, "app/Api/a.php": written, "app/Api/b.php": written, "app/Api/c.php": written})
+
+	if left := layoutOf(root).generated(); !slices.Equal(left, []string{"app/Api"}) {
+		t.Errorf("one folder a tool wrote is left out as %v, so every file is matched against it that often", left)
+	}
+}
+
 func detectedIn(t *testing.T, folder string) (Folders, int) {
 	t.Helper()
 	var out, errs bytes.Buffer
