@@ -8,8 +8,9 @@ Usage:
                                     own files say where it names none
 
 Options:
-  --json  print one JSON object with the lists `paths` and `exclude`; both are empty for a project
-          without code
+  --json   print one JSON object with the lists `paths` and `exclude`; both are empty for a project
+           without code
+  --fresh  look at the project's own files, also where its config names the folders
 
 --- stderr
 

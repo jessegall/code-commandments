@@ -34,14 +34,17 @@ type journalManifest struct {
 
 // journalChecker tells Agent Journal which of its checkers reads the package, the words on the button that starts it,
 // which files of a project it needs, where the project keeps its settings, which file of the package describes the
-// rules, and the command that says which folders of a new project to check.
+// rules, the command that says which folders of a new project to check, and the one that looks again with the words on
+// the button that starts it.
 type journalChecker struct {
-	Key      string   `json:"key"`
-	Label    string   `json:"label"`
-	Files    []string `json:"files"`
-	Settings string   `json:"settings"`
-	Rules    string   `json:"rules"`
-	Detect   []string `json:"detect"`
+	Key         string   `json:"key"`
+	Label       string   `json:"label"`
+	Files       []string `json:"files"`
+	Settings    string   `json:"settings"`
+	Rules       string   `json:"rules"`
+	Detect      []string `json:"detect"`
+	DetectAgain []string `json:"detect_again"`
+	DetectLabel string   `json:"detect_label"`
 }
 
 func generateJournal6(check bool) ([]string, error) {
@@ -59,6 +62,7 @@ func generateJournal6(check bool) ([]string, error) {
 	}
 	documents[journalRulesPath] = rules
 
+	detect := []string{config.DetectCommand{}.Names()[0], "--json"}
 	manifest := journalManifest{
 		Key:             journalPluginKey,
 		Name:            "Code Commandments",
@@ -67,7 +71,7 @@ func generateJournal6(check bool) ([]string, error) {
 		ProtocolVersion: 1,
 		Files:           slices.Sorted(maps.Keys(documents)),
 		Permissions:     []string{"project.read", "checks.run", "skills.publish", "tools.run"},
-		Checker:         journalChecker{Key: journalPluginKey, Label: "Scan for sins", Files: filesJudged(), Settings: ".commandments/config.json", Rules: journalRulesPath, Detect: []string{config.DetectCommand{}.Names()[0], "--json"}},
+		Checker:         journalChecker{Key: journalPluginKey, Label: "Scan for sins", Files: filesJudged(), Settings: ".commandments/config.json", Rules: journalRulesPath, Detect: detect, DetectAgain: append(slices.Clone(detect), "--fresh"), DetectLabel: "Auto detect"},
 		Tools:           journalTools(),
 	}
 	if documents[journalManifestPath], err = written(manifest); err != nil {
