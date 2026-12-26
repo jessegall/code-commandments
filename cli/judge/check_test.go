@@ -117,10 +117,19 @@ func TestEveryRuleComesToAnEndOnAClassOfManyMembers(t *testing.T) {
 		fmt.Fprintf(&members, "    public function part%[1]d(): int\n    {\n        return $this->held + %[1]d;\n    }\n\n", at)
 		fmt.Fprintf(&reads, "    public function read%[1]d(Wide $wide): int\n    {\n        return $wide->part%[1]d();\n    }\n\n", at)
 	}
+	var openMembers, openReads strings.Builder
+	for at := range 60 {
+		fmt.Fprintf(&openMembers, "    public function part%[1]d(): int\n    {\n        return %[1]d;\n    }\n\n", at)
+	}
+	for at := range 600 {
+		fmt.Fprintf(&openReads, "    public function read%[1]d(Open $open): int\n    {\n        return $open->inherited%[1]d();\n    }\n\n", at)
+	}
 	heading := "<?php\n\ndeclare(strict_types=1);\n\nnamespace App;\n\n"
 	root, _ := sourceProject(t, map[string]string{
-		"app/Wide.php":   heading + "final class Wide\n{\n    public function __construct(private int $held) {}\n\n" + members.String() + "}\n",
-		"app/Reader.php": heading + "final class Reader\n{\n    public function gone(Wide $wide): int\n    {\n        return $wide->gone();\n    }\n\n" + reads.String() + "}\n",
+		"app/Wide.php":       heading + "final class Wide\n{\n    public function __construct(private int $held) {}\n\n" + members.String() + "}\n",
+		"app/Reader.php":     heading + "final class Reader\n{\n    public function gone(Wide $wide): int\n    {\n        return $wide->gone();\n    }\n\n" + reads.String() + "}\n",
+		"app/Open.php":       heading + "abstract class Open extends \\Outside\\Base\n{\n" + openMembers.String() + "}\n",
+		"app/OpenReader.php": heading + "final class OpenReader\n{\n" + openReads.String() + "}\n",
 	})
 
 	report, code := checked(t, root, "")

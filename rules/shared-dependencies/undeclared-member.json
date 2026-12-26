@@ -452,6 +452,41 @@
       ],
       "kept": true
     },
+    "answersAnyMethod": {
+      "args": [
+        "declared"
+      ],
+      "expr": [
+        "some",
+        [
+          "allOf",
+          "$declared"
+        ],
+        "d",
+        [
+          "some",
+          "$d.writtenMembers",
+          "m",
+          [
+            "and",
+            [
+              "=",
+              "$m.kind",
+              "function"
+            ],
+            [
+              "has",
+              [
+                "identities",
+                "dynamic-method-reader"
+              ],
+              "$m.name"
+            ]
+          ]
+        ]
+      ],
+      "kept": true
+    },
     "givenBy": {
       "args": [
         "v"
@@ -607,7 +642,8 @@
             ]
           ]
         ]
-      ]
+      ],
+      "kept": true
     }
   },
   "find": {
@@ -752,33 +788,8 @@
             "callee"
           ],
           [
-            "some",
-            [
-              "allOf",
-              "$declared"
-            ],
-            "d",
-            [
-              "some",
-              "$d.writtenMembers",
-              "m",
-              [
-                "and",
-                [
-                  "=",
-                  "$m.kind",
-                  "function"
-                ],
-                [
-                  "has",
-                  [
-                    "identities",
-                    "dynamic-method-reader"
-                  ],
-                  "$m.name"
-                ]
-              ]
-            ]
+            "answersAnyMethod",
+            "$declared"
           ]
         ]
       ],
