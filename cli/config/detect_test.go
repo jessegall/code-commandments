@@ -186,6 +186,9 @@ func TestTheFoldersAConfigNamesAreAnsweredAsTheyStand(t *testing.T) {
 	if answer, _ := detectedIn(t, root); !slices.Equal(answer.Paths, []string{"lib"}) || !slices.Equal(answer.Exclude, []string{"**/tests"}) {
 		t.Errorf("the config names lib and nothing to leave out, and the answer is %+v", answer)
 	}
+	if answer, _ := detectedIn(t, root, "--fresh"); !slices.Equal(answer.Paths, []string{"app", "lib"}) || !slices.Equal(answer.Exclude, []string{"**/tests"}) {
+		t.Errorf("a fresh look is asked for, and the answer is %+v", answer)
+	}
 }
 
 func TestAFolderOfGeneratedFilesIsNamedOnce(t *testing.T) {
@@ -196,10 +199,10 @@ func TestAFolderOfGeneratedFilesIsNamedOnce(t *testing.T) {
 	}
 }
 
-func detectedIn(t *testing.T, folder string) (Folders, int) {
+func detectedIn(t *testing.T, folder string, flags ...string) (Folders, int) {
 	t.Helper()
 	var out, errs bytes.Buffer
-	code, err := DetectCommand{}.Run(cli.InputOf("detect-folders", "--json", folder), cli.Console{Out: &out, Err: &errs})
+	code, err := DetectCommand{}.Run(cli.InputOf("detect-folders", append(flags, "--json", folder)...), cli.Console{Out: &out, Err: &errs})
 	if err != nil {
 		t.Fatal(err)
 	}

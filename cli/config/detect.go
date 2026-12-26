@@ -354,7 +354,8 @@ func (DetectCommand) Names() []string {
 func (DetectCommand) Help() help.Help {
 	return help.Of("Look at a project and say which folders to check and which to leave out, without writing anything.").
 		Form("detect-folders [folder]", "the paths and exclude its config names, and what the project's own files say where it names none").
-		Option("--json", "print one JSON object with the lists `paths` and `exclude`; both are empty for a project without code")
+		Option("--json", "print one JSON object with the lists `paths` and `exclude`; both are empty for a project without code").
+		Option("--fresh", "look at the project's own files, also where its config names the folders")
 }
 
 func (c DetectCommand) Run(in *cli.Input, console cli.Console) (int, error) {
@@ -366,9 +367,12 @@ func (c DetectCommand) Run(in *cli.Input, console cli.Console) (int, error) {
 		return help.Usage(console.Err, c, "No folder at '"+folder+"'."), nil
 	}
 
-	own, err := Load(folder)
-	if err != nil {
-		return 0, err
+	var own Config
+	if !in.HasFlag("fresh") {
+		var err error
+		if own, err = Load(folder); err != nil {
+			return 0, err
+		}
 	}
 
 	detected := DetectFolders(folder)

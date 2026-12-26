@@ -23,6 +23,7 @@ project starts with a config that fits it:
 - `exclude` holds what this project really has of tests, libraries, build output, generated files and migrations.
 - Both lists are empty for a project without code yet. Ask again later, and write no config.
 - A list that the project's `.commandments/config.json` already names is answered as it stands there.
+  With `--fresh` the command looks at the project itself all the same: that is what the button in the journal runs.
 
 ## Check the code
 
