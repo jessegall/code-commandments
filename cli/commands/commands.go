@@ -55,6 +55,7 @@ func Kernel(version string) *cli.Kernel {
 		config.Toggle{},
 		config.Allow{},
 		config.Command{Version: version},
+		config.DetectCommand{},
 		layers.Command{},
 		rules.Command{},
 		curriculum.Command{},

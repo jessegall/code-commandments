@@ -125,6 +125,9 @@ func TestTheJournal6ManifestAsksOnlyForWhatTheJournalKnows(t *testing.T) {
 	if label := manifest.Checker.Label; label == "" || len(label) > 30 {
 		t.Errorf("the journal shows no button named %q: it takes 1 to 30 characters", label)
 	}
+	if detect := manifest.Checker.Detect; !slices.Equal(detect, []string{"detect-folders", "--json"}) {
+		t.Errorf("the journal asks the folders of a new project with %v", detect)
+	}
 }
 
 func TestTheJournal6CheckerAsksForTheFilesOfEveryLanguageInAnyFolder(t *testing.T) {

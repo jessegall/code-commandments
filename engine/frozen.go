@@ -2,6 +2,7 @@ package engine
 
 import (
 	"bytes"
+	"os"
 	"regexp"
 	"slices"
 	"strings"
@@ -66,6 +67,25 @@ func MayBeFrozen(path string, source []byte) bool {
 	}
 
 	return slices.ContainsFunc(hints, func(hint func(string, []byte) bool) bool { return hint(path, source) })
+}
+
+func IsGeneratedFile(path string) bool {
+	source, err := os.ReadFile(path)
+	if err != nil {
+		return false
+	}
+
+	language := languageOfPath(path)
+	var comments []string
+	for _, line := range strings.Split(string(source), "\n") {
+		if contract.IsCommentLine(language, line) {
+			comments = append(comments, line)
+		} else if strings.Contains(line, "{") {
+			break
+		}
+	}
+
+	return contract.IsGenerated(language, path, strings.Join(comments, "\n"))
 }
 
 func FreezeReadsATree(path string) bool {

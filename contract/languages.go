@@ -101,6 +101,10 @@ func IsTestName(language Language, path string) bool {
 	})
 }
 
+func TestNamesOf(language Language) []string {
+	return described[language].testNames
+}
+
 func ExtensionsOf(language Language) []string {
 	return described[language].extensions
 }

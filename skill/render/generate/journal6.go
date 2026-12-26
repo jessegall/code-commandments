@@ -7,6 +7,7 @@ import (
 	"slices"
 
 	"github.com/jessegall/code-commandments/catalog"
+	"github.com/jessegall/code-commandments/cli/config"
 	"github.com/jessegall/code-commandments/cli/doc"
 	"github.com/jessegall/code-commandments/contract"
 	"github.com/jessegall/code-commandments/skill/render"
@@ -32,14 +33,15 @@ type journalManifest struct {
 }
 
 // journalChecker tells Agent Journal which of its checkers reads the package, the words on the button that starts it,
-// which files of a project it needs, where the project keeps its settings, and which file of the package describes
-// the rules.
+// which files of a project it needs, where the project keeps its settings, which file of the package describes the
+// rules, and the command that says which folders of a new project to check.
 type journalChecker struct {
 	Key      string   `json:"key"`
 	Label    string   `json:"label"`
 	Files    []string `json:"files"`
 	Settings string   `json:"settings"`
 	Rules    string   `json:"rules"`
+	Detect   []string `json:"detect"`
 }
 
 func generateJournal6(check bool) ([]string, error) {
@@ -65,7 +67,7 @@ func generateJournal6(check bool) ([]string, error) {
 		ProtocolVersion: 1,
 		Files:           slices.Sorted(maps.Keys(documents)),
 		Permissions:     []string{"project.read", "checks.run", "skills.publish", "tools.run"},
-		Checker:         journalChecker{Key: journalPluginKey, Label: "Scan for sins", Files: filesJudged(), Settings: ".commandments/config.json", Rules: journalRulesPath},
+		Checker:         journalChecker{Key: journalPluginKey, Label: "Scan for sins", Files: filesJudged(), Settings: ".commandments/config.json", Rules: journalRulesPath, Detect: []string{config.DetectCommand{}.Names()[0], "--json"}},
 		Tools:           journalTools(),
 	}
 	if documents[journalManifestPath], err = written(manifest); err != nil {

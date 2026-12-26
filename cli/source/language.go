@@ -2,6 +2,7 @@
 package source
 
 import (
+	"os"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -30,23 +31,37 @@ var Languages = []Language{PHP, Vue, TypeScript, Python, CSharp, Go}
 // engines that judge it, the files that declare a project of it where only such a project is read, the languages read
 // alongside it because they publish facts its rules use (a server type a frontend mirrors, and back), the case the PHP
 // tool's Language enum named it by where that is not its label, and the folders of a project that are read beside its
-// judged code for what they say of it, such as its tests.
+// judged code for what they say of it, such as its tests. For a project's folders it knows the file whose folder is one
+// unit, so source beside it makes that whole folder the source; the files that set up a tool and are no source; how a
+// line begins that says a file declares code, where one can also be settings or a template; and how the language's own
+// project files name the folders a build writes and the ones that hold tests.
 type facts struct {
-	written    contract.Language
-	engines    []catalog.Engine
-	manifests  []string
-	alongside  []Language
-	legacyCase string
-	beside     func(root string) []string
+	written      contract.Language
+	engines      []catalog.Engine
+	manifests    []string
+	alongside    []Language
+	legacyCase   string
+	beside       func(root string) []string
+	unit         string
+	setup        []setupFile
+	opens        string
+	outputs      func(root string) []string
+	testProjects func(root string) []string
+}
+
+// setupFile is a file name that sets up a tool: anywhere, or only in a folder that holds the file it lies beside.
+type setupFile struct {
+	name   string
+	beside string
 }
 
 var described = map[Language]facts{
-	PHP:        {written: contract.PHP, engines: []catalog.Engine{catalog.PHP}, alongside: []Language{Vue, TypeScript}, beside: composerFoldersBeside},
+	PHP:        {written: contract.PHP, engines: []catalog.Engine{catalog.PHP}, alongside: []Language{Vue, TypeScript}, beside: composerFoldersBeside, opens: "namespace "},
 	Vue:        {written: contract.Vue, engines: []catalog.Engine{catalog.Vue, catalog.TypeScript}, alongside: []Language{PHP}},
-	TypeScript: {written: contract.TypeScript, engines: []catalog.Engine{catalog.Vue, catalog.TypeScript}, alongside: []Language{PHP}, legacyCase: "TypeScript"},
-	Python:     {written: contract.Python, engines: []catalog.Engine{catalog.Python}},
-	CSharp:     {written: contract.CSharp, engines: []catalog.Engine{catalog.CSharp}, legacyCase: "CSharp"},
-	Go:         {written: contract.Go, engines: []catalog.Engine{catalog.Go}, manifests: []string{"go.mod"}},
+	TypeScript: {written: contract.TypeScript, engines: []catalog.Engine{catalog.Vue, catalog.TypeScript}, alongside: []Language{PHP}, legacyCase: "TypeScript", setup: []setupFile{{name: "*.config.*"}, {name: "gulpfile.*"}, {name: "Gruntfile.*"}, {name: "*.min.js"}, {name: "*.*.*", beside: "package.json"}}},
+	Python:     {written: contract.Python, engines: []catalog.Engine{catalog.Python}, setup: []setupFile{{name: "setup.py"}, {name: "noxfile.py"}}},
+	CSharp:     {written: contract.CSharp, engines: []catalog.Engine{catalog.CSharp}, legacyCase: "CSharp", unit: "*.csproj", outputs: dotnetOutputs, testProjects: dotnetTestProjects},
+	Go:         {written: contract.Go, engines: []catalog.Engine{catalog.Go}, manifests: []string{"go.mod"}, unit: "go.mod"},
 }
 
 func Of(stream contract.Language) (Language, bool) {
@@ -65,6 +80,59 @@ func (l Language) FoldersBeside(root string) []string {
 	}
 
 	return described[l].beside(root)
+}
+
+func (l Language) IsReadByFolder() bool {
+	return described[l].unit != ""
+}
+
+func (l Language) IsUnit(folder string) bool {
+	return slices.ContainsFunc(walk.Entries(folder), func(file string) bool {
+		isUnit, _ := filepath.Match(described[l].unit, filepath.Base(file))
+
+		return isUnit
+	})
+}
+
+func (l Language) TestNames() []string {
+	return contract.TestNamesOf(l.Written())
+}
+
+func (l Language) IsSetup(path string) bool {
+	return slices.ContainsFunc(described[l].setup, func(file setupFile) bool {
+		matched, _ := filepath.Match(file.name, filepath.Base(path))
+
+		return matched && (file.beside == "" || walk.IsFile(filepath.Join(filepath.Dir(path), file.beside)))
+	})
+}
+
+func (l Language) DeclaresIn(path string) bool {
+	opens := described[l].opens
+	if opens == "" {
+		return true
+	}
+	text, err := os.ReadFile(path)
+
+	return err == nil && slices.ContainsFunc(strings.Split(string(text), "\n"), func(line string) bool { return strings.HasPrefix(line, opens) })
+}
+
+func BuildFolders(root string) []string {
+	return fromProjects(root, func(held facts) func(string) []string { return held.outputs })
+}
+
+func TestProjects(root string) []string {
+	return fromProjects(root, func(held facts) func(string) []string { return held.testProjects })
+}
+
+func fromProjects(root string, reads func(facts) func(string) []string) []string {
+	var folders []string
+	for _, language := range Languages {
+		if read := reads(described[language]); read != nil {
+			folders = append(folders, read(root)...)
+		}
+	}
+
+	return folders
 }
 
 func (l Language) Written() contract.Language {
