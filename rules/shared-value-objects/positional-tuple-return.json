@@ -373,7 +373,7 @@
         ]
       ]
     },
-    "writtenAnswer": {
+    "hookAnswer": {
       "args": [
         "s"
       ],
@@ -413,6 +413,27 @@
           ],
           "declaredType"
         ]
+      ],
+      "kept": true
+    },
+    "writtenAnswer": {
+      "args": [
+        "s"
+      ],
+      "expr": [
+        "case",
+        "$s.form",
+        {
+          "get": [
+            "hookAnswer",
+            "$s"
+          ],
+          "set": [
+            "hookAnswer",
+            "$s"
+          ]
+        },
+        "$s.returnType"
       ]
     }
   },
