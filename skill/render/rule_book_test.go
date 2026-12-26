@@ -11,8 +11,8 @@ import (
 )
 
 func TestTheRuleBookDescribesEveryRuleOfTheLanguagesAsked(t *testing.T) {
-	book := render.RuleBookOf(catalog.PHP)
-	for _, detector := range rule.Of(catalog.PHP) {
+	book := render.RuleBookOf(catalog.Engines...)
+	for _, detector := range rule.All() {
 		name := detector.Sin().Definition().Name
 		described, held := book.Rules[name]
 		if !held {
@@ -41,7 +41,7 @@ func TestTheRuleBookDescribesEveryRuleOfTheLanguagesAsked(t *testing.T) {
 			t.Errorf("%s is titled %q, not %q", id, book.Skills[id], title)
 		}
 	}
-	if _, held := book.Rules["prop-mutation"]; held {
+	if _, held := render.RuleBookOf(catalog.PHP).Rules["prop-mutation"]; held {
 		t.Error("a rule for Vue alone is described for PHP")
 	}
 }

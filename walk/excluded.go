@@ -3,6 +3,7 @@ package walk
 import (
 	"path"
 	"regexp"
+	"slices"
 	"strings"
 	"sync"
 )
@@ -24,7 +25,7 @@ func Under(root string, relative []string) Excluded {
 
 		switch {
 		case given == "":
-		case strings.Contains(given, "*"):
+		case IsPattern(given):
 			excluded.patterns = append(excluded.patterns, given)
 		default:
 			excluded.prefixes = append(excluded.prefixes, Real(root+"/"+given))
@@ -87,14 +88,8 @@ func (e Excluded) matchedByGlob(resolved, stoppingAt string) bool {
 	}
 
 	for candidate != "" && candidate != "." && candidate != "/" && e.root+"/"+candidate != stoppingAt {
-		for _, pattern := range e.patterns {
-			if fnmatch(pattern, candidate, !strings.Contains(pattern, "**")) {
-				return true
-			}
-
-			if anywhere, named := strings.CutPrefix(pattern, "**/"); named && fnmatch(anywhere, candidate, false) {
-				return true
-			}
+		if slices.ContainsFunc(e.patterns, func(pattern string) bool { return fits(pattern, candidate) }) {
+			return true
 		}
 
 		parent := path.Dir(candidate)
@@ -106,6 +101,15 @@ func (e Excluded) matchedByGlob(resolved, stoppingAt string) bool {
 	}
 
 	return false
+}
+
+func fits(pattern, candidate string) bool {
+	if fnmatch(pattern, candidate, !strings.Contains(pattern, "**")) {
+		return true
+	}
+	anywhere, named := strings.CutPrefix(pattern, "**/")
+
+	return named && fnmatch(anywhere, candidate, false)
 }
 
 func fnmatch(pattern, name string, pathname bool) bool {

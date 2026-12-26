@@ -8,6 +8,8 @@ import (
 	"slices"
 	"strings"
 	"testing"
+
+	"github.com/jessegall/code-commandments/contract"
 )
 
 func TestJournal6PackageIsGeneratedFromTodaysSources(t *testing.T) {
@@ -119,6 +121,25 @@ func TestTheJournal6ManifestAsksOnlyForWhatTheJournalKnows(t *testing.T) {
 	}
 	if checker := manifest.Checker; checker.Key != manifest.Key || len(checker.Files) == 0 || checker.Settings == "" || !slices.Contains(manifest.Files, checker.Rules) {
 		t.Errorf("the checker does not say what it reads, or names rules the package does not hold: %+v", checker)
+	}
+	if label := manifest.Checker.Label; label == "" || len(label) > 30 {
+		t.Errorf("the journal shows no button named %q: it takes 1 to 30 characters", label)
+	}
+}
+
+func TestTheJournal6CheckerAsksForTheFilesOfEveryLanguageInAnyFolder(t *testing.T) {
+	files := readJournalManifest(t).Checker.Files
+	for _, language := range contract.Languages {
+		for _, extension := range contract.ExtensionsOf(language) {
+			if !slices.Contains(files, "**/*."+extension) {
+				t.Errorf("a .%s file of %s is never checked", extension, contract.Label(language))
+			}
+		}
+	}
+	for _, pattern := range files {
+		if folder, _, _ := strings.Cut(pattern, "*."); folder != "**/" {
+			t.Errorf("%q fixes a folder, which only the project's own config may", pattern)
+		}
 	}
 }
 

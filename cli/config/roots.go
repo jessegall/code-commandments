@@ -84,7 +84,7 @@ func DeclaredRoots(root string) ([]string, error) {
 	}
 
 	if len(project.Paths) > 0 {
-		return Absolute(root, project.Paths), nil
+		return project.named(root, project.Paths), nil
 	}
 
 	detected := DetectRoots(root)
@@ -141,12 +141,20 @@ func (c Config) LeftAsIs() Config {
 	return c
 }
 
+func (c Config) DeclaredFolders(root string) []string {
+	return c.named(root, append(slices.Clone(c.Paths), c.JudgedDespiteExclusion()...))
+}
+
+func (c Config) named(root string, given []string) []string {
+	return walk.Named(root, given, c.Exclusions(root), source.Judges)
+}
+
 func (c Config) foldersOf(root string) ([]string, error) {
 	switch {
 	case !c.leftAsIs:
 		return DeclaredRoots(root)
 	case len(c.Paths) > 0:
-		return Absolute(root, c.Paths), nil
+		return c.named(root, c.Paths), nil
 	default:
 		return Absolute(root, DetectRoots(root)), nil
 	}

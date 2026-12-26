@@ -180,18 +180,11 @@ func (c Config) IsJudged(root, file string) bool {
 		return false
 	}
 
-	for _, relative := range append(slices.Clone(c.Paths), c.JudgedDespiteExclusion()...) {
-		dir := home + "/" + strings.Trim(relative, "/")
-		if relative == "." {
-			dir = home
-		}
+	relative, inside := strings.CutPrefix(absolute, home+"/")
 
-		if walk.Within(dir, absolute) {
-			return true
-		}
-	}
-
-	return false
+	return inside && slices.ContainsFunc(append(slices.Clone(c.Paths), c.JudgedDespiteExclusion()...), func(given string) bool {
+		return walk.Names(given, relative)
+	})
 }
 
 func (c Config) Writes(language source.Language) bool {

@@ -2,7 +2,6 @@ package hooks
 
 import (
 	"os"
-	"slices"
 	"sort"
 	"strings"
 	"time"
@@ -47,15 +46,9 @@ func (t Touched) Claim(limit int) (claimed []string, more bool) {
 	var touched []stamped
 	home := strings.TrimRight(t.root, "/")
 
-	judged := t.project.JudgedDespiteExclusion()
-	excluded := source.Under(home, t.project.Excluded).Judging(judged)
+	excluded := t.project.Exclusions(home)
 
-	for _, relative := range append(slices.Clone(t.project.Paths), judged...) {
-		dir := home + "/" + strings.Trim(relative, "/")
-		if relative == "." {
-			dir = home
-		}
-
+	for _, dir := range t.project.DeclaredFolders(home) {
 		for _, path := range source.Sources(dir, excluded) {
 			info, err := os.Stat(path)
 

@@ -305,6 +305,104 @@
       ],
       "kept": true
     },
+    "memberNamesOf": {
+      "args": [
+        "declared"
+      ],
+      "expr": [
+        "flatten",
+        [
+          "map",
+          [
+            "allOf",
+            "$declared"
+          ],
+          "d",
+          [
+            "membersOf",
+            "$d"
+          ]
+        ]
+      ],
+      "kept": true
+    },
+    "assignedNamesOf": {
+      "args": [
+        "declared"
+      ],
+      "expr": [
+        "flatten",
+        [
+          "map",
+          [
+            "allOf",
+            "$declared"
+          ],
+          "d",
+          [
+            "flatten",
+            [
+              "map",
+              "$d.writtenMembers",
+              "m",
+              [
+                "assignedNamesIn",
+                "$m.body"
+              ]
+            ]
+          ]
+        ]
+      ],
+      "kept": true
+    },
+    "assignedNamesIn": {
+      "args": [
+        "body"
+      ],
+      "expr": [
+        "map",
+        [
+          "filter",
+          [
+            "flatten",
+            [
+              "map",
+              [
+                "filter",
+                [
+                  "ownDescendants",
+                  "$body"
+                ],
+                "w",
+                [
+                  "=",
+                  "$w.kind",
+                  "assignment"
+                ]
+              ],
+              "w",
+              "$w.targets"
+            ]
+          ],
+          "g",
+          [
+            "not",
+            [
+              "proven",
+              [
+                "not",
+                [
+                  "tree.selfField",
+                  "$g"
+                ]
+              ]
+            ]
+          ]
+        ],
+        "g",
+        "$g.member.name"
+      ]
+    },
     "memberUndeclared": {
       "args": [
         "declared",
@@ -315,19 +413,8 @@
         [
           "none",
           [
-            "flatten",
-            [
-              "map",
-              [
-                "allOf",
-                "$declared"
-              ],
-              "d",
-              [
-                "membersOf",
-                "$d"
-              ]
-            ]
+            "memberNamesOf",
+            "$declared"
           ],
           "n",
           [
@@ -339,53 +426,14 @@
         [
           "none",
           [
-            "flatten",
-            [
-              "map",
-              [
-                "allOf",
-                "$declared"
-              ],
-              "d",
-              [
-                "flatten",
-                [
-                  "map",
-                  "$d.writtenMembers",
-                  "m",
-                  [
-                    "ownDescendants",
-                    "$m.body"
-                  ]
-                ]
-              ]
-            ]
+            "assignedNamesOf",
+            "$declared"
           ],
-          "w",
+          "n",
           [
-            "and",
-            [
-              "=",
-              "$w.kind",
-              "assignment"
-            ],
-            [
-              "some",
-              "$w.targets",
-              "g",
-              [
-                "and",
-                [
-                  "tree.selfField",
-                  "$g"
-                ],
-                [
-                  "=",
-                  "$g.member.name",
-                  "$member"
-                ]
-              ]
-            ]
+            "=",
+            "$n",
+            "$member"
           ]
         ],
         [
@@ -399,6 +447,41 @@
             "documentedBy",
             "$d",
             "$member"
+          ]
+        ]
+      ],
+      "kept": true
+    },
+    "answersAnyMethod": {
+      "args": [
+        "declared"
+      ],
+      "expr": [
+        "some",
+        [
+          "allOf",
+          "$declared"
+        ],
+        "d",
+        [
+          "some",
+          "$d.writtenMembers",
+          "m",
+          [
+            "and",
+            [
+              "=",
+              "$m.kind",
+              "function"
+            ],
+            [
+              "has",
+              [
+                "identities",
+                "dynamic-method-reader"
+              ],
+              "$m.name"
+            ]
           ]
         ]
       ],
@@ -559,7 +642,8 @@
             ]
           ]
         ]
-      ]
+      ],
+      "kept": true
     }
   },
   "find": {
@@ -704,33 +788,8 @@
             "callee"
           ],
           [
-            "some",
-            [
-              "allOf",
-              "$declared"
-            ],
-            "d",
-            [
-              "some",
-              "$d.writtenMembers",
-              "m",
-              [
-                "and",
-                [
-                  "=",
-                  "$m.kind",
-                  "function"
-                ],
-                [
-                  "has",
-                  [
-                    "identities",
-                    "dynamic-method-reader"
-                  ],
-                  "$m.name"
-                ]
-              ]
-            ]
+            "answersAnyMethod",
+            "$declared"
           ]
         ]
       ],

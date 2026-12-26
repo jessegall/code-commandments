@@ -164,7 +164,7 @@ Safe to delete — the conversion simply runs again on the next `composer update
 }
 
 === created .commandments/config.schema.json
-sha256 da74e2d35d49988dc1476cdaac5c7c650f7b28ad476571b2092563c0478590d4
+sha256 b3dd9507f762fa3170d16c2e0104fbd89d995cb6a12cbc51bcfc715deeaaee0f
 === created .commandments/published-skills
 # The skills code-commandments published here, so it can retire its own and leave yours
 # alone. Regenerated on every sync; deleting it only means a retired skill lingers.

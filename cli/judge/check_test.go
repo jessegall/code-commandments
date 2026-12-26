@@ -3,6 +3,7 @@ package judge
 import (
 	"bytes"
 	"encoding/json"
+	"fmt"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -78,6 +79,71 @@ func TestACheckOfTheChangesReportsOnlyOnTheirLines(t *testing.T) {
 	}
 	if none, code := checked(t, root, `[]`); len(none.Findings) != 0 || !none.Complete || none.Languages == nil || code != 0 {
 		t.Errorf("no changes give %+v and exit %d", none, code)
+	}
+}
+
+func TestACheckFindsSinsInVueInTheFoldersTheProjectNames(t *testing.T) {
+	list := "<script setup lang=\"ts\">\ndefineProps<{ orders: { id: number; note: string }[] }>()\n</script>\n\n<template>\n  <ul>\n    <li v-for=\"(order, index) in orders\" :key=\"index\"><input :value=\"order.note\"></li>\n  </ul>\n</template>\n"
+	root, _ := sourceProject(t, map[string]string{
+		".commandments/config.json":              `{"paths": ["resources/js", "modules/*/js"], "exclude": ["**/tests"]}`,
+		"app/Sinful.php":                         sinfulPHP,
+		"resources/js/Orders.vue":                list,
+		"resources/js/tests/Orders.vue":          list,
+		"modules/orders/js/OrderNotes.vue":       list,
+		"modules/orders/js/tests/OrderNotes.vue": list,
+		"modules/orders/views/Orders.vue":        list,
+	})
+
+	report, code := checked(t, root, "")
+
+	var found []string
+	for _, finding := range report.Findings {
+		if finding.Rule == "index-as-key" {
+			found = append(found, finding.Path)
+		}
+		if strings.Contains(finding.Path, "tests/") || strings.Contains(finding.Path, "views/") || strings.Contains(finding.Path, "app/") {
+			t.Errorf("%s is judged, outside the folders the project names", finding.Path)
+		}
+	}
+	slices.Sort(found)
+	if want := []string{"modules/orders/js/OrderNotes.vue", "resources/js/Orders.vue"}; !slices.Equal(found, want) || !report.Complete || code != 0 {
+		t.Errorf("the index as key is found in %q, want %q; the check was complete=%v with exit %d", found, want, report.Complete, code)
+	}
+}
+
+func TestEveryRuleComesToAnEndOnAClassOfManyMembers(t *testing.T) {
+	var members, reads strings.Builder
+	for at := range 160 {
+		fmt.Fprintf(&members, "    public function part%[1]d(): int\n    {\n        return $this->held + %[1]d;\n    }\n\n", at)
+		fmt.Fprintf(&reads, "    public function read%[1]d(Wide $wide): int\n    {\n        return $wide->part%[1]d();\n    }\n\n", at)
+	}
+	var openMembers, openReads strings.Builder
+	for at := range 60 {
+		fmt.Fprintf(&openMembers, "    public function part%[1]d(): int\n    {\n        return %[1]d;\n    }\n\n", at)
+	}
+	for at := range 600 {
+		fmt.Fprintf(&openReads, "    public function read%[1]d(Open $open): int\n    {\n        return $open->inherited%[1]d();\n    }\n\n", at)
+	}
+	heading := "<?php\n\ndeclare(strict_types=1);\n\nnamespace App;\n\n"
+	root, _ := sourceProject(t, map[string]string{
+		"app/Wide.php":       heading + "final class Wide\n{\n    public function __construct(private int $held) {}\n\n" + members.String() + "}\n",
+		"app/Reader.php":     heading + "final class Reader\n{\n    public function gone(Wide $wide): int\n    {\n        return $wide->gone();\n    }\n\n" + reads.String() + "}\n",
+		"app/Open.php":       heading + "abstract class Open extends \\Outside\\Base\n{\n" + openMembers.String() + "}\n",
+		"app/OpenReader.php": heading + "final class OpenReader\n{\n" + openReads.String() + "}\n",
+	})
+
+	report, code := checked(t, root, "")
+
+	for _, skipped := range report.Rules.Skipped {
+		if skipped.Reason == ruleFailed {
+			t.Errorf("%s broke off", skipped.Rule)
+		}
+	}
+	isFound := slices.ContainsFunc(report.Findings, func(found sourceFinding) bool {
+		return found.Rule == "undeclared-member" && found.Path == "app/Reader.php" && found.Line == 11
+	})
+	if !isFound || !report.Complete || code != 0 {
+		t.Errorf("the member Wide does not have is not found on line 11 of Reader.php, or the check is incomplete: %+v and exit %d", report.Findings, code)
 	}
 }
 

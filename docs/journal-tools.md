@@ -4,7 +4,8 @@ The plugin has two commands for agents. `manifest.json` gives them the first as 
 journal can hand a tool the files it names.
 
 `manifest.json` also names `rules/rules.json`, which says for the page with findings what each rule means and how a
-finding is repaired, with an example of both. It is made from the rules and their lessons at every release.
+finding is repaired, with an example of both, for every language. It is made from the rules and their lessons at every
+release.
 
 ## Check the code
 
@@ -12,7 +13,10 @@ finding is repaired, with an example of both. It is made from the rules and thei
 
 - It writes nothing in the project. What it remembers goes in `$XDG_CACHE_HOME/code-commandments`, or `~/.cache` without
   that variable. A cache of another release may stay: each release reads only what it can use of it.
-- It finds the folders to judge itself when the config names none, and needs neither `vendor` nor `node_modules`. With
+- The folders come from the project's own `.commandments/config.json`, for every language: `paths` is what is judged and
+  `exclude` what is left out, both with wildcards, such as `modules/*/src` and `**/tests`. It reads that file in a folder
+  without Git too.
+- When the config names no `paths`, it finds the folders itself. It needs neither `vendor` nor `node_modules`; with
   them it knows more types. PHP loads the project's autoloader when there is one, so run it where that is safe.
 - `FILE` names the changed files, as in [Checking PHP from its source alone](source-only.md). The whole project is read,
   and only findings on those files and lines are reported.

@@ -223,7 +223,7 @@ func (c Command) Run(in *cli.Input, direct cli.Console) (int, error) {
 
 	configuredAt := options.path
 	if c.In != "" {
-		configuredAt = git.ProjectRoot(c.In)
+		configuredAt = c.In
 	}
 
 	judged, err := config.Load(configuredAt)
