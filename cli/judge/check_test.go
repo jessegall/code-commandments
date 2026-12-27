@@ -172,7 +172,7 @@ func TestACheckSignalsItsProgressOnStandardErrorAlone(t *testing.T) {
 	if strings.Contains(out.String(), "\x1b") || !json.Valid(out.Bytes()) {
 		t.Errorf("standard output holds more than the report: %q", out.String())
 	}
-	if !strings.HasPrefix(said.String(), "\x1b]9;4;3;0\x07") || !strings.HasSuffix(said.String(), "\x1b]9;4;0;0\x07") {
+	if !strings.HasPrefix(said.String(), "\x1b]9;4;3;0\x07\n") || !strings.HasSuffix(said.String(), "\x1b]9;4;0;0\x07\n") {
 		t.Errorf("the signal does not open and close the run: %q", said.String())
 	}
 	if !strings.Contains(said.String(), "Reading 1 file\n") || !strings.Contains(said.String(), "Judging by ") {

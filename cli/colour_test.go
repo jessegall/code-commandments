@@ -22,6 +22,23 @@ func TestColourIsDroppedWhereNoTerminalReadsIt(t *testing.T) {
 	}
 }
 
+func TestAProgressPassesWholeWhereColourIsDropped(t *testing.T) {
+	t.Setenv("CLICOLOR_FORCE", "")
+
+	var captured bytes.Buffer
+	stream := Coloured(&captured)
+
+	for _, part := range []string{"\033]9;4;1;10\a\n\033", "]9;4;1;11\a\n\033[1mdone\033[0m\n"} {
+		if n, err := stream.Write([]byte(part)); err != nil || n != len(part) {
+			t.Fatalf("wrote %d of %d: %v", n, len(part), err)
+		}
+	}
+
+	if got, want := captured.String(), "\033]9;4;1;10\a\n\033]9;4;1;11\a\ndone\n"; got != want {
+		t.Errorf("wrote %q, want %q", got, want)
+	}
+}
+
 func TestNoColourIsAskedForByNoColour(t *testing.T) {
 	t.Setenv("CLICOLOR_FORCE", "1")
 	t.Setenv("NO_COLOR", "1")

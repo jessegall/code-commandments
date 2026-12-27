@@ -9,7 +9,7 @@ import (
 	"time"
 )
 
-var signals = regexp.MustCompile("\x1b\\]9;4;(\\d);(\\d+)\x07")
+var signals = regexp.MustCompile("(?m)^\x1b\\]9;4;(\\d);(\\d+)\x07\n")
 
 func TestARunSignalsHowFarItIsAndOnlyGoesUp(t *testing.T) {
 	var out bytes.Buffer

@@ -13,7 +13,7 @@ func Coloured(stream io.Writer) io.Writer {
 	return &plain{out: stream}
 }
 
-// plain writes what it is given less every escape sequence, one that a write splits included.
+// plain writes what it is given less its colour, a sequence that a write splits included. Any other escape sequence, such as the one of a progress, passes whole.
 type plain struct {
 	out   io.Writer
 	state escapeState
@@ -39,11 +39,11 @@ func (p *plain) Write(written []byte) (int, error) {
 			if character >= 0x40 && character <= 0x7e {
 				p.state = inText
 			}
+		case p.state == pastEscape && character == '[':
+			p.state = inSequence
 		case p.state == pastEscape:
 			p.state = inText
-			if character == '[' {
-				p.state = inSequence
-			}
+			kept = append(kept, escape, character)
 		case character == escape:
 			p.state = pastEscape
 		default:

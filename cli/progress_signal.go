@@ -18,7 +18,8 @@ const ProgressFlag = "progress"
 const readingShare = 50
 
 // ProgressSignal writes how far a run is as a percentage, and a line for each phase it enters. The number counts work
-// that is done, files read and then rules answered, and never goes back.
+// that is done, files read and then rules answered, and never goes back. Each number ends its line, as a container's log
+// is handed on by whole lines.
 type ProgressSignal struct {
 	mu     sync.Mutex
 	stream io.Writer
@@ -85,7 +86,7 @@ func (s *ProgressSignal) enter(phase, says string) {
 
 // write is the sequence of a state and a percentage: 1 is busy, 3 is busy without a number, 0 is over.
 func (s *ProgressSignal) write(state, percent int) {
-	fmt.Fprintf(s.stream, "\x1b]9;4;%d;%d\x07", state, percent)
+	fmt.Fprintf(s.stream, "\x1b]9;4;%d;%d\x07\n", state, percent)
 }
 
 // amount is a number of things as a person reads it, such as 8,602 files.
