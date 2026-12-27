@@ -35,8 +35,8 @@ One JSON object on standard output, for every run that could start, also when no
 
 | Field | Holds |
 |---|---|
-| `version` | The version of this shape, now 1. |
-| `checker`, `revision` | The release of the program, and the commit it was built from when the build recorded it. |
+| `version` | The version of this shape, now 2. |
+| `scanner`, `revision` | The release of the program, and the commit it was built from when the build recorded it. |
 | `mode` | `source-only`. |
 | `outcome` | `findings` when there are any, else `incomplete` when `complete` is false, else `passed`. |
 | `complete` | Whether every file asked for and every rule of the set was checked. It can be false beside findings. |

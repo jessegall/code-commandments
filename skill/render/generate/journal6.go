@@ -28,15 +28,15 @@ type journalManifest struct {
 	ProtocolVersion int            `json:"protocolVersion"`
 	Files           []string       `json:"files"`
 	Permissions     []string       `json:"permissions"`
-	Checker         journalChecker `json:"checker"`
+	Scanner         journalScanner `json:"scanner"`
 	Tools           []journalTool  `json:"tools"`
 }
 
-// journalChecker tells Agent Journal which of its checkers reads the package, the words on the button that starts it,
+// journalScanner tells Agent Journal which of its scanners reads the package, the words on the button that starts it,
 // which files of a project it needs, where the project keeps its settings, which file of the package describes the
 // rules, the command that says which folders of a new project to check, and the one that looks again with the words on
 // the button that starts it.
-type journalChecker struct {
+type journalScanner struct {
 	Key         string   `json:"key"`
 	Label       string   `json:"label"`
 	Files       []string `json:"files"`
@@ -70,8 +70,8 @@ func generateJournal6(check bool) ([]string, error) {
 		ManifestVersion: 2,
 		ProtocolVersion: 1,
 		Files:           slices.Sorted(maps.Keys(documents)),
-		Permissions:     []string{"project.read", "checks.run", "skills.publish", "tools.run"},
-		Checker:         journalChecker{Key: journalPluginKey, Label: "Scan for sins", Files: filesJudged(), Settings: ".commandments/config.json", Rules: journalRulesPath, Detect: detect, DetectAgain: append(slices.Clone(detect), "--fresh"), DetectLabel: "Auto detect"},
+		Permissions:     []string{"project.read", "scans.run", "skills.publish", "tools.run"},
+		Scanner:         journalScanner{Key: journalPluginKey, Label: "Scan for sins", Files: filesJudged(), Settings: ".commandments/config.json", Rules: journalRulesPath, Detect: detect, DetectAgain: append(slices.Clone(detect), "--fresh"), DetectLabel: "Auto detect"},
 		Tools:           journalTools(),
 	}
 	if documents[journalManifestPath], err = written(manifest); err != nil {

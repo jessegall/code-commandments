@@ -22,7 +22,7 @@ import (
 )
 
 // sourceReportVersion is the version of the report's shape: it goes up when a reader of the last one would misread it.
-const sourceReportVersion = 1
+const sourceReportVersion = 2
 
 // Why a rule was skipped, or a file was not checked.
 const (
@@ -98,7 +98,7 @@ type sourceFiles struct {
 // sourceReport says what one run checked, what it could not check and why, and what it found.
 type sourceReport struct {
 	Version  int           `json:"version"`
-	Checker  string        `json:"checker"`
+	Scanner  string        `json:"scanner"`
 	Revision string        `json:"revision"`
 	Mode     string        `json:"mode"`
 	Outcome  sourceOutcome `json:"outcome"`
@@ -112,7 +112,7 @@ type sourceReport struct {
 
 func emptyReport(mode, version string) sourceReport {
 	return sourceReport{
-		Version: sourceReportVersion, Checker: version, Revision: builtFrom(), Mode: mode,
+		Version: sourceReportVersion, Scanner: version, Revision: builtFrom(), Mode: mode,
 		Rules:    sourceRules{Checked: []string{}, Skipped: []skippedRule{}},
 		Files:    sourceFiles{Checked: []string{}, Unchecked: []uncheckedFile{}},
 		Findings: []sourceFinding{},

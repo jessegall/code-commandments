@@ -47,7 +47,7 @@ func TestACheckReportsOnTheWholeProjectAndWritesNothingInIt(t *testing.T) {
 
 	report, code := checked(t, root, "")
 
-	if report.Version != 1 || report.Mode != "project" || report.Checker != "v9.9.9" || !report.Complete || code != 0 {
+	if report.Version != sourceReportVersion || report.Mode != "project" || report.Scanner != "v9.9.9" || !report.Complete || code != 0 {
 		t.Errorf("got %+v and exit %d", report, code)
 	}
 	if !slices.ContainsFunc(report.Findings, func(found sourceFinding) bool { return found.Path == "app/Sinful.php" && found.Line == 11 }) {

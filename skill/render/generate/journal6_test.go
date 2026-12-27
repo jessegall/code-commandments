@@ -39,7 +39,7 @@ func TestJournal6ManifestFilesAreRegularAndWithinPackageLimits(t *testing.T) {
 	var total int64
 	for _, file := range manifest.Files {
 		isSkill := path.Dir(file) == "skills" && path.Ext(file) == ".md"
-		if !fs.ValidPath(file) || strings.HasPrefix(path.Base(file), ".") || strings.Contains(file, "\\") || !isSkill && file != manifest.Checker.Rules {
+		if !fs.ValidPath(file) || strings.HasPrefix(path.Base(file), ".") || strings.Contains(file, "\\") || !isSkill && file != manifest.Scanner.Rules {
 			t.Errorf("%q must name a Markdown file directly in skills/, or the rules", file)
 			continue
 		}
@@ -72,7 +72,7 @@ func TestJournal6SkillNamesMatchTheirFilesAndIndex(t *testing.T) {
 	names := map[string]bool{}
 	var index string
 	for _, file := range manifest.Files {
-		if file == manifest.Checker.Rules {
+		if file == manifest.Scanner.Rules {
 			continue
 		}
 		name := strings.TrimSuffix(path.Base(file), ".md")
@@ -112,31 +112,31 @@ func TestJournal6SkillNamesMatchTheirFilesAndIndex(t *testing.T) {
 func TestTheJournal6ManifestAsksOnlyForWhatTheJournalKnows(t *testing.T) {
 	manifest := readJournalManifest(t)
 	for _, permission := range manifest.Permissions {
-		if !slices.Contains([]string{"project.read", "checks.run", "skills.publish", "tools.run"}, permission) {
+		if !slices.Contains([]string{"project.read", "scans.run", "skills.publish", "tools.run"}, permission) {
 			t.Errorf("the journal refuses a package that asks for %q", permission)
 		}
 	}
 	if len(manifest.Tools) > 0 && !slices.Contains(manifest.Permissions, "tools.run") {
 		t.Error("a package with tools has to ask for tools.run")
 	}
-	if checker := manifest.Checker; checker.Key != manifest.Key || len(checker.Files) == 0 || checker.Settings == "" || !slices.Contains(manifest.Files, checker.Rules) {
-		t.Errorf("the checker does not say what it reads, or names rules the package does not hold: %+v", checker)
+	if scanner := manifest.Scanner; scanner.Key != manifest.Key || len(scanner.Files) == 0 || scanner.Settings == "" || !slices.Contains(manifest.Files, scanner.Rules) {
+		t.Errorf("the scanner does not say what it reads, or names rules the package does not hold: %+v", scanner)
 	}
-	for _, label := range []string{manifest.Checker.Label, manifest.Checker.DetectLabel} {
+	for _, label := range []string{manifest.Scanner.Label, manifest.Scanner.DetectLabel} {
 		if label == "" || len(label) > 30 {
 			t.Errorf("the journal shows no button named %q: it takes 1 to 30 characters", label)
 		}
 	}
-	if detect := manifest.Checker.Detect; !slices.Equal(detect, []string{"detect-folders", "--json"}) {
+	if detect := manifest.Scanner.Detect; !slices.Equal(detect, []string{"detect-folders", "--json"}) {
 		t.Errorf("the journal asks the folders of a new project with %v", detect)
 	}
-	if again := manifest.Checker.DetectAgain; !slices.Equal(again, []string{"detect-folders", "--json", "--fresh"}) {
+	if again := manifest.Scanner.DetectAgain; !slices.Equal(again, []string{"detect-folders", "--json", "--fresh"}) {
 		t.Errorf("the journal looks for the folders again with %v", again)
 	}
 }
 
-func TestTheJournal6CheckerAsksForTheFilesOfEveryLanguageInAnyFolder(t *testing.T) {
-	files := readJournalManifest(t).Checker.Files
+func TestTheJournal6ScannerAsksForTheFilesOfEveryLanguageInAnyFolder(t *testing.T) {
+	files := readJournalManifest(t).Scanner.Files
 	for _, language := range contract.Languages {
 		for _, extension := range contract.ExtensionsOf(language) {
 			if !slices.Contains(files, "**/*."+extension) {
