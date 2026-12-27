@@ -41,8 +41,9 @@ project starts with a config that fits it:
 - An empty `--changes=` is the whole project too, and a `FILE` that holds an empty list is a change with nothing to
   check, which finds nothing.
 - Its progress comes as plain lines on standard error. With `--progress` it comes as the sequence terminals know for it:
-  `ESC ] 9 ; 4 ; 1 ; 45 BEL` is busy at 45 percent, `3;0` busy without a number yet, and `0;0` done. It counts the files
-  that are read and then the rules that are done, at most once a second, and never goes back. The last thing on standard output is one line of JSON.
+  `ESC ] 9 ; 4 ; 1 ; 45 BEL` is busy at 45 percent, `3;0` busy without a number yet, and `0;0` done, each on a line
+  of its own. It counts the files that are read and then the rules that are done, at most once a second, and never goes
+  back. The last thing on standard output is one line of JSON.
 
 The report is the one of `check-source`, with these differences:
 
