@@ -55,41 +55,6 @@
           "Spatie\\LaravelData\\Optional"
         ]
       ]
-    },
-    "fieldOf": {
-      "args": [
-        "h"
-      ],
-      "expr": [
-        "at",
-        [
-          "filter",
-          [
-            "siblings",
-            "$h"
-          ],
-          "f",
-          [
-            "and",
-            [
-              "=",
-              "$f.kind",
-              "field"
-            ],
-            [
-              "some",
-              "$f.hooks",
-              "x",
-              [
-                "=",
-                "$x",
-                "$h"
-              ]
-            ]
-          ]
-        ],
-        0
-      ]
     }
   },
   "find": {
@@ -104,7 +69,7 @@
       [
         "field",
         [
-          "fieldOf",
+          "tree.hookedField",
           "$h"
         ]
       ]

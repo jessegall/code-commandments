@@ -1476,6 +1476,66 @@
           ""
         ]
       ]
+    },
+    "hookedField": {
+      "args": [
+        "h"
+      ],
+      "expr": [
+        "first",
+        [
+          "filter",
+          [
+            "list",
+            [
+              "at",
+              "$h.parent.writtenMembers",
+              [
+                "add",
+                [
+                  "position",
+                  "$h"
+                ],
+                -1
+              ]
+            ],
+            [
+              "at",
+              "$h.parent.writtenMembers",
+              [
+                "add",
+                [
+                  "position",
+                  "$h"
+                ],
+                -2
+              ]
+            ]
+          ],
+          "f",
+          [
+            "and",
+            [
+              "exists",
+              "$f"
+            ],
+            [
+              "some",
+              [
+                "get",
+                "$f",
+                "hooks"
+              ],
+              "x",
+              [
+                "=",
+                "$x",
+                "$h"
+              ]
+            ]
+          ]
+        ]
+      ]
     }
   }
 }

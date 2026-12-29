@@ -383,38 +383,12 @@
         [
           "get",
           [
-            "first",
-            [
-              "filter",
-              [
-                "siblings",
-                "$s"
-              ],
-              "m",
-              [
-                "and",
-                [
-                  "=",
-                  "$m.kind",
-                  "field"
-                ],
-                [
-                  "some",
-                  "$m.hooks",
-                  "h",
-                  [
-                    "=",
-                    "$h",
-                    "$s"
-                  ]
-                ]
-              ]
-            ]
+            "tree.hookedField",
+            "$s"
           ],
           "declaredType"
         ]
-      ],
-      "kept": true
+      ]
     },
     "writtenAnswer": {
       "args": [
