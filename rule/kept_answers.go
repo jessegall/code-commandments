@@ -19,7 +19,7 @@ import (
 type keptAnswers struct {
 	kept    map[string]bool
 	seed    maphash.Seed
-	asked   [askedBeforeSlots]atomic.Uint64
+	asked   *askedBefore
 	held    atomic.Int64
 	answers sync.Map
 }
@@ -28,6 +28,18 @@ const (
 	askedBeforeSlots = 1 << 16
 	mostAnswersHeld  = 1 << 20
 )
+
+type askedBefore [askedBeforeSlots]atomic.Uint64
+
+// askedTables are the tables judgings are done with, half a megabyte each and one for every rule judged.
+var askedTables = sync.Pool{New: func() any { return new(askedBefore) }}
+
+// done hands the table back, emptied, for the next judging.
+func (k *keptAnswers) done() {
+	clear(k.asked[:])
+	askedTables.Put(k.asked)
+	k.asked = nil
+}
 
 var answersAsked atomic.Int64
 
@@ -62,7 +74,7 @@ func keepingAnswers(definitions map[string]definition) *keptAnswers {
 		reads[name] = reads[name] || defined.Kept
 	}
 
-	return &keptAnswers{kept: reads, seed: maphash.MakeSeed()}
+	return &keptAnswers{kept: reads, seed: maphash.MakeSeed(), asked: askedTables.Get().(*askedBefore)}
 }
 
 func (k *keptAnswers) answer(name string, site engine.Match, arguments []value, ask func() value) value {

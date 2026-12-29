@@ -70,8 +70,10 @@ func (b bindings) record() record {
 	return fields
 }
 
+// lookup is asked for every name an expression reads, so it walks in a plain loop: ranging over nearestFirst would put
+// the bindings on the heap at each call.
 func (b bindings) lookup(name string) (value, bool) {
-	for at := range b.nearestFirst() {
+	for at := &b; at != nil; at = at.parent {
 		if at.parent == nil {
 			held, isBound := at.names[name]
 
@@ -113,6 +115,7 @@ func (r Rule) Judge(codebase *engine.Codebase) Judged {
 	parameters, relations, graphs, kept, walks := r.parameters(), run.relationRows, &sync.Map{}, keepingAnswers(asked.Definitions), &fileWalks{}
 	indexes := &sync.Map{}
 	defer walks.count()
+	defer kept.done()
 	asking := func(site engine.Match) evaluation {
 		return evaluation{definitions: asked.Definitions, site: site, parameters: parameters, codebase: codebase, relations: relations, graphs: graphs, rowIndexes: indexes, kept: kept, walks: walks}
 	}
@@ -137,7 +140,16 @@ func (r Rule) Judge(codebase *engine.Codebase) Judged {
 			return judged
 		}
 	}
+	ruledOut := map[*engine.File]bool{}
 	for _, site := range codebase.WhereKind(kinds...).Get() {
+		out, isAsked := ruledOut[site.Source()]
+		if !isAsked {
+			out = asking(site).rulesOutTheFile(asked, site)
+			ruledOut[site.Source()] = out
+		}
+		if out {
+			continue
+		}
 		emitted, verdict := asking(site).judge(written, site)
 		note(site, emitted, verdict)
 	}
@@ -177,6 +189,14 @@ func (r Rule) MarksFindingsAs() (string, bool) {
 
 func (r Rule) evaluate(codebase *engine.Codebase) []engine.Match {
 	return r.Judge(codebase).Found
+}
+
+// rulesOutTheFile says whether a question the rule asks of a node's file alone is false, and so false for every node of
+// that file: a test file is ruled out once, not once for each of its nodes.
+func (e evaluation) rulesOutTheFile(asked file, site engine.Match) bool {
+	bound := bindings{}.with(asked.Find.As, known(site))
+
+	return slices.ContainsFunc(asked.ofTheFile, func(each Expr) bool { return truthOf(e.evaluate(each, bound)) == engine.False })
 }
 
 func (e evaluation) judge(written find, site engine.Match) (engine.Match, engine.Truth) {

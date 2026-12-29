@@ -231,7 +231,7 @@ func init() {
 		"endsWith": textTest(strings.HasSuffix),
 		"matchesText": textTest(func(text, pattern string) bool {
 			held, err := compiledPattern(pattern)
-			return err == nil && held.MatchString(text)
+			return err == nil && held.matches(text)
 		}),
 		"stripPrefix": textPair(strings.TrimPrefix),
 		"stripSuffix": textPair(strings.TrimSuffix),
@@ -540,17 +540,39 @@ func (e Expr) patternWritten() (string, bool) {
 
 var compiledPatterns sync.Map
 
-// compiledPattern is a pattern compiled once, for the rule that writes it.
-func compiledPattern(pattern string) (*regexp.Regexp, error) {
-	if held, found := compiledPatterns.Load(pattern); found {
-		return held.(*regexp.Regexp), nil
-	}
-	compiled, err := regexp.Compile(pattern)
-	if err == nil {
-		compiledPatterns.Store(pattern, compiled)
+// textPattern is a pattern compiled once. One that is a choice of whole words and nothing else, such as ^(map|filter)$,
+// holds the words, since comparing them asks far less than running the pattern.
+type textPattern struct {
+	words   []string
+	pattern *regexp.Regexp
+}
+
+var wholeWords = regexp.MustCompile(`^\^(?:\(([A-Za-z0-9_|]+)\)|([A-Za-z0-9_]+))\$$`)
+
+func (p textPattern) matches(text string) bool {
+	if p.words != nil {
+		return slices.Contains(p.words, text)
 	}
 
-	return compiled, err
+	return p.pattern.MatchString(text)
+}
+
+// compiledPattern is a pattern compiled once, for the rule that writes it.
+func compiledPattern(pattern string) (textPattern, error) {
+	if held, found := compiledPatterns.Load(pattern); found {
+		return held.(textPattern), nil
+	}
+	compiled, err := regexp.Compile(pattern)
+	if err != nil {
+		return textPattern{}, err
+	}
+	made := textPattern{pattern: compiled}
+	if written := wholeWords.FindStringSubmatch(pattern); written != nil {
+		made.words = strings.Split(written[1]+written[2], "|")
+	}
+	compiledPatterns.Store(pattern, made)
+
+	return made, nil
 }
 
 func kindOfValue(v value) string {

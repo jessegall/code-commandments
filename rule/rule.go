@@ -62,6 +62,9 @@ type file struct {
 	Find        find                  `json:"find"`
 	Judges      []string              `json:"judges,omitempty"`
 	Tags        []string              `json:"tags,omitempty"`
+
+	// ofTheFile are the checks of where that answer the same for every node of a file, found when the rule is compiled.
+	ofTheFile []Expr
 }
 
 // sinFile is a rule's metadata block: the sin it names and every name it answers to, the skill that teaches its fix,
