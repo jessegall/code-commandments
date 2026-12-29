@@ -17,19 +17,19 @@
     },
     {
         "key": "judge_parallel",
-        "title": "Rules judged at once",
+        "title": "Cores used at once",
         "type": "number",
         "kind": "number",
-        "default": 2,
-        "help": "How many detectors the check runs side by side. More finish sooner but use more cores and memory."
+        "default": 0,
+        "help": "How many cores a check judges on. More finish sooner but use more memory. 0 follows the computer: 4 when it has them to spare, and 2 when it is busy or a container limits its memory."
     },
     {
         "key": "judge_read_at_once",
         "title": "Files read at once",
         "type": "number",
         "kind": "number",
-        "default": 1,
-        "help": "How many processes read one language's files side by side, each writing a share of the files the cache does not already hold while reading them all, so every tree resolves as in one read. It pays where writing the trees is the cost: Python read a third faster at 3. Where reading is the cost it does not: PHP and Vue/TypeScript read slower at 3. Each extra process uses its own core and memory."
+        "default": 0,
+        "help": "How many readers read one language's files side by side, of the files the cache does not already hold. 0 leaves it to the language: C#, Vue and TypeScript are read on 4 cores when the computer has them to spare and on 2 when it is busy; the other languages, which one reader reads soonest, by 1. For C# they share one process; elsewhere each is a process with its own memory."
     },
     {
         "key": "judge_record",
@@ -116,8 +116,16 @@
         "title": "Hours an unused cache is kept",
         "type": "number",
         "kind": "number",
-        "default": 1,
+        "default": 24,
         "help": "How long anything kept between runs stays once nothing uses it: the parsed trees of every language, what each rule answered per file and mypy's cache. Every use resets the clock, so only what went untouched for the whole time is removed."
+    },
+    {
+        "key": "cache_gigabytes",
+        "title": "Most gigabytes the cache holds",
+        "type": "number",
+        "kind": "number",
+        "default": 0,
+        "help": "The most the caches of all projects on this computer hold together. Past it, what was used longest ago is removed first, never what was used in the last hour. 0 follows the disk: one part in 10 of the free space, and at most 20 gigabytes. `commandments cache` shows what each project holds."
     },
     {
         "key": "workers_cli",

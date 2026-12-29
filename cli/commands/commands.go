@@ -3,6 +3,7 @@ package commands
 
 import (
 	"github.com/jessegall/code-commandments/cli"
+	"github.com/jessegall/code-commandments/cli/caches"
 	"github.com/jessegall/code-commandments/cli/config"
 	"github.com/jessegall/code-commandments/cli/curriculum"
 	"github.com/jessegall/code-commandments/cli/dashboard"
@@ -57,6 +58,7 @@ func Kernel(version string) *cli.Kernel {
 		config.Command{Version: version},
 		config.DetectCommand{},
 		layers.Command{},
+		caches.Command{},
 		rules.Command{},
 		curriculum.Command{},
 		exemptions.Command{},

@@ -73,7 +73,7 @@ func mypyCaches() (string, error) {
 		return "", err
 	}
 
-	return filepath.Join(kept, "mypy-cache"), nil
+	return filepath.Join(kept, cache.Mypy), nil
 }
 
 func pythonFolders() []string {

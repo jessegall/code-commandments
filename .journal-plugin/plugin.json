@@ -1,6 +1,6 @@
 {
     "name": "code-commandments",
-    "version": "8.28.3",
+    "version": "8.29.0",
     "title": "Code Commandments",
     "description": "The static code checker judges the codebase, its hooks run inside the journal, and every rule and language is a switch in its settings",
     "journal": "2.267.16",
@@ -51,7 +51,7 @@
     },
     "env": {
         "CLAUDE_PROJECT_DIR": "{project}",
-        "COMMANDMENTS_RELEASE": "v8.28.3"
+        "COMMANDMENTS_RELEASE": "v8.29.0"
     },
     "setup": [
         {
@@ -84,17 +84,17 @@
             "group": "Folders"
         },
         "judge_parallel": {
-            "title": "Rules judged at once",
-            "help": "How many detectors the check runs side by side. More finish sooner but use more cores and memory.",
+            "title": "Cores used at once",
+            "help": "How many cores a check judges on. More finish sooner but use more memory. 0 follows the computer: 4 when it has them to spare, and 2 when it is busy or a container limits its memory.",
             "type": "number",
-            "default": "2",
+            "default": "0",
             "group": "Performance"
         },
         "judge_read_at_once": {
             "title": "Files read at once",
-            "help": "How many processes read one language's files side by side, each writing a share of the files the cache does not already hold while reading them all, so every tree resolves as in one read. It pays where writing the trees is the cost: Python read a third faster at 3. Where reading is the cost it does not: PHP and Vue/TypeScript read slower at 3. Each extra process uses its own core and memory.",
+            "help": "How many readers read one language's files side by side, of the files the cache does not already hold. 0 leaves it to the language: C#, Vue and TypeScript are read on 4 cores when the computer has them to spare and on 2 when it is busy; the other languages, which one reader reads soonest, by 1. For C# they share one process; elsewhere each is a process with its own memory.",
             "type": "number",
-            "default": "1",
+            "default": "0",
             "group": "Performance"
         },
         "judge_record": {
@@ -171,7 +171,14 @@
             "title": "Hours an unused cache is kept",
             "help": "How long anything kept between runs stays once nothing uses it: the parsed trees of every language, what each rule answered per file and mypy's cache. Every use resets the clock, so only what went untouched for the whole time is removed.",
             "type": "number",
-            "default": "1",
+            "default": "24",
+            "group": "Performance"
+        },
+        "cache_gigabytes": {
+            "title": "Most gigabytes the cache holds",
+            "help": "The most the caches of all projects on this computer hold together. Past it, what was used longest ago is removed first, never what was used in the last hour. 0 follows the disk: one part in 10 of the free space, and at most 20 gigabytes. `commandments cache` shows what each project holds.",
+            "type": "number",
+            "default": "0",
             "group": "Performance"
         },
         "workers_cli": {

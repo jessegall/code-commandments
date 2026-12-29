@@ -19,6 +19,7 @@ import (
 	"github.com/jessegall/code-commandments/cli/atomic"
 	"github.com/jessegall/code-commandments/cli/checklist"
 	"github.com/jessegall/code-commandments/cli/config"
+	"github.com/jessegall/code-commandments/cli/cores"
 	"github.com/jessegall/code-commandments/cli/custom"
 	"github.com/jessegall/code-commandments/cli/dashboard"
 	"github.com/jessegall/code-commandments/cli/git"
@@ -36,8 +37,6 @@ import (
 	"github.com/jessegall/code-commandments/skill"
 	"github.com/jessegall/code-commandments/walk"
 )
-
-const defaultParallel = 2
 
 const aRuleCouldNotRun = 3
 
@@ -95,7 +94,7 @@ func (Command) Help() help.Help {
 		Option("--one-file-rules", "run only the rules that answer from one file, naming the rest as not asked; "+
 			"the running service uses it when the tree cannot answer the whole question").
 		Adopt(scope.Options()).
-		Option("--parallel=N", "run detectors across N worker processes (default: 2, capped at cores; 1 = off)").
+		Option("--parallel=N", "judge on N cores at once (default: 4 when the computer has them to spare, else 2; 1 = one at a time)").
 		Option("--ignore-package-requirements", "keep package-gated rules even if this project lacks the package (cross-project calibration)").
 		Option("--checklist=FILE", "write the checklist here (default: your session's sins/sins.md, in .commandments/sessions/<id>/ or the journal plugin's data folder)").
 		Option("--no-checklist", "print only, don't write the checklist file").
@@ -129,6 +128,8 @@ func (c Command) Run(in *cli.Input, direct cli.Console) (int, error) {
 		defer signal.Done()
 		direct.Err = signal.Stream()
 	}
+	_, limited := cores.ContainerMemory()
+	tidyLess(limited)
 	progress := cli.NewProgress(direct.Err)
 	console := progress.Above(direct)
 	progress.Status("starting")
@@ -266,8 +267,11 @@ func (c Command) Run(in *cli.Input, direct cli.Console) (int, error) {
 func (c Command) judge(options options, selected []rule.Detector, judged config.Config, targets scope.Scope, space workspace.Workspace, progress *cli.Progress, console cli.Console) (int, error) {
 	defer profiled(options.profile, console)()
 	defer rulesProfiled(options.ruleProfile, console)()
-	if !options.parallelGiven && judged.Parallel > 0 {
+	if !options.parallelGiven {
 		options.parallel = judged.Parallel
+	}
+	if options.parallel <= 0 {
+		options.parallel = cores.ToSpare()
 	}
 
 	if targets.IsEmpty() {
@@ -1054,7 +1058,7 @@ func optionsOf(in *cli.Input, space workspace.Workspace) options {
 	}
 
 	skill, _ := in.Option("skill")
-	parallel := defaultParallel
+	parallel := 0
 	value, parallelGiven := in.Option("parallel")
 
 	if parallelGiven {

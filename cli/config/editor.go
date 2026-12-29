@@ -312,6 +312,7 @@ type Switches interface {
 	RunWith(parallel int) (bool, error)
 	ReadWith(atOnce int) (bool, error)
 	KeepCachesFor(hours float64) (bool, error)
+	LimitCachesTo(gigabytes float64) (bool, error)
 }
 
 func (j jsonConfig) DisableLanguage(language source.Language) (bool, error) {
@@ -352,6 +353,7 @@ func (j jsonConfig) SkipFolders(folders []string) error {
 	return j.setFolders(func(config *Config) *[]string { return &config.Excluded }, folders)
 }
 
+// RunWith sets how many cores judge uses at once; nought leaves it to what the computer has to spare.
 func (j jsonConfig) RunWith(parallel int) (bool, error) {
 	if _, err := j.Scaffold(DetectRoots(j.root())); err != nil {
 		return false, err
@@ -365,7 +367,7 @@ func (j jsonConfig) RunWith(parallel int) (bool, error) {
 	})
 }
 
-// ReadWith sets how many bridge processes read one language's files side by side.
+// ReadWith sets how many readers read one language's files side by side; nought leaves it to each language.
 func (j jsonConfig) ReadWith(atOnce int) (bool, error) {
 	if _, err := j.Scaffold(DetectRoots(j.root())); err != nil {
 		return false, err
@@ -404,4 +406,18 @@ func (j jsonConfig) setFolders(list func(*Config) *[]string, folders []string) e
 	})
 
 	return err
+}
+
+// LimitCachesTo sets the most gigabytes the caches of all projects hold; nought leaves it to the free disk space.
+func (j jsonConfig) LimitCachesTo(gigabytes float64) (bool, error) {
+	if _, err := j.Scaffold(DetectRoots(j.root())); err != nil {
+		return false, err
+	}
+
+	return j.edit(func(config *Config) bool {
+		changed := config.CacheGigabytes != gigabytes
+		config.CacheGigabytes = gigabytes
+
+		return changed
+	})
 }

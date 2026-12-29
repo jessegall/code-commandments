@@ -80,7 +80,7 @@ func linesKeptFor(b Bridge, roots []string) *keptLines {
 	}
 
 	identity := b.identity()
-	kind := filepath.Join(shared, "lines", b.Kind)
+	kind := filepath.Join(shared, cache.Lines, b.Kind)
 	folder := filepath.Join(kind, named(identity)[:16])
 	if !thisBuildsFolder(kind, folder) {
 		return &keptLines{}
@@ -188,7 +188,7 @@ func (k *keptLines) standingRecord(file string) (string, readVariant) {
 // line is the kept line of a file whose record stands, naming the read sets of the variant it was kept under.
 func (k *keptLines) line(reader *contract.Kept, file string) (*contract.File, readVariant) {
 	for _, variant := range k.variants(file) {
-		raw, err := used(k.recordOf(file, variant))
+		raw, err := usedLine(k.recordOf(file, variant))
 		if err != nil {
 			continue
 		}
@@ -257,7 +257,7 @@ func (k *keptLines) keep(header contract.Header, file *contract.File, raw []byte
 	if err != nil {
 		return
 	}
-	_, err = staged.WriteString(k.marked(string(raw)))
+	err = zipped(staged, k.marked(string(raw)))
 	if staged.Close() != nil || err != nil {
 		_ = os.Remove(staged.Name())
 
@@ -791,10 +791,7 @@ func used(path string) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	if time.Since(info.ModTime()) > cache.KeptFor()/4 {
-		now := time.Now()
-		_ = os.Chtimes(path, now, now)
-	}
+	cache.Renew(path, info.ModTime())
 
 	return io.ReadAll(file)
 }

@@ -42,6 +42,7 @@ const (
 	handInsAfterKey  = "judge_hand_ins_after"
 	beforeMergeKey   = "judge_before_merge"
 	cacheHoursKey    = "cache_hours"
+	cacheSizeKey     = "cache_gigabytes"
 	skillsFolder     = "journal-skills"
 )
 
@@ -280,7 +281,7 @@ func (JournalConfig) Apply(in *cli.Input, console cli.Console) ([]string, int, e
 		}
 	}
 
-	if parallel, err := strconv.Atoi(strings.TrimSpace(fmt.Sprint(chosen[parallelKey]))); err == nil && parallel >= 1 {
+	if parallel, err := strconv.Atoi(strings.TrimSpace(fmt.Sprint(chosen[parallelKey]))); err == nil && parallel >= 0 {
 		if did, err := editor.RunWith(parallel); err != nil {
 			return nil, 0, err
 		} else if did {
@@ -288,7 +289,7 @@ func (JournalConfig) Apply(in *cli.Input, console cli.Console) ([]string, int, e
 		}
 	}
 
-	if atOnce, err := strconv.Atoi(strings.TrimSpace(fmt.Sprint(chosen[readAtOnceKey]))); err == nil && atOnce >= 1 {
+	if atOnce, err := strconv.Atoi(strings.TrimSpace(fmt.Sprint(chosen[readAtOnceKey]))); err == nil && atOnce >= 0 {
 		if did, err := editor.ReadWith(atOnce); err != nil {
 			return nil, 0, err
 		} else if did {
@@ -298,6 +299,14 @@ func (JournalConfig) Apply(in *cli.Input, console cli.Console) ([]string, int, e
 
 	if hours, err := strconv.ParseFloat(strings.TrimSpace(fmt.Sprint(chosen[cacheHoursKey])), 64); err == nil && hours > 0 {
 		if did, err := editor.KeepCachesFor(hours); err != nil {
+			return nil, 0, err
+		} else if did {
+			changed++
+		}
+	}
+
+	if gigabytes, err := strconv.ParseFloat(strings.TrimSpace(fmt.Sprint(chosen[cacheSizeKey])), 64); err == nil && gigabytes >= 0 {
+		if did, err := editor.LimitCachesTo(gigabytes); err != nil {
 			return nil, 0, err
 		} else if did {
 			changed++

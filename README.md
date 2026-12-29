@@ -242,6 +242,7 @@ Every command explains itself with `--help`:
 | `commandments config` | Inspect and manage .commandments/config.json — what is configured, and what is actually running. |
 | `commandments detect-folders [folder]` | Look at a project and say which folders to check and which to leave out, without writing anything. |
 | `commandments layers [path]` | Read the dependency stack this project ALREADY has and propose the layer declaration for it — the rule is inert until one is declared, and nobody writes that from a blank file. |
+| `commandments cache` | Show what every project on this computer keeps between runs, or clear it. |
 | `commandments rule explain <file> [--line=N]` | Work on a rule of your own: see the tree it reads, try it on a path, prove it on the samples that mark it, and print the schema an editor checks it by. |
 | `commandments skills check` | Check the installed skills the binary reads loose. |
 | `commandments exemptions` | List the exemption tags — what a package registers to quiet a general rule on its own boundary types. |
@@ -275,7 +276,8 @@ when you install, with a schema beside it, so your editor can complete every nam
   of that name.
 - `commandments detect-folders` looks at your project and says which `paths` and `exclude` fit it. It writes nothing.
 - `disable`: rules to switch off, by problem, by skill, or a whole language.
-- `parallel`: how many rules run at once.
+- `parallel`: how many cores judge uses at once. Left out, it takes 4 when the computer has them to spare and 2 when
+  it is busy.
 - `base`: the branch `--branch` compares against.
 
 `commandments disable <name>` and `commandments enable <name>` edit the file for you. `commandments config` shows

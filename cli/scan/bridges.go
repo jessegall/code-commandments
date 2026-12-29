@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"sync"
 	syncatomic "sync/atomic"
 	"time"
@@ -35,11 +36,16 @@ type Bridge struct {
 	InOwnOrder    bool
 	InUnits       bool
 	KeepsDeclared bool
-	Reach         Reach
-	Notice        func() string
-	ContextFiles  func(string) []string
-	Prepare       func() (string, error)
-	Identity      func() string
+	// Threads is whether the bridge's one process reads files side by side itself, told how many by --at-once.
+	Threads bool
+	// LeastShare is the fewest files worth a process of their own, where several processes read sooner than one: each
+	// loads the whole program first. It is nought where one process reads soonest.
+	LeastShare   int
+	Reach        Reach
+	Notice       func() string
+	ContextFiles func(string) []string
+	Prepare      func() (string, error)
+	Identity     func() string
 }
 
 // identity is what the bridge's kept lines are keyed on: its own code where it can name it, else the whole binary, and
@@ -70,6 +76,27 @@ func (b Bridge) RunsAsAProcess() bool {
 	_, process := b.Reach.(Process)
 
 	return process
+}
+
+// readBy is the bridge as so many readers read its files, and how many processes that takes: a bridge that reads side by
+// side in one process is told so on its command, any other is started that many times.
+func (b Bridge) readBy(readers int) (Bridge, int) {
+	reach, runs := b.Reach.(Process)
+	if !b.Threads || !runs {
+		return b, readers
+	}
+	start := reach.Command
+	reach.Command = func(roots []string) ([]string, error) {
+		command, err := start(roots)
+		if err != nil {
+			return nil, err
+		}
+
+		return append(slices.Clone(command), "--at-once="+strconv.Itoa(readers)), nil
+	}
+	b.Reach = reach
+
+	return b, 1
 }
 
 // HeldIn says whether a project holds any language this bridge reads.
@@ -413,22 +440,24 @@ func phpKeepingTrees(roots []string) ([]string, error) {
 	if shared == "" {
 		return command, nil
 	}
-	trees := filepath.Join(shared, "trees", "php")
+	trees := filepath.Join(shared, cache.Trees, "php")
 	cache.Sweep(trees, time.Now())
 
 	return append(command, "--trees="+trees), nil
 }
 
-var Frontend =Bridge{Kind: "frontend", Word: "frontend", Languages: []source.Language{source.Vue, source.TypeScript}, Label: "Vue and TypeScript",
-	Reach:    Process{Command: func([]string) ([]string, error) { return frontend.Here().Command() }},
-	Notice:   nothingToSay,
-	Identity: bridge.FrontendIdentity,
+var Frontend = Bridge{Kind: "frontend", Word: "frontend", Languages: []source.Language{source.Vue, source.TypeScript}, Label: "Vue and TypeScript",
+	LeastShare: 250,
+	Reach:      Process{Command: func([]string) ([]string, error) { return frontend.Here().Command() }},
+	Notice:     nothingToSay,
+	Identity:   bridge.FrontendIdentity,
 }
 
 var CSharp = Bridge{Kind: "roslyn", Word: "csharp", Languages: []source.Language{source.CSharp}, Label: "C#",
 	Projects:   bridge.CSharpProjects,
 	InOwnOrder: true,
 	InUnits:    true,
+	Threads:    true,
 	Reach:      Process{Command: func(roots []string) ([]string, error) { return bridge.Roslyn(roots...) }, Named: bridge.RoslynFailure},
 	Notice:     bridge.RoslynNotice,
 	Prepare:    bridge.FetchRoslyn,
@@ -436,10 +465,9 @@ var CSharp = Bridge{Kind: "roslyn", Word: "csharp", Languages: []source.Language
 }
 
 var GoBridge = Bridge{Kind: "go", Word: "go", Languages: []source.Language{source.Go}, Label: "Go",
-	InOwnOrder: true,
-	Reach:      InProcess{Stream: gotree.Stream},
-	Notice:     nothingToSay,
-	Identity:   gotree.Identity,
+	Reach:    InProcess{Stream: gotree.Stream},
+	Notice:   nothingToSay,
+	Identity: gotree.Identity,
 }
 
 var Python = Bridge{Kind: "mypy", Word: "python", Languages: []source.Language{source.Python}, Label: "Python",
@@ -468,7 +496,7 @@ func mypyCacheOf(roots []string) string {
 		return ""
 	}
 
-	return filepath.Join(shared, "mypy-cache")
+	return filepath.Join(shared, cache.Mypy)
 }
 
 func nothingToSay() string {
@@ -628,6 +656,9 @@ func outsideOnly(program *contract.Program, files []*contract.File) *contract.Pr
 // ended, so a line is keyed on the outline another share kept of a file it read.
 func (b Bridge) readMisses(kept *keptLines, roots, files, misses []string, tally func(), processes int) (*contract.Stream, error) {
 	keptMissed(misses)
+	if b.LeastShare > 0 {
+		processes = min(processes, len(misses)/b.LeastShare)
+	}
 	if processes <= 1 || len(misses) < 2 {
 		return b.readHalving(kept, roots, files, misses, tally, halvingsAtMost)
 	}

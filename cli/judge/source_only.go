@@ -210,7 +210,7 @@ func (s SourceOnly) check(root string, changed []changedFile, console cli.Consol
 		for i, detector := range selected {
 			tasks[i] = Task{detector, codebase}
 		}
-		judgement = Run(tasks, runtime.NumCPU(), cli.NewProgress(console.Err), console.Err)
+		judgement = Run(tasks, runtime.GOMAXPROCS(0), cli.NewProgress(console.Err), console.Err)
 	}
 
 	for _, detector := range selected {

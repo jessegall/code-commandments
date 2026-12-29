@@ -17,6 +17,7 @@ import (
 
 	"github.com/jessegall/code-commandments/bridge"
 	"github.com/jessegall/code-commandments/cli/atomic"
+	"github.com/jessegall/code-commandments/cli/cores"
 	"github.com/jessegall/code-commandments/cli/git"
 	"github.com/jessegall/code-commandments/cli/source"
 	"github.com/jessegall/code-commandments/cli/workspace"
@@ -35,11 +36,26 @@ type Sources struct {
 	atOnce     int
 }
 
-// ReadingAtOnce is these sources read by as many bridge processes per language side by side, each a share of the files.
-func (s Sources) ReadingAtOnce(processes int) Sources {
-	s.atOnce = processes
+// ReadingAtOnce is these sources read by as many readers per language side by side; nought leaves it to each bridge.
+func (s Sources) ReadingAtOnce(readers int) Sources {
+	s.atOnce = readers
 
 	return s
+}
+
+// readersOf is the bridge as its files are read, and by how many processes: as many readers as were asked for, else the
+// cores to spare where reading side by side is sooner, and one where it is not.
+func (s Sources) readersOf(b Bridge) (Bridge, int) {
+	switch {
+	case s.atOnce > 0:
+		b.LeastShare = 0
+
+		return b.readBy(s.atOnce)
+	case b.Threads || b.LeastShare > 0:
+		return b.readBy(cores.ToSpare())
+	default:
+		return b, 1
+	}
 }
 
 const largestSource = 2 << 20
@@ -146,7 +162,7 @@ func (s Sources) Within(target interface{ Includes(string) bool }, languages ...
 }
 
 func (s Sources) Only(languages ...source.Language) Sources {
-	kept := Sources{byLanguage: map[source.Language][]string{}, roots: s.roots, tooLarge: s.tooLarge, read: s.read}
+	kept := Sources{byLanguage: map[source.Language][]string{}, roots: s.roots, tooLarge: s.tooLarge, read: s.read, atOnce: s.atOnce}
 
 	for language, files := range s.byLanguage {
 		if slices.Contains(languages, language) {
@@ -247,7 +263,8 @@ func (s Sources) bridge() map[int]bridged {
 		go func() {
 			slots <- struct{}{}
 			defer func() { <-slots }()
-			stream, err := read.ReadShared(s.roots, s.Files(read.Languages...), tally, s.atOnce)
+			read, processes := s.readersOf(read)
+			stream, err := read.ReadShared(s.roots, s.Files(read.Languages...), tally, processes)
 			finished <- bridged{index, stream, err}
 		}()
 	}
@@ -316,7 +333,7 @@ func (s Sources) project() string {
 }
 
 func (s Sources) JustThese(holds func(path string) bool) Sources {
-	kept := Sources{byLanguage: map[source.Language][]string{}, roots: s.roots, tooLarge: s.tooLarge, read: s.read}
+	kept := Sources{byLanguage: map[source.Language][]string{}, roots: s.roots, tooLarge: s.tooLarge, read: s.read, atOnce: s.atOnce}
 
 	for language, walked := range s.byLanguage {
 		for _, file := range walked {

@@ -10,6 +10,7 @@ import (
 
 	"github.com/jessegall/code-commandments/bridge"
 	"github.com/jessegall/code-commandments/cache"
+	"github.com/jessegall/code-commandments/cli/source"
 	"github.com/jessegall/code-commandments/contract"
 )
 
@@ -350,6 +351,50 @@ func TestTheGoBridgeKeepsTheLinesItReads(t *testing.T) {
 	}
 	if asked, _ := askedOf(t, GoBridge, project, "src/cart.go", "src/prices.go"); len(asked) != 0 {
 		t.Errorf("a second run of unchanged files asked the Go bridge for %v again: its lines were never kept", asked)
+	}
+}
+
+// The files stand in the order of the folder whichever of them came from the cache, so a rule that names one of two
+// equal places names the same one before and after an edit elsewhere.
+func TestAnEditLeavesTheGoFilesInTheirOrder(t *testing.T) {
+	project := repository(t)
+	journalDriven(t, project)
+	written(t, project, "src/go.mod", "module shop\n\ngo 1.22\n")
+	written(t, project, "src/cart.go", "package shop\n\nfunc total() int { return price() }\n")
+	written(t, project, "src/prices.go", "package shop\n\nfunc price() int { return 3 }\n")
+	written(t, project, "src/tax.go", "package shop\n\nfunc tax() int { return 1 }\n")
+	inRepository(t, project, "add", "-A")
+	inRepository(t, project, "commit", "-m", "the shop")
+
+	held := cache.KeptIn()
+	cache.KeepIn(t.TempDir())
+	t.Cleanup(func() { cache.KeepIn(held) })
+
+	listed := func() []string {
+		codebase, err := Walk([]string{filepath.Join(project, "src")}, source.Excluded{}).Only(source.Go).Load()
+		if err != nil {
+			t.Fatal(err)
+		}
+		var names []string
+		for _, file := range codebase.Files() {
+			names = append(names, filepath.Base(file.Path))
+		}
+
+		return names
+	}
+	want := listed()
+	if len(want) != 3 {
+		t.Fatalf("the first run listed %v, not the three files", want)
+	}
+	for _, edited := range []string{"src/cart.go", "src/prices.go", "src/tax.go"} {
+		content, err := os.ReadFile(filepath.Join(project, edited))
+		if err != nil {
+			t.Fatal(err)
+		}
+		written(t, project, edited, string(content)+"\n// edited\n")
+		if after := listed(); !slices.Equal(after, want) {
+			t.Errorf("after an edit in %s the run listed %v, not %v", edited, after, want)
+		}
 	}
 }
 

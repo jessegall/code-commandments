@@ -52,6 +52,7 @@ Commands:
   layers           Read the dependency stack this project ALREADY has and propose the layer
                    declaration for it — the rule is inert until one is declared, and nobody writes
                    that from a blank file.
+  cache            Show what every project on this computer keeps between runs, or clear it.
   rule             Work on a rule of your own: see the tree it reads, try it on a path, prove it on
                    the samples that mark it, and print the schema an editor checks it by.
   skills           Check the installed skills the binary reads loose.

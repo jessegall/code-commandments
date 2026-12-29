@@ -12,7 +12,7 @@ namespace CodeCommandments.Bridge;
 /// It streams: one project at a time, each node written straight through as it is read, nothing of a project kept
 /// once its files are written but the plain text of the outside declarations it reached.
 /// </summary>
-public sealed partial class ContractWriter(IReadOnlyList<string> roots, IReadOnlySet<string>? written = null, IReadOnlyList<string>? support = null)
+public sealed partial class ContractWriter(IReadOnlyList<string> roots, IReadOnlySet<string>? written = null, IReadOnlyList<string>? support = null, int atOnce = 1)
 {
     public const int Version = 5;
 
@@ -89,7 +89,6 @@ public sealed partial class ContractWriter(IReadOnlyList<string> roots, IReadOnl
     private void WriteProject(Stream output, Asked asked)
     {
         var project = asked.Read();
-        var readings = new Readings(project);
         var trees = project.Trees.ToDictionary(tree => tree.FilePath, StringComparer.Ordinal);
 
         foreach (var set in asked.Sets.Where(set => writtenSets.Add(set.Id)))
@@ -99,11 +98,30 @@ public sealed partial class ContractWriter(IReadOnlyList<string> roots, IReadOnl
 
         var sets = asked.Sets.Select(set => set.Id).ToList();
 
-        foreach (var file in asked.Files.Where(trees.ContainsKey))
+        // The files are read side by side, each by a writer of its own, and written in their own order.
+        var lines = asked.Files.Where(trees.ContainsKey).ToList().AsParallel().AsOrdered()
+            .WithDegreeOfParallelism(atOnce).WithMergeOptions(ParallelMergeOptions.NotBuffered)
+            .Select(file =>
+            {
+                var tree = trees[file];
+                var alone = new ContractWriter(roots);
+                var line = new MemoryStream();
+                Line(line, json => alone.WriteFile(json, new Readings(project), project, tree, project.Model(tree), sets));
+
+                return (Line: line, Writer: alone);
+            });
+
+        foreach (var (line, alone) in lines)
         {
-            var tree = trees[file];
-            Line(output, json => WriteFile(json, readings, project, tree, project.Model(tree), sets));
+            line.WriteTo(output);
             files++;
+            calls += alone.calls;
+            resolved += alone.resolved;
+
+            foreach (var (id, symbol) in alone.outside)
+            {
+                outside.TryAdd(id, symbol);
+            }
         }
     }
 

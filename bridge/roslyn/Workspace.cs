@@ -10,8 +10,11 @@ namespace CodeCommandments.Bridge;
 /// assemblies or re-parsing what did not change. Every run compiles each project on its own, as MSBuild
 /// does: a name one project declares is never visible to a project that does not reference it.
 /// </summary>
-public sealed class Workspace
+public sealed class Workspace(int atOnce = 1)
 {
+    /// <summary>How many files are read side by side.</summary>
+    public int AtOnce { get; } = atOnce;
+
     private static readonly CSharpParseOptions Options = new(LanguageVersion.Preview);
 
     private static readonly CSharpCompilationOptions Compiled = new(OutputKind.DynamicallyLinkedLibrary, nullableContextOptions: NullableContextOptions.Enable);
@@ -111,7 +114,7 @@ public sealed class Workspace
             List<ReadSet> reads = [new(csproj, ownReads[csproj]), ..reach[csproj].Select(other => new ReadSet(other, ownReads[other]))];
             compilations[csproj] = new(() =>
             {
-                var sources = files.Select(Parse).ToList();
+                var sources = files.AsParallel().AsOrdered().WithDegreeOfParallelism(AtOnce).Select(Parse).ToList();
                 var projects = reached.Select(other => compilations[other].Value.Compilation.ToMetadataReference());
                 var assemblies = References.Load(own, reach[csproj].Select(PackagesOf), loaded);
 

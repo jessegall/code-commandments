@@ -230,3 +230,20 @@ func (k Kept) with(newer Kept, now time.Time) Kept {
 
 	return Kept{rules, engine.MergedVerdicts(k.Own, newer.Own, renumbered, now), engine.MergedVerdicts(k.Across, newer.Across, renumbered, now)}
 }
+
+// AnswersStandOn names what the answers of a set of rules stand on beside the code: this build, and every rule with its
+// settings, in the order they are asked. It is empty when one of them says nothing a later run could be answered by.
+func AnswersStandOn(detectors []Detector) string {
+	if judgingBuild() == "" {
+		return ""
+	}
+	digest := sha256.New()
+	for _, detector := range detectors {
+		if !remembers(detector) {
+			return ""
+		}
+		digest.Write([]byte(identified(detector) + "\x00\x00"))
+	}
+
+	return hex.EncodeToString(digest.Sum(nil))
+}

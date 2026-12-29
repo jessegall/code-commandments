@@ -7,7 +7,7 @@ import (
 	"github.com/jessegall/code-commandments/cache"
 )
 
-func TestAnUnusedCacheIsKeptAnHourUnlessTheProjectSaysOtherwise(t *testing.T) {
+func TestAnUnusedCacheIsKeptADayUnlessTheProjectSaysOtherwise(t *testing.T) {
 	for said, want := range map[string]time.Duration{
 		"":       cache.Default,
 		"3":      3 * time.Hour,

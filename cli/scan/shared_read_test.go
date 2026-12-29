@@ -3,8 +3,10 @@ package scan
 import (
 	"encoding/json"
 	"path/filepath"
+	"slices"
 	"testing"
 
+	"github.com/jessegall/code-commandments/cli/cores"
 	"github.com/jessegall/code-commandments/cli/source"
 )
 
@@ -66,4 +68,30 @@ func streamsOf(t *testing.T, sources Sources) map[string]string {
 	}
 
 	return written
+}
+
+func TestReadersStandSideBySideWhereThatIsSoonerOrWasAskedFor(t *testing.T) {
+	t.Setenv("COMMANDMENTS_ROSLYN", "roslyn-bridge")
+	spare := cores.ToSpare()
+	for _, each := range []struct {
+		read      Bridge
+		asked     int
+		processes int
+		share     int
+	}{
+		{Python, 0, 1, 0}, {PHPBridge, 0, 1, 0}, {Frontend, 0, spare, Frontend.LeastShare}, {CSharp, 0, 1, 0},
+		{Python, 3, 3, 0}, {Frontend, 3, 3, 0}, {CSharp, 3, 1, 0},
+	} {
+		read, processes := Sources{}.ReadingAtOnce(each.asked).readersOf(each.read)
+		if processes != each.processes || read.LeastShare != each.share {
+			t.Errorf("%s asked for %d: %d processes of at least %d files, not %d of %d", each.read.Label, each.asked, processes, read.LeastShare, each.processes, each.share)
+		}
+	}
+	csharp, _ := Sources{}.ReadingAtOnce(3).readersOf(CSharp)
+	if command, err := csharp.Reach.(Process).Command(nil); err != nil || !slices.Contains(command, "--at-once=3") {
+		t.Errorf("the C# bridge is started as %v: %v", command, err)
+	}
+	if command, _ := CSharp.Reach.(Process).Command(nil); len(command) != 1 {
+		t.Errorf("asking one run for three readers changed every run's: %v", command)
+	}
 }

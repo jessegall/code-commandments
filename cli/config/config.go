@@ -28,6 +28,7 @@ type Config struct {
 	Parallel           int
 	ReadAtOnce         int
 	CacheHours         float64
+	CacheGigabytes     float64
 	PublicContracts    map[catalog.Engine][]string
 	ContractRegistrars map[catalog.Engine][]string
 	ContractReasons    map[catalog.Engine]map[string]string

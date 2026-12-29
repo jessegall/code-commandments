@@ -1,21 +1,35 @@
 package judge
 
 import (
+	"errors"
+	"fmt"
+	"runtime"
 	"slices"
+	"strings"
+	"sync"
 
 	"github.com/jessegall/code-commandments/cli"
 	"github.com/jessegall/code-commandments/cli/scan"
+	"github.com/jessegall/code-commandments/cli/sidebyside"
 	"github.com/jessegall/code-commandments/engine"
 	"github.com/jessegall/code-commandments/rule"
 )
 
+// savedJudgement is what judging a project, or the whole solution, gave: kept for the next run that finds the same rules
+// and files, with what the run said of the rules it stopped, which that run says again.
+type savedJudgement struct {
+	Findings []engine.Finding `json:"findings"`
+	Skipped  []string         `json:"skipped,omitempty"`
+	Said     string           `json:"said,omitempty"`
+}
+
 func (c Command) judgeUnits(sources scan.Sources, rules []rule.Detector, options options, progress *cli.Progress, console cli.Console) (Judgement, int, error) {
-	var clean []bool
-	units, err := sources.Units(func(codebase *engine.Codebase) error {
-		clean = append(clean, !slices.ContainsFunc(rules, func(asked rule.Detector) bool { return !rule.KnownClean(asked, codebase) }))
+	clean := map[string]bool{}
+	units, err := sources.Units(scan.Asked{StandsOn: rule.AnswersStandOn(rules), Complete: func(owner string, codebase *engine.Codebase) error {
+		clean[owner] = !slices.ContainsFunc(rules, func(asked rule.Detector) bool { return !rule.KnownClean(asked, codebase) })
 
 		return nil
-	})
+	}})
 	if err != nil {
 		return Judgement{}, 0, err
 	}
@@ -26,42 +40,92 @@ func (c Command) judgeUnits(sources scan.Sources, rules []rule.Detector, options
 
 	var judgement Judgement
 	files := 0
-	judge := func(codebase *engine.Codebase) {
-		files += len(codebase.Files())
+	add := func(part savedJudgement) {
+		fmt.Fprint(console.Err, part.Said)
+		judgement.Findings = append(judgement.Findings, part.Findings...)
+		judgement.Skipped = joined(judgement.Skipped, part.Skipped...)
+	}
+	recall := func(at int) {
+		files += units.Files(at)
+		engine.CountedRemembered(units.Files(at) * len(rules))
+	}
+	judge := func(codebase *engine.Codebase, parallel int, keep func(answer any)) savedJudgement {
 		tasks := make([]Task, len(rules))
 		for i, asked := range rules {
 			tasks[i] = Task{asked, codebase}
 		}
-		progress.Plan(len(tasks))
-		part := Run(tasks, options.parallel, progress, console.Err)
-		judgement.Findings = append(judgement.Findings, part.Findings...)
-		judgement.Skipped = joined(judgement.Skipped, part.Skipped...)
-	}
-	switch {
-	case !slices.Contains(clean, false):
-		for at := range units.Count() {
-			files += units.Files(at)
-			engine.CountedRemembered(units.Files(at) * len(rules))
+		var said strings.Builder
+		part := Run(tasks, parallel, progress, &said)
+		saved := savedJudgement{Findings: part.Findings, Skipped: part.Skipped, Said: said.String()}
+		if !part.Broke {
+			keep(saved)
 		}
+
+		return saved
+	}
+	allClean := func() bool {
+		for at := range units.Count() {
+			if !clean[units.Owner(at)] {
+				return false
+			}
+		}
+
+		return true
+	}
+
+	var before savedJudgement
+	switch {
+	case units.AnsweredWhole(&before):
+		for at := range units.Count() {
+			recall(at)
+		}
+		add(before)
+	case units.FitWhole() && allClean():
+		for at := range units.Count() {
+			recall(at)
+		}
+		units.KeepWhole(savedJudgement{})
 	case units.FitWhole():
 		whole, err := units.LoadWhole()
 		if err != nil {
 			return Judgement{}, 0, err
 		}
-		judge(whole)
+		files += len(whole.Files())
+		progress.Plan(len(rules))
+		add(judge(whole, options.parallel, units.KeepWhole))
 	default:
+		parts := make([]savedJudgement, units.Count())
+		var left, weights []int
 		for at := range units.Count() {
-			if at < len(clean) && clean[at] {
+			switch {
+			case units.Answered(at, &parts[at]):
+				recall(at)
+			case clean[units.Owner(at)]:
+				recall(at)
+				units.Keep(at, savedJudgement{})
+			default:
 				files += units.Files(at)
-				engine.CountedRemembered(units.Files(at) * len(rules))
-
-				continue
+				left, weights = append(left, at), append(weights, units.Weight(at))
 			}
+		}
+		progress.Plan(len(left) * len(rules))
+		workers := min(options.parallel, runtime.GOMAXPROCS(0))
+		err := withinRoom(weights, scan.WholeBudget, workers, func(index int) error {
+			at := left[index]
 			codebase, err := units.Load(at)
 			if err != nil {
-				return Judgement{}, 0, err
+				return err
 			}
-			judge(codebase)
+			// Fewer projects than cores leave cores over, which each project's rules take.
+			parts[at] = judge(codebase, max(1, workers/len(left)), func(answer any) { units.Keep(at, answer) })
+
+			return nil
+		})
+		if err != nil {
+			return Judgement{}, 0, err
+		}
+		for _, part := range parts {
+			add(part)
 		}
 	}
 	progress.Finish()
@@ -95,4 +159,29 @@ func joined(names []string, others ...string) []string {
 	}
 
 	return names
+}
+
+// withinRoom runs work for every weight, at most workers of them at once and only as many as together weigh no more than
+// there is room for; one heavier than that runs on its own.
+func withinRoom(weights []int, room, workers int, work func(at int) error) error {
+	failures := make([]error, len(weights))
+	changed, held := sync.NewCond(&sync.Mutex{}), 0
+	sidebyside.Each(len(weights), workers, func(at int) {
+		weight := min(weights[at], room)
+		changed.L.Lock()
+		for held > 0 && held+weight > room {
+			changed.Wait()
+		}
+		held += weight
+		changed.L.Unlock()
+		defer func() {
+			changed.L.Lock()
+			held -= weight
+			changed.L.Unlock()
+			changed.Broadcast()
+		}()
+		failures[at] = work(at)
+	})
+
+	return errors.Join(failures...)
 }
