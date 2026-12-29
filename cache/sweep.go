@@ -35,10 +35,14 @@ func Used(folder string) {
 	}
 }
 
-// dueForSweep says whether the folder was last swept a sweep ago or more, and marks it swept now when it was.
 func dueForSweep(folder string, now time.Time) bool {
+	return dueEvery(SweptEvery(), folder, now)
+}
+
+// dueEvery says whether the folder was last gone over that long ago or more, and marks it gone over now when it was.
+func dueEvery(interval time.Duration, folder string, now time.Time) bool {
 	mark := filepath.Join(folder, SweptMark)
-	if info, err := os.Stat(mark); err == nil && now.Sub(info.ModTime()) < SweptEvery() {
+	if info, err := os.Stat(mark); err == nil && now.Sub(info.ModTime()) < interval {
 		return false
 	}
 	if atomic.Write(mark, "") == nil {

@@ -55,12 +55,13 @@ func TestAPlainRunRemembersUnderTheUsersCacheOnePlacePerProject(t *testing.T) {
 func TestARunHandsOnTheHoursItsProjectKeepsACache(t *testing.T) {
 	project := t.TempDir()
 	t.Setenv(cache.Variable, "")
+	t.Setenv(cache.LimitVariable, "")
 	t.Setenv(pluginData, t.TempDir())
 
 	if err := os.MkdirAll(filepath.Join(project, ".commandments"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(project, ".commandments", "config.json"), []byte(`{"cache_hours": 3}`), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(project, ".commandments", "config.json"), []byte(`{"cache_hours": 3, "cache_gigabytes": 2}`), 0o644); err != nil {
 		t.Fatal(err)
 	}
 
@@ -68,6 +69,9 @@ func TestARunHandsOnTheHoursItsProjectKeepsACache(t *testing.T) {
 
 	if kept := cache.KeptFor(); kept != 3*time.Hour {
 		t.Errorf("a project that keeps its caches 3 hours runs with %v", kept)
+	}
+	if limit := cache.Limit(0); limit != 2*cache.Gigabyte {
+		t.Errorf("a project that limits the caches to 2 GB runs with %d bytes", limit)
 	}
 }
 

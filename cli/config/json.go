@@ -29,6 +29,7 @@ type document struct {
 	Parallel           int                                  `json:"parallel,omitempty"`
 	ReadAtOnce         int                                  `json:"read_at_once,omitempty"`
 	CacheHours         float64                              `json:"cache_hours,omitempty"`
+	CacheGigabytes     float64                              `json:"cache_gigabytes,omitempty"`
 	PublicContracts    map[catalog.Engine][]string          `json:"public_contracts,omitempty"`
 	ContractRegistrars map[catalog.Engine][]string          `json:"public_contract_registrars,omitempty"`
 	ContractReasons    map[catalog.Engine]map[string]string `json:"public_contract_reasons,omitempty"`
@@ -68,7 +69,7 @@ func ParsedJSON(text []byte) (Config, error) {
 }
 
 func (d document) config() (Config, error) {
-	config := Config{Paths: d.Paths, Excluded: d.Exclude, Base: d.Base, Detectors: d.Detectors, Packages: d.Packages, Hooks: d.Hooks, Agents: d.Agents, Parallel: d.Parallel, ReadAtOnce: d.ReadAtOnce, CacheHours: d.CacheHours, PublicContracts: d.PublicContracts}
+	config := Config{Paths: d.Paths, Excluded: d.Exclude, Base: d.Base, Detectors: d.Detectors, Packages: d.Packages, Hooks: d.Hooks, Agents: d.Agents, Parallel: d.Parallel, ReadAtOnce: d.ReadAtOnce, CacheHours: d.CacheHours, CacheGigabytes: d.CacheGigabytes, PublicContracts: d.PublicContracts}
 	config.ContractRegistrars, config.ContractReasons = d.ContractRegistrars, d.ContractReasons
 
 	if d.Disable != nil {
@@ -193,7 +194,7 @@ func literal(value any) (any, error) {
 }
 
 func (c Config) JSON() []byte {
-	written := document{Schema: "./" + SchemaFile, Paths: c.Paths, Exclude: c.Excluded, Base: c.Base, Detectors: c.Detectors, Packages: c.Packages, Hooks: c.Hooks, Agents: c.Agents, Parallel: c.Parallel, ReadAtOnce: c.ReadAtOnce, CacheHours: c.CacheHours, PublicContracts: c.PublicContracts}
+	written := document{Schema: "./" + SchemaFile, Paths: c.Paths, Exclude: c.Excluded, Base: c.Base, Detectors: c.Detectors, Packages: c.Packages, Hooks: c.Hooks, Agents: c.Agents, Parallel: c.Parallel, ReadAtOnce: c.ReadAtOnce, CacheHours: c.CacheHours, CacheGigabytes: c.CacheGigabytes, PublicContracts: c.PublicContracts}
 	written.ContractRegistrars, written.ContractReasons = c.ContractRegistrars, c.ContractReasons
 
 	if len(c.Disabled) > 0 || len(c.DisabledLanguages) > 0 {

@@ -413,7 +413,7 @@ func phpKeepingTrees(roots []string) ([]string, error) {
 	if shared == "" {
 		return command, nil
 	}
-	trees := filepath.Join(shared, "trees", "php")
+	trees := filepath.Join(shared, cache.Trees, "php")
 	cache.Sweep(trees, time.Now())
 
 	return append(command, "--trees="+trees), nil
@@ -467,7 +467,7 @@ func mypyCacheOf(roots []string) string {
 		return ""
 	}
 
-	return filepath.Join(shared, "mypy-cache")
+	return filepath.Join(shared, cache.Mypy)
 }
 
 func nothingToSay() string {

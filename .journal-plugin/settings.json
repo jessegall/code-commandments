@@ -116,8 +116,16 @@
         "title": "Hours an unused cache is kept",
         "type": "number",
         "kind": "number",
-        "default": 1,
+        "default": 24,
         "help": "How long anything kept between runs stays once nothing uses it: the parsed trees of every language, what each rule answered per file and mypy's cache. Every use resets the clock, so only what went untouched for the whole time is removed."
+    },
+    {
+        "key": "cache_gigabytes",
+        "title": "Most gigabytes the cache holds",
+        "type": "number",
+        "kind": "number",
+        "default": 0,
+        "help": "The most the caches of all projects on this computer hold together. Past it, what was used longest ago is removed first, never what was used in the last hour. 0 follows the disk: one part in 10 of the free space, and at most 20 gigabytes. `commandments cache` shows what each project holds."
     },
     {
         "key": "workers_cli",

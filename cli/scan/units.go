@@ -180,6 +180,7 @@ func (c *cutter) read(held Bridge, roots, files, misses []string, header *contra
 		key := c.keyOf(owner, c.standing[owner])
 		if answer := c.kept.answerOf(key); c.projectsAnswered && answer != nil {
 			c.units.units = append(c.units.units, unit{owner: owner, files: len(c.standing[owner]), bytes: answer.Bytes, key: key, answer: answer})
+			renew(c.standing[owner])
 
 			continue
 		}
@@ -208,6 +209,7 @@ func (c *cutter) answeredWhole() bool {
 	}
 	for owner, key := range keys {
 		c.units.units = append(c.units.units, unit{owner: owner, files: len(c.standing[owner]), key: key})
+		renew(c.standing[owner])
 	}
 
 	return true

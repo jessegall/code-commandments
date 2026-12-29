@@ -242,6 +242,7 @@ Every command explains itself with `--help`:
 | `commandments config` | Inspect and manage .commandments/config.json — what is configured, and what is actually running. |
 | `commandments detect-folders [folder]` | Look at a project and say which folders to check and which to leave out, without writing anything. |
 | `commandments layers [path]` | Read the dependency stack this project ALREADY has and propose the layer declaration for it — the rule is inert until one is declared, and nobody writes that from a blank file. |
+| `commandments cache` | Show what every project on this computer keeps between runs, or clear it. |
 | `commandments rule explain <file> [--line=N]` | Work on a rule of your own: see the tree it reads, try it on a path, prove it on the samples that mark it, and print the schema an editor checks it by. |
 | `commandments skills check` | Check the installed skills the binary reads loose. |
 | `commandments exemptions` | List the exemption tags — what a package registers to quiet a general rule on its own boundary types. |

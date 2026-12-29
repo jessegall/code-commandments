@@ -80,7 +80,7 @@ func linesKeptFor(b Bridge, roots []string) *keptLines {
 	}
 
 	identity := b.identity()
-	kind := filepath.Join(shared, "lines", b.Kind)
+	kind := filepath.Join(shared, cache.Lines, b.Kind)
 	folder := filepath.Join(kind, named(identity)[:16])
 	if !thisBuildsFolder(kind, folder) {
 		return &keptLines{}
@@ -791,10 +791,7 @@ func used(path string) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	if time.Since(info.ModTime()) > cache.KeptFor()/4 {
-		now := time.Now()
-		_ = os.Chtimes(path, now, now)
-	}
+	cache.Renew(path, info.ModTime())
 
 	return io.ReadAll(file)
 }

@@ -25,6 +25,8 @@ func SharedFolder(project string) string {
 	}
 
 	if space := At(project, ""); space.IsJournalDriven() {
+		cache.Register(space.StateDir(), project)
+
 		return space.StateDir()
 	}
 
@@ -36,6 +38,7 @@ func SharedFolder(project string) string {
 
 	folder := filepath.Join(ours, "remembered", hex.EncodeToString(named[:8]))
 	cache.Used(folder)
+	cache.Register(folder, project)
 
 	return folder
 }

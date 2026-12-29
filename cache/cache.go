@@ -17,15 +17,32 @@ const (
 
 	Folder = "COMMANDMENTS_CACHE_FOLDER"
 
-	DefaultHours = 1
+	DefaultHours = 24
 
 	Default = DefaultHours * time.Hour
 
 	sweepsPerLifetime = 12
+
+	renewalsPerLifetime = 4
+
+	renewedAtMostEvery = 15 * time.Minute
 )
 
 func SweptEvery() time.Duration {
 	return KeptFor() / sweepsPerLifetime
+}
+
+// RenewedAfter is how old a use must be before the next one is written down: seldom enough to cost nothing, and often
+// enough that the limit can tell what was used longest ago.
+func RenewedAfter() time.Duration {
+	return min(KeptFor()/renewalsPerLifetime, renewedAtMostEvery)
+}
+
+// Renew marks a kept file as used now, when its last use is old enough to write down.
+func Renew(path string, last time.Time) {
+	if now := time.Now(); now.Sub(last) > RenewedAfter() {
+		_ = os.Chtimes(path, now, now)
+	}
 }
 
 func KeptFor() time.Duration {

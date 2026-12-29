@@ -312,6 +312,7 @@ type Switches interface {
 	RunWith(parallel int) (bool, error)
 	ReadWith(atOnce int) (bool, error)
 	KeepCachesFor(hours float64) (bool, error)
+	LimitCachesTo(gigabytes float64) (bool, error)
 }
 
 func (j jsonConfig) DisableLanguage(language source.Language) (bool, error) {
@@ -404,4 +405,18 @@ func (j jsonConfig) setFolders(list func(*Config) *[]string, folders []string) e
 	})
 
 	return err
+}
+
+// LimitCachesTo sets the most gigabytes the caches of all projects hold; nought leaves it to the free disk space.
+func (j jsonConfig) LimitCachesTo(gigabytes float64) (bool, error) {
+	if _, err := j.Scaffold(DetectRoots(j.root())); err != nil {
+		return false, err
+	}
+
+	return j.edit(func(config *Config) bool {
+		changed := config.CacheGigabytes != gigabytes
+		config.CacheGigabytes = gigabytes
+
+		return changed
+	})
 }

@@ -3,10 +3,12 @@ package scan
 import (
 	"encoding/json"
 	"maps"
+	"os"
 	"path/filepath"
 	"slices"
 	"strings"
 
+	"github.com/jessegall/code-commandments/cache"
 	"github.com/jessegall/code-commandments/cli/atomic"
 	"github.com/jessegall/code-commandments/contract"
 )
@@ -53,6 +55,16 @@ func (k *keptLines) keepAnswer(key string, bytes int, answer any) {
 		return
 	}
 	_ = atomic.Write(k.answerPath(key), strings.ReplaceAll(string(raw), jsonText(k.root), checkoutMark))
+}
+
+// renew marks the lines an answer stands on as used, though none is read, so the sweep keeps them with their answer and
+// an edit still reads one file again and not the project.
+func renew(lines []standingLine) {
+	for _, line := range lines {
+		if info, err := os.Stat(line.record); err == nil {
+			cache.Renew(line.record, info.ModTime())
+		}
+	}
 }
 
 // jsonText is a text as it stands inside a JSON string.

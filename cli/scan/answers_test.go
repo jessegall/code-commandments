@@ -5,10 +5,12 @@ import (
 	"path/filepath"
 	"slices"
 	"testing"
+	"time"
 
 	"github.com/jessegall/code-commandments/bridge/bridgetest"
 	"github.com/jessegall/code-commandments/cache"
 	"github.com/jessegall/code-commandments/cli/source"
+	"github.com/jessegall/code-commandments/cli/workspace"
 	"github.com/jessegall/code-commandments/engine"
 )
 
@@ -94,6 +96,33 @@ func TestAProjectIsAnsweredOnlyWhileItsRulesAndFilesStand(t *testing.T) {
 	written(t, project, "src/Core/Prices.cs", "namespace Core;\n\npublic sealed class Prices\n{\n    public int Of(string sku) => sku.Length;\n}\n")
 	asks("another return type in Core, which App reads", project, "rules")
 	asks("no question of what rules are asked", project, "")
+}
+
+// The lines an answer stands on are not read while it is served, yet they are in use: without them, the first edit after
+// the cache's lifetime would read the whole solution again.
+func TestTheLinesAnAnswerStandsOnAreKeptWithIt(t *testing.T) {
+	project := solutionIn(t)
+	budget := wholeBudget
+	wholeBudget = 0
+	t.Cleanup(func() { wholeBudget = budget })
+	answeredIn(t, project, "rules")
+
+	lines, _ := filepath.Glob(filepath.Join(workspace.SharedFolder(project), cache.Lines, "*", "*", "*.line"))
+	if len(lines) == 0 {
+		t.Fatal("no line is kept")
+	}
+	old := time.Now().Add(-cache.KeptFor() / 2)
+	for _, line := range lines {
+		if err := os.Chtimes(line, old, old); err != nil {
+			t.Fatal(err)
+		}
+	}
+	answeredIn(t, project, "rules")
+	for _, line := range lines {
+		if info, err := os.Stat(line); err != nil || !info.ModTime().After(old.Add(time.Minute)) {
+			t.Errorf("%s was not marked as used", filepath.Base(line))
+		}
+	}
 }
 
 // A solution judged as one codebase is answered as one, and an edit anywhere in it judges it again.
