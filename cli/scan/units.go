@@ -359,7 +359,7 @@ func (c *cutter) cutStanding(owner string) error {
 	}
 	decoder := contract.KeptUnder(c.header)
 	for _, line := range c.standing[owner] {
-		held, err := used(line.record)
+		held, err := usedLine(line.record)
 		if err != nil {
 			continue
 		}
