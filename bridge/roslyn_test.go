@@ -1,11 +1,14 @@
 package bridge_test
 
 import (
+	"bytes"
 	"fmt"
 	"github.com/jessegall/code-commandments/bridge"
 	"github.com/jessegall/code-commandments/bridge/bridgetest"
 	"os"
+	"os/exec"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -42,6 +45,30 @@ func TestTheRoslynBridgeWritesAValidTreeOfTheCSharpFixture(t *testing.T) {
 	}
 	if refs == 0 || forgiven == 0 {
 		t.Errorf("the fixture's doc references (%d) and forgiven nulls (%d) are not all written", refs, forgiven)
+	}
+}
+
+func TestTheRoslynBridgeWritesTheSameHoweverManyFilesItReadsAtOnce(t *testing.T) {
+	root, err := filepath.Abs("../tests/Fixtures/csharp")
+	if err != nil {
+		t.Fatal(err)
+	}
+	command := bridgetest.Roslyn(t, root)
+	written := func(atOnce string) []byte {
+		started := slices.Concat(command, []string{atOnce}, bridge.CSharpProjects.Under(root).Arguments())
+		stream, err := exec.Command(started[0], started[1:]...).Output()
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		return stream
+	}
+	alone := written("--at-once=1")
+	if len(alone) == 0 {
+		t.Fatal("the bridge wrote nothing")
+	}
+	if !bytes.Equal(alone, written("--at-once=4")) {
+		t.Error("the bridge reading four files at once writes another stream than reading one at a time")
 	}
 }
 

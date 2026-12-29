@@ -289,7 +289,7 @@ func (JournalConfig) Apply(in *cli.Input, console cli.Console) ([]string, int, e
 		}
 	}
 
-	if atOnce, err := strconv.Atoi(strings.TrimSpace(fmt.Sprint(chosen[readAtOnceKey]))); err == nil && atOnce >= 1 {
+	if atOnce, err := strconv.Atoi(strings.TrimSpace(fmt.Sprint(chosen[readAtOnceKey]))); err == nil && atOnce >= 0 {
 		if did, err := editor.ReadWith(atOnce); err != nil {
 			return nil, 0, err
 		} else if did {

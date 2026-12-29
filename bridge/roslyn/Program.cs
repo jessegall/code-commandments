@@ -14,13 +14,15 @@ using CodeCommandments.Bridge;
 // roslyn-bridge --declares — what this bridge can emit, as one JSON object: the kinds it names a node by and the
 // slots a child fills. It is the one ask besides a tree, and a census of recorded streams cannot answer it.
 //
+// --at-once=N              — read N files of a project side by side, the output the same as one at a time.
+//
 // --diagnose               — the compiler's most common errors on stderr first: why a call did not resolve.
 //
 // A failure in any of them ends the bridge with one line on stderr and exit code 1. It never reaches the runtime's
 // abort, which a bridge running as a container's first process never returns from.
 try
 {
-    return Run(args, new Workspace());
+    return Run(args, new Workspace(AtOnce(args)));
 }
 catch (Exception failure)
 {
@@ -28,6 +30,11 @@ catch (Exception failure)
 
     return 1;
 }
+
+// How many files are read side by side: --at-once=N, else one.
+static int AtOnce(string[] args) => args.Where(arg => arg.StartsWith("--at-once=", StringComparison.Ordinal))
+    .Select(arg => int.TryParse(arg["--at-once=".Length..], out var given) ? given : 1)
+    .Where(given => given is >= 1 and <= 512).DefaultIfEmpty(1).First();
 
 static int Run(string[] args, Workspace workspace)
 {
@@ -78,7 +85,7 @@ static int Run(string[] args, Workspace workspace)
 
     using (var tree = Console.OpenStandardOutput())
     {
-        new ContractWriter(roots, null, support).Write(tree, workspace);
+        new ContractWriter(roots, null, support, workspace.AtOnce).Write(tree, workspace);
     }
 
     return 0;
@@ -90,7 +97,7 @@ static void Serve(TextReader input, Stream output, Workspace workspace)
     while (input.ReadLine() is { } line)
     {
         var request = Request.Of(line);
-        new ContractWriter(request.Paths, request.Written, request.Support).Write(output, workspace);
+        new ContractWriter(request.Paths, request.Written, request.Support, workspace.AtOnce).Write(output, workspace);
         output.Flush();
     }
 }

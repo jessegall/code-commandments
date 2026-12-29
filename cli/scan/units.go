@@ -77,6 +77,7 @@ func (s Sources) unitsOf(held Bridge, asked Asked) (*Units, error) {
 	}
 	complete := asked.Complete
 	asked.Complete = func(owner string, codebase *engine.Codebase) error { return complete(owner, s.rooted(codebase)) }
+	held, _ = s.readersOf(held)
 	units, err := readUnits(held, roots, files, asked)
 	printsKeptFor(roots).keep()
 	if leftUnread(err, len(files)) {

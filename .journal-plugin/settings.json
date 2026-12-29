@@ -28,8 +28,8 @@
         "title": "Files read at once",
         "type": "number",
         "kind": "number",
-        "default": 1,
-        "help": "How many processes read one language's files side by side, each writing a share of the files the cache does not already hold while reading them all, so every tree resolves as in one read. It pays where writing the trees is the cost: Python read a third faster at 3. Where reading is the cost it does not: PHP and Vue/TypeScript read slower at 3. Each extra process uses its own core and memory."
+        "default": 0,
+        "help": "How many readers read one language's files side by side, of the files the cache does not already hold. 0 leaves it to the language: C#, Vue and TypeScript are read on 4 cores when the computer has them to spare and on 2 when it is busy; the other languages, which one reader reads soonest, by 1. For C# they share one process; elsewhere each is a process with its own memory."
     },
     {
         "key": "judge_record",

@@ -367,7 +367,7 @@ func (j jsonConfig) RunWith(parallel int) (bool, error) {
 	})
 }
 
-// ReadWith sets how many bridge processes read one language's files side by side.
+// ReadWith sets how many readers read one language's files side by side; nought leaves it to each language.
 func (j jsonConfig) ReadWith(atOnce int) (bool, error) {
 	if _, err := j.Scaffold(DetectRoots(j.root())); err != nil {
 		return false, err
