@@ -16,8 +16,9 @@ func TestTheCacheOfEveryProjectIsShownAndClearedWithoutTouchingWhatStandsBesideI
 	shared := t.TempDir()
 	cache.Register(shared, "/work/shop")
 	line := filepath.Join(shared, cache.Lines, "php", "a.line")
+	prints := filepath.Join(shared, cache.Prints, "a-checkout", "prints.json")
 	session := filepath.Join(shared, "sessions", "one.md")
-	for path, size := range map[string]int{line: 3 << 20, session: 10} {
+	for path, size := range map[string]int{line: 2 << 20, prints: 1 << 20, session: 10} {
 		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
 			t.Fatal(err)
 		}
@@ -42,8 +43,10 @@ func TestTheCacheOfEveryProjectIsShownAndClearedWithoutTouchingWhatStandsBesideI
 	if _, err := clear(shared, false, console); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := os.Stat(line); err == nil {
-		t.Error("the project's cache still stands after it was cleared")
+	for _, path := range []string{line, prints} {
+		if _, err := os.Stat(path); err == nil {
+			t.Errorf("%s still stands after the project's cache was cleared", path)
+		}
 	}
 	if _, err := os.Stat(session); err != nil {
 		t.Error("clearing the cache removed what is no cache")
