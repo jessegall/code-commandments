@@ -165,6 +165,25 @@ expectFailure(OrderNotFound)
 assertSame(7, failure.orderId)
 ```
 
+### unchecked-reply
+
+The body of an HTTP reply is read as the answer, and nothing asks whether the server refused. Many clients only fail
+when no reply came at all, so an error page or an error message arrives as an ordinary body. Ask for the status first,
+or use the client's own call that raises on a refusal.
+
+```pseudo
+// Bad
+reply = http.get(url)
+return reply.json().price   // ← a refusal has a body too, and it is read as a price
+
+// Good
+reply = http.get(url)
+if (!reply.ok) {
+    throw QuoteRefused.withStatus(reply.status)
+}
+return reply.json().price
+```
+
 ## In your language
 
 - **PHP.** Named constructors are static factories (`OrderNotFound::withId($id)`); the cause is `previous: $e`.

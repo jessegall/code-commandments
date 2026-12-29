@@ -1568,6 +1568,14 @@
       "wrong": "function price(freight): Money {\n    if (freight is Parcel) { return parcelRate(freight.weight) }   // ← asks what it is, then does its work for it\n    if (freight is Pallet) { return palletRate(freight.count) }\n    if (freight is Letter) { return letterRate() }\n}",
       "right": "interface Freight {\n    function price(): Money\n}\n\nfunction price(freight: Freight): Money {\n    return freight.price()\n}"
     },
+    "unchecked-reply": {
+      "name": "Unchecked reply",
+      "meaning": "The body of an HTTP reply is read as the answer while nothing looks at whether the server refused the request.",
+      "repair": "Ask a reply whether it was refused before reading its body, and fail by name when it was.",
+      "skill": "commandments-shared-exceptions",
+      "wrong": "reply = http.get(url)\nreturn reply.json().price   // ← a refusal has a body too, and it is read as a price",
+      "right": "reply = http.get(url)\nif (!reply.ok) {\n    throw QuoteRefused.withStatus(reply.status)\n}\nreturn reply.json().price"
+    },
     "undeclared-member": {
       "name": "Undeclared member",
       "meaning": "A member access the receiver's declared type neither declares nor inherits.",

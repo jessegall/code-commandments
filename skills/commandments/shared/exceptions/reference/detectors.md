@@ -7,4 +7,5 @@ Each row is one rule: the sin's id, the symptom its detector flags, and the dete
 - **`rethrown-unchanged`** — A `catch` whose whole body throws back the failure it caught: it adds nothing, which is what writing no clause does — `rethrown-unchanged`
 - **`sentence-assertion`** — A test pins a failure's message to a sentence written out in the test — `sentence-assertion`
 - **`swallow-catch`** — A `catch` whose body is empty, or only returns `null`/`false`/an empty value or moves on: the failure becomes something that looks like an answer — `swallow-catch`
+- **`unchecked-reply`** — The body of an HTTP reply is read as the answer while nothing looks at whether the server refused the request — `unchecked-reply`
 - **`wrapping-without-cause`** — A new failure thrown inside a `catch` without the caught one as its cause: the trace of where it started is lost — `wrapping-without-cause`
