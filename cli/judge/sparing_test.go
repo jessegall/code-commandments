@@ -4,6 +4,7 @@ import (
 	"io"
 	"path/filepath"
 	"reflect"
+	"runtime/debug"
 	"slices"
 	"strings"
 	"testing"
@@ -45,5 +46,21 @@ func TestLettingGoOfTheAnalysesChangesNoFinding(t *testing.T) {
 	slices.SortFunc(judgement.Findings, compare)
 	if len(kept) == 0 || !reflect.DeepEqual(kept, judgement.Findings) {
 		t.Errorf("keeping everything gives %d findings, letting go %d:\n%v\n%v", len(kept), len(judgement.Findings), kept, judgement.Findings)
+	}
+}
+
+func TestGoCleansUpLessOnlyWhereNothingLimitsTheMemoryAndNooneSaidOtherwise(t *testing.T) {
+	before := debug.SetGCPercent(100)
+	t.Cleanup(func() { debug.SetGCPercent(before) })
+	for _, each := range []struct {
+		limited bool
+		said    string
+		want    int
+	}{{false, "", roomyPercent}, {true, "", 100}, {false, "50", 100}} {
+		t.Setenv("GOGC", each.said)
+		tidyLess(each.limited)
+		if got := debug.SetGCPercent(100); got != each.want {
+			t.Errorf("limited %v, GOGC %q: %d percent, not %d", each.limited, each.said, got, each.want)
+		}
 	}
 }

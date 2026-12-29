@@ -58,11 +58,24 @@ func heldNow() uint64 {
 // matter: a check of 6300 files then peaks at half of what it did (docs/memory.md).
 const tidyPercent = 25
 
+// roomyPercent is how much garbage may pile up where nothing limits the memory: a tenth less work than at 100, for half
+// as much memory again.
+const roomyPercent = 200
+
+// tidyLess has Go clean up less often where nothing limits the memory and whoever started the run did not say.
+func tidyLess(limited bool) {
+	if !limited && os.Getenv("GOGC") == "" {
+		debug.SetGCPercent(roomyPercent)
+	}
+}
+
 // stayWithinTheContainer has Go clean up sooner in a container with a limit, and before it reaches that limit, unless
 // whoever started it said how far it may go. The readers of the other languages run beside it and need the rest.
 func stayWithinTheContainer() {
 	limit, limited := cores.ContainerMemory()
 	if !limited {
+		tidyLess(limited)
+
 		return
 	}
 	if os.Getenv("GOGC") == "" {

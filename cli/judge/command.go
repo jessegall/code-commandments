@@ -128,6 +128,8 @@ func (c Command) Run(in *cli.Input, direct cli.Console) (int, error) {
 		defer signal.Done()
 		direct.Err = signal.Stream()
 	}
+	_, limited := cores.ContainerMemory()
+	tidyLess(limited)
 	progress := cli.NewProgress(direct.Err)
 	console := progress.Above(direct)
 	progress.Status("starting")
