@@ -38,6 +38,13 @@ func (s Source) name() string {
 type Library struct {
 	Rules    []Rule
 	Problems []error
+
+	// written are the files read, by the name a call reaches them under, read what each of them holds by its path, shared
+	// the relations many rules read, and claimed the file that holds each sin name: what further files are read against.
+	written map[string][]Source
+	read    map[string]file
+	shared  map[string]relation
+	claimed map[string]Source
 }
 
 // Load reads every rule file through one reading: installed and project rules alike. A rule may call a definition of
@@ -45,17 +52,23 @@ type Library struct {
 // [“project/rule.definition”, …] when both origins hold a rule of that name. A sin name or alias written twice is a
 // diagnostic naming both files, and the first file read keeps it.
 func Load(sources []Source, skills Skills) Library {
-	var library Library
-	written := map[string][]Source{}
-	read := map[string]file{}
-	shared := map[string]relation{}
+	return Library{}.With(sources, skills)
+}
+
+// With is the library with further rule files read into it, as if they stood after its own: they call its definitions
+// and may not take its names. None of its own files is read again, and the library itself stays as it is.
+func (l Library) With(sources []Source, skills Skills) Library {
+	library := Library{Rules: slices.Clip(l.Rules), Problems: slices.Clip(l.Problems)}
+	library.written, library.read = copyOf(l.written), copyOf(l.read)
+	library.shared, library.claimed = copyOf(l.shared), copyOf(l.claimed)
+	written, read, shared, claimed := library.written, library.read, library.shared, library.claimed
 	var rules []Source
 	for _, each := range sources {
 		if defined, isDefinitions, err := sharedDefinitions(each); isDefinitions {
 			if err != nil {
 				library.Problems = append(library.Problems, err)
 			} else {
-				written[each.name()] = append(written[each.name()], each)
+				written[each.name()] = append(slices.Clip(written[each.name()]), each)
 				read[each.Path] = file{Definitions: defined}
 			}
 
@@ -89,18 +102,17 @@ func Load(sources []Source, skills Skills) Library {
 
 			continue
 		}
-		written[each.name()] = append(written[each.name()], each)
+		written[each.name()] = append(slices.Clip(written[each.name()]), each)
 		if !decoded.IsStub() {
 			read[each.Path] = decoded
 		}
 	}
 
-	claimed := map[string]Source{}
 	for _, each := range rules {
 		if _, readable := read[each.Path]; !readable {
 			continue
 		}
-		parsed, err := parse(each.name(), each.Text, skills, library.outside(each, written, read), shared)
+		parsed, err := parse(each.name(), each.Text, skills, library.outside(each), shared)
 		if err != nil {
 			library.Problems = append(library.Problems, located(each, err))
 
@@ -119,6 +131,13 @@ func Load(sources []Source, skills Skills) Library {
 	}
 
 	return library
+}
+
+func copyOf[Held any](named map[string]Held) map[string]Held {
+	made := make(map[string]Held, len(named))
+	maps.Copy(made, named)
+
+	return made
 }
 
 // relationFile is a relation many rules read, in a file of its own under rules/relations: rows built once from the
@@ -241,7 +260,7 @@ func claims(read Rule) []string {
 }
 
 // outside finds a definition another file declares, for a call written as rule.definition, origin/rule.definition.
-func (l Library) outside(asking Source, written map[string][]Source, read map[string]file) outsideDefinitions {
+func (l Library) outside(asking Source) outsideDefinitions {
 	return func(call string) (map[string]definition, error) {
 		origin, qualified, isQualified := strings.Cut(call, "/")
 		if !isQualified {
@@ -252,7 +271,7 @@ func (l Library) outside(asking Source, written map[string][]Source, read map[st
 			return nil, nil
 		}
 		var candidates []Source
-		for _, each := range written[ruleName] {
+		for _, each := range l.written[ruleName] {
 			if origin == "" || each.Origin == origin {
 				candidates = append(candidates, each)
 			}
@@ -268,7 +287,7 @@ func (l Library) outside(asking Source, written map[string][]Source, read map[st
 
 			return nil, fmt.Errorf("%q is ambiguous: %s both hold a rule %q; write installed/%s or project/%s", call, strings.Join(paths, " and "), ruleName, qualified, qualified)
 		}
-		holder := read[candidates[0].Path]
+		holder := l.read[candidates[0].Path]
 		if _, found := holder.Definitions[defined]; !found {
 			return nil, fmt.Errorf("the rule %s holds no definition %q%s", candidates[0].Path, defined, didYouMean(defined, slices.Collect(maps.Keys(holder.Definitions))))
 		}

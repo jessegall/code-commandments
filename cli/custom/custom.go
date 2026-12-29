@@ -99,7 +99,7 @@ func Load(root string) Project {
 		sources = append(sources, rule.Source{Origin: rule.Project, Path: fromRoot(root, path), Text: written})
 	}
 
-	library := rule.Load(append(rules.Sources(), sources...), project.skill)
+	library := rules.With(sources, project.skill)
 	project.Rules = slices.DeleteFunc(library.Rules, func(read rule.Rule) bool { return read.Origin() != rule.Project })
 	for _, problem := range library.Problems {
 		project.Unreadable = append(project.Unreadable, problem.Error())
@@ -176,7 +176,7 @@ func (p Project) Read(path string) (rule.Rule, error) {
 	}
 
 	own := rule.Source{Origin: rule.Project, Path: filepath.ToSlash(path), Text: text}
-	library := rule.Load(append(rules.Sources(), own), p.skill)
+	library := rules.With([]rule.Source{own}, p.skill)
 	for _, read := range library.Rules {
 		if read.Origin() == rule.Project {
 			return read, nil

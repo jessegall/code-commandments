@@ -137,6 +137,11 @@ func sourcesIn(files fs.FS) []rule.Source {
 
 var installed = rule.Load(Sources(), skill.Slugged)
 
+// With is the installed rules with a project's own files read against them.
+func With(own []rule.Source, skills rule.Skills) rule.Library {
+	return installed.With(own, skills)
+}
+
 // Problems is each installed rule file the loader could not read, naming the file.
 func Problems() []error {
 	return installed.Problems
