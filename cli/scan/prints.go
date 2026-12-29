@@ -10,15 +10,19 @@ import (
 	"sync"
 	"time"
 
+	"github.com/jessegall/code-commandments/cache"
 	"github.com/jessegall/code-commandments/cli"
 	"github.com/jessegall/code-commandments/cli/atomic"
+	"github.com/jessegall/code-commandments/cli/git"
 	"github.com/jessegall/code-commandments/cli/workspace"
 	"github.com/jessegall/code-commandments/walk"
 )
 
-// keptPrints is the file a project's runs keep each file's fingerprint in, beside the size and change time the file had
-// then, so a later run reads a file for its fingerprint only when either moved. A file changed less than settledAfter
-// before a run ends is left out, since a second edit inside one tick of the clock would not move its time.
+// keptPrints is the file the runs of one checkout keep each file's fingerprint in, beside the size and change time the
+// file had then, so a later run reads a file for its fingerprint only when either moved. A file changed less than
+// settledAfter before a run ends is left out, since a second edit inside one tick of the clock would not move its time.
+// Every checkout has a list of its own, so a run never reads, looks for or writes the files of another, and the list of
+// a removed worktree is forgotten with the other folders no run uses.
 type keptPrints struct {
 	path string
 }
@@ -36,12 +40,15 @@ func printsKeptFor(roots []string) keptPrints {
 	if len(roots) == 0 {
 		return keptPrints{}
 	}
-	shared := workspace.SharedFolder(roots[0])
+	shared, root := workspace.SharedFolder(roots[0]), git.Root(roots[0])
 	if shared == "" {
 		return keptPrints{}
 	}
+	if root == "" {
+		root = folderOf(roots[0])
+	}
 
-	return keptPrints{filepath.Join(shared, "prints.json")}
+	return keptPrints{filepath.Join(shared, cache.Prints, checkoutNamed(root), "prints.json")}
 }
 
 func (k keptPrints) read() map[string][2]string {
@@ -60,6 +67,10 @@ func (k keptPrints) hold() {
 	if _, held := printsHeld.LoadOrStore(k.path, true); held {
 		return
 	}
+	if folder := filepath.Dir(k.path); walk.IsFolder(folder) {
+		cache.Used(folder)
+	}
+	k.removeProjectList()
 	for path, kept := range k.read() {
 		print, err := hex.DecodeString(kept[1])
 		if err != nil || len(print) != 32 {
@@ -68,6 +79,13 @@ func (k keptPrints) hold() {
 		walk.HoldPrint(path, kept[0], [32]byte(print))
 	}
 	k.keptAt(walk.ReadForPrint())
+}
+
+// removeProjectList removes the one list every checkout of the project shared before each had its own.
+func (k keptPrints) removeProjectList() {
+	shared := filepath.Dir(filepath.Dir(filepath.Dir(k.path)))
+	_ = os.Remove(filepath.Join(shared, "prints.json"))
+	_ = os.Remove(filepath.Join(shared, "prints.json.lock"))
 }
 
 func (k keptPrints) keptAt(read int64) (was int64) {

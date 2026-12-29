@@ -4,6 +4,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"maps"
 	"os"
 	"slices"
 	"strings"
@@ -20,7 +21,7 @@ type pass struct {
 	run  func(file) file
 }
 
-var passes = []pass{{"order", orderedFile}}
+var passes = []pass{{"order", orderedFile}, {"file", fileAsked}}
 
 func passesOn() []string {
 	off := strings.Split(os.Getenv("COMMANDMENTS_RULE_PASSES_OFF"), ",")
@@ -98,6 +99,68 @@ func orderedFile(read file) file {
 	}
 
 	return made
+}
+
+// fileAsked finds the checks of where that read nothing of a node but its file, such as whether that is a test file or
+// where it lies, so a judging asks them once a file.
+func fileAsked(read file) file {
+	made, where := read, read.Find.Where
+	if where == nil || read.Find.From != nil {
+		return made
+	}
+	checks := []Expr{*where}
+	if where.Operator == "and" {
+		checks = where.Operands
+	}
+	for _, each := range checks {
+		if readsOnlyTheFile(each, map[string]bool{read.Find.As: false}, read.Definitions) {
+			made.ofTheFile = append(made.ofTheFile, each)
+		}
+	}
+
+	return made
+}
+
+// readsOnlyTheFile says whether an expression reads nothing of the selected node but its file, through every definition
+// it calls. The names in scope each say whether they hold such an answer already, or the node itself; a name bound
+// further in, by an iterator, is in no scope here and so reads as neither.
+func readsOnlyTheFile(expression Expr, scope map[string]bool, definitions map[string]definition) bool {
+	if expression.IsReference() {
+		ofTheFile, isBound := scope[expression.Name()]
+		if !isBound {
+			return expression.Name() == parameterName
+		}
+
+		return ofTheFile || len(expression.Reference) > 1 && expression.Reference[1] == "file"
+	}
+	if defined, isDefinition := definitions[expression.Operator]; isDefinition {
+		own := map[string]bool{}
+		for at, name := range defined.Args {
+			handed := expression.Operands[at]
+			own[name] = readsOnlyTheFile(handed, scope, definitions)
+			if !own[name] && !isTheNode(handed, scope) {
+				return false
+			}
+		}
+
+		return readsOnlyTheFile(defined.Expr, own, definitions)
+	}
+	for _, each := range slices.Concat(expression.Operands, slices.Collect(maps.Values(expression.Arms))) {
+		if !readsOnlyTheFile(each, scope, definitions) {
+			return false
+		}
+	}
+
+	return true
+}
+
+func isTheNode(expression Expr, scope map[string]bool) bool {
+	if !expression.IsReference() || len(expression.Reference) != 1 {
+		return false
+	}
+	ofTheFile, isBound := scope[expression.Name()]
+
+	return isBound && !ofTheFile
 }
 
 // CacheKey is the digest a compiled rule is kept under: the effective rule with every definition it calls, the

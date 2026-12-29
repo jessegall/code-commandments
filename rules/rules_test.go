@@ -2,6 +2,7 @@ package rules_test
 
 import (
 	"encoding/json"
+	"fmt"
 	"os"
 	"path/filepath"
 	"slices"
@@ -116,5 +117,34 @@ func TestTheDocumentsNameNoUnpublishedRule(t *testing.T) {
 	}
 	if len(rules.Named()) != len(described) {
 		t.Errorf("a marker is checked against %d names of %d rule files", len(rules.Named()), len(described))
+	}
+}
+
+func TestAProjectsOwnRulesAreReadAgainstTheInstalledOnesWithoutReadingThoseAgain(t *testing.T) {
+	const own = `{"$schema":"commandments:generic-rule/v2","engine":"php","sin":{"name":"%s","skill":"shared/flow","description":"d"},"find":{"select":"if","as":"s","where":%s}}`
+	source := func(name, sin, where string) rule.Source {
+		return rule.Source{Origin: rule.Project, Path: ".commandments/custom/" + name + ".json", Text: fmt.Appendf(nil, own, sin, where)}
+	}
+	sources := []rule.Source{
+		source("Calls", "calls-a-shared-definition", `["tree.nullish","$s"]`),
+		source("Taken", "redundant-else", `["exists","$s"]`),
+	}
+
+	whole := rule.Load(append(rules.Sources(), sources...), skill.Slugged)
+	var read rule.Library
+	taken := testing.AllocsPerRun(1, func() { read = rules.With(sources, skill.Slugged) })
+	again := testing.AllocsPerRun(1, func() { rule.Load(rules.Sources(), skill.Slugged) })
+
+	if len(read.Rules) != len(whole.Rules) || read.Rules[len(read.Rules)-1].Name() != whole.Rules[len(whole.Rules)-1].Name() {
+		t.Errorf("read against the installed rules a project has %d rules, and %d read whole", len(read.Rules), len(whole.Rules))
+	}
+	if len(read.Problems) != len(whole.Problems) || read.Problems[len(read.Problems)-1].Error() != whole.Problems[len(whole.Problems)-1].Error() {
+		t.Errorf("the refused rule is reported as %v, and read whole as %v", read.Problems, whole.Problems)
+	}
+	if taken*10 > again {
+		t.Errorf("reading two rules of a project took %.0f allocations, where reading every installed rule takes %.0f", taken, again)
+	}
+	if len(rules.With(nil, skill.Slugged).Rules) != len(whole.Rules)-1 {
+		t.Error("a project's rules stayed among the installed ones")
 	}
 }

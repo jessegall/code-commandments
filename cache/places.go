@@ -15,9 +15,10 @@ import (
 // The folders of a project's shared folder that hold nothing but cache. A project the journal drives keeps its cache
 // beside its sessions and its settings, so only these are ever measured, trimmed or cleared.
 const (
-	Lines = "lines"
-	Trees = "trees"
-	Mypy  = "mypy-cache"
+	Lines  = "lines"
+	Trees  = "trees"
+	Prints = "prints"
+	Mypy   = "mypy-cache"
 )
 
 const placeFile = ".place"
@@ -79,7 +80,10 @@ func Places() []Place {
 }
 
 func (p Place) entries() []entry {
-	held := append(filesIn(filepath.Join(p.Folder, Lines)), filesIn(filepath.Join(p.Folder, Trees))...)
+	var held []entry
+	for _, name := range []string{Lines, Trees, Prints} {
+		held = append(held, filesIn(filepath.Join(p.Folder, name))...)
+	}
 	checkouts, _ := os.ReadDir(filepath.Join(p.Folder, Mypy))
 	for _, checkout := range checkouts {
 		path := filepath.Join(p.Folder, Mypy, checkout.Name())
@@ -105,7 +109,7 @@ func (p Place) Holds() (size int64, used time.Time) {
 
 // Clear removes the project's cache and nothing else its shared folder holds.
 func (p Place) Clear() error {
-	for _, name := range []string{Lines, Trees, Mypy} {
+	for _, name := range []string{Lines, Trees, Prints, Mypy} {
 		if err := os.RemoveAll(filepath.Join(p.Folder, name)); err != nil {
 			return err
 		}

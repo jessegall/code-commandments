@@ -422,9 +422,15 @@ func ReadingTurn(checkout string) string {
 	if folder == "" || root == "" {
 		return ""
 	}
+
+	return filepath.Join(folder, "reading", checkoutNamed(root)+".lock")
+}
+
+// checkoutNamed is the name a checkout's own files carry in the folder every checkout of the project shares.
+func checkoutNamed(root string) string {
 	sum := sha256.Sum256([]byte(root))
 
-	return filepath.Join(folder, "reading", hex.EncodeToString(sum[:8])+".lock")
+	return hex.EncodeToString(sum[:8])
 }
 
 const readingWaitedAtMost = 10 * time.Minute

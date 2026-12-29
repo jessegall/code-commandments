@@ -6,9 +6,12 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 
+	"github.com/jessegall/code-commandments/cache"
+	"github.com/jessegall/code-commandments/cli/workspace"
 	"github.com/jessegall/code-commandments/walk"
 )
 
@@ -93,5 +96,53 @@ func TestARunKeepsEachSettledPrintAndLeavesOutAFileJustWritten(t *testing.T) {
 	}
 	if _, held := now[gone]; held {
 		t.Errorf("a file that is gone is still kept")
+	}
+}
+
+// One list for every checkout grew to 356,000 files in a project with 23 worktrees: 96 MB read and written, and every
+// file of it looked for, at each saved file.
+func TestACheckoutNeverReadsOrWritesThePrintsOfAnother(t *testing.T) {
+	project := repository(t)
+	journalDriven(t, project)
+	written(t, project, "cart.php", "<?php\n")
+	inRepository(t, project, "add", "-A")
+	inRepository(t, project, "commit", "-m", "the shop")
+	worktree := filepath.Join(project, ".journal", "worktrees", "worker-1")
+	inRepository(t, project, "worktree", "add", "-b", "a-worker", worktree)
+	shared := workspace.SharedFolder(project)
+	sharedByAll := filepath.Join(shared, "prints.json")
+	ofTheProject, ofTheWorktree := printsKeptFor([]string{project}), printsKeptFor([]string{worktree})
+	const untouched = "a list only a run of the main checkout may touch"
+	for _, list := range []string{sharedByAll, ofTheProject.path} {
+		if err := os.MkdirAll(filepath.Dir(list), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(list, []byte(untouched), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	own := filepath.Join(worktree, "cart.php")
+	anHourAgo := time.Now().Add(-time.Hour)
+	if err := os.Chtimes(own, anHourAgo, anHourAgo); err != nil {
+		t.Fatal(err)
+	}
+
+	ofTheWorktree.hold()
+	if _, err := walk.Print(own); err != nil {
+		t.Fatal(err)
+	}
+	ofTheWorktree.keep()
+
+	if _, held := ofTheWorktree.read()[own]; !held {
+		t.Errorf("the worktree does not keep the print of its own %s", own)
+	}
+	if now, _ := os.ReadFile(ofTheProject.path); string(now) != untouched {
+		t.Errorf("a run of the worktree wrote the main checkout's list: %s", now)
+	}
+	if !strings.HasPrefix(ofTheWorktree.path, filepath.Join(shared, cache.Prints)+string(filepath.Separator)) {
+		t.Errorf("the worktree's list is kept at %s, where no sweep forgets it once the worktree is gone", ofTheWorktree.path)
+	}
+	if walk.IsFile(sharedByAll) {
+		t.Error("the one list every checkout shared before still stands")
 	}
 }
