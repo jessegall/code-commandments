@@ -1,0 +1,164 @@
+{
+  "package": "replies",
+  "ecosystem": "standard",
+  "versions": "",
+  "provenance": "each language's own HTTP client, whose call answers a reply also when the server refused the request: JavaScript fetch, Go net/http and .NET HttpClient; with the members of a reply that say whether it was refused (reply.refusal) and those that read its body (reply.body)",
+  "entries": [
+    {
+      "type": "",
+      "name": "fetch",
+      "effect": "sends-request",
+      "execution": "call"
+    },
+    {
+      "type": "net/http",
+      "name": "Get",
+      "effect": "sends-request",
+      "execution": "call"
+    },
+    {
+      "type": "net/http",
+      "name": "Post",
+      "effect": "sends-request",
+      "execution": "call"
+    },
+    {
+      "type": "net/http",
+      "name": "PostForm",
+      "effect": "sends-request",
+      "execution": "call"
+    },
+    {
+      "type": "net/http.Client",
+      "name": "Get",
+      "effect": "sends-request",
+      "execution": "call"
+    },
+    {
+      "type": "net/http.Client",
+      "name": "Post",
+      "effect": "sends-request",
+      "execution": "call"
+    },
+    {
+      "type": "net/http.Client",
+      "name": "PostForm",
+      "effect": "sends-request",
+      "execution": "call"
+    },
+    {
+      "type": "net/http.Client",
+      "name": "Do",
+      "effect": "sends-request",
+      "execution": "call"
+    },
+    {
+      "type": "global::System.Net.Http.HttpClient",
+      "name": "GetAsync",
+      "effect": "sends-request",
+      "execution": "call"
+    },
+    {
+      "type": "global::System.Net.Http.HttpClient",
+      "name": "PostAsync",
+      "effect": "sends-request",
+      "execution": "call"
+    },
+    {
+      "type": "global::System.Net.Http.HttpClient",
+      "name": "PutAsync",
+      "effect": "sends-request",
+      "execution": "call"
+    },
+    {
+      "type": "global::System.Net.Http.HttpClient",
+      "name": "PatchAsync",
+      "effect": "sends-request",
+      "execution": "call"
+    },
+    {
+      "type": "global::System.Net.Http.HttpClient",
+      "name": "DeleteAsync",
+      "effect": "sends-request",
+      "execution": "call"
+    },
+    {
+      "type": "global::System.Net.Http.HttpClient",
+      "name": "SendAsync",
+      "effect": "sends-request",
+      "execution": "call"
+    },
+    {
+      "type": "global::System.Net.Http.HttpClient",
+      "name": "Send",
+      "effect": "sends-request",
+      "execution": "call"
+    }
+  ],
+  "identities": [
+    {
+      "name": "reply.refusal",
+      "type": "ok"
+    },
+    {
+      "name": "reply.refusal",
+      "type": "status"
+    },
+    {
+      "name": "reply.refusal",
+      "type": "statusText"
+    },
+    {
+      "name": "reply.refusal",
+      "type": "StatusCode"
+    },
+    {
+      "name": "reply.refusal",
+      "type": "Status"
+    },
+    {
+      "name": "reply.refusal",
+      "type": "IsSuccessStatusCode"
+    },
+    {
+      "name": "reply.refusal",
+      "type": "EnsureSuccessStatusCode"
+    },
+    {
+      "name": "reply.body",
+      "type": "json"
+    },
+    {
+      "name": "reply.body",
+      "type": "text"
+    },
+    {
+      "name": "reply.body",
+      "type": "blob"
+    },
+    {
+      "name": "reply.body",
+      "type": "arrayBuffer"
+    },
+    {
+      "name": "reply.body",
+      "type": "bytes"
+    },
+    {
+      "name": "reply.body",
+      "type": "formData"
+    },
+    {
+      "name": "reply.body",
+      "type": "body"
+    },
+    {
+      "name": "reply.body",
+      "type": "Body"
+    },
+    {
+      "name": "reply.body",
+      "type": "Content"
+    }
+  ]
+}

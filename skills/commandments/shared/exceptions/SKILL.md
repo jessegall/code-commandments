@@ -174,6 +174,25 @@ expectFailure(OrderNotFound)
 assertSame(7, failure.orderId)
 ```
 
+### unchecked-reply
+
+The body of an HTTP reply is read as the answer, and nothing asks whether the server refused. Many clients only fail
+when no reply came at all, so an error page or an error message arrives as an ordinary body. Ask for the status first,
+or use the client's own call that raises on a refusal.
+
+```pseudo
+// Bad
+reply = http.get(url)
+return reply.json().price   // ← a refusal has a body too, and it is read as a price
+
+// Good
+reply = http.get(url)
+if (!reply.ok) {
+    throw QuoteRefused.withStatus(reply.status)
+}
+return reply.json().price
+```
+
 ## In your language
 
 - **PHP.** Named constructors are static factories (`OrderNotFound::withId($id)`); the cause is `previous: $e`.
@@ -188,7 +207,7 @@ assertSame(7, failure.orderId)
 ## Commands
 
 - `{{binary}} judge --skill=shared/exceptions` — find every one of these in the codebase.
-- `{{binary}} info <sin>` — what one rule flags, why it is a sin, and the fix. The sins here: `generic-exception`, `message-at-throw`, `rethrown-unchanged`, `sentence-assertion`, `swallow-catch`, `wrapping-without-cause`.
+- `{{binary}} info <sin>` — what one rule flags, why it is a sin, and the fix. The sins here: `generic-exception`, `message-at-throw`, `rethrown-unchanged`, `sentence-assertion`, `swallow-catch`, `unchecked-reply`, `wrapping-without-cause`.
 - `{{binary}} report --detector=<Detector> --reason="…" --best-design="…" --ref=path:line` — the flagged code is CORRECT under the architecture and the rule is wrong. That is the only thing a report claims: a finding you agree with is yours to fix, however far the fix cascades.
 
 ## Reference

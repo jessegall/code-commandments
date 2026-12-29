@@ -1,0 +1,559 @@
+{
+  "$schema": "commandments:generic-rule/v2",
+  "engine": [
+    "csharp",
+    "go",
+    "python",
+    "typescript"
+  ],
+  "sin": {
+    "name": "unchecked-reply",
+    "aliases": [
+      "UncheckedReply"
+    ],
+    "skill": "shared/exceptions",
+    "description": "The body of an HTTP reply is read as the answer while nothing looks at whether the server refused the request",
+    "rule": "Ask a reply whether it was refused before reading its body, and fail by name when it was.",
+    "suggestion": "Check the reply's status, or call the client's own raise-on-failure, and throw a named failure that carries the status."
+  },
+  "definitions": {
+    "sends": {
+      "args": [
+        "c"
+      ],
+      "expr": [
+        "and",
+        [
+          "proven",
+          [
+            "hasEffect",
+            "$c",
+            "sends-request"
+          ]
+        ],
+        [
+          "none",
+          [
+            "descendants",
+            "$c.callee",
+            "call"
+          ],
+          "d",
+          [
+            "proven",
+            [
+              "hasEffect",
+              "$d",
+              "raises-on-failure"
+            ]
+          ]
+        ]
+      ]
+    },
+    "settled": {
+      "args": [
+        "c"
+      ],
+      "expr": [
+        "coalesce",
+        [
+          "last",
+          [
+            "follow",
+            "$c.parent",
+            "parent",
+            "await"
+          ]
+        ],
+        "$c"
+      ]
+    },
+    "names": {
+      "args": [
+        "a",
+        "what"
+      ],
+      "expr": [
+        "has",
+        [
+          "identities",
+          "$what"
+        ],
+        "$a.member.name"
+      ]
+    },
+    "readFrom": {
+      "args": [
+        "n"
+      ],
+      "expr": [
+        "first",
+        [
+          "filter",
+          [
+            "list",
+            "$n.parent"
+          ],
+          "p",
+          [
+            "and",
+            [
+              "=",
+              "$p.kind",
+              "access"
+            ],
+            [
+              "=",
+              "$n.role",
+              "subject"
+            ]
+          ]
+        ]
+      ]
+    },
+    "readsBody": {
+      "args": [
+        "a"
+      ],
+      "expr": [
+        "and",
+        [
+          "names",
+          "$a",
+          "reply.body"
+        ],
+        [
+          "not",
+          [
+            "and",
+            [
+              "=",
+              "$a.parent.kind",
+              "access"
+            ],
+            [
+              "=",
+              "$a.parent.member.name",
+              "Close"
+            ]
+          ]
+        ]
+      ]
+    },
+    "handler": {
+      "args": [
+        "a"
+      ],
+      "expr": [
+        "first",
+        [
+          "filter",
+          [
+            "list",
+            [
+              "get",
+              [
+                "first",
+                "$a.parent.arguments"
+              ],
+              "value"
+            ]
+          ],
+          "f",
+          [
+            "and",
+            [
+              "=",
+              "$a.member.name",
+              "then"
+            ],
+            [
+              "=",
+              "$a.parent.kind",
+              "call"
+            ],
+            [
+              "=",
+              "$f.kind",
+              "function"
+            ]
+          ]
+        ]
+      ]
+    },
+    "heldIn": {
+      "args": [
+        "v"
+      ],
+      "expr": [
+        "case",
+        "$v.parent.kind",
+        {
+          "declarator": "$v.parent.binding",
+          "assignment": [
+            "first",
+            "$v.parent.targets"
+          ],
+          "access": [
+            "get",
+            [
+              "first",
+              [
+                "get",
+                [
+                  "handler",
+                  [
+                    "readFrom",
+                    "$v"
+                  ]
+                ],
+                "parameters"
+              ]
+            ],
+            "binding"
+          ]
+        },
+        null
+      ]
+    },
+    "usesOf": {
+      "args": [
+        "b"
+      ],
+      "kept": true,
+      "expr": [
+        "filter",
+        [
+          "descendants",
+          [
+            "coalesce",
+            [
+              "enclosing",
+              "$b",
+              "function"
+            ],
+            [
+              "enclosing",
+              "$b",
+              "file"
+            ]
+          ],
+          "reference"
+        ],
+        "r",
+        [
+          "and",
+          [
+            "proven",
+            [
+              "sameSymbol",
+              "$r",
+              "$b"
+            ]
+          ],
+          [
+            "!=",
+            "$r.role",
+            "targets"
+          ]
+        ]
+      ]
+    },
+    "bodyIn": {
+      "args": [
+        "a"
+      ],
+      "expr": [
+        "heldIn",
+        [
+          "settled",
+          [
+            "case",
+            "$a.parent.kind",
+            {
+              "call": "$a.parent"
+            },
+            "$a"
+          ]
+        ]
+      ]
+    },
+    "namesIn": {
+      "args": [
+        "b"
+      ],
+      "expr": [
+        "append",
+        [
+          "filter",
+          [
+            "list",
+            "$b"
+          ],
+          "x",
+          [
+            "in",
+            "$x.kind",
+            "binding",
+            "reference"
+          ]
+        ],
+        [
+          "descendants",
+          "$b",
+          "binding"
+        ]
+      ]
+    },
+    "tested": {
+      "args": [
+        "u"
+      ],
+      "expr": [
+        "some",
+        [
+          "ancestors",
+          "$u"
+        ],
+        "i",
+        [
+          "and",
+          [
+            "in",
+            "$i.kind",
+            "if",
+            "conditional"
+          ],
+          [
+            "within",
+            "$u",
+            "$i.condition"
+          ]
+        ]
+      ]
+    },
+    "handedToCheck": {
+      "args": [
+        "u"
+      ],
+      "expr": [
+        "and",
+        [
+          "=",
+          "$u.parent.kind",
+          "argument"
+        ],
+        [
+          "=",
+          [
+            "count",
+            "$u.parent.parent.arguments"
+          ],
+          1
+        ],
+        [
+          "=",
+          "$u.parent.parent.parent.kind",
+          "expression-statement"
+        ]
+      ]
+    },
+    "asked": {
+      "args": [
+        "b"
+      ],
+      "expr": [
+        "and",
+        [
+          "exists",
+          "$b"
+        ],
+        [
+          "some",
+          [
+            "namesIn",
+            "$b"
+          ],
+          "n",
+          [
+            "some",
+            [
+              "usesOf",
+              "$n"
+            ],
+            "u",
+            [
+              "or",
+              [
+                "tested",
+                "$u"
+              ],
+              [
+                "and",
+                [
+                  "in",
+                  "$b.kind",
+                  "binding",
+                  "reference"
+                ],
+                [
+                  "handedToCheck",
+                  "$u"
+                ]
+              ]
+            ]
+          ]
+        ]
+      ]
+    },
+    "unchecked": {
+      "args": [
+        "uses"
+      ],
+      "expr": [
+        "and",
+        [
+          "every",
+          "$uses",
+          "u",
+          [
+            "exists",
+            [
+              "readFrom",
+              "$u"
+            ]
+          ]
+        ],
+        [
+          "some",
+          "$uses",
+          "u",
+          [
+            "readsBody",
+            [
+              "readFrom",
+              "$u"
+            ]
+          ]
+        ],
+        [
+          "none",
+          "$uses",
+          "u",
+          [
+            "names",
+            [
+              "readFrom",
+              "$u"
+            ],
+            "reply.refusal"
+          ]
+        ],
+        [
+          "none",
+          "$uses",
+          "u",
+          [
+            "and",
+            [
+              "readsBody",
+              [
+                "readFrom",
+                "$u"
+              ]
+            ],
+            [
+              "asked",
+              [
+                "bodyIn",
+                [
+                  "readFrom",
+                  "$u"
+                ]
+              ]
+            ]
+          ]
+        ]
+      ]
+    }
+  },
+  "find": {
+    "select": "call",
+    "as": "c",
+    "where": [
+      "and",
+      [
+        "not",
+        "$c.file.test"
+      ],
+      [
+        "sends",
+        "$c"
+      ]
+    ],
+    "let": [
+      [
+        "v",
+        [
+          "settled",
+          "$c"
+        ]
+      ],
+      [
+        "held",
+        [
+          "heldIn",
+          "$v"
+        ]
+      ]
+    ],
+    "having": [
+      "or",
+      [
+        "and",
+        [
+          "exists",
+          [
+            "readFrom",
+            "$v"
+          ]
+        ],
+        [
+          "readsBody",
+          [
+            "readFrom",
+            "$v"
+          ]
+        ],
+        [
+          "not",
+          [
+            "asked",
+            [
+              "bodyIn",
+              [
+                "readFrom",
+                "$v"
+              ]
+            ]
+          ]
+        ]
+      ],
+      [
+        "and",
+        [
+          "exists",
+          "$held"
+        ],
+        [
+          "unchecked",
+          [
+            "usesOf",
+            "$held"
+          ]
+        ]
+      ]
+    ],
+    "emit": "$c"
+  }
+}

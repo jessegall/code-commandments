@@ -223,12 +223,13 @@ exit: 1
   [36mshop/vat_bands.py:7[0m  shop.vat_bands.VatBand  [2m[const-class-enum][0m
   [36mshop/webhook_events.py:13[0m  (file)::handle  [2m[string-match-mirrors-enum][0m
 
-[1;33mshared/exceptions[0m  (26)
+[1;33mshared/exceptions[0m  (29)
   [1;36m↳ LOAD the skill `commandments-shared-exceptions` before fixing[0m
   [36mshop/badges.py:42[0m  shop.badges.Badge::render  [2m[message-at-throw][0m
   [36mshop/badges.py:58[0m  shop.badges.Ribbon::render  [2m[message-at-throw][0m
   [36mshop/catalog_file.py:27[0m  (file)::load_catalog  [2m[swallow-catch][0m
   [36mshop/count_sheets.py:14[0m  shop.count_sheets.CountSheet::post  [2m[rethrown-unchanged][0m
+  [36mshop/courier_quotes.py:14[0m  (file)::quoted_cents  [2m[unchecked-reply][0m
   [36mshop/csv_tokens.py:20[0m  shop.csv_tokens.PriceListReader::expect  [2m[message-at-throw][0m
   [36mshop/feed_reader.py:18[0m  (file)::read_feed  [2m[wrapping-without-cause][0m
   [36mshop/label_queue.py:14[0m  shop.label_queue.LabelQueue::pop  [2m[message-at-throw][0m
@@ -242,6 +243,8 @@ exit: 1
   [36mshop/sessions.py:17[0m  (file)::basket  [2m[generic-exception][0m
   [36mshop/sessions.py:17[0m  (file)::basket  [2m[message-at-throw][0m
   [36mshop/shelf_imports.py:10[0m  (file)::import_plan  [2m[rethrown-unchanged][0m
+  [36mshop/shelf_photos.py:16[0m  shop.shelf_photos.ShelfPhotos::save  [2m[unchecked-reply][0m
+  [36mshop/slip_downloads.py:8[0m  (file)::slip_texts  [2m[unchecked-reply][0m
   [36mshop/stock_holds.py:10[0m  (file)::hold  [2m[rethrown-unchanged][0m
   [36mshop/streams_io.py:13[0m  shop.streams_io.LineStream::read_line  [2m[generic-exception][0m
   [36mshop/streams_io.py:13[0m  shop.streams_io.LineStream::read_line  [2m[message-at-throw][0m
@@ -442,9 +445,9 @@ exit: 1
 [2m↳ the rule above all: trace each sin to where the value is BORN and fix it THERE — read fix-at-the-source.[0m
 [2m↳ don't recognise a rule above? `commandments info <sin>` — what it flags, why it is a sin, the fix, an example.[0m
 
-[1m344 sins[0m across 17 skills.
+[1m347 sins[0m across 17 skills.
 
 --- stderr
-· read 328 files in <took> (0 from the cache, 328 by the bridges), judged in <took> (793 rule answers from memory, 48407 asked): 344 sins
+· read 331 files in <took> (0 from the cache, 331 by the bridges), judged in <took> (806 rule answers from memory, 49175 asked): 347 sins
 
 --- files

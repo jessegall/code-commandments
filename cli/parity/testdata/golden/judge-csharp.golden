@@ -214,8 +214,9 @@ exit: 1
   [36mShop/Stock/StockZones.cs:4[0m  global::Shop.Stock.Zone  [2m[const-class-enum][0m
   [36mShop/Tags/TagSpeech.cs:16[0m  global::Shop.Tags.TagSpeech  [2m[side-table-trait][0m
 
-[1;33mshared/exceptions[0m  (23)
+[1;33mshared/exceptions[0m  (26)
   [1;36m↳ LOAD the skill `commandments-shared-exceptions` before fixing[0m
+  [36mShop/CourierQuotes.cs:18[0m  global::Shop.CourierQuotes::Ask  [2m[unchecked-reply][0m
   [36mShop/Documents/InvoiceArchive.cs:16[0m  global::Shop.Documents.InvoiceArchive::NumberOf  [2m[message-at-throw][0m
   [36mShop/Documents/InvoiceArchive.cs:16[0m  global::Shop.Documents.InvoiceArchive::NumberOf  [2m[wrapping-without-cause][0m
   [36mShop/Documents/InvoiceArchive.cs:27[0m  global::Shop.Documents.InvoiceArchive::Contents  [2m[rethrown-unchanged][0m
@@ -230,10 +231,12 @@ exit: 1
   [36mShop/Pricing/RateFeed.cs:18[0m  global::Shop.Pricing.RateFeed::Rate  [2m[message-at-throw][0m
   [36mShop/Pricing/RateFeed.cs:18[0m  global::Shop.Pricing.RateFeed::Rate  [2m[wrapping-without-cause][0m
   [36mShop/Pricing/RateFeed.cs:22[0m  global::Shop.Pricing.RateFeed::Rate  [2m[message-at-throw][0m
+  [36mShop/ShelfPhotos.cs:11[0m  global::Shop.ShelfPhotos::Save  [2m[unchecked-reply][0m
   [36mShop/Shipping/CarrierDirectory.cs:13[0m  global::Shop.Shipping.CarrierDirectory::Account  [2m[generic-exception][0m
   [36mShop/Shipping/CarrierDirectory.cs:13[0m  global::Shop.Shipping.CarrierDirectory::Account  [2m[message-at-throw][0m
   [36mShop/Shipping/CarrierDirectory.cs:36[0m  global::Shop.Shipping.CarrierDirectory::Normalised  [2m[message-at-throw][0m
   [36mShop/Shipping/Webhooks.cs:15[0m  global::Shop.Shipping.Webhooks::Parcel  [2m[message-at-throw][0m
+  [36mShop/SlipDownloads.cs:13[0m  global::Shop.SlipDownloads::Texts  [2m[unchecked-reply][0m
   [36mShop/Stock/Snapshots.cs:16[0m  global::Shop.Stock.Snapshots::Load  [2m[swallow-catch][0m
   [36mShop/Stock/StockHolds.cs:15[0m  global::Shop.Stock.StockHolds::Hold  [2m[rethrown-unchanged][0m
   [36mShop/Stock/StockImport.cs:16[0m  global::Shop.Stock.StockImport::Read  [2m[message-at-throw][0m
@@ -444,9 +447,9 @@ exit: 1
 [2m↳ the rule above all: trace each sin to where the value is BORN and fix it THERE — read fix-at-the-source.[0m
 [2m↳ don't recognise a rule above? `commandments info <sin>` — what it flags, why it is a sin, the fix, an example.[0m
 
-[1m355 sins[0m across 17 skills.
+[1m358 sins[0m across 17 skills.
 
 --- stderr
-· read 270 files in <took> (0 from the cache, 270 by the bridges), judged in <took> (0 rule answers from memory, 24030 asked): 355 sins
+· read 273 files in <took> (0 from the cache, 273 by the bridges), judged in <took> (0 rule answers from memory, 24570 asked): 358 sins
 
 --- files
