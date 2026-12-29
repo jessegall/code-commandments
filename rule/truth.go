@@ -17,12 +17,15 @@ import (
 type value struct {
 	held  any
 	known bool
+
+	// everyPart says that a type was looked up by its name, so what it holds is read from each part it is split over.
+	everyPart bool
 }
 
 var unknown = value{}
 
 func known(held any) value {
-	return value{held, true}
+	return value{held: held, known: true}
 }
 
 func truthValue(truth engine.Truth) value {

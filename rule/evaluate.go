@@ -445,7 +445,7 @@ func (e evaluation) apply(expression Expr, bound bindings) value {
 		}
 		for _, declared := range e.codebase.Declarations(symbol) {
 			if kind := declared.Node().Kind; kind == "type" || kind == "alias" {
-				return known(declared)
+				return value{held: declared, known: true, everyPart: slices.Contains(declared.Node().Modifiers, "partial")}
 			}
 		}
 
@@ -1068,6 +1068,10 @@ func read(from value, segment string) value {
 	case nil:
 		return known(nil)
 	case engine.Match:
+		if from.everyPart && slices.Contains(splitOverParts, segment) {
+			return readEveryPart(held, segment)
+		}
+
 		return readNode(held, segment)
 	case []value:
 		items := make([]value, len(held))
@@ -1090,6 +1094,32 @@ func read(from value, segment string) value {
 	}
 
 	return unknown
+}
+
+// splitOverParts is what one part of a type split over several files may hold while the others do not.
+var splitOverParts = []string{"modifiers", "attributes", "bases", "interfaces", "writtenMembers", "implicitMembers"}
+
+// readEveryPart reads a list from each part of a split type, in the order of the files, so the answer does not turn on
+// which part was found first. It is unknown when one part's list is.
+func readEveryPart(declared engine.Match, segment string) value {
+	joined := []value{}
+	for _, part := range declared.Codebase().Declarations(declared.Node().Symbol) {
+		if part.Node().Kind != declared.Node().Kind {
+			continue
+		}
+		read := readNode(part, segment)
+		if !read.known {
+			return unknown
+		}
+		items, _ := listOf(read)
+		for _, item := range items {
+			if _, isText := item.held.(string); !isText || !slices.Contains(joined, item) {
+				joined = append(joined, item)
+			}
+		}
+	}
+
+	return known(joined)
 }
 
 func readNode(site engine.Match, segment string) value {

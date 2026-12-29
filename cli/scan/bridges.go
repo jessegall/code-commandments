@@ -419,7 +419,7 @@ func phpKeepingTrees(roots []string) ([]string, error) {
 	return append(command, "--trees="+trees), nil
 }
 
-var Frontend =Bridge{Kind: "frontend", Word: "frontend", Languages: []source.Language{source.Vue, source.TypeScript}, Label: "Vue and TypeScript",
+var Frontend = Bridge{Kind: "frontend", Word: "frontend", Languages: []source.Language{source.Vue, source.TypeScript}, Label: "Vue and TypeScript",
 	Reach:    Process{Command: func([]string) ([]string, error) { return frontend.Here().Command() }},
 	Notice:   nothingToSay,
 	Identity: bridge.FrontendIdentity,
@@ -436,10 +436,9 @@ var CSharp = Bridge{Kind: "roslyn", Word: "csharp", Languages: []source.Language
 }
 
 var GoBridge = Bridge{Kind: "go", Word: "go", Languages: []source.Language{source.Go}, Label: "Go",
-	InOwnOrder: true,
-	Reach:      InProcess{Stream: gotree.Stream},
-	Notice:     nothingToSay,
-	Identity:   gotree.Identity,
+	Reach:    InProcess{Stream: gotree.Stream},
+	Notice:   nothingToSay,
+	Identity: gotree.Identity,
 }
 
 var Python = Bridge{Kind: "mypy", Word: "python", Languages: []source.Language{source.Python}, Label: "Python",

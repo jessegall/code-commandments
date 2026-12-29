@@ -110,7 +110,8 @@ func askUnits(held Bridge, roots, files []string, complete func(*engine.Codebase
 	}
 	units := &Units{folder: folder}
 	cutter := &cutter{units: units, projects: held.Projects, owners: map[string]string{}, complete: complete, kept: kept, standing: map[string][]standingLine{}}
-	for file, record := range records {
+	for _, file := range slices.Sorted(maps.Keys(records)) {
+		record := records[file]
 		owner := cutter.ownerOf(file)
 		cutter.standing[owner] = append(cutter.standing[owner], record)
 	}
