@@ -281,7 +281,7 @@ func (JournalConfig) Apply(in *cli.Input, console cli.Console) ([]string, int, e
 		}
 	}
 
-	if parallel, err := strconv.Atoi(strings.TrimSpace(fmt.Sprint(chosen[parallelKey]))); err == nil && parallel >= 1 {
+	if parallel, err := strconv.Atoi(strings.TrimSpace(fmt.Sprint(chosen[parallelKey]))); err == nil && parallel >= 0 {
 		if did, err := editor.RunWith(parallel); err != nil {
 			return nil, 0, err
 		} else if did {

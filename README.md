@@ -276,7 +276,8 @@ when you install, with a schema beside it, so your editor can complete every nam
   of that name.
 - `commandments detect-folders` looks at your project and says which `paths` and `exclude` fit it. It writes nothing.
 - `disable`: rules to switch off, by problem, by skill, or a whole language.
-- `parallel`: how many rules run at once.
+- `parallel`: how many cores judge uses at once. Left out, it takes 4 when the computer has them to spare and 2 when
+  it is busy.
 - `base`: the branch `--branch` compares against.
 
 `commandments disable <name>` and `commandments enable <name>` edit the file for you. `commandments config` shows

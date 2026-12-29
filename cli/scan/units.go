@@ -50,10 +50,10 @@ type Asked struct {
 	Complete func(owner string, codebase *engine.Codebase) error
 }
 
-// wholeBudget is how many bytes of tree lines a solution may hold to be judged whole: the C# stream writes about 115
+// WholeBudget is how many bytes of tree lines a solution may hold to be judged whole: the C# stream writes about 115
 // bytes a node, and a capped 3 GB container judges about 1.3 million nodes at once (docs/memory.md). A solution past it
 // is judged a project at a time, so a rule reading across projects reads one project. A test lowers it.
-var wholeBudget = 150 << 20
+var WholeBudget = 150 << 20
 
 // Units reads the files of the bridge that reads in units, cut a project at a time.
 func (s Sources) Units(asked Asked) (*Units, error) {
@@ -227,13 +227,18 @@ func (u *Units) Files(at int) int {
 	return u.units[at].files
 }
 
+// Weight is how many bytes of lines a project was cut into, which says how much memory judging it takes.
+func (u *Units) Weight(at int) int {
+	return u.units[at].bytes
+}
+
 func (u *Units) Load(at int) (*engine.Codebase, error) {
 	return u.loaded(u.units[at : at+1])
 }
 
 // FitWhole is whether the solution's lines are few enough to judge every project as one codebase.
 func (u *Units) FitWhole() bool {
-	return u.bytes() <= wholeBudget
+	return u.bytes() <= WholeBudget
 }
 
 func (u *Units) bytes() int {

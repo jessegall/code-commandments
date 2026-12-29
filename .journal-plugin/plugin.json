@@ -84,10 +84,10 @@
             "group": "Folders"
         },
         "judge_parallel": {
-            "title": "Rules judged at once",
-            "help": "How many detectors the check runs side by side. More finish sooner but use more cores and memory.",
+            "title": "Cores used at once",
+            "help": "How many cores a check judges on. More finish sooner but use more memory. 0 follows the computer: 4 when it has them to spare, and 2 when it is busy or a container limits its memory.",
             "type": "number",
-            "default": "2",
+            "default": "0",
             "group": "Performance"
         },
         "judge_read_at_once": {

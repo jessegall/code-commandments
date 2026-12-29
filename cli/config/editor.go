@@ -353,6 +353,7 @@ func (j jsonConfig) SkipFolders(folders []string) error {
 	return j.setFolders(func(config *Config) *[]string { return &config.Excluded }, folders)
 }
 
+// RunWith sets how many cores judge uses at once; nought leaves it to what the computer has to spare.
 func (j jsonConfig) RunWith(parallel int) (bool, error) {
 	if _, err := j.Scaffold(DetectRoots(j.root())); err != nil {
 		return false, err

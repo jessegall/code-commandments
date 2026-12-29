@@ -1,13 +1,16 @@
 package judge
 
 import (
+	"errors"
 	"fmt"
-	"io"
+	"runtime"
 	"slices"
 	"strings"
+	"sync"
 
 	"github.com/jessegall/code-commandments/cli"
 	"github.com/jessegall/code-commandments/cli/scan"
+	"github.com/jessegall/code-commandments/cli/sidebyside"
 	"github.com/jessegall/code-commandments/engine"
 	"github.com/jessegall/code-commandments/rule"
 )
@@ -38,6 +41,7 @@ func (c Command) judgeUnits(sources scan.Sources, rules []rule.Detector, options
 	var judgement Judgement
 	files := 0
 	add := func(part savedJudgement) {
+		fmt.Fprint(console.Err, part.Said)
 		judgement.Findings = append(judgement.Findings, part.Findings...)
 		judgement.Skipped = joined(judgement.Skipped, part.Skipped...)
 	}
@@ -45,20 +49,19 @@ func (c Command) judgeUnits(sources scan.Sources, rules []rule.Detector, options
 		files += units.Files(at)
 		engine.CountedRemembered(units.Files(at) * len(rules))
 	}
-	judge := func(codebase *engine.Codebase, keep func(answer any)) {
-		files += len(codebase.Files())
+	judge := func(codebase *engine.Codebase, parallel int, keep func(answer any)) savedJudgement {
 		tasks := make([]Task, len(rules))
 		for i, asked := range rules {
 			tasks[i] = Task{asked, codebase}
 		}
-		progress.Plan(len(tasks))
 		var said strings.Builder
-		part := Run(tasks, options.parallel, progress, io.MultiWriter(console.Err, &said))
+		part := Run(tasks, parallel, progress, &said)
 		saved := savedJudgement{Findings: part.Findings, Skipped: part.Skipped, Said: said.String()}
 		if !part.Broke {
 			keep(saved)
 		}
-		add(saved)
+
+		return saved
 	}
 	allClean := func() bool {
 		for at := range units.Count() {
@@ -76,7 +79,6 @@ func (c Command) judgeUnits(sources scan.Sources, rules []rule.Detector, options
 		for at := range units.Count() {
 			recall(at)
 		}
-		fmt.Fprint(console.Err, before.Said)
 		add(before)
 	case units.FitWhole() && allClean():
 		for at := range units.Count() {
@@ -88,29 +90,42 @@ func (c Command) judgeUnits(sources scan.Sources, rules []rule.Detector, options
 		if err != nil {
 			return Judgement{}, 0, err
 		}
-		judge(whole, units.KeepWhole)
+		files += len(whole.Files())
+		progress.Plan(len(rules))
+		add(judge(whole, options.parallel, units.KeepWhole))
 	default:
+		parts := make([]savedJudgement, units.Count())
+		var left, weights []int
 		for at := range units.Count() {
-			var before savedJudgement
-			if units.Answered(at, &before) {
+			switch {
+			case units.Answered(at, &parts[at]):
 				recall(at)
-				fmt.Fprint(console.Err, before.Said)
-				add(before)
-
-				continue
-			}
-			keep := func(answer any) { units.Keep(at, answer) }
-			if clean[units.Owner(at)] {
+			case clean[units.Owner(at)]:
 				recall(at)
-				keep(savedJudgement{})
-
-				continue
+				units.Keep(at, savedJudgement{})
+			default:
+				files += units.Files(at)
+				left, weights = append(left, at), append(weights, units.Weight(at))
 			}
+		}
+		progress.Plan(len(left) * len(rules))
+		workers := min(options.parallel, runtime.GOMAXPROCS(0))
+		err := withinRoom(weights, scan.WholeBudget, workers, func(index int) error {
+			at := left[index]
 			codebase, err := units.Load(at)
 			if err != nil {
-				return Judgement{}, 0, err
+				return err
 			}
-			judge(codebase, keep)
+			// Fewer projects than cores leave cores over, which each project's rules take.
+			parts[at] = judge(codebase, max(1, workers/len(left)), func(answer any) { units.Keep(at, answer) })
+
+			return nil
+		})
+		if err != nil {
+			return Judgement{}, 0, err
+		}
+		for _, part := range parts {
+			add(part)
 		}
 	}
 	progress.Finish()
@@ -144,4 +159,29 @@ func joined(names []string, others ...string) []string {
 	}
 
 	return names
+}
+
+// withinRoom runs work for every weight, at most workers of them at once and only as many as together weigh no more than
+// there is room for; one heavier than that runs on its own.
+func withinRoom(weights []int, room, workers int, work func(at int) error) error {
+	failures := make([]error, len(weights))
+	changed, held := sync.NewCond(&sync.Mutex{}), 0
+	sidebyside.Each(len(weights), workers, func(at int) {
+		weight := min(weights[at], room)
+		changed.L.Lock()
+		for held > 0 && held+weight > room {
+			changed.Wait()
+		}
+		held += weight
+		changed.L.Unlock()
+		defer func() {
+			changed.L.Lock()
+			held -= weight
+			changed.L.Unlock()
+			changed.Broadcast()
+		}()
+		failures[at] = work(at)
+	})
+
+	return errors.Join(failures...)
 }

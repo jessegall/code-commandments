@@ -6,14 +6,10 @@ import (
 	"os"
 	"runtime"
 	"runtime/debug"
-	"strconv"
-	"strings"
 
 	"github.com/jessegall/code-commandments/cli"
+	"github.com/jessegall/code-commandments/cli/cores"
 )
-
-// containerLimit is where a container says how much memory it may use.
-const containerLimit = "/sys/fs/cgroup/memory.max"
 
 // sparing runs the rules one after another. What they work out about the whole project stays for the next rule, until it
 // takes more than half of the memory there is: then it goes, and a rule that needs it works it out again.
@@ -65,12 +61,8 @@ const tidyPercent = 25
 // stayWithinTheContainer has Go clean up sooner in a container with a limit, and before it reaches that limit, unless
 // whoever started it said how far it may go. The readers of the other languages run beside it and need the rest.
 func stayWithinTheContainer() {
-	written, err := os.ReadFile(containerLimit)
-	if err != nil {
-		return
-	}
-	limit, err := strconv.ParseInt(strings.TrimSpace(string(written)), 10, 64)
-	if err != nil {
+	limit, limited := cores.ContainerMemory()
+	if !limited {
 		return
 	}
 	if os.Getenv("GOGC") == "" {

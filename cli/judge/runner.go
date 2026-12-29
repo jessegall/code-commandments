@@ -35,13 +35,15 @@ type Task struct {
 	Codebase *engine.Codebase
 }
 
+// drawing has one task at a time count itself, whichever of the runs side by side it belongs to.
+var drawing sync.Mutex
+
 func Run(tasks []Task, parallel int, progress *cli.Progress, warn io.Writer) Judgement {
 	results := make([]attempt, len(tasks))
-	var drawing sync.Mutex
 
 	progress.Start()
 
-	sidebyside.Each(len(tasks), min(parallel, runtime.NumCPU()), func(index int) {
+	sidebyside.Each(len(tasks), min(parallel, runtime.GOMAXPROCS(0)), func(index int) {
 		results[index] = try(tasks[index], warn)
 
 		drawing.Lock()

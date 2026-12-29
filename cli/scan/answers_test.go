@@ -69,9 +69,9 @@ func answeredIn(t *testing.T, checkout, standsOn string) (projects []string) {
 // stand as they did, and every checkout shares it.
 func TestAProjectIsAnsweredOnlyWhileItsRulesAndFilesStand(t *testing.T) {
 	project := solutionIn(t)
-	budget := wholeBudget
-	wholeBudget = 0
-	t.Cleanup(func() { wholeBudget = budget })
+	budget := WholeBudget
+	WholeBudget = 0
+	t.Cleanup(func() { WholeBudget = budget })
 	worktree := filepath.Join(project, ".journal", "worktrees", "worker-1")
 	inRepository(t, project, "worktree", "add", "-b", "a-worker", worktree)
 
@@ -102,9 +102,9 @@ func TestAProjectIsAnsweredOnlyWhileItsRulesAndFilesStand(t *testing.T) {
 // the cache's lifetime would read the whole solution again.
 func TestTheLinesAnAnswerStandsOnAreKeptWithIt(t *testing.T) {
 	project := solutionIn(t)
-	budget := wholeBudget
-	wholeBudget = 0
-	t.Cleanup(func() { wholeBudget = budget })
+	budget := WholeBudget
+	WholeBudget = 0
+	t.Cleanup(func() { WholeBudget = budget })
 	answeredIn(t, project, "rules")
 
 	lines, _ := filepath.Glob(filepath.Join(workspace.SharedFolder(project), cache.Lines, "*", "*", "*.line"))
@@ -148,12 +148,12 @@ func TestASolutionJudgedWholeIsAnsweredWhole(t *testing.T) {
 // reads every one of them.
 func TestASolutionThatCameToFitIsReadWhole(t *testing.T) {
 	project := solutionIn(t)
-	budget := wholeBudget
-	wholeBudget = 0
-	t.Cleanup(func() { wholeBudget = budget })
+	budget := WholeBudget
+	WholeBudget = 0
+	t.Cleanup(func() { WholeBudget = budget })
 	answeredIn(t, project, "rules")
 
-	wholeBudget = budget
+	WholeBudget = budget
 	whole, err := unitsOf(t, project, "rules").LoadWhole()
 	if err != nil {
 		t.Fatal(err)

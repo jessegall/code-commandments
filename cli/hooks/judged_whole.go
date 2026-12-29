@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/jessegall/code-commandments/cli/config"
+	"github.com/jessegall/code-commandments/cli/cores"
 	"github.com/jessegall/code-commandments/cli/git"
 	"github.com/jessegall/code-commandments/cli/scan"
 	"github.com/jessegall/code-commandments/cli/sidebyside"
@@ -44,7 +45,11 @@ func judgedWhole(checkout string, project config.Config, rules []rule.Detector, 
 	lines := map[string]git.ChangedLines{}
 	reported := codebase.Reporting(files...)
 	found := make([][]engine.Match, len(rules))
-	sidebyside.Each(len(rules), project.Parallel, func(at int) { found[at] = safely(rules[at], reported) })
+	parallel := project.Parallel
+	if parallel <= 0 {
+		parallel = cores.ToSpare()
+	}
+	sidebyside.Each(len(rules), parallel, func(at int) { found[at] = safely(rules[at], reported) })
 	var marks []SinMark
 	for at, judging := range rules {
 		for _, match := range found[at] {
