@@ -23,6 +23,10 @@ import (
 type Judgement struct {
 	Findings []engine.Finding
 	Skipped  []string
+
+	// Broke is whether a rule failed in a way another run may not, so this judgement may not stand for a later one. A
+	// rule stopped for going over a file too often is stopped every time.
+	Broke bool
 }
 
 // Task is one detector and the codebase it judges.
@@ -53,6 +57,7 @@ func Run(tasks []Task, parallel int, progress *cli.Progress, warn io.Writer) Jud
 		if result.skipped != "" {
 			judgement.Skipped = append(judgement.Skipped, result.skipped)
 		}
+		judgement.Broke = judgement.Broke || result.broke
 	}
 	judgement.Findings = Twinned(judgement.Findings)
 
@@ -63,6 +68,7 @@ func Run(tasks []Task, parallel int, progress *cli.Progress, warn io.Writer) Jud
 type attempt struct {
 	findings []engine.Finding
 	skipped  string
+	broke    bool
 }
 
 var warning sync.Mutex
@@ -77,14 +83,15 @@ func try(task Task, warn io.Writer) (result attempt) {
 		}
 
 		warning.Lock()
-		if stopped, wasStopped := failure.(rule.WentOverAFileAgain); wasStopped {
+		stopped, wasStopped := failure.(rule.WentOverAFileAgain)
+		if wasStopped {
 			fmt.Fprintf(warn, "⚠ %s was stopped and skipped — everything else still ran: %s\n", name, stopped.Error())
 		} else {
 			fmt.Fprintf(warn, "⚠ %s failed and was skipped — everything else still ran: %v\n%s\n", name, failure, debug.Stack())
 		}
 		warning.Unlock()
 
-		result = attempt{skipped: name}
+		result = attempt{skipped: name, broke: !wasStopped}
 	}()
 
 	matches := rule.FindRemembering(task.Detector, task.Codebase)

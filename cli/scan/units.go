@@ -11,6 +11,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strings"
 
 	"github.com/jessegall/code-commandments/bridge"
 	"github.com/jessegall/code-commandments/cache"
@@ -26,33 +27,46 @@ type Units struct {
 	program []byte
 	units   []unit
 	rooted  func(*engine.Codebase) *engine.Codebase
+	kept    *keptLines
+	// whole is what an earlier run gave for the solution judged as one codebase, when every file stands as it did.
+	whole *savedAnswer
 }
 
-// unit is one project's lines on disk, and how many bytes of lines it holds unzipped.
+// unit is one project's lines on disk, and how many bytes of lines it holds unzipped. A project an earlier run judged
+// as it stands holds that answer in place of its lines.
 type unit struct {
-	owner string
-	path  string
-	files int
-	bytes int
+	owner  string
+	path   string
+	files  int
+	bytes  int
+	key    string
+	answer *savedAnswer
+}
+
+// Asked is what a run asks of the units: StandsOn names the rules it judges with, empty when no saved answer may be
+// used, and Complete is told of each project's codebase as it is cut.
+type Asked struct {
+	StandsOn string
+	Complete func(owner string, codebase *engine.Codebase) error
 }
 
 // wholeBudget is how many bytes of tree lines a solution may hold to be judged whole: the C# stream writes about 115
 // bytes a node, and a capped 3 GB container judges about 1.3 million nodes at once (docs/memory.md). A solution past it
-// is judged a project at a time, so a rule reading across projects reads one project.
-const wholeBudget = 150 << 20
+// is judged a project at a time, so a rule reading across projects reads one project. A test lowers it.
+var wholeBudget = 150 << 20
 
 // Units reads the files of the bridge that reads in units, cut a project at a time.
-func (s Sources) Units(complete func(*engine.Codebase) error) (*Units, error) {
+func (s Sources) Units(asked Asked) (*Units, error) {
 	for _, held := range Bridges {
 		if held.InUnits {
-			return s.unitsOf(held, complete)
+			return s.unitsOf(held, asked)
 		}
 	}
 
 	return nil, nil
 }
 
-func (s Sources) unitsOf(held Bridge, complete func(*engine.Codebase) error) (*Units, error) {
+func (s Sources) unitsOf(held Bridge, asked Asked) (*Units, error) {
 	var files []string
 	for _, language := range held.Languages {
 		files = append(files, walk.RealEach(s.byLanguage[language])...)
@@ -61,7 +75,9 @@ func (s Sources) unitsOf(held Bridge, complete func(*engine.Codebase) error) (*U
 	if len(files) == 0 {
 		return nil, nil
 	}
-	units, err := readUnits(held, roots, files, func(codebase *engine.Codebase) error { return complete(s.rooted(codebase)) })
+	complete := asked.Complete
+	asked.Complete = func(owner string, codebase *engine.Codebase) error { return complete(owner, s.rooted(codebase)) }
+	units, err := readUnits(held, roots, files, asked)
 	printsKeptFor(roots).keep()
 	if leftUnread(err, len(files)) {
 		return nil, nil
@@ -76,18 +92,18 @@ func (s Sources) unitsOf(held Bridge, complete func(*engine.Codebase) error) (*U
 
 // readUnits asks the bridge once more when it was unavailable, as a bridge still starting its service is; its reach
 // names the failure.
-func readUnits(held Bridge, roots, files []string, complete func(*engine.Codebase) error) (*Units, error) {
-	units, err := askUnits(held, roots, files, complete)
+func readUnits(held Bridge, roots, files []string, asked Asked) (*Units, error) {
+	units, err := askUnits(held, roots, files, asked)
 	if err == nil || !isUnavailable(err) {
 		return units, err
 	}
 
-	return askUnits(held, roots, files, complete)
+	return askUnits(held, roots, files, asked)
 }
 
 // askUnits reads the files through the one cache: each project's kept lines are cut into its unit beside the lines the
 // bridge writes for its misses, and a run whose files all stand starts no bridge.
-func askUnits(held Bridge, roots, files []string, complete func(*engine.Codebase) error) (*Units, error) {
+func askUnits(held Bridge, roots, files []string, asked Asked) (*Units, error) {
 	kept := linesKeptFor(held, roots)
 	records, header, misses := kept.standingRecords(files)
 	for wave := 1; wave < wavesAtMost; wave++ {
@@ -104,24 +120,35 @@ func askUnits(held Bridge, roots, files []string, complete func(*engine.Codebase
 		records, header, misses = kept.standingRecords(files)
 	}
 
-	folder, err := cache.Scratch("units-")
-	if err != nil {
-		return nil, err
-	}
-	units := &Units{folder: folder}
-	cutter := &cutter{units: units, projects: held.Projects, owners: map[string]string{}, complete: complete, kept: kept, standing: map[string][]standingLine{}}
-	for _, file := range slices.Sorted(maps.Keys(records)) {
-		record := records[file]
-		owner := cutter.ownerOf(file)
-		cutter.standing[owner] = append(cutter.standing[owner], record)
-	}
-	if err := cutter.read(held, roots, files, misses, header); err != nil {
-		units.Close()
+	cut := func(projectsAnswered bool) (*Units, error) {
+		folder, err := cache.Scratch("units-")
+		if err != nil {
+			return nil, err
+		}
+		units := &Units{folder: folder, kept: kept}
+		cutter := &cutter{units: units, projects: held.Projects, owners: map[string]string{}, complete: asked.Complete, kept: kept,
+			standsOn: asked.StandsOn, roots: roots, projectsAnswered: projectsAnswered}
+		cutter.standing = cutter.linesByOwner(records)
+		if err := cutter.read(held, roots, files, misses, header); err != nil {
+			units.Close()
 
-		return nil, err
+			return nil, err
+		}
+		cutter.nameRead(files)
+		slices.SortFunc(units.units, func(a, b unit) int { return strings.Compare(a.owner, b.owner) })
+
+		return units, nil
 	}
 
-	return units, nil
+	units, err := cut(true)
+	if err != nil || units.whole != nil || !units.FitWhole() || !slices.ContainsFunc(units.units, func(each unit) bool { return each.answer != nil }) {
+		return units, err
+	}
+	// The solution once was too large to judge whole and now fits, so the projects answered then are cut as well.
+	units.Close()
+	records, header, misses = kept.standingRecords(files)
+
+	return cut(false)
 }
 
 // read has the bridge write the misses, cut as they come, then cuts the projects none of whose files missed.
@@ -131,6 +158,9 @@ func (c *cutter) read(held Bridge, roots, files, misses []string, header *contra
 		c.units.header, _ = json.Marshal(contract.Line{Header: &c.header})
 		c.units.header = append(c.units.header, '\n')
 		c.joinProgram(nil)
+		if c.answeredWhole() {
+			return nil
+		}
 	} else {
 		asker, err := held.Reach.Open(held, roots)
 		if err != nil {
@@ -147,9 +177,16 @@ func (c *cutter) read(held Bridge, roots, files, misses []string, header *contra
 		return err
 	}
 	for _, owner := range slices.Sorted(maps.Keys(c.standing)) {
+		key := c.keyOf(owner, c.standing[owner])
+		if answer := c.kept.answerOf(key); c.projectsAnswered && answer != nil {
+			c.units.units = append(c.units.units, unit{owner: owner, files: len(c.standing[owner]), bytes: answer.Bytes, key: key, answer: answer})
+
+			continue
+		}
 		if err := c.start(owner); err != nil {
 			return err
 		}
+		c.units.units[len(c.units.units)-1].key = key
 		if err := c.close(); err != nil {
 			return err
 		}
@@ -158,8 +195,30 @@ func (c *cutter) read(held Bridge, roots, files, misses []string, header *contra
 	return nil
 }
 
+// answeredWhole says whether an earlier run judged the solution as one codebase with every file as it stands, and holds
+// each project by its number of files alone when it did.
+func (c *cutter) answeredWhole() bool {
+	keys := map[string]string{}
+	for owner, lines := range c.standing {
+		keys[owner] = c.keyOf(owner, lines)
+	}
+	c.units.whole = c.kept.answerOf(wholeKey(keys))
+	if c.units.whole == nil {
+		return false
+	}
+	for owner, key := range keys {
+		c.units.units = append(c.units.units, unit{owner: owner, files: len(c.standing[owner]), key: key})
+	}
+
+	return true
+}
+
 func (u *Units) Count() int {
 	return len(u.units)
+}
+
+func (u *Units) Owner(at int) string {
+	return u.units[at].owner
 }
 
 func (u *Units) Files(at int) int {
@@ -172,12 +231,16 @@ func (u *Units) Load(at int) (*engine.Codebase, error) {
 
 // FitWhole is whether the solution's lines are few enough to judge every project as one codebase.
 func (u *Units) FitWhole() bool {
+	return u.bytes() <= wholeBudget
+}
+
+func (u *Units) bytes() int {
 	total := 0
 	for _, held := range u.units {
 		total += held.bytes
 	}
 
-	return total <= wholeBudget
+	return total
 }
 
 // LoadWhole is every project of the solution as one codebase, so a rule reading across projects reads them all.
@@ -209,6 +272,8 @@ func (u *Units) loaded(held []unit) (*engine.Codebase, error) {
 	if err != nil {
 		return nil, fmt.Errorf("units %s: %w", held[0].owner, err)
 	}
+	// A unit holds the lines that stood before the ones read again, so the files are put in one order here.
+	slices.SortStableFunc(stream.Files, func(a, b *contract.File) int { return strings.Compare(a.Path, b.Path) })
 
 	return u.rooted(engine.Load(stream)), nil
 }
@@ -222,7 +287,7 @@ type cutter struct {
 	units    *Units
 	projects *bridge.Projects
 	owners   map[string]string
-	complete func(*engine.Codebase) error
+	complete func(owner string, codebase *engine.Codebase) error
 	header   contract.Header
 	owner    string
 	open     bool
@@ -235,6 +300,11 @@ type cutter struct {
 	kept *keptLines
 	// standing are the records of each project's files whose kept line still stands, cut into its unit as it starts.
 	standing map[string][]standingLine
+	// standsOn, roots and programPrint are what a saved answer's key names beside a project's own files.
+	standsOn         string
+	roots            []string
+	programPrint     string
+	projectsAnswered bool
 }
 
 func (c *cutter) take(line contract.Line, raw []byte) error {
@@ -346,7 +416,11 @@ func (c *cutter) cutSets(digests []string) error {
 
 // joinProgram holds the program line every kept run wrote, joined with the one this run's bridge wrote.
 func (c *cutter) joinProgram(fresh *contract.Program) {
-	raw, _ := json.Marshal(contract.Line{Program: c.kept.program(fresh)})
+	program := c.kept.program(fresh)
+	if c.standsOn != "" && c.kept.folder != "" {
+		c.programPrint = c.kept.printOfProgram(program)
+	}
+	raw, _ := json.Marshal(contract.Line{Program: program})
 	c.units.program = append(raw, '\n')
 }
 
@@ -368,7 +442,7 @@ func (c *cutter) close() error {
 	stream := &contract.Stream{Header: c.header, Files: c.files, Trailer: contract.Trailer{Files: len(c.files)}}
 	c.files = nil
 
-	return c.complete(engine.Load(stream))
+	return c.complete(c.owner, engine.Load(stream))
 }
 
 func (c *cutter) ownerOf(path string) string {

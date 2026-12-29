@@ -22,14 +22,14 @@ func TestASolutionIsCutIntoOneUnitPerProject(t *testing.T) {
 	bridgetest.Roslyn(t, root)
 	sources := scan.Walk([]string{root}, source.Excluded{}).Only(source.CSharp)
 
-	var completed [][]string
+	completed := map[string][]string{}
 	var judged []string
-	units, err := sources.Units(func(codebase *engine.Codebase) error {
-		completed = append(completed, pathsOf(codebase))
+	units, err := sources.Units(scan.Asked{Complete: func(owner string, codebase *engine.Codebase) error {
+		completed[owner] = pathsOf(codebase)
 		judged = append(judged, judgedOf(codebase)...)
 
 		return nil
-	})
+	}})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -45,8 +45,8 @@ func TestASolutionIsCutIntoOneUnitPerProject(t *testing.T) {
 			t.Fatal(err)
 		}
 		loaded := pathsOf(codebase)
-		if !slices.Equal(loaded, completed[at]) {
-			t.Errorf("unit %d reads back %v, was completed as %v", at, loaded, completed[at])
+		if !slices.Equal(loaded, completed[units.Owner(at)]) {
+			t.Errorf("unit %d reads back %v, was completed as %v", at, loaded, completed[units.Owner(at)])
 		}
 		if owners := ownersOf(loaded); len(owners) != 1 {
 			t.Errorf("unit %d spans the projects %v", at, owners)
@@ -110,7 +110,7 @@ func TestASolutionThatFitsIsJudgedThroughItsUnitsAsOneCodebase(t *testing.T) {
 	root, _ = filepath.EvalSymlinks(root)
 	bridgetest.Roslyn(t, root)
 	sources := scan.Walk([]string{root}, source.Excluded{}).Only(source.CSharp)
-	units, err := sources.Units(func(*engine.Codebase) error { return nil })
+	units, err := sources.Units(scan.Asked{Complete: func(string, *engine.Codebase) error { return nil }})
 	if err != nil {
 		t.Fatal(err)
 	}
