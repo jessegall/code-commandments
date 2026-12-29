@@ -27,7 +27,7 @@ exit: 1
 [2m↳ checklist written to <project>/.commandments/sessions/61bdc/sins/sins.md — fix each item, then delete its line[0m
 
 --- stderr
-· read 328 files in <took> (0 from the cache, 328 by the bridges), judged in <took> (0 rule answers from memory, 1640 asked): 16 sins
+· read 331 files in <took> (0 from the cache, 331 by the bridges), judged in <took> (0 rule answers from memory, 1655 asked): 16 sins
 
 --- files
 === created .commandments/sessions/61bdc/sins/README.md

@@ -36,9 +36,9 @@ sha256 6ffd90d926fe11b401a99e66ab35736ce9c880688c16218537beeb31302bf035
 === created .agents/skills/commandments-shared-enums/reference/detectors.md
 sha256 027d413bc62236c543c6abb0e28d32d04e36f86574cfc5f7daa46301f31a02f3
 === created .agents/skills/commandments-shared-exceptions/SKILL.md
-sha256 ac42827c5f49088a274ba2bce5447692f00382a34b9dc0ae021e128704a63087
+sha256 31f2d1fc745e1cc4d89f91c522cfc36b1b8e2cf6f7946d0c5e606e1e9413055a
 === created .agents/skills/commandments-shared-exceptions/reference/detectors.md
-sha256 40d50dbfa6a1d5a05d4fff0daa95687ca494832795b7d7804cbf929f22165bf6
+sha256 48e6f1d3800b4ddd352e376a99366151463a886518e00830ad65fb0c17347ce5
 === created .agents/skills/commandments-shared-fix-at-the-source/SKILL.md
 sha256 daab84aeb7ff0cf50020c618c9b3137017e316bed2cdaf512602fe7a9d7867d7
 === created .agents/skills/commandments-shared-fix-at-the-source/reference/detectors.md
@@ -165,7 +165,7 @@ Safe to delete — the conversion simply runs again on the next `composer update
 }
 
 === created .commandments/config.schema.json
-sha256 566977db5165eda1b123f5ec6b02f54d8c3665736c5ed5ca0ce3f3fcd3c98a49
+sha256 a67b65fd392950688d537f2b9970fbf5a387092055535b1b5bb3264e03b2caa5
 === created .commandments/published-skills
 # The skills code-commandments published here, so it can retire its own and leave yours
 # alone. Regenerated on every sync; deleting it only means a retired skill lingers.

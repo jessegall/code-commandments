@@ -1168,6 +1168,14 @@
         "help": "A `catch` whose body is empty, or only returns `null`/`false`/an empty value or moves on: the failure becomes something that looks like an answer"
     },
     {
+        "key": "sin_unchecked-reply",
+        "title": "unchecked-reply",
+        "type": "flag",
+        "kind": "flag",
+        "default": true,
+        "help": "The body of an HTTP reply is read as the answer while nothing looks at whether the server refused the request"
+    },
+    {
         "key": "sin_wrapping-without-cause",
         "title": "wrapping-without-cause",
         "type": "flag",

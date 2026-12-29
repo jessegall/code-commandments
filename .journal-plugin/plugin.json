@@ -2954,6 +2954,34 @@
             ],
             "detail": true
         },
+        "sin_unchecked-reply": {
+            "title": "unchecked-reply",
+            "help": "The body of an HTTP reply is read as the answer while nothing looks at whether the server refused the request",
+            "type": "flag",
+            "default": "true",
+            "group": "shared/exceptions",
+            "when": [
+                {
+                    "language_php": true
+                },
+                {
+                    "language_vue": true
+                },
+                {
+                    "language_ts": true
+                },
+                {
+                    "language_py": true
+                },
+                {
+                    "language_cs": true
+                },
+                {
+                    "language_go": true
+                }
+            ],
+            "detail": true
+        },
         "sin_wrapping-without-cause": {
             "title": "wrapping-without-cause",
             "help": "A new failure thrown inside a `catch` without the caught one as its cause: the trace of where it started is lost",
