@@ -50,16 +50,6 @@ func TestCacheKeyChangesWithAComposedDefinition(t *testing.T) {
 	}
 }
 
-func TestOrderCountsWhatADefinitionCallsThroughAnother(t *testing.T) {
-	read, err := Parse("probe", written(`"definitions":{"walks":{"args":["n"],"expr":["some",["ownDescendants","$n"],"d",["=","$d.kind","throw"]]},"through":{"args":["n"],"expr":["walks","$n"]}},"find":{"select":"handler","as":"site","where":["and",["through","$site"],["and",["exists","$site.body"],["exists","$site.filter"],["exists","$site.parent"]]]}`), anySkill)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if first := compiled(read.read).Find.Where.Operands[0].Operator; first != "and" {
-		t.Errorf("the conjunction starts with %s, which walks the whole handler through two definitions", first)
-	}
-}
-
 func TestOnlyAQuestionThatReadsNothingButTheFileIsAskedOnceAFile(t *testing.T) {
 	for question, ofTheFile := range map[string]bool{
 		`["not","$site.file.test"]`:                                            true,

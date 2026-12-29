@@ -35,35 +35,20 @@ func passesOn() []string {
 	return on
 }
 
-// costs are what the operators that walk a subtree, the nodes around one, a type hierarchy or the whole program ask
-// beyond the one every expression costs.
+// costs are what the operators that walk a subtree or a type hierarchy ask beyond the one every expression costs.
 var costs = map[string]int{
-	"ownDescendants": 20, "descendants": 20, "fingerprint": 20, "referrers": 15, "subtypes": 15, "overriders": 15,
-	"ancestors": 12, "ownAncestors": 12, "syntaxWeight": 10, "assignable": 10, "enclosing": 8, "commentsOf": 8,
-	"filter": 5, "map": 5, "some": 5, "every": 5, "none": 5, "matchesText": 3,
+	"ownDescendants": 20, "fingerprint": 20, "syntaxWeight": 10, "assignable": 10, "filter": 5, "map": 5,
+	"some": 5, "every": 5, "none": 5,
 }
 
-// costing is what expressions cost over one rule's definitions, each definition worked out once.
-type costing struct {
-	definitions map[string]definition
-	held        map[string]int
-}
-
-// of is how much an expression asks of the tree, a definition it calls counted whole, and those that one calls too.
-func (c costing) of(expression Expr) int {
+// cost is how much an expression asks of the tree, a definition it calls counted whole.
+func cost(expression Expr, definitions map[string]definition) int {
 	total := 0
 	expression.Each(func(each Expr) {
 		total += 1 + costs[each.Operator]
-		defined, isDefinition := c.definitions[each.Operator]
-		if !isDefinition {
-			return
+		if defined, isDefinition := definitions[each.Operator]; isDefinition {
+			total += cost(defined.Expr, nil)
 		}
-		whole, isHeld := c.held[each.Operator]
-		if !isHeld {
-			whole = c.of(defined.Expr)
-			c.held[each.Operator] = whole
-		}
-		total += whole
 	})
 
 	return total
@@ -73,17 +58,17 @@ func (c costing) of(expression Expr) int {
 // are independent pure predicates in one scope: a name an iterator binds holds only inside its own operand, so none
 // reads what another binds, and Kleene's three-valued and and or answer the same in any order. A case, an iterator
 // and every other operator keep the order written.
-func ordered(expression Expr, cost costing) Expr {
+func ordered(expression Expr, definitions map[string]definition) Expr {
 	if !expression.IsCall() {
 		return expression
 	}
 	reordered := expression
 	reordered.Operands = make([]Expr, len(expression.Operands))
 	for at, operand := range expression.Operands {
-		reordered.Operands[at] = ordered(operand, cost)
+		reordered.Operands[at] = ordered(operand, definitions)
 	}
 	if expression.Operator == "and" || expression.Operator == "or" {
-		slices.SortStableFunc(reordered.Operands, func(a, b Expr) int { return cost.of(a) - cost.of(b) })
+		slices.SortStableFunc(reordered.Operands, func(a, b Expr) int { return cost(a, definitions) - cost(b, definitions) })
 	}
 
 	return reordered
@@ -101,14 +86,14 @@ func compiled(read file) file {
 }
 
 func orderedFile(read file) file {
-	made, cost := read, costing{read.Definitions, map[string]int{}}
+	made := read
 	made.Definitions = map[string]definition{}
 	for name, defined := range read.Definitions {
-		made.Definitions[name] = definition{defined.Args, ordered(defined.Expr, cost), defined.Kept}
+		made.Definitions[name] = definition{defined.Args, ordered(defined.Expr, read.Definitions), defined.Kept}
 	}
 	for _, written := range []**Expr{&made.Find.Where, &made.Find.Having} {
 		if *written != nil {
-			orderedExpr := ordered(**written, cost)
+			orderedExpr := ordered(**written, read.Definitions)
 			*written = &orderedExpr
 		}
 	}
