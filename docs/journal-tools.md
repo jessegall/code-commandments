@@ -42,6 +42,8 @@ agent at a time. What was set aside stays aside for as long as a scan finds that
 
 - It writes nothing in the project. What it remembers goes in `$XDG_CACHE_HOME/code-commandments`, or `~/.cache` without
   that variable. A cache of another release may stay: each release reads only what it can use of it.
+- With `REPORT` in the environment, the report of a whole project is also written to the file it names, where `next`,
+  `verify` and `sins` read it. A check of changed files leaves that file alone.
 - `--sin=NAME` judges by the named rules alone, repeated or comma-separated, and the report names no other rule. Most rules
   then read only the changed files and what those read. A name that no turned-on rule carries is an error.
 - Each finding has an `id`, made of its rule, its path, the code of its line and a number for equal ones. It stays the same

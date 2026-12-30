@@ -34,12 +34,13 @@ type journalManifest struct {
 }
 
 // journalChecker tells Agent Journal which of its checkers reads the package, the words on the button that starts it,
-// which files of a project it needs, where the project keeps its settings, which file of the package describes the
+// the command that checks a project in the image the release names, which files of a project it needs, where the project keeps its settings, which file of the package describes the
 // rules, the command that says which folders of a new project to check, and the one that looks again with the words on
 // the button that starts it.
 type journalChecker struct {
 	Key         string   `json:"key"`
 	Label       string   `json:"label"`
+	Command     []string `json:"command"`
 	Files       []string `json:"files"`
 	Settings    string   `json:"settings"`
 	Rules       string   `json:"rules"`
@@ -63,7 +64,7 @@ func journalProfiles() []journalProfile {
 	return []journalProfile{{
 		Key:         render.SinCleanser,
 		Name:        "Sin cleanser",
-		Description: "Repairs the sins of the last scan one by one, and does nothing else: no tests, no builds, no scans.",
+		Description: "Repairs the sins of the last scan one by one, and does nothing else.",
 		Skills:      []string{"skills/" + journalPluginKey + "-" + render.SinCleanser + ".md"},
 		Tools:       []string{"next", "verify", "sins"},
 		May:         []string{"files.read", "files.edit", "git.commit"},
@@ -85,7 +86,7 @@ func generateJournal6(check bool) ([]string, error) {
 	}
 	documents[journalRulesPath] = rules
 
-	detect := []string{config.DetectCommand{}.Names()[0], "--json"}
+	detect := []string{"commandments", config.DetectCommand{}.Names()[0], "--json", "{project}"}
 	manifest := journalManifest{
 		Key:             journalPluginKey,
 		Name:            "Code Commandments",
@@ -93,8 +94,8 @@ func generateJournal6(check bool) ([]string, error) {
 		ManifestVersion: 2,
 		ProtocolVersion: 1,
 		Files:           slices.Sorted(maps.Keys(documents)),
-		Permissions:     []string{"project.read", "checks.run", "skills.publish", "profiles.publish", "tools.run"},
-		Checker:         journalChecker{Key: journalPluginKey, Label: "Scan for sins", Files: filesJudged(), Settings: ".commandments/config.json", Rules: journalRulesPath, Detect: detect, DetectAgain: append(slices.Clone(detect), "--fresh"), DetectLabel: "Auto detect"},
+		Permissions:     []string{"project.read", "checks.run", "checks.run-image", "skills.publish", "profiles.publish", "tools.run"},
+		Checker:         journalChecker{Key: journalPluginKey, Label: "Scan for sins", Command: []string{"commandments", "check", "{project}", "--changes={changes}", "--project={projectId}", "--progress"}, Files: filesJudged(), Settings: ".commandments/config.json", Rules: journalRulesPath, Detect: detect, DetectAgain: append(slices.Clone(detect), "--fresh"), DetectLabel: "Auto detect"},
 		Tools:           journalTools(),
 		Profiles:        journalProfiles(),
 	}

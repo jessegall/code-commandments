@@ -23,6 +23,7 @@
   "permissions": [
     "project.read",
     "checks.run",
+    "checks.run-image",
     "skills.publish",
     "profiles.publish",
     "tools.run"
@@ -30,6 +31,14 @@
   "checker": {
     "key": "code-commandments",
     "label": "Scan for sins",
+    "command": [
+      "commandments",
+      "check",
+      "{project}",
+      "--changes={changes}",
+      "--project={projectId}",
+      "--progress"
+    ],
     "files": [
       "**/*.php",
       "**/*.vue",
@@ -48,12 +57,16 @@
     "settings": ".commandments/config.json",
     "rules": "rules/rules.json",
     "detect": [
-      "detect-folders",
-      "--json"
-    ],
-    "detect_again": [
+      "commandments",
       "detect-folders",
       "--json",
+      "{project}"
+    ],
+    "detect_again": [
+      "commandments",
+      "detect-folders",
+      "--json",
+      "{project}",
       "--fresh"
     ],
     "detect_label": "Auto detect"
@@ -164,7 +177,7 @@
     {
       "key": "sin-cleanser",
       "name": "Sin cleanser",
-      "description": "Repairs the sins of the last scan one by one, and does nothing else: no tests, no builds, no scans.",
+      "description": "Repairs the sins of the last scan one by one, and does nothing else.",
       "skills": [
         "skills/code-commandments-sin-cleanser.md"
       ],

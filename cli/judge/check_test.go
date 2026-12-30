@@ -234,3 +234,20 @@ func TestAFindingKeepsItsIdWhenOtherLinesMove(t *testing.T) {
 		ids[found.ID] = true
 	}
 }
+
+func TestOnlyAWholeCheckLeavesItsReportForTheTools(t *testing.T) {
+	root, _ := sourceProject(t, map[string]string{"app/Sinful.php": sinfulPHP})
+	kept := filepath.Join(t.TempDir(), "report.json")
+	t.Setenv("REPORT", kept)
+
+	checked(t, root, `[{"path": "app/Sinful.php"}]`)
+	if _, err := os.Stat(kept); err == nil {
+		t.Error("a check of changed files left its report")
+	}
+	whole, _ := checked(t, root, "")
+	var left sourceReport
+	raw, err := os.ReadFile(kept)
+	if err != nil || json.Unmarshal(raw, &left) != nil || len(left.Findings) == 0 || !slices.Equal(left.Findings, whole.Findings) {
+		t.Errorf("the whole check left %s, %v", raw, err)
+	}
+}
