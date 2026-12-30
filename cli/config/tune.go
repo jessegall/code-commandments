@@ -12,6 +12,7 @@ import (
 	"github.com/jessegall/code-commandments/catalog"
 	"github.com/jessegall/code-commandments/cli"
 	"github.com/jessegall/code-commandments/rule"
+	"github.com/jessegall/code-commandments/rules"
 	"github.com/jessegall/code-commandments/sins"
 )
 
@@ -107,6 +108,9 @@ func tune(list []rule.Detector, configurators []Configurator) ([]rule.Detector, 
 
 		at := indexOf(tuned, configurator.Target)
 
+		if at < 0 && indexOf(rules.Unpublished(), configurator.Target) >= 0 {
+			continue
+		}
 		if at < 0 {
 			return nil, &cli.InvalidConfiguration{Reason: "configure(" + configurator.Target.ID() + "): that detector is not registered, or was disabled."}
 		}
