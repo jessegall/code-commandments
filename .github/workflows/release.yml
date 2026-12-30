@@ -210,11 +210,57 @@ jobs:
           retention-days: 1
           if-no-files-found: error
 
-  publish:
+  # The scanner as an image, for a journal that runs a plugin's own program: it is fetched by its digest, without a
+  # sign-in, so the job stops the release when nobody but us could get it.
+  image:
     needs: [pin, binaries]
+    if: ${{ !cancelled() && needs.binaries.result == 'success' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      name: ${{ steps.named.outputs.name }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-${{ inputs.version }}
+          path: dist
+      - name: Verify the built assets
+        working-directory: dist
+        run: sha256sum --strict --check SHA256SUMS
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - uses: docker/build-push-action@v6
+        id: built
+        with:
+          context: .
+          file: docker/checker/Dockerfile
+          platforms: linux/amd64,linux/arm64
+          provenance: false
+          push: true
+          tags: ghcr.io/${{ github.repository }}:${{ inputs.version }}
+          labels: org.opencontainers.image.source=https://github.com/${{ github.repository }}
+      - name: Get it as anybody can, without a sign-in
+        id: named
+        env:
+          IMAGE: ghcr.io/${{ github.repository }}@${{ steps.built.outputs.digest }}
+        run: |
+          docker logout ghcr.io
+          docker run --rm --network none "$IMAGE" commandments --version
+          echo "name=$IMAGE" >> "$GITHUB_OUTPUT"
+
+  publish:
+    needs: [pin, binaries, image]
     if: >-
       ${{ !cancelled() && needs.pin.result == 'success' &&
-          (needs.binaries.result == 'success' ||
+          (needs.image.result == 'success' ||
            (needs.pin.outputs.builds == 'false' && needs.binaries.result == 'skipped')) }}
     runs-on: ubuntu-latest
     permissions:
@@ -230,16 +276,25 @@ jobs:
         if: needs.pin.outputs.builds == 'true'
         working-directory: dist
         run: sha256sum --strict --check SHA256SUMS
-      - name: Create the public tag for the verified commit
+      # The image is built from the release commit, so its digest cannot stand in it: the tag is on a commit of its own,
+      # which adds the digest to the manifest and changes nothing else. A release that builds nothing keeps the image of
+      # the release whose binary it runs.
+      - name: Create the public tag, on the verified commit with its image named
         env:
-          GH_TOKEN: ${{ github.token }}
+          IMAGE: ${{ needs.image.outputs.name }}
         run: |
           ref="refs/tags/$RELEASE_VERSION"
-          existing="$(git ls-remote --tags --refs origin "$ref")"
-          if [ "$GITHUB_RUN_ATTEMPT" -gt 1 ] && [ "$existing" = "$(printf '%s\t%s' "$RELEASE_COMMIT" "$ref")" ]; then
+          if [ "$GITHUB_RUN_ATTEMPT" -gt 1 ] && git fetch --depth 2 origin "$ref" 2>/dev/null && [ "$(git rev-parse FETCH_HEAD^)" = "$RELEASE_COMMIT" ]; then
             exit 0
           fi
-          gh api --method POST "repos/$GITHUB_REPOSITORY/git/refs" -f ref="$ref" -f sha="$RELEASE_COMMIT"
+          if [ -z "$IMAGE" ]; then
+            git fetch --depth 1 origin "refs/tags/$(scripts/release/pin)"
+            IMAGE="$(git show FETCH_HEAD:manifest.json | jq -er .checker.image)"
+          fi
+          named="$(jq --arg image "$IMAGE" '.checker.image = $image' manifest.json)"
+          printf '%s\n' "$named" > manifest.json
+          git -c user.name=github-actions -c user.email=github-actions@github.com commit --quiet --message "Name the image of $RELEASE_VERSION" manifest.json
+          git push origin "HEAD:$ref"
       - name: Publish the verified assets
         if: needs.pin.outputs.builds == 'true'
         env:
