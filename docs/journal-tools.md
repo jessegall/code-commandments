@@ -1,7 +1,7 @@
 # The tools an agent gets in Agent Journal
 
-The plugin has two commands for agents. `manifest.json` gives them the first as a tool. The second follows once the
-journal can hand a tool the files it names.
+`manifest.json` gives agents the tools `check`, `next`, `verify` and `sins`, and brings the profile Sin cleanser, an
+agent that only repairs.
 
 `manifest.json` also names `rules/rules.json`, which says for the page with findings what each rule means and how a
 finding is repaired, with an example of both, for every language. It is made from the rules and their lessons at every
@@ -24,6 +24,17 @@ project starts with a config that fits it:
 - Both lists are empty for a project without code yet. Ask again later, and write no config.
 - A list that the project's `.commandments/config.json` already names is answered as it stands there.
   With `--fresh` the command looks at the project itself all the same: that is what the button in the journal runs.
+
+## Work off the sins of a scan
+
+- `commandments next --list=FOLDER --report=FILE --agent=NAME [--at-work=NAMES] [--wrong=REASON]` hands out one sin in one
+  file, as `app/Order.php:41,88 ternary-work`. Asking again says the one before is repaired; `--wrong` sets it aside.
+- `commandments verify <project> --list=FOLDER --report=FILE --agent=NAME [--sin=NAME] [--project=NAME]` looks again at the
+  files repaired for one sin, by that sin alone. A sin whose rule reads the whole project is left to the next scan.
+- `commandments sins --list=FOLDER` names what is left; `commandments sins <sin>…` explains those sins whole.
+
+`FOLDER` holds one list per project, replaced when `FILE` holds the report of a newer scan. A sin and a file belong to one
+agent at a time. What was set aside stays aside for as long as a scan finds that same `id`.
 
 ## Check the code
 

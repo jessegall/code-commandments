@@ -21,15 +21,16 @@ const (
 
 // journalManifest describes the package that Agent Journal 6 copies.
 type journalManifest struct {
-	Key             string         `json:"key"`
-	Name            string         `json:"name"`
-	Version         string         `json:"version"`
-	ManifestVersion int            `json:"manifestVersion"`
-	ProtocolVersion int            `json:"protocolVersion"`
-	Files           []string       `json:"files"`
-	Permissions     []string       `json:"permissions"`
-	Checker         journalChecker `json:"checker"`
-	Tools           []journalTool  `json:"tools"`
+	Key             string           `json:"key"`
+	Name            string           `json:"name"`
+	Version         string           `json:"version"`
+	ManifestVersion int              `json:"manifestVersion"`
+	ProtocolVersion int              `json:"protocolVersion"`
+	Files           []string         `json:"files"`
+	Permissions     []string         `json:"permissions"`
+	Checker         journalChecker   `json:"checker"`
+	Tools           []journalTool    `json:"tools"`
+	Profiles        []journalProfile `json:"profiles"`
 }
 
 // journalChecker tells Agent Journal which of its checkers reads the package, the words on the button that starts it,
@@ -45,6 +46,28 @@ type journalChecker struct {
 	Detect      []string `json:"detect"`
 	DetectAgain []string `json:"detect_again"`
 	DetectLabel string   `json:"detect_label"`
+}
+
+// journalProfile is an agent the plugin brings: the skills it reads first, the plugin's tools it has, and what else it
+// may do.
+type journalProfile struct {
+	Key         string   `json:"key"`
+	Name        string   `json:"name"`
+	Description string   `json:"description"`
+	Skills      []string `json:"skills"`
+	Tools       []string `json:"tools"`
+	May         []string `json:"may"`
+}
+
+func journalProfiles() []journalProfile {
+	return []journalProfile{{
+		Key:         render.SinCleanser,
+		Name:        "Sin cleanser",
+		Description: "Repairs the sins of the last scan one by one, and does nothing else: no tests, no builds, no scans.",
+		Skills:      []string{"skills/" + journalPluginKey + "-" + render.SinCleanser + ".md"},
+		Tools:       []string{"next", "verify", "sins"},
+		May:         []string{"files.read", "files.edit", "git.commit"},
+	}}
 }
 
 func generateJournal6(check bool) ([]string, error) {
@@ -70,9 +93,10 @@ func generateJournal6(check bool) ([]string, error) {
 		ManifestVersion: 2,
 		ProtocolVersion: 1,
 		Files:           slices.Sorted(maps.Keys(documents)),
-		Permissions:     []string{"project.read", "checks.run", "skills.publish", "tools.run"},
+		Permissions:     []string{"project.read", "checks.run", "skills.publish", "profiles.publish", "tools.run"},
 		Checker:         journalChecker{Key: journalPluginKey, Label: "Scan for sins", Files: filesJudged(), Settings: ".commandments/config.json", Rules: journalRulesPath, Detect: detect, DetectAgain: append(slices.Clone(detect), "--fresh"), DetectLabel: "Auto detect"},
 		Tools:           journalTools(),
+		Profiles:        journalProfiles(),
 	}
 	if documents[journalManifestPath], err = written(manifest); err != nil {
 		return nil, err

@@ -33,7 +33,7 @@ func Kernel(version string) *cli.Kernel {
 		judge.Check{Version: version},
 		judge.Next{},
 		judge.Verify{},
-		judge.Sins{Explain: info.Command{Scaffoldable: scaffold.Scaffoldable()}.Run},
+		judge.Sins{},
 		makecommand.Command{},
 		scaffold.Command{},
 		report.Command{Version: version},

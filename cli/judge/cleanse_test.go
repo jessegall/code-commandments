@@ -8,9 +8,10 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
-	"time"
 
+	"github.com/jessegall/code-commandments/catalog"
 	"github.com/jessegall/code-commandments/cli"
+	"github.com/jessegall/code-commandments/skill/render"
 )
 
 // workplace is a project with a list of its findings, for the agents that work it off.
@@ -72,20 +73,27 @@ func TestAgentsWorkTheListOffWithoutMeeting(t *testing.T) {
 	place.answers("ladder is empty: verify it", Next{}, "--agent=ada")
 }
 
-func TestAnAgentThatStopsLosesWhatItHolds(t *testing.T) {
+func TestWhatAnAgentHoldsIsFreeOnceItIsNoLongerAtWork(t *testing.T) {
 	place := workplaceOf(t, nil, sourceFinding{ID: "a", Rule: "ladder", Path: "app/A.php", Line: 4})
-	place.answers("app/A.php:4 ladder", Next{}, "--agent=ada")
+	place.answers("app/A.php:4 ladder", Next{}, "--agent=ada", "--at-work=ada,bob")
+	place.answers("Nothing is free: other agents have the rest", Next{}, "--agent=bob", "--at-work=ada,bob")
+	place.answers("app/A.php:4 ladder", Next{}, "--agent=bob", "--at-work=bob")
+}
 
-	err := changeList(place.folder, place.report, time.Now().Add(heldWithoutACall), func(list *cleansing) error {
-		if got, err := list.next("bob", "", time.Now()); err != nil || got != "app/A.php:4 ladder" {
-			t.Errorf("bob is handed %q, %v", got, err)
-		}
+func TestARuleThatNeedsTheWholeProjectIsLeftToTheNextScan(t *testing.T) {
+	place := workplaceOf(t, nil, sourceFinding{ID: "a", Rule: "unused-parameter", Path: "app/A.php", Line: 4})
+	place.answers("app/A.php:4 unused-parameter", Next{}, "--agent=ada")
+	place.answers("unused-parameter is empty: verify it", Next{}, "--agent=ada")
+	place.answers("unused-parameter is repaired; the next scan verifies it, as that takes the whole project", Verify{}, place.root, "--agent=ada")
+	place.answers("Nothing is left", Next{}, "--agent=ada")
+}
 
-		return nil
-	})
-	if err != nil {
+func TestWithoutAScanTheAgentIsToldToScan(t *testing.T) {
+	place := workplaceOf(t, nil)
+	if err := os.Remove(place.report); err != nil {
 		t.Fatal(err)
 	}
+	place.answers("There is no list yet: the project needs a scan first", Next{}, "--agent=ada")
 }
 
 func TestVerifyingLooksAgainAndSaysWhatIsLeft(t *testing.T) {
@@ -94,6 +102,7 @@ func TestVerifyingLooksAgainAndSaysWhatIsLeft(t *testing.T) {
 	place.answers("redundant-else is empty: verify it", Next{}, "--agent=ada")
 	place.answers("app/Sinful.php:11 redundant-else", Verify{}, place.root, "--agent=ada")
 
+	place.answers("redundant-else: "+render.RuleBookOf(catalog.PHP).Rules["redundant-else"].Meaning, Sins{})
 	place.answers("app/Sinful.php:11 redundant-else", Next{}, "--agent=ada")
 	repaired := strings.Replace(sinfulPHP, "        } else {\n            return 'closed';\n        }", "        }\n\n        return 'closed';", 1)
 	if repaired == sinfulPHP {

@@ -20,8 +20,8 @@ Commands:
                    the one before is repaired. Nothing is scanned.
   verify           Look again at the files repaired for one sin, by that sin alone, and say it is
                    clean or what is left. Exit code 3 when a file or the rule could not be checked.
-  sins             Name the sins that are still in the list, each with what it means, or explain one
-                   of them whole.
+  sins             Name the sins that are still in the list, each with what it means, or explain
+                   some of them whole.
   make             Scaffold a commandment of your own — a rule naming its sin, and the skill that
                    teaches the fix, in `.commandments/custom/`, turned on in your config, with the
                    rest of the process printed for you.

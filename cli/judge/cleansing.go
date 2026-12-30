@@ -19,7 +19,7 @@ import (
 	"github.com/jessegall/code-commandments/cli/atomic"
 )
 
-// heldWithoutACall is how long an agent keeps its rules and its file when nothing is heard of it.
+// heldWithoutACall is how long an agent keeps its rules and its file when nothing is heard of it and nobody says who is at work.
 const heldWithoutACall = 30 * time.Minute
 
 type findingState string
@@ -39,11 +39,13 @@ type listedFinding struct {
 	Reason string       `json:"reason,omitempty"`
 }
 
-// cleanser is an agent at work on the list: the rules it took, and the findings of one rule in one file it has in hand.
+// cleanser is an agent at work on the list: the rules it took, the findings of one rule in one file it has in
+// hand, and the rule it asked to verify without an answer so far.
 type cleanser struct {
 	Rules []string  `json:"rules"`
 	Rule  string    `json:"rule,omitempty"`
 	Path  string    `json:"path,omitempty"`
+	Tried string    `json:"tried,omitempty"`
 	Heard time.Time `json:"heard"`
 }
 
@@ -55,9 +57,11 @@ type cleansing struct {
 	Repaired map[string][]string  `json:"repaired"`
 }
 
-func changeList(folder, report string, now time.Time, change func(*cleansing) error) error {
-	kept := filepath.Join(folder, "list.json")
-	defer atomic.Hold(filepath.Join(folder, "list.lock"))()
+var errNoScan = errors.New("There is no list yet: the project needs a scan first")
+
+func (c cleansingCall) changeList(now time.Time, change func(*cleansing) error) error {
+	kept := filepath.Join(c.folder, "list.json")
+	defer atomic.Hold(filepath.Join(c.folder, "list.lock"))()
 
 	list := cleansing{Agents: map[string]*cleanser{}, Repaired: map[string][]string{}}
 	raw, err := os.ReadFile(kept)
@@ -69,12 +73,15 @@ func changeList(folder, report string, now time.Time, change func(*cleansing) er
 			return err
 		}
 	}
-	if report != "" {
-		if err := list.broughtUpTo(report); err != nil {
+	if c.report != "" {
+		if err := list.broughtUpTo(c.report); err != nil && !errors.Is(err, fs.ErrNotExist) {
 			return err
 		}
 	}
-	list.freeTheUnheard(now)
+	if list.Scan == "" {
+		return errNoScan
+	}
+	list.freeTheGone(c.atWork, now)
 	if err := change(&list); err != nil {
 		return err
 	}
@@ -131,9 +138,13 @@ func (l *cleansing) replace(isReplaced func(listedFinding) bool, found []sourceF
 	}
 }
 
-func (l *cleansing) freeTheUnheard(now time.Time) {
+func (l *cleansing) freeTheGone(atWork []string, now time.Time) {
 	for name, agent := range l.Agents {
-		if now.Sub(agent.Heard) < heldWithoutACall {
+		isGone := now.Sub(agent.Heard) >= heldWithoutACall
+		if len(atWork) > 0 {
+			isGone = !slices.Contains(atWork, name)
+		}
+		if !isGone {
 			continue
 		}
 		l.settle(agent, findingOpen, "")
@@ -177,6 +188,10 @@ func (l *cleansing) next(name, wrong string, now time.Time) (string, error) {
 	}
 
 	open := l.openByRule()
+	if agent.Tried != "" && len(open[agent.Tried]) == 0 {
+		delete(l.Repaired, agent.Tried)
+	}
+	agent.Tried = ""
 	agent.Rules = slices.DeleteFunc(agent.Rules, func(rule string) bool { return len(open[rule]) == 0 && len(l.Repaired[rule]) == 0 })
 	for _, rule := range agent.Rules {
 		if len(open[rule]) == 0 {
@@ -318,11 +333,14 @@ func (l *cleansing) toVerify(name, asked string, now time.Time) (toVerify, error
 		return toVerify{}, &cli.InvalidConfiguration{Reason: asked + " is not one of your rules"}
 	}
 
+	agent.Tried = asked
+
 	return toVerify{asked, slices.Clone(l.Repaired[asked])}, nil
 }
 
 func (l *cleansing) verified(name string, looked toVerify, report sourceReport, now time.Time) string {
 	agent := l.heardOf(name, now)
+	agent.Tried = ""
 	l.replace(func(listed listedFinding) bool {
 		return listed.Rule == looked.rule && slices.Contains(looked.paths, listed.Path)
 	}, report.Findings)

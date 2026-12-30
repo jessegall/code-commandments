@@ -1,6 +1,7 @@
 package render
 
 import (
+	_ "embed"
 	"slices"
 	"strings"
 
@@ -10,6 +11,12 @@ import (
 	"github.com/jessegall/code-commandments/sins"
 	"github.com/jessegall/code-commandments/skill"
 )
+
+//go:embed sin_cleanser.md
+var sinCleanser string
+
+// SinCleanser is the id of the skill an agent reads that repairs the sins of a scan one by one.
+const SinCleanser = "sin-cleanser"
 
 func SourceOnlySkills(key string) map[string]string {
 	bySkill := map[string][]rule.Detector{}
@@ -40,6 +47,9 @@ func SourceOnlySkills(key string) map[string]string {
 		"A finding says what is wrong and how it is repaired. Load the skill for the PHP code you are about to write or the rule reported by the check. When a finding points to a symptom, trace the value or contract to its source and fix it there.",
 		"## PHP skills\n\n"+strings.Join(index, "\n"),
 	)
+
+	cleanser := key + "-" + SinCleanser
+	documents[cleanser] = written(skillFrontmatter(cleanser, "Read when you repair the sins of a scan one by one, with the tools next, verify and sins."), strings.TrimSpace(sinCleanser))
 
 	return documents
 }
