@@ -61,6 +61,7 @@ func (Check) Help() help.Help {
 		Form("check <project>", "judge every file of the project with the rules its config turns on").
 		Form("check <project> --changes=FILE", "report only on the files FILE names, as [{\"path\": \"app/Order.php\", \"lines\": [[3, 9]]}]; without lines the whole file counts; an empty FILE is the whole project").
 		Option("--changes=FILE", "the JSON file with the changed files, their paths relative to the project").
+		Option("--sin=NAME", "judge by the named rules alone, repeated or comma-separated, and name no other rule in the report; a name no turned-on rule carries is an error").
 		Option("--project=NAME", "the name the project is remembered by, so a copy of it in another folder uses what an earlier run read and answered; without it the folder is its name").
 		Option("--progress", "say how far the run is on standard error, as the percentage terminals know (OSC 9;4)")
 }
@@ -91,7 +92,7 @@ func (c Check) Run(in *cli.Input, console cli.Console) (int, error) {
 		defer signal.Done()
 		progress = signal.Stream()
 	}
-	report, err := c.check(root, changed, progress)
+	report, err := c.check(root, changed, sinQueriesOf(in), progress)
 	if err != nil {
 		return 0, err
 	}
@@ -107,7 +108,7 @@ func (c Check) Run(in *cli.Input, console cli.Console) (int, error) {
 	return 0, nil
 }
 
-func (c Check) check(root string, changed []changedFile, progress io.Writer) (sourceReport, error) {
+func (c Check) check(root string, changed []changedFile, asked []string, progress io.Writer) (sourceReport, error) {
 	report := emptyReport("project", c.Version)
 	report.Languages = []languageRead{}
 	byPath := map[string]changedFile{}
@@ -127,7 +128,7 @@ func (c Check) check(root string, changed []changedFile, progress io.Writer) (so
 	}
 
 	told := Told{}
-	judging := Command{In: root, Telling: func(answer Told) { told = answer }}
+	judging := Command{In: root, Only: asked, Telling: func(answer Told) { told = answer }}
 	arguments := []string{"--no-checklist"}
 	if changed != nil {
 		arguments = append(arguments, "--changes")
@@ -147,6 +148,9 @@ func (c Check) check(root string, changed []changedFile, progress io.Writer) (so
 	}
 	installed := config.InstalledIn(root)
 	for _, detector := range rule.All() {
+		if len(asked) > 0 {
+			break
+		}
 		name := catalog.Name(detector)
 		if slices.ContainsFunc(told.Rules, func(ran rule.Detector) bool { return catalog.Name(ran) == name }) {
 			continue
@@ -191,7 +195,7 @@ func (c Check) check(root string, changed []changedFile, progress io.Writer) (so
 		report.Findings = append(report.Findings, sourceFinding{Rule: finding.Detector, Path: filepath.ToSlash(path), Line: line, Text: text})
 	}
 
-	return report.settled(), nil
+	return report.settled().identified(root), nil
 }
 
 // inPlainLines writes the progress of a run as lines of their own, whatever it is shown on.

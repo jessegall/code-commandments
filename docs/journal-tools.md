@@ -27,10 +27,15 @@ project starts with a config that fits it:
 
 ## Check the code
 
-`commandments check <project> [--changes=FILE] [--project=NAME] [--progress]` judges the whole project with the rules its config turns on.
+`commandments check <project> [--changes=FILE] [--sin=NAME] [--project=NAME] [--progress]` judges the whole project with the rules its config turns on.
 
 - It writes nothing in the project. What it remembers goes in `$XDG_CACHE_HOME/code-commandments`, or `~/.cache` without
   that variable. A cache of another release may stay: each release reads only what it can use of it.
+- `--sin=NAME` judges by the named rules alone, repeated or comma-separated, and the report names no other rule. Most rules
+  then read only the changed files and what those read. A name that no turned-on rule carries is an error.
+- Each finding has an `id`, made of its rule, its path, the code of its line and a number for equal ones. It stays the same
+  when other lines move. Repairing one of several equal findings gives the highest number up, and changing the line
+  itself gives a new id.
 - What it remembers goes by the contents of the files and their paths inside the project, never by their times. `--project=NAME`
   names the project, so a copy in another folder uses the same memory; without it the folder is the name.
   What no run used for 24 hours is forgotten: `COMMANDMENTS_CACHE_HOURS`, or `cache_hours` in the config, says otherwise.
