@@ -90,7 +90,9 @@ func TestJournal6SkillNamesMatchTheirFilesAndIndex(t *testing.T) {
 		if !strings.HasPrefix(name, manifest.Key+"-") {
 			t.Errorf("%s must start with %q", file, manifest.Key+"-")
 		}
-		names[name] = true
+		if !slices.ContainsFunc(manifest.Profiles, func(profile journalProfile) bool { return slices.Contains(profile.Skills, file) }) {
+			names[name] = true
+		}
 	}
 	if index == "" {
 		t.Fatal("opening skill is missing its PHP skills index")
@@ -112,7 +114,7 @@ func TestJournal6SkillNamesMatchTheirFilesAndIndex(t *testing.T) {
 func TestTheJournal6ManifestAsksOnlyForWhatTheJournalKnows(t *testing.T) {
 	manifest := readJournalManifest(t)
 	for _, permission := range manifest.Permissions {
-		if !slices.Contains([]string{"project.read", "checks.run", "skills.publish", "tools.run"}, permission) {
+		if !slices.Contains([]string{"project.read", "checks.run", "checks.run-image", "skills.publish", "profiles.publish", "tools.run", "dashboard.show"}, permission) {
 			t.Errorf("the journal refuses a package that asks for %q", permission)
 		}
 	}
@@ -127,10 +129,10 @@ func TestTheJournal6ManifestAsksOnlyForWhatTheJournalKnows(t *testing.T) {
 			t.Errorf("the journal shows no button named %q: it takes 1 to 30 characters", label)
 		}
 	}
-	if detect := manifest.Checker.Detect; !slices.Equal(detect, []string{"detect-folders", "--json"}) {
+	if detect := manifest.Checker.Detect; !slices.Equal(detect, []string{"commandments", "detect-folders", "--json", "{project}"}) {
 		t.Errorf("the journal asks the folders of a new project with %v", detect)
 	}
-	if again := manifest.Checker.DetectAgain; !slices.Equal(again, []string{"detect-folders", "--json", "--fresh"}) {
+	if again := manifest.Checker.DetectAgain; !slices.Equal(again, []string{"commandments", "detect-folders", "--json", "{project}", "--fresh"}) {
 		t.Errorf("the journal looks for the folders again with %v", again)
 	}
 }
