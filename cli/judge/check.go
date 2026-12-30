@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 	"slices"
 
+	"github.com/jessegall/code-commandments/cache"
 	"github.com/jessegall/code-commandments/catalog"
 	"github.com/jessegall/code-commandments/cli"
 	"github.com/jessegall/code-commandments/cli/config"
@@ -60,6 +61,7 @@ func (Check) Help() help.Help {
 		Form("check <project>", "judge every file of the project with the rules its config turns on").
 		Form("check <project> --changes=FILE", "report only on the files FILE names, as [{\"path\": \"app/Order.php\", \"lines\": [[3, 9]]}]; without lines the whole file counts; an empty FILE is the whole project").
 		Option("--changes=FILE", "the JSON file with the changed files, their paths relative to the project").
+		Option("--project=NAME", "the name the project is remembered by, so a copy of it in another folder uses what an earlier run read and answered; without it the folder is its name").
 		Option("--progress", "say how far the run is on standard error, as the percentage terminals know (OSC 9;4)")
 }
 
@@ -80,6 +82,8 @@ func (c Check) Run(in *cli.Input, console cli.Console) (int, error) {
 	}
 
 	stayWithinTheContainer()
+	name, _ := in.Option("project")
+	cache.Judging(root, name)
 
 	progress := inPlainLines(console.Err)
 	if in.HasFlag(cli.ProgressFlag) {

@@ -56,7 +56,9 @@ const forwardOverTheTree = "\x00forward"
 
 const standingOnTheTree = "\x00tree"
 
-const mostRememberedAcross = 20_000
+// mostRememberedAcross holds several answers for each file of a large project, as every reach of a rule keys a file anew: a
+// limit below what one run judges would forget part of that run itself.
+const mostRememberedAcross = 100_000
 
 func FindRemembering(detector Detector, codebase *engine.Codebase) []engine.Match {
 	return engine.ProjectMatches(findRemembering(detector, codebase))

@@ -14,6 +14,7 @@ import (
 	"strings"
 	"sync"
 
+	"github.com/jessegall/code-commandments/cache"
 	"github.com/jessegall/code-commandments/cli/source"
 	"github.com/jessegall/code-commandments/walk"
 )
@@ -33,6 +34,9 @@ func Root(path string) string {
 	}
 
 	if root := walkUp(dir); root != "" {
+		return root
+	}
+	if root, _ := cache.Judged(walk.Real(dir)); root != "" {
 		return root
 	}
 
