@@ -20,7 +20,7 @@ func TestTheInputOfEveryJournalToolIsWrittenInWordsTheJournalReads(t *testing.T)
 		t.Fatal("the manifest names no tool")
 	}
 	for _, tool := range tools {
-		if !journalToolID.MatchString(tool.ID) || tool.Title == "" || tool.Description == "" || len(tool.Command) == 0 || tool.Runs != runsAsProcess {
+		if !journalToolID.MatchString(tool.ID) || tool.Title == "" || tool.Description == "" || len(tool.Command) == 0 || !slices.Contains([]string{runsAsProcess, runsNow}, tool.Runs) {
 			t.Errorf("%q does not say what it is and how it runs: %+v", tool.ID, tool)
 		}
 		raw, err := json.Marshal(tool.Input)
