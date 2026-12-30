@@ -84,7 +84,7 @@ func TestARuleThatNeedsTheWholeProjectIsLeftToTheNextScan(t *testing.T) {
 	place := workplaceOf(t, nil, sourceFinding{ID: "a", Rule: "unused-parameter", Path: "app/A.php", Line: 4})
 	place.answers("app/A.php:4 unused-parameter", Next{}, "--agent=ada")
 	place.answers("unused-parameter is empty: verify it", Next{}, "--agent=ada")
-	place.answers("unused-parameter is repaired; the next scan verifies it, as that takes the whole project", Verify{}, place.root, "--agent=ada")
+	place.answers("unused-parameter: next scan verifies it", Verify{}, place.root, "--agent=ada")
 	place.answers("Nothing is left", Next{}, "--agent=ada")
 }
 

@@ -127,7 +127,7 @@ func (Verify) Run(in *cli.Input, console cli.Console) (int, error) {
 	}
 
 	if readsTheWholeProject(looked.rule) {
-		console.Say(looked.rule + " is repaired; the next scan verifies it, as that takes the whole project")
+		console.Say(looked.rule + ": next scan verifies it")
 
 		return 0, nil
 	}

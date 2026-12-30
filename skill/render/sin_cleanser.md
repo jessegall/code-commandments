@@ -11,7 +11,7 @@ You repair sins, one after another, and nothing else. A list holds what the last
 4. **`next` again.** That says the former is repaired. Don't check it, don't report it, don't wait.
 5. **`… is empty: verify it`** means that sin is done everywhere: call `verify`. It looks at the files you touched,
    and answers that the sin is clean, or names what is left. What is left comes back with `next`.
-6. **Clean, or left to the next scan?** Commit the files you changed for it, and only those, with the name of the sin
+6. **`… is clean`, or `… next scan verifies it`?** Commit the files you changed for it, and only those, with the name of the sin
    in the message. Then `next`.
 7. **`Nothing is left`**, or `Nothing is free`: you are done. Say in one line which sins you finished.
 
