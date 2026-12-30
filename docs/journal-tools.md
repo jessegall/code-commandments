@@ -1,7 +1,7 @@
 # The tools an agent gets in Agent Journal
 
-The plugin has two commands for agents. `manifest.json` gives them the first as a tool. The second follows once the
-journal can hand a tool the files it names.
+`manifest.json` gives agents the tools `check`, `next`, `verify` and `sins`, and brings the profile Sin cleanser, an
+agent that only repairs.
 
 `manifest.json` also names `rules/rules.json`, which says for the page with findings what each rule means and how a
 finding is repaired, with an example of both, for every language. It is made from the rules and their lessons at every
@@ -25,12 +25,25 @@ project starts with a config that fits it:
 - A list that the project's `.commandments/config.json` already names is answered as it stands there.
   With `--fresh` the command looks at the project itself all the same: that is what the button in the journal runs.
 
+## Work off the sins of a scan
+
+- `commandments next --list=FOLDER --report=FILE --agent=NAME [--at-work=NAMES] [--wrong=REASON]` hands out one sin in one
+  file, as `app/Order.php:41,88 ternary-work`. Asking again says the one before is repaired; `--wrong` sets it aside.
+- `commandments verify <project> --list=FOLDER --report=FILE --agent=NAME [--sin=NAME] [--project=NAME]` looks again at the
+  files repaired for one sin, by that sin alone. A sin whose rule reads the whole project is left to the next scan.
+- `commandments sins --list=FOLDER` names what is left; `commandments sins <sin>…` explains those sins whole.
+
+`FOLDER` holds one list per project, replaced when `FILE` holds the report of a newer scan. A sin and a file belong to one
+agent at a time. What was set aside stays aside for as long as a scan finds that same `id`.
+
 ## Check the code
 
 `commandments check <project> [--changes=FILE] [--sin=NAME] [--project=NAME] [--progress]` judges the whole project with the rules its config turns on.
 
 - It writes nothing in the project. What it remembers goes in `$XDG_CACHE_HOME/code-commandments`, or `~/.cache` without
   that variable. A cache of another release may stay: each release reads only what it can use of it.
+- With `REPORT` in the environment, the report of a whole project is also written to the file it names, where `next`,
+  `verify` and `sins` read it. A check of changed files leaves that file alone.
 - `--sin=NAME` judges by the named rules alone, repeated or comma-separated, and the report names no other rule. Most rules
   then read only the changed files and what those read. A name that no turned-on rule carries is an error.
 - Each finding has an `id`, made of its rule, its path, the code of its line and a number for equal ones. It stays the same

@@ -50,6 +50,7 @@
       "name": "All optional data",
       "meaning": "Every field of a `Data` object is `T|Optional` — the type promises nothing is ever present; the absence belongs on the CONTAINER field where it's used.",
       "repair": "Give a Data object the fields it needs to be valid. When the whole object can be absent, put `Optional` on the enclosing field. A partial update can make every field optional when its consumer applies each supplied field independently and preserves the current value for each omitted field.",
+      "unless": "A partial update, where each supplied field is applied by itself, may keep every field optional.",
       "skill": "commandments-php-spatie-data",
       "wrong": "final class GridData extends Data\n{\n    public function __construct(\n        public readonly int|Optional $columns = new Optional(),   // ← every field can be missing\n        public readonly int|Optional $gap = new Optional(),\n    ) {}\n}",
       "right": "final class LayoutData extends Data\n{\n    public function __construct(\n        public readonly GridData|Optional $grid = new Optional(),\n    ) {}\n}"
@@ -138,6 +139,7 @@
       "name": "Ceremony docblock",
       "meaning": "A doc comment repeats the function signature.",
       "repair": "Keep documentation for information the signature does not already say.",
+      "unless": "A sentence that really explains something stays; only the tags that add nothing go.",
       "skill": "commandments-shared-documentation",
       "wrong": "/**\n * Find a customer.\n *\n * @param id    int       The id\n * @return      Customer  The customer\n */\nfunction find(id: int): Customer",
       "right": "/** The customer with this id; fails with CustomerNotFound when there is none. */\nfunction find(id: int): Customer"
@@ -146,6 +148,7 @@
       "name": "Chain switch",
       "meaning": "A method of a fluent class hands back another fluent class, so the chain switches its subject halfway.",
       "repair": "A fluent chain keeps one subject: open an inner subject in a closure that receives it, and return the chain's own subject.",
+      "unless": "A getter that ends the chain by handing back a value, a row or a list is no switch, nor is a new instance of the class's own type.",
       "skill": "commandments-shared-flow",
       "wrong": "kitchen.cook(\"soup\").oven().heat(200)   // ← the chain is now the oven's",
       "right": "kitchen.cook(\"soup\").bake(oven => oven.heat(200))   // ← the kitchen stays the subject"
@@ -186,6 +189,7 @@
       "name": "Compare self",
       "meaning": "A strict comparison bypasses an enum's verified comparison method.",
       "repair": "Use the enum's comparison method when the comparison carries no type narrowing.",
+      "unless": "A comparison the type checker needs to narrow the type stays.",
       "skill": "commandments-shared-enums",
       "wrong": "if ($order->status === OrderStatus::Paid) { … }   // ← the enum has is() for this",
       "right": "if ($order->status->is(OrderStatus::Paid)) { … }"
@@ -208,6 +212,7 @@
       "name": "Concrete cross module dependency",
       "meaning": "A constructor takes another module's concrete service.",
       "repair": "Take a contract for the cross-module dependency.",
+      "unless": "A layer that is declared to use the other one may take the service itself.",
       "skill": "commandments-shared-dependencies",
       "wrong": "module Checkout {\n    import Payments.StripeGateway\n\n    class PlaceOrder {\n        constructor(gateway: StripeGateway) { … }   // ← tied to one implementation in another module\n    }\n}",
       "right": "module Checkout {\n    import Payments.PaymentGateway\n\n    class PlaceOrder {\n        constructor(gateway: PaymentGateway) { … }   // ← a contract\n    }\n}"
@@ -272,6 +277,7 @@
       "name": "Container reach",
       "meaning": "`app()`, `resolve()` or a container's `make()` reach inside a container-resolved class.",
       "repair": "Declare dependencies in the constructor; never reach into the container with `app()`/`resolve()` from a resolved class.",
+      "unless": "A factory that is handed a class name as data and asks the container to build it is not reaching: building is its job.",
       "skill": "commandments-shared-dependencies",
       "wrong": "class InvoiceSender {\n    function send(invoice) {\n        mailer = container.make(Mailer)   // ← a dependency the constructor does not show\n        mailer.send(invoice.asMail())\n    }\n}",
       "right": "class InvoiceSender {\n    constructor(mailer: Mailer) { this.mailer = mailer }\n\n    function send(invoice) {\n        this.mailer.send(invoice.asMail())\n    }\n}"
@@ -398,6 +404,7 @@
       "name": "Decided condition",
       "meaning": "A condition that tests again what an early exit above it already decided.",
       "repair": "Drop the part of a condition that an if above already decided by leaving: after `if (! $a) { return; }`, `$a` is true for the rest of the block.",
+      "unless": "When something between the two tests writes what the test reads, the second test is new and stays.",
       "skill": "commandments-shared-flow",
       "wrong": "if (!counter.open) { throw Closed() }\nif (counter.open && queue > staff * 4) { return 20 }    // ← open was settled above",
       "right": "if (!counter.open) { throw Closed() }\nif (queue > staff * 4) { return 20 }"
@@ -446,14 +453,6 @@
       "wrong": "MenuData::from(['items' => array_map(fn (string $slug) => MenuItem::for($slug), $slugs)]);   // ← derived by the caller",
       "right": "final class MenuData extends Data\n{\n    public function __construct(\n        #[WithCast(MenuItemsCast::class)]\n        public readonly array $items,\n    ) {}\n}\n\nMenuData::from(['items' => $slugs]);"
     },
-    "divergent-twin": {
-      "name": "Divergent twin",
-      "meaning": "Two functions share most of their uncommon steps, but one misses a step the other takes.",
-      "repair": "Put the steps that define one job in a single function.",
-      "skill": "commandments-shared-duplication",
-      "wrong": "function cancelByCustomer(order) {\n    order.markCancelled()\n    stock.release(order)\n    refunds.issue(order)\n    mail.sendCancellation(order)\n}\n\nfunction cancelByAdmin(order) {\n    order.markCancelled()\n    refunds.issue(order)                 // ← stock is never released\n    mail.sendCancellation(order)\n}",
-      "right": "function cancel(order, by: Actor) {\n    order.markCancelledBy(by)\n    stock.release(order)\n    refunds.issue(order)\n    mail.sendCancellation(order)\n}"
-    },
     "dto-named-data": {
       "name": "Dto named data",
       "meaning": "A Spatie `Dto` whose name ends in `Data`.",
@@ -496,6 +495,7 @@
       "name": "Duplicated branch head",
       "meaning": "Every branch of an `if`/`else` starts with the same statement: it runs whichever way the condition goes.",
       "repair": "A statement every branch starts with belongs before the conditional, written once.",
+      "unless": "When the statement changes what a condition reads, it has to run after the test and stays.",
       "skill": "commandments-shared-flow",
       "wrong": "if (twoSided) {\n    printer.wake()           // ← the first line of this branch\n    printer.duplex(copies)\n} else {\n    printer.wake()           // ← and of this one\n    printer.batch(copies)\n}",
       "right": "printer.wake()               // ← once, before the choice\nif (twoSided) {\n    printer.duplex(copies)\n} else {\n    printer.batch(copies)\n}"
@@ -720,6 +720,7 @@
       "name": "Index as key",
       "meaning": "`:key` bound to the `v-for` index — a positional key corrupts state when the list reorders or an item is inserted.",
       "repair": "Key a `v-for` by a stable identity (`:key=\"item.id\"`), never the loop index — unless plain strings or numbers are rendered as markup that keeps no state, where the place is their only identity.",
+      "unless": "Plain strings or numbers rendered as markup that keeps no state may use the index: the place is their only identity.",
       "skill": "commandments-vue-vue-control-flow"
     },
     "injected-service-not-hidden": {
@@ -742,6 +743,7 @@
       "name": "Inline case views",
       "meaning": "A dispatch whose cases each render a whole view inline — one component doing a job per case.",
       "repair": "Give each case of a dispatch that renders a whole view its own component; the dispatch only picks one.",
+      "unless": "A case that is one line stays inline.",
       "skill": "commandments-vue-vue-components"
     },
     "inline-docblock": {
@@ -788,6 +790,7 @@
       "name": "Lone implementation named otherwise",
       "meaning": "The only implementation of an interface carries a name of its own instead of the interface's.",
       "repair": "The only class that implements an interface is what the interface says: give it the interface's name, and import the interface under a Contract alias.",
+      "unless": "A class that implements several such interfaces keeps its own name: it cannot carry them all.",
       "skill": "commandments-shared-dependencies",
       "wrong": "interface Contracts.TastingNotes { function scoreOf(wine): int }\nclass StoredTastingNotes implements TastingNotes { … }   // ← the one implementation, under a name of its own",
       "right": "import Contracts.TastingNotes as TastingNotesContract\nclass TastingNotes implements TastingNotesContract { … }"
@@ -796,6 +799,7 @@
       "name": "Lone implementer interface",
       "meaning": "An interface has only one local implementation.",
       "repair": "Use the implementation directly unless the interface is a boundary.",
+      "unless": "Keep the interface when it is a real boundary: another module depends on it, or a second implementation exists.",
       "skill": "commandments-shared-dependencies",
       "wrong": "interface PriceCalculatorInterface {   // ← one implementation, no boundary: a jump for nothing\n    function priceOf(cart): Money\n}\n\nclass PriceCalculator implements PriceCalculatorInterface { … }   // ← the only code there is\n\nclass Checkout {\n    constructor(calculator: PriceCalculatorInterface) { … }\n}",
       "right": "class PriceCalculator { … }\n\nclass Checkout {\n    constructor(calculator: PriceCalculator) { … }   // ← the class is used directly\n}"
@@ -938,6 +942,7 @@
       "name": "Model throws outside assert",
       "meaning": "A model method that throws without being an assert method.",
       "repair": "A model throws only inside a method named assert<What>, which its other methods call.",
+      "unless": "A static finder that throws when no row is found guards no instance's state, so it may throw where it reads: `firstOr(fn () => throw NotFound::for($id))`.",
       "skill": "commandments-php-laravel-idioms",
       "wrong": "public function end(string $returnedOn): void\n{\n    if ($this->ended_on !== null) {\n        throw AgreementEnded::for($this);   // ← the check lives inside the mutation\n    }\n    $this->ended_on = $returnedOn;\n}",
       "right": "public function end(string $returnedOn): void\n{\n    $this->assertStillRunning();\n    $this->ended_on = $returnedOn;\n}\n\nprivate function assertStillRunning(): void\n{\n    if ($this->ended_on !== null) {\n        throw AgreementEnded::for($this);\n    }\n}"
@@ -954,6 +959,7 @@
       "name": "Mutable static state",
       "meaning": "A write to a static property — really a global variable with a namespace attached — where whichever write happens last wins, so the order code runs in changes the result.",
       "repair": "Hold changing state on an INSTANCE someone owns and passes; never write a static property.",
+      "unless": "In a module whose top-level code runs once per instance, such as a Vue `<script setup>`, the variables are that component's own state.",
       "skill": "commandments-shared-fix-at-the-source",
       "wrong": "class Tenant {\n    static current: Tenant\n\n    static function switchTo(tenant) { Tenant.current = tenant }   // ← whoever writes last wins\n}\n\nreport = Report.for(Tenant.current)",
       "right": "class TenantContext {\n    constructor(tenant: Tenant) { this.tenant = tenant }\n}\n\nclass ReportBuilder {\n    constructor(context: TenantContext) { this.context = context }\n}"
@@ -962,6 +968,7 @@
       "name": "Mutable value object",
       "meaning": "A value type that mutates its own field after construction, so two things holding what should be the same value can end up different — one changes without the other knowing.",
       "repair": "Make a value immutable: build it complete and derive a NEW one to change it; never write its fields after construction.",
+      "unless": "A value whose only holder is one private field, never returned, passed on or assigned elsewhere, may change itself in place.",
       "skill": "commandments-shared-value-objects",
       "wrong": "class Money {\n    amount: int\n\n    function add(other: Money) {\n        this.amount = this.amount + other.amount   // ← changes a value someone else may be holding\n    }\n}",
       "right": "class Money {\n    readonly amount: int\n\n    function plus(other: Money): Money {\n        return Money(this.amount + other.amount)\n    }\n}"
@@ -970,6 +977,7 @@
       "name": "Name repeats context",
       "meaning": "A parameter's name opens with a word its class or method already says.",
       "repair": "Leave out of a parameter's name the word its class or method name already says: `GreenhouseClimate::keepWarm($nightCelsius)`, not `$greenhouseNightCelsius`.",
+      "unless": "A name whose first two words spell a type of the project, or the type the parameter holds, keeps them.",
       "skill": "commandments-shared-role-vocabulary",
       "wrong": "class GreenhouseClimate {\n    function keepWarm(greenhouseNightCelsius: int)   // ← the class already says greenhouse\n}",
       "right": "class GreenhouseClimate {\n    function keepWarm(nightCelsius: int)\n}"
@@ -1024,6 +1032,7 @@
       "name": "Negated condition",
       "meaning": "A not in front of a comparison that has an opposite operator, or in front of an and/or.",
       "repair": "Write the condition the code means: the opposite comparison instead of a negated one, and each side negated with the operator swapped instead of a negated and/or.",
+      "unless": "A `not` in front of a type test or a call stays.",
       "skill": "commandments-shared-flow",
       "wrong": "if (!(count < limit)) { … }                  // ← the reader flips it\nif (!(label != null && label != \"\")) { … }",
       "right": "if (count >= limit) { … }\nif (label == null || label == \"\") { … }"
@@ -1032,6 +1041,7 @@
       "name": "Negative space comment",
       "meaning": "A comment defends the code against an assumption the reader has no reason to make.",
       "repair": "Say what the code does.",
+      "unless": "A comment that explains a real constraint stays.",
       "skill": "commandments-shared-documentation",
       "wrong": "// Note: this does not send an email, and it does not touch the inventory.\nfunction markPaid(order) { order.status = Status.Paid }",
       "right": "function markPaid(order) { order.status = Status.Paid }"
@@ -1080,6 +1090,7 @@
       "name": "Non counting for",
       "meaning": "A `for` loop whose step assigns the next item instead of moving a counter: a walk written as a count.",
       "repair": "Keep `for` for a counted loop, whose step advances a counter; walk with a `while`, or let the type hand out its own sequence.",
+      "unless": "A `for` that counts stays.",
       "skill": "commandments-shared-flow",
       "wrong": "for (node = list.head; node != null; node = node.next) {\n// ↑ the step moves to the next item; nothing is counted\n    visit(node)\n}",
       "right": "for (node in list.nodes()) {\n    visit(node)\n}"
@@ -1120,6 +1131,7 @@
       "name": "Nullable wire object",
       "meaning": "A nested Data or pure enum on a `#[TypeScript]` Data is typed `T | null` — it ships `null` on the wire where `T | Optional` would OMIT it (what the frontend's `x?.` reads for \"absent\").",
       "repair": "On a `#[TypeScript]` (frontend-bound) Data, type a genuinely-absent nested Data or pure enum `T | Optional = new Optional()`, not `T | null` — so the wire omits it rather than carrying a `null`. A backed enum carries a scalar or null, so `?Status` stays.",
+      "unless": "A backed enum is a scalar on the wire, so `?Status` for a scalar-or-null field stays.",
       "skill": "commandments-php-spatie-data",
       "wrong": "public readonly ?UiChrome $chrome = null;                       // ← ships \"chrome\": null",
       "right": "public readonly UiChrome|Optional $chrome = new Optional();     // the key is left out"
@@ -1188,6 +1200,7 @@
       "name": "Prefer optional create",
       "meaning": "A raw `new Optional` is constructed in a runtime expression where Spatie's built-in `Optional::create()` factory reads clearer.",
       "repair": "Use `Optional::create()`, not `new Optional`, everywhere a static call is legal — a parameter/property default must stay `new Optional` (a factory call is illegal there), everywhere else prefer the factory.",
+      "unless": "The default of a parameter or property stays `new Optional()`, because a call is not allowed there.",
       "skill": "commandments-php-spatie-data",
       "wrong": "return $coupon === null ? new Optional : $coupon;   // ← a runtime expression",
       "right": "return $coupon ?? Optional::create();"
@@ -1358,6 +1371,7 @@
       "name": "Repeated leading condition",
       "meaning": "Adjacent ifs whose && conditions start with the same check.",
       "repair": "Test a check that several adjacent ifs start with once: lift it into one outer if and nest the rest of each condition inside it.",
+      "unless": "When the first body changes what the check reads, the two are not the same check and stay apart.",
       "skill": "commandments-shared-flow",
       "wrong": "if (!locker.online && !locker.keypad) { throw Offline() }     // ← the same check starts both\nif (!locker.online && locker.keypadCode == code) { return true }",
       "right": "if (!locker.online) {\n    if (!locker.keypad) { throw Offline() }\n    if (locker.keypadCode == code) { return true }\n}"
@@ -1390,6 +1404,7 @@
       "name": "Repeated static factory",
       "meaning": "One function asks a static factory for the same value twice, with the same arguments, instead of holding the first.",
       "repair": "Call a static factory once per function for one set of arguments, keep the value it returns in a variable, and use that.",
+      "unless": "A factory that builds a mutable object, reads rows or gives a fresh value every call (a random code, the time) is meant to be called each time.",
       "skill": "commandments-shared-duplication",
       "wrong": "name = Reflector.of(type).shortName()\nparent = Reflector.of(type).parent()   // ← asks the factory for the same object again",
       "right": "reflected = Reflector.of(type)\n\nname = reflected.shortName()\nparent = reflected.parent()"
@@ -1486,6 +1501,7 @@
       "name": "Single key spread",
       "meaning": "An array spreads a method of its own class that only ever gives one fixed key.",
       "repair": "Name the key where the array is built and have the class's own method return its value; never spread a method of the class that gives one fixed key.",
+      "unless": "A method a trait or a parent declares keeps its spread: there the key belongs to whoever owns the field.",
       "skill": "commandments-shared-flow",
       "wrong": "function printed() { return [...this.heading(), dishes: this.dishes] }\nfunction heading() { return [heading: \"Menu of \" + this.day] }   // ← one fixed key, spread into the caller",
       "right": "function printed() { return [heading: this.heading(), dishes: this.dishes] }\nfunction heading() { return \"Menu of \" + this.day }"
@@ -1644,6 +1660,7 @@
       "name": "Useless property hook",
       "meaning": "A property's getter that reads nothing from the object: a stored property wearing computed syntax.",
       "repair": "A property getter must earn its body: one that reads none of the object's state computes nothing from the object and yields the same value however the instance is configured, so it is a plain property in disguise. This usually happens when an interface declares a getter and the implementer mimics the syntax; a plain property satisfies it just as well.",
+      "unless": "A getter whose body derives from the object's state stays.",
       "skill": "commandments-shared-type-honesty",
       "wrong": "class LabelDefaults {\n    get maxWeight(): Weight {\n        return Weight(23000)   // ← reads nothing from the object\n    }\n}",
       "right": "class LabelDefaults {\n    maxWeight: Weight = Weight(23000)\n}"

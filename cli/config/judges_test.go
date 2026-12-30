@@ -107,3 +107,21 @@ func configWith(t *testing.T, text string) Config {
 
 	return config
 }
+
+func TestTheSettingsOfARuleThatIsHeldBackStopNothing(t *testing.T) {
+	for _, named := range []string{"divergent-twin", "php/DivergentTwinDetector"} {
+		for _, written := range []string{
+			`{"configure": {"` + named + `": [{"minShared": [5]}]}}`,
+			`{"disable": {"detectors": ["` + named + `"]}}`,
+			`{"disable": {"sins": ["divergent-twin"]}}`,
+		} {
+			config := configWith(t, written)
+			if err := config.resolved(); err != nil {
+				t.Errorf("%s: %v", written, err)
+			}
+			if _, err := config.Enabled(Everything); err != nil {
+				t.Errorf("%s: %v", written, err)
+			}
+		}
+	}
+}

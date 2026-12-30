@@ -12,7 +12,8 @@
     "skill": "shared/flow",
     "description": "An array spreads a method of its own class that only ever gives one fixed key",
     "rule": "Name the key where the array is built and have the class's own method return its value; never spread a method of the class that gives one fixed key.",
-    "suggestion": "Write `'title' => $this->title()` in the array, and have `title()` return the value instead of `['title' => \u2026]`."
+    "suggestion": "Write `'title' => $this->title()` in the array, and have `title()` return the value instead of `['title' => \u2026]`.",
+    "unless": "A method a trait or a parent declares keeps its spread: there the key belongs to whoever owns the field."
   },
   "definitions": {
     "returnsOf": {

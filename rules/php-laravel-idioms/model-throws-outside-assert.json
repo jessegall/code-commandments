@@ -13,6 +13,7 @@
     "description": "A model method that throws without being an assert method",
     "rule": "A model throws only inside a method named assert<What>, which its other methods call.",
     "suggestion": "Move the check and its throw into an assert method of the model, and call it where the throw stood.",
+    "unless": "A static finder that throws when no row is found guards no instance's state, so it may throw where it reads: `firstOr(fn () => throw NotFound::for($id))`.",
     "requires": {
       "name": "illuminate/support",
       "ecosystem": "composer"

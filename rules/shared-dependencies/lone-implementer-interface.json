@@ -17,6 +17,7 @@
     "description": "An interface has only one local implementation",
     "rule": "Use the implementation directly unless the interface is a boundary.",
     "suggestion": "Use the implementation directly unless the interface is a boundary.",
+    "unless": "Keep the interface when it is a real boundary: another module depends on it, or a second implementation exists.",
     "reporting": {
       "crossFile": true
     }

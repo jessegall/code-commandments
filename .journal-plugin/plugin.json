@@ -1,6 +1,6 @@
 {
     "name": "code-commandments",
-    "version": "8.31.0",
+    "version": "8.32.0",
     "title": "Code Commandments",
     "description": "The static code checker judges the codebase, its hooks run inside the journal, and every rule and language is a switch in its settings",
     "journal": "2.267.16",
@@ -51,7 +51,7 @@
     },
     "env": {
         "CLAUDE_PROJECT_DIR": "{project}",
-        "COMMANDMENTS_RELEASE": "v8.31.0"
+        "COMMANDMENTS_RELEASE": "v8.32.0"
     },
     "setup": [
         {
@@ -2229,34 +2229,6 @@
         "sin_converted-argument": {
             "title": "converted-argument",
             "help": "Most callers convert a value the same way for one parameter",
-            "type": "flag",
-            "default": "true",
-            "group": "shared/duplication",
-            "when": [
-                {
-                    "language_php": true
-                },
-                {
-                    "language_vue": true
-                },
-                {
-                    "language_ts": true
-                },
-                {
-                    "language_py": true
-                },
-                {
-                    "language_cs": true
-                },
-                {
-                    "language_go": true
-                }
-            ],
-            "detail": true
-        },
-        "sin_divergent-twin": {
-            "title": "divergent-twin",
-            "help": "Two functions share most of their uncommon steps, but one misses a step the other takes",
             "type": "flag",
             "default": "true",
             "group": "shared/duplication",

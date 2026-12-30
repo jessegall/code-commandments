@@ -17,6 +17,7 @@
     "description": "A constructor takes another module's concrete service",
     "rule": "Take a contract for the cross-module dependency.",
     "suggestion": "Take a contract for the cross-module dependency.",
+    "unless": "A layer that is declared to use the other one may take the service itself.",
     "reporting": {
       "crossFile": true
     }

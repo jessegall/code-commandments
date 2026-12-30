@@ -5,12 +5,14 @@ import (
 	"fmt"
 	"io"
 	"maps"
+	"os"
 	"path/filepath"
 	"slices"
 
 	"github.com/jessegall/code-commandments/cache"
 	"github.com/jessegall/code-commandments/catalog"
 	"github.com/jessegall/code-commandments/cli"
+	"github.com/jessegall/code-commandments/cli/atomic"
 	"github.com/jessegall/code-commandments/cli/config"
 	"github.com/jessegall/code-commandments/cli/help"
 	"github.com/jessegall/code-commandments/cli/scan"
@@ -63,6 +65,7 @@ func (Check) Help() help.Help {
 		Option("--changes=FILE", "the JSON file with the changed files, their paths relative to the project").
 		Option("--sin=NAME", "judge by the named rules alone, repeated or comma-separated, and name no other rule in the report; a name no turned-on rule carries is an error").
 		Option("--project=NAME", "the name the project is remembered by, so a copy of it in another folder uses what an earlier run read and answered; without it the folder is its name").
+		Note("With REPORT in the environment the report of a whole project is also written to the file it names, where `next` reads it.").
 		Option("--progress", "say how far the run is on standard error, as the percentage terminals know (OSC 9;4)")
 }
 
@@ -101,6 +104,11 @@ func (c Check) Run(in *cli.Input, console cli.Console) (int, error) {
 		return 0, err
 	}
 	fmt.Fprintln(console.Out, string(written))
+	if kept := os.Getenv("REPORT"); kept != "" && changed == nil {
+		if err := atomic.Write(kept, string(written)); err != nil {
+			return 0, err
+		}
+	}
 	if !report.Complete {
 		return aRuleCouldNotRun, nil
 	}

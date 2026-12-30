@@ -1,6 +1,7 @@
 package python_test
 
 import (
+	"slices"
 	"testing"
 
 	"github.com/jessegall/code-commandments/catalog"
@@ -11,7 +12,7 @@ import (
 // shipped is the shipped rule judging Python whose sin has the name.
 func shipped(t *testing.T, name string) rule.Detector {
 	t.Helper()
-	for _, each := range rules.Of(catalog.Python) {
+	for _, each := range slices.Concat(rules.Of(catalog.Python), rules.Unpublished()) {
 		if each.Sin().Definition().Name == name {
 			return each
 		}

@@ -21,6 +21,7 @@ type Definition struct {
 	Description string
 	Rule        string
 	Suggestion  string
+	Unless      string
 	Requires    Package
 	Formerly    []string
 }

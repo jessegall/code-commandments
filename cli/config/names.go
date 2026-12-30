@@ -10,6 +10,7 @@ import (
 	"github.com/jessegall/code-commandments/catalog"
 	"github.com/jessegall/code-commandments/cli"
 	"github.com/jessegall/code-commandments/rule"
+	"github.com/jessegall/code-commandments/rules"
 	"github.com/jessegall/code-commandments/skill"
 )
 
@@ -46,7 +47,7 @@ func (c Config) TurnsOff(detector rule.Detector) bool {
 }
 
 func (c Config) resolved() error {
-	every := rule.All()
+	every := slices.Concat(rule.All(), rules.Unpublished())
 	var lines []string
 
 	for _, off := range c.Disabled {

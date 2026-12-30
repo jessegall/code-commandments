@@ -13,6 +13,7 @@
     "description": "Every field of a `Data` object is `T|Optional` — the type promises nothing is ever present; the absence belongs on the CONTAINER field where it's used",
     "rule": "Give a Data object the fields it needs to be valid. When the whole object can be absent, put `Optional` on the enclosing field. A partial update can make every field optional when its consumer applies each supplied field independently and preserves the current value for each omitted field.",
     "suggestion": "Give each leaf a concrete default (`int $columns = 1`) and move the optionality up to where this type is used: `public readonly Grid|Optional $grid = new Optional();`.",
+    "unless": "A partial update, where each supplied field is applied by itself, may keep every field optional.",
     "requires": {
       "name": "spatie/laravel-data",
       "ecosystem": "composer"

@@ -11,7 +11,8 @@
     ],
     "skill": "vue/vue-components",
     "description": "A dispatch whose cases each render a whole view inline — one component doing a job per case",
-    "rule": "Give each case of a dispatch that renders a whole view its own component; the dispatch only picks one."
+    "rule": "Give each case of a dispatch that renders a whole view its own component; the dispatch only picks one.",
+    "unless": "A case that is one line stays inline."
   },
   "definitions": {
     "tall": {

@@ -15,6 +15,7 @@
     "description": "`app()`, `resolve()` or a container's `make()` reach inside a container-resolved class",
     "rule": "Declare dependencies in the constructor; never reach into the container with `app()`/`resolve()` from a resolved class.",
     "suggestion": "Declare the dependency as a constructor parameter.",
+    "unless": "A factory that is handed a class name as data and asks the container to build it is not reaching: building is its job.",
     "requires": {
       "name": "illuminate/support",
       "ecosystem": "composer"

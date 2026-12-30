@@ -97,42 +97,6 @@
         ]
       ]
     },
-    "sharesAValue": {
-      "args": [
-        "row",
-        "rows"
-      ],
-      "expr": [
-        "some",
-        [
-          "get",
-          "$row",
-          "pairs"
-        ],
-        "x",
-        [
-          ">=",
-          [
-            "count",
-            [
-              "filter",
-              "$rows",
-              "r",
-              [
-                "has",
-                [
-                  "get",
-                  "$r",
-                  "pairs"
-                ],
-                "$x"
-              ]
-            ]
-          ],
-          2
-        ]
-      ]
-    },
     "sameWherever": {
       "args": [
         "x"
@@ -153,6 +117,64 @@
           [
             "exists",
             "$x.member.refers"
+          ]
+        ]
+      ]
+    },
+    "sharesACase": {
+      "args": [
+        "row",
+        "rows"
+      ],
+      "expr": [
+        "some",
+        "$rows",
+        "r",
+        [
+          "and",
+          [
+            "not",
+            [
+              "=",
+              [
+                "get",
+                "$r",
+                "anchor"
+              ],
+              [
+                "get",
+                "$row",
+                "anchor"
+              ]
+            ]
+          ],
+          [
+            ">=",
+            [
+              "multiply",
+              [
+                "count",
+                [
+                  "intersect",
+                  [
+                    "get",
+                    "$r",
+                    "pairs"
+                  ],
+                  [
+                    "get",
+                    "$row",
+                    "pairs"
+                  ]
+                ]
+              ],
+              3
+            ],
+            [
+              "get",
+              "$row",
+              "size"
+            ]
           ]
         ]
       ]
@@ -244,6 +266,10 @@
                 "exact"
               ]
             ]
+          ],
+          "size": [
+            "count",
+            "$v.entries"
           ]
         }
       },
@@ -265,7 +291,7 @@
       },
       {
         "where": [
-          "sharesAValue",
+          "sharesACase",
           "$row",
           "$rows"
         ]

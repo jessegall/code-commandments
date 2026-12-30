@@ -52,7 +52,8 @@
     "suggestion": "Extract the shared work, pass the differences as inputs, and call it from both sites.",
     "reporting": {
       "crossFile": true
-    }
+    },
+    "unpublished": true
   },
   "definitions": {
     "oneCollection": {

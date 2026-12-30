@@ -12,7 +12,8 @@
     "skill": "shared/flow",
     "description": "A condition that tests again what an early exit above it already decided",
     "rule": "Drop the part of a condition that an if above already decided by leaving: after `if (! $a) { return; }`, `$a` is true for the rest of the block.",
-    "suggestion": "Write `if ($b)` for `if ($a && $b)` below `if (! $a) { return; }`."
+    "suggestion": "Write `if ($b)` for `if ($a && $b)` below `if (! $a) { return; }`.",
+    "unless": "When something between the two tests writes what the test reads, the second test is new and stays."
   },
   "definitions": {
     "exitGuard": {

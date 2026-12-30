@@ -18,7 +18,8 @@
     "skill": "shared/value-objects",
     "description": "A value type that mutates its own field after construction, so two things holding what should be the same value can end up different — one changes without the other knowing.",
     "rule": "Make a value immutable: build it complete and derive a NEW one to change it; never write its fields after construction.",
-    "suggestion": "Make the type immutable (read-only fields, a frozen data class, a record) and give it a `with…()` or named derivation that returns a new instance."
+    "suggestion": "Make the type immutable (read-only fields, a frozen data class, a record) and give it a `with…()` or named derivation that returns a new instance.",
+    "unless": "A value whose only holder is one private field, never returned, passed on or assigned elsewhere, may change itself in place."
   },
   "definitions": {
     "isEquals": {
