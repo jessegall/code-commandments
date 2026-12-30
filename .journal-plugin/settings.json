@@ -968,14 +968,6 @@
         "help": "Most callers convert a value the same way for one parameter"
     },
     {
-        "key": "sin_divergent-twin",
-        "title": "divergent-twin",
-        "type": "flag",
-        "kind": "flag",
-        "default": true,
-        "help": "Two functions share most of their uncommon steps, but one misses a step the other takes"
-    },
-    {
         "key": "sin_duplicate-function",
         "title": "duplicate-function",
         "type": "flag",

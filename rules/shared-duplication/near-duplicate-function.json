@@ -363,79 +363,20 @@
         ]
       ]
     },
-    "guardedSole": {
+    "twoStatements": {
       "args": [
         "f"
       ],
       "expr": [
-        "and",
+        "=",
         [
-          "=",
+          "count",
           [
-            "count",
-            [
-              "effective",
-              "$f.body"
-            ]
-          ],
-          2
-        ],
-        [
-          "some",
-          [
-            "list",
-            [
-              "first",
-              [
-                "effective",
-                "$f.body"
-              ]
-            ]
-          ],
-          "g",
-          [
-            "and",
-            [
-              "=",
-              "$g.kind",
-              "if"
-            ],
-            [
-              "not",
-              [
-                "exists",
-                "$g.else"
-              ]
-            ],
-            [
-              "not",
-              [
-                "completes",
-                "$g.then"
-              ]
-            ]
+            "effective",
+            "$f.body"
           ]
         ],
-        [
-          "some",
-          [
-            "list",
-            [
-              "last",
-              [
-                "effective",
-                "$f.body"
-              ]
-            ]
-          ],
-          "s",
-          [
-            "in",
-            "$s.kind",
-            "return",
-            "expression-statement"
-          ]
-        ]
+        2
       ]
     }
   },
@@ -504,7 +445,7 @@
           "key": [
             "case",
             [
-              "guardedSole",
+              "twoStatements",
               "$f"
             ],
             {

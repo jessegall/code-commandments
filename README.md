@@ -404,7 +404,7 @@ _28 skills. Full table in [README.skills.md](README.skills.md)._
 Every problem the tool finds, and the rule file that finds it:
 
 <!-- BEGIN: detectors (auto-generated, run `composer readme`) -->
-_208 sins across 28 skills. Full tables in [README.sins.md](README.sins.md)._
+_207 sins across 28 skills. Full tables in [README.sins.md](README.sins.md)._
 <!-- END: detectors -->
 
 ## License

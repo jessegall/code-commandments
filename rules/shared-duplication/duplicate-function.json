@@ -420,6 +420,95 @@
           ]
         ]
       ]
+    },
+    "soleThenFixed": {
+      "args": [
+        "f"
+      ],
+      "expr": [
+        "and",
+        [
+          "=",
+          [
+            "count",
+            [
+              "effective",
+              "$f.body"
+            ]
+          ],
+          2
+        ],
+        [
+          "some",
+          [
+            "list",
+            [
+              "first",
+              [
+                "effective",
+                "$f.body"
+              ]
+            ]
+          ],
+          "s",
+          [
+            "=",
+            "$s.kind",
+            "expression-statement"
+          ]
+        ],
+        [
+          "some",
+          [
+            "list",
+            [
+              "last",
+              [
+                "effective",
+                "$f.body"
+              ]
+            ]
+          ],
+          "r",
+          [
+            "and",
+            [
+              "=",
+              "$r.kind",
+              "return"
+            ],
+            [
+              "every",
+              "$r.values",
+              "v",
+              [
+                "tree.fixedValue",
+                "$v"
+              ]
+            ]
+          ]
+        ]
+      ]
+    },
+    "fillsAContract": {
+      "args": [
+        "f"
+      ],
+      "expr": [
+        "and",
+        [
+          "soleStatement",
+          "$f"
+        ],
+        [
+          ">",
+          [
+            "count",
+            "$f.obligations"
+          ],
+          0
+        ]
+      ]
     }
   },
   "find": {
@@ -465,6 +554,10 @@
           [
             "tree.declaresOnly",
             "$f"
+          ],
+          [
+            "fillsAContract",
+            "$f"
           ]
         ]
       },
@@ -483,8 +576,15 @@
           "trivial": [
             "and",
             [
-              "soleStatement",
-              "$f"
+              "or",
+              [
+                "soleStatement",
+                "$f"
+              ],
+              [
+                "soleThenFixed",
+                "$f"
+              ]
             ],
             [
               "<",

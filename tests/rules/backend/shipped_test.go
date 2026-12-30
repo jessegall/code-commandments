@@ -1,6 +1,7 @@
 package backend_test
 
 import (
+	"slices"
 	"testing"
 
 	"github.com/jessegall/code-commandments/catalog"
@@ -11,7 +12,7 @@ import (
 // shipped is the shipped rule judging PHP whose sin has the name.
 func shipped(t *testing.T, name string) rule.Detector {
 	t.Helper()
-	for _, each := range rules.Of(catalog.PHP) {
+	for _, each := range slices.Concat(rules.Of(catalog.PHP), rules.Unpublished()) {
 		if each.Sin().Definition().Name == name {
 			return each
 		}

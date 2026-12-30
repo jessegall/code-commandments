@@ -35,7 +35,7 @@ func TestAFindingNamesTheOtherPlacesOfItsGroupsAlsoFromMemory(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	shipped := rules.Of(catalog.PHP)
+	shipped := slices.Concat(rules.Of(catalog.PHP), rules.Unpublished())
 	twins := shipped[slices.IndexFunc(shipped, func(detector rule.Detector) bool { return detector.Sin().Definition().Name == "divergent-twin" })]
 	named := func() string {
 		codebase, err := php.Here().Scan(root)

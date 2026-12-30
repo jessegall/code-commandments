@@ -453,14 +453,6 @@
       "wrong": "MenuData::from(['items' => array_map(fn (string $slug) => MenuItem::for($slug), $slugs)]);   // ← derived by the caller",
       "right": "final class MenuData extends Data\n{\n    public function __construct(\n        #[WithCast(MenuItemsCast::class)]\n        public readonly array $items,\n    ) {}\n}\n\nMenuData::from(['items' => $slugs]);"
     },
-    "divergent-twin": {
-      "name": "Divergent twin",
-      "meaning": "Two functions share most of their uncommon steps, but one misses a step the other takes.",
-      "repair": "Put the steps that define one job in a single function.",
-      "skill": "commandments-shared-duplication",
-      "wrong": "function cancelByCustomer(order) {\n    order.markCancelled()\n    stock.release(order)\n    refunds.issue(order)\n    mail.sendCancellation(order)\n}\n\nfunction cancelByAdmin(order) {\n    order.markCancelled()\n    refunds.issue(order)                 // ← stock is never released\n    mail.sendCancellation(order)\n}",
-      "right": "function cancel(order, by: Actor) {\n    order.markCancelledBy(by)\n    stock.release(order)\n    refunds.issue(order)\n    mail.sendCancellation(order)\n}"
-    },
     "dto-named-data": {
       "name": "Dto named data",
       "meaning": "A Spatie `Dto` whose name ends in `Data`.",

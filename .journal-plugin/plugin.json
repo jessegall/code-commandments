@@ -2254,34 +2254,6 @@
             ],
             "detail": true
         },
-        "sin_divergent-twin": {
-            "title": "divergent-twin",
-            "help": "Two functions share most of their uncommon steps, but one misses a step the other takes",
-            "type": "flag",
-            "default": "true",
-            "group": "shared/duplication",
-            "when": [
-                {
-                    "language_php": true
-                },
-                {
-                    "language_vue": true
-                },
-                {
-                    "language_ts": true
-                },
-                {
-                    "language_py": true
-                },
-                {
-                    "language_cs": true
-                },
-                {
-                    "language_go": true
-                }
-            ],
-            "detail": true
-        },
         "sin_duplicate-function": {
             "title": "duplicate-function",
             "help": "Two functions repeat the same body",

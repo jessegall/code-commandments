@@ -254,7 +254,7 @@ sheet.add(upper(tag.code()))
 ### repeated-record-shape
 
 The same record is built by hand at several sites: one type is handed a keyed array of the same keys, and part of
-the values is the same every time. That shared part is a case of the type, written out again at each caller. Give
+the values, a third or more, is the same every time. That shared part is a case of the type, written out again at each caller. Give
 the type a named constructor for each case and call it.
 
 ```pseudo
