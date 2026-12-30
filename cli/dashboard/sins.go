@@ -14,6 +14,7 @@ import (
 	"github.com/jessegall/code-commandments/cli/jsonfile"
 	"github.com/jessegall/code-commandments/cli/reported"
 	"github.com/jessegall/code-commandments/rules"
+	"github.com/jessegall/code-commandments/sins"
 
 	"github.com/jessegall/code-commandments/cli/atomic"
 	"github.com/jessegall/code-commandments/cli/source"
@@ -122,6 +123,16 @@ func (g group) count() int {
 	}
 
 	return count
+}
+
+func (g group) filesByCount() []string {
+	files := slices.Clone(g.files)
+
+	sort.SliceStable(files, func(i, j int) bool {
+		return len(g.found[files[i]]) > len(g.found[files[j]])
+	})
+
+	return files
 }
 
 func Render(findings []Stored, root string) *jsonfile.Object {
@@ -249,15 +260,9 @@ func overview(findings []Stored, groups []group, filed []reported.Row, unjudgeab
 }
 
 func sinPage(g group, tool string) *jsonfile.Object {
-	files := append([]string(nil), g.files...)
-
-	sort.SliceStable(files, func(i, j int) bool {
-		return len(g.found[files[i]]) > len(g.found[files[j]])
-	})
-
 	rows := []any{}
 
-	for _, file := range files {
+	for _, file := range g.filesByCount() {
 		rows = append(rows, jsonfile.NewObject("cells", []string{file, strconv.Itoa(len(g.found[file]))}, "open", fileOf(g.sin, file)))
 	}
 
@@ -293,29 +298,34 @@ func filePage(sin, file, tool string, found []Stored) *jsonfile.Object {
 }
 
 func explanation(name, tool string) []any {
+	rule, shipped := definitionOf(name)
+	if !shipped {
+		return []any{jsonfile.NewObject("type", "text", "body", "A rule of this project's own — its description lives in `.commandments/custom/`.")}
+	}
+
+	facts := []any{
+		jsonfile.NewObject("type", "fact", "label", "What it is", "body", rule.Description),
+		jsonfile.NewObject("type", "fact", "label", "The rule", "body", rule.Rule),
+	}
+
+	if rule.Suggestion != "" {
+		facts = append(facts, jsonfile.NewObject("type", "fact", "label", "How to fix it", "body", rule.Suggestion))
+	}
+
+	return []any{
+		jsonfile.NewObject("type", "card", "title", "About this rule", "children", facts),
+		jsonfile.NewObject("type", "code", "text", tool+" info "+name),
+	}
+}
+
+func definitionOf(name string) (sins.Definition, bool) {
 	for _, sin := range rules.Sins() {
-		rule := sin.Definition()
-
-		if !slices.Contains(rule.Names(), name) {
-			continue
-		}
-
-		facts := []any{
-			jsonfile.NewObject("type", "fact", "label", "What it is", "body", rule.Description),
-			jsonfile.NewObject("type", "fact", "label", "The rule", "body", rule.Rule),
-		}
-
-		if rule.Suggestion != "" {
-			facts = append(facts, jsonfile.NewObject("type", "fact", "label", "How to fix it", "body", rule.Suggestion))
-		}
-
-		return []any{
-			jsonfile.NewObject("type", "card", "title", "About this rule", "children", facts),
-			jsonfile.NewObject("type", "code", "text", tool+" info "+name),
+		if rule := sin.Definition(); slices.Contains(rule.Names(), name) {
+			return rule, true
 		}
 	}
 
-	return []any{jsonfile.NewObject("type", "text", "body", "A rule of this project's own — its description lives in `.commandments/custom/`.")}
+	return sins.Definition{}, false
 }
 
 func distinct(findings []Stored, key func(Stored) string) int {
