@@ -16,6 +16,7 @@ import (
 	"strings"
 	"sync"
 
+	"github.com/jessegall/code-commandments/cache"
 	"github.com/jessegall/code-commandments/contract"
 )
 
@@ -232,6 +233,12 @@ func withinCheckout(file string) string {
 			if named, err := filepath.Rel(folder, file); err == nil {
 				return filepath.ToSlash(named)
 			}
+		}
+	}
+
+	if root, _ := cache.Judged(file); root != "" {
+		if named, err := filepath.Rel(root, file); err == nil {
+			return filepath.ToSlash(named)
 		}
 	}
 

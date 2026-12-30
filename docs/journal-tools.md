@@ -27,10 +27,13 @@ project starts with a config that fits it:
 
 ## Check the code
 
-`commandments check <project> [--changes=FILE] [--progress]` judges the whole project with the rules its config turns on.
+`commandments check <project> [--changes=FILE] [--project=NAME] [--progress]` judges the whole project with the rules its config turns on.
 
 - It writes nothing in the project. What it remembers goes in `$XDG_CACHE_HOME/code-commandments`, or `~/.cache` without
   that variable. A cache of another release may stay: each release reads only what it can use of it.
+- What it remembers goes by the contents of the files and their paths inside the project, never by their times. `--project=NAME`
+  names the project, so a copy in another folder uses the same memory; without it the folder is the name.
+  What no run used for 24 hours is forgotten: `COMMANDMENTS_CACHE_HOURS`, or `cache_hours` in the config, says otherwise.
 - The folders come from the project's own `.commandments/config.json`, for every language: `paths` is what is judged and
   `exclude` what is left out, both with wildcards, such as `modules/*/src` and `**/tests`. It reads that file in a folder
   without Git too.
