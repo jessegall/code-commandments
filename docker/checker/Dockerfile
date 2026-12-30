@@ -2,13 +2,15 @@
 # memory in /cache. It needs no network. Built by the release from the files it publishes, which stand in dist/.
 FROM golang:1.25-alpine AS go
 
-# Debian, as the reader of C# needs its C library.
-FROM php:8.5-cli
+# Debian, as the reader of C# needs its C library. The image of PHP 8.6 comes without mbstring, whose functions a
+# project's code calls.
+FROM php:8.6-cli
 ARG TARGETARCH
 
 COPY bridge/mypy/requirements.txt /tmp/mypy.txt
 RUN apt-get update \
-    && apt-get install --yes --no-install-recommends nodejs python3 python3-venv \
+    && apt-get install --yes --no-install-recommends libonig-dev nodejs python3 python3-venv \
+    && docker-php-ext-install mbstring \
     && rm -rf /var/lib/apt/lists/* \
     && python3 -m venv /opt/mypy \
     && /opt/mypy/bin/pip install --no-cache-dir --requirement /tmp/mypy.txt \
