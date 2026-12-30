@@ -15,6 +15,7 @@
     "description": "A strict comparison bypasses an enum's verified comparison method.",
     "rule": "Use the enum's comparison method when the comparison carries no type narrowing.",
     "suggestion": "Ask the enum to compare itself with the case.",
+    "unless": "A comparison the type checker needs to narrow the type stays.",
     "reporting": {
       "crossFile": true
     }

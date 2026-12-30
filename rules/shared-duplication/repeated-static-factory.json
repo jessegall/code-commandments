@@ -14,7 +14,8 @@
     "skill": "shared/duplication",
     "description": "One function asks a static factory for the same value twice, with the same arguments, instead of holding the first",
     "rule": "Call a static factory once per function for one set of arguments, keep the value it returns in a variable, and use that.",
-    "suggestion": "Call the factory once (`type = Reflector.of(class)`), then ask that object each question."
+    "suggestion": "Call the factory once (`type = Reflector.of(class)`), then ask that object each question.",
+    "unless": "A factory that builds a mutable object, reads rows or gives a fresh value every call (a random code, the time) is meant to be called each time."
   },
   "definitions": {
     "staticCallsAlike": {

@@ -11,7 +11,8 @@
     ],
     "skill": "vue/vue-control-flow",
     "description": "`:key` bound to the `v-for` index — a positional key corrupts state when the list reorders or an item is inserted",
-    "rule": "Key a `v-for` by a stable identity (`:key=\"item.id\"`), never the loop index — unless plain strings or numbers are rendered as markup that keeps no state, where the place is their only identity."
+    "rule": "Key a `v-for` by a stable identity (`:key=\"item.id\"`), never the loop index — unless plain strings or numbers are rendered as markup that keeps no state, where the place is their only identity.",
+    "unless": "Plain strings or numbers rendered as markup that keeps no state may use the index: the place is their only identity."
   },
   "definitions": {
     "elementsOf": {

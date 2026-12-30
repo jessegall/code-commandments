@@ -18,7 +18,8 @@
     "skill": "shared/fix-at-the-source",
     "description": "A write to a static property \u2014 really a global variable with a namespace attached \u2014 where whichever write happens last wins, so the order code runs in changes the result.",
     "rule": "Hold changing state on an INSTANCE someone owns and passes; never write a static property.",
-    "suggestion": "Constructor-inject the state as a collaborator, so who holds it (and who may change it) is written down."
+    "suggestion": "Constructor-inject the state as a collaborator, so who holds it (and who may change it) is written down.",
+    "unless": "In a module whose top-level code runs once per instance, such as a Vue `<script setup>`, the variables are that component's own state."
   },
   "find": {
     "select": [

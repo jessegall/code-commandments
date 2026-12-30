@@ -12,7 +12,8 @@
     "skill": "shared/flow",
     "description": "Adjacent ifs whose && conditions start with the same check",
     "rule": "Test a check that several adjacent ifs start with once: lift it into one outer if and nest the rest of each condition inside it.",
-    "suggestion": "Write `if (a) { if (b) { … } if (c) { … } }` for `if (a && b) { … } if (a && c) { … }`."
+    "suggestion": "Write `if (a) { if (b) { … } if (c) { … } }` for `if (a && b) { … } if (a && c) { … }`.",
+    "unless": "When the first body changes what the check reads, the two are not the same check and stay apart."
   },
   "definitions": {
     "andIf": {

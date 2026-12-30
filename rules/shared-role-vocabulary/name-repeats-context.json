@@ -13,7 +13,8 @@
     "skill": "shared/role-vocabulary",
     "description": "A parameter's name opens with a word its class or method already says",
     "rule": "Leave out of a parameter's name the word its class or method name already says: `GreenhouseClimate::keepWarm($nightCelsius)`, not `$greenhouseNightCelsius`.",
-    "suggestion": "Drop the leading word the context already says, where the shorter name is free in the method."
+    "suggestion": "Drop the leading word the context already says, where the shorter name is free in the method.",
+    "unless": "A name whose first two words spell a type of the project, or the type the parameter holds, keeps them."
   },
   "definitions": {
     "nameOf": {

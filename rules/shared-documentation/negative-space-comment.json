@@ -18,7 +18,8 @@
     "skill": "shared/documentation",
     "description": "A comment defends the code against an assumption the reader has no reason to make",
     "rule": "Say what the code does.",
-    "suggestion": "Keep a comment only when it explains a real constraint."
+    "suggestion": "Keep a comment only when it explains a real constraint.",
+    "unless": "A comment that explains a real constraint stays."
   },
   "find": {
     "select": "comment",

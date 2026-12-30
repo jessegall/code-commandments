@@ -16,6 +16,7 @@
     "description": "The only implementation of an interface carries a name of its own instead of the interface's",
     "rule": "The only class that implements an interface is what the interface says: give it the interface's name, and import the interface under a Contract alias.",
     "suggestion": "Rename the class to the interface's name and import the interface as `<Name>Contract`.",
+    "unless": "A class that implements several such interfaces keeps its own name: it cannot carry them all.",
     "reporting": {
       "crossFile": true
     }

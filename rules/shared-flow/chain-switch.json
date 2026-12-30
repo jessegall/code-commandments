@@ -13,6 +13,7 @@
     "description": "A method of a fluent class hands back another fluent class, so the chain switches its subject halfway",
     "rule": "A fluent chain keeps one subject: open an inner subject in a closure that receives it, and return the chain's own subject.",
     "suggestion": "Take a closure that receives the inner subject (`->bake(fn (Oven $oven) => $oven->heat(200))`) and return `$this`.",
+    "unless": "A getter that ends the chain by handing back a value, a row or a list is no switch, nor is a new instance of the class's own type.",
     "reporting": {
       "crossFile": true
     }

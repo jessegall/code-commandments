@@ -15,6 +15,7 @@
     "description": "A property's getter that reads nothing from the object: a stored property wearing computed syntax.",
     "rule": "A property getter must earn its body: one that reads none of the object's state computes nothing from the object and yields the same value however the instance is configured, so it is a plain property in disguise. This usually happens when an interface declares a getter and the implementer mimics the syntax; a plain property satisfies it just as well.",
     "suggestion": "Make it a stored property: a constant body becomes the property's default, a constructed value is assigned once in the constructor. Keep the getter only when its body derives from the object's state.",
+    "unless": "A getter whose body derives from the object's state stays.",
     "reporting": {
       "crossFile": true
     }

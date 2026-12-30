@@ -17,7 +17,8 @@
     "skill": "shared/documentation",
     "description": "A doc comment repeats the function signature",
     "rule": "Keep documentation for information the signature does not already say.",
-    "suggestion": "Remove the redundant tags and leave any useful explanation."
+    "suggestion": "Remove the redundant tags and leave any useful explanation.",
+    "unless": "A sentence that really explains something stays; only the tags that add nothing go."
   },
   "find": {
     "select": "comment",

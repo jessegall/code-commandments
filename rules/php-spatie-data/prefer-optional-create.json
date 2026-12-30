@@ -13,6 +13,7 @@
     "description": "A raw `new Optional` is constructed in a runtime expression where Spatie's built-in `Optional::create()` factory reads clearer",
     "rule": "Use `Optional::create()`, not `new Optional`, everywhere a static call is legal — a parameter/property default must stay `new Optional` (a factory call is illegal there), everywhere else prefer the factory.",
     "suggestion": "Replace `new Optional` / `new Optional()` with `Optional::create()`.",
+    "unless": "The default of a parameter or property stays `new Optional()`, because a call is not allowed there.",
     "requires": {
       "name": "spatie/laravel-data",
       "ecosystem": "composer"

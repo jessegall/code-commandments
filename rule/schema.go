@@ -63,6 +63,7 @@ func Schema() []byte {
 					"description": object{"type": "string", "description": "The symptom, in one line."},
 					"rule":        object{"type": "string", "description": "The positive directive the fix follows."},
 					"suggestion":  object{"type": "string", "description": "What to do instead, in one line."},
+					"unless":      object{"type": "string", "description": "When code that looks like the sin is none, in one or two sentences."},
 				},
 			},
 			"definitions": object{

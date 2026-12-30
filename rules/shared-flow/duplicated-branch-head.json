@@ -11,7 +11,8 @@
     "skill": "shared/flow",
     "description": "Every branch of an `if`/`else` starts with the same statement: it runs whichever way the condition goes.",
     "rule": "A statement every branch starts with belongs before the conditional, written once.",
-    "suggestion": "Move the shared first statement above the `if`/`else`."
+    "suggestion": "Move the shared first statement above the `if`/`else`.",
+    "unless": "When the statement changes what a condition reads, it has to run after the test and stays."
   },
   "definitions": {
     "touches": {

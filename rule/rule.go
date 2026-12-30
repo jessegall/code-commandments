@@ -68,7 +68,7 @@ type file struct {
 }
 
 // sinFile is a rule's metadata block: the sin it names and every name it answers to, the skill that teaches its fix,
-// what it says, the package it needs, the helpers its fix may scaffold, how its findings are reported, and whether
+// what it says and when it does not apply, the package it needs, the helpers its fix may scaffold, how its findings are reported, and whether
 // it is shipped yet.
 type sinFile struct {
 	Name        string       `json:"name"`
@@ -77,6 +77,7 @@ type sinFile struct {
 	Description string       `json:"description"`
 	Rule        string       `json:"rule,omitempty"`
 	Suggestion  string       `json:"suggestion,omitempty"`
+	Unless      string       `json:"unless,omitempty"`
 	Requires    *requirement `json:"requires,omitempty"`
 	Scaffolds   []scaffold   `json:"scaffolds,omitempty"`
 	Reporting   reporting    `json:"reporting,omitempty"`
@@ -755,6 +756,7 @@ func (s sinFile) sin(taught skill.Skill) ownSin {
 		Description: s.Description,
 		Rule:        s.Rule,
 		Suggestion:  s.Suggestion,
+		Unless:      s.Unless,
 		Formerly:    s.Aliases,
 		Requires:    s.required(),
 	}, s.Scaffolds}

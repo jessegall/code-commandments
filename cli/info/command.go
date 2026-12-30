@@ -109,6 +109,10 @@ func (c Command) describe(detector rule.Detector, full bool, console cli.Console
 	if sin.Suggestion != "" {
 		paragraph(console, sin.Suggestion)
 	}
+	if sin.Unless != "" {
+		heading(console, "When it is none")
+		paragraph(console, sin.Unless)
+	}
 
 	if example := Example(published(teaching), sin.Name); example != "" {
 		heading(console, "Example")

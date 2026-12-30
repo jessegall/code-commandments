@@ -19,12 +19,13 @@ type RuleBook struct {
 	Rules  map[string]DescribedRule `json:"rules"`
 }
 
-// DescribedRule is what a finding of one rule means, how it is repaired, the skill that teaches the repair, and an
+// DescribedRule is what a finding of one rule means, how it is repaired, when it is no sin, the skill that teaches the repair, and an
 // example of code that breaks the rule and of code that keeps it.
 type DescribedRule struct {
 	Name    string `json:"name"`
 	Meaning string `json:"meaning"`
 	Repair  string `json:"repair"`
+	Unless  string `json:"unless,omitempty"`
 	Skill   string `json:"skill"`
 	Wrong   string `json:"wrong,omitempty"`
 	Right   string `json:"right,omitempty"`
@@ -46,6 +47,7 @@ func RuleBookOf(engines ...catalog.Engine) RuleBook {
 				Name:    capitalised(strings.ReplaceAll(sin.Name, "-", " ")),
 				Meaning: sentence(sin.Description),
 				Repair:  sentence(sin.Rule),
+				Unless:  sin.Unless,
 				Skill:   lesson.ID(),
 				Wrong:   shown.wrong,
 				Right:   shown.right,
