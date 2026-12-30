@@ -1,6 +1,9 @@
 package judge
 
 import (
+	"cmp"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -79,6 +82,7 @@ type uncheckedFile struct {
 }
 
 type sourceFinding struct {
+	ID   string `json:"id"`
 	Rule string `json:"rule"`
 	Path string `json:"path"`
 	Line int    `json:"line"`
@@ -224,11 +228,11 @@ func (s SourceOnly) check(root string, changed []changedFile, console cli.Consol
 	for _, finding := range judgement.Findings {
 		file, isChanged := byPath[finding.File]
 		if isChanged && file.holds(finding.Line) {
-			report.Findings = append(report.Findings, sourceFinding{finding.Detector, file.Path, finding.Line, finding.Rule()})
+			report.Findings = append(report.Findings, sourceFinding{Rule: finding.Detector, Path: file.Path, Line: finding.Line, Text: finding.Rule()})
 		}
 	}
 
-	return report.settled(), nil
+	return report.settled().identified(root), nil
 }
 
 // settled is the report in a fixed order with its outcome: findings when there are any, else incomplete when a file or
@@ -245,7 +249,7 @@ func (r sourceReport) settled() sourceReport {
 			return a.Line - b.Line
 		}
 
-		return strings.Compare(a.Rule, b.Rule)
+		return cmp.Or(strings.Compare(a.Rule, b.Rule), strings.Compare(a.Text, b.Text))
 	})
 	r.Complete = len(r.Files.Unchecked) == 0 &&
 		!slices.ContainsFunc(r.Languages, func(read languageRead) bool { return read.Reason != "" }) &&
@@ -257,6 +261,31 @@ func (r sourceReport) settled() sourceReport {
 		r.Outcome = sourceIncomplete
 	default:
 		r.Outcome = sourcePassed
+	}
+
+	return r
+}
+
+// identified gives each finding an id that stays when other lines move: its rule, its path, the code of its line, and a
+// number for the ones that are equal in all of those.
+func (r sourceReport) identified(root string) sourceReport {
+	written := map[string][]string{}
+	seen := map[string]int{}
+	for at, found := range r.Findings {
+		lines, isRead := written[found.Path]
+		if !isRead {
+			content, _ := os.ReadFile(filepath.Join(root, filepath.FromSlash(found.Path)))
+			lines = strings.Split(string(content), "\n")
+			written[found.Path] = lines
+		}
+		code := ""
+		if found.Line > 0 && found.Line <= len(lines) {
+			code = strings.TrimSpace(lines[found.Line-1])
+		}
+		key := strings.Join([]string{found.Rule, found.Path, code}, "\x00")
+		seen[key]++
+		sum := sha256.Sum256(fmt.Appendf(nil, "%s\x00%d", key, seen[key]))
+		r.Findings[at].ID = hex.EncodeToString(sum[:8])
 	}
 
 	return r

@@ -53,6 +53,8 @@ type Command struct {
 	Edited scope.Edits
 
 	Telling func(Told)
+
+	Only []string
 }
 
 // Spent is where the time of one judging went: reading the sources and running the rules over them.
@@ -194,6 +196,11 @@ func (c Command) Run(in *cli.Input, direct cli.Console) (int, error) {
 	options.unreadableRules = own.Unreadable
 
 	selected := selectFrom(enabled, options.skill, options.sinQueries, options.tags)
+	if len(c.Only) > 0 {
+		if selected, err = named(selected, c.Only); err != nil {
+			return 0, err
+		}
+	}
 
 	if options.oneFileRules {
 		selected = slices.DeleteFunc(slices.Clone(selected), rule.ReadsBeyondOneFile)
@@ -558,6 +565,23 @@ func selectFrom(list []rule.Detector, skill string, sinQueries, tags []string) [
 	}
 
 	return kept
+}
+
+func named(list []rule.Detector, names []string) ([]rule.Detector, error) {
+	isNamed := func(detector rule.Detector, name string) bool {
+		known := append(detector.Sin().Definition().Names(), catalog.Name(detector))
+
+		return slices.ContainsFunc(known, func(each string) bool { return catalog.Normalise(each) == catalog.Normalise(name) })
+	}
+	for _, name := range names {
+		if !slices.ContainsFunc(list, func(detector rule.Detector) bool { return isNamed(detector, name) }) {
+			return nil, &cli.InvalidConfiguration{Reason: "no rule that is turned on is named " + name}
+		}
+	}
+
+	return slices.DeleteFunc(slices.Clone(list), func(detector rule.Detector) bool {
+		return !slices.ContainsFunc(names, func(name string) bool { return isNamed(detector, name) })
+	}), nil
 }
 
 func matchesSkill(detector rule.Detector, query string) bool {

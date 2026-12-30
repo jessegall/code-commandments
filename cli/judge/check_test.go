@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
+	"io"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -177,5 +178,59 @@ func TestACheckSignalsItsProgressOnStandardErrorAlone(t *testing.T) {
 	}
 	if !strings.Contains(said.String(), "Reading 1 file\n") || !strings.Contains(said.String(), "Judging by ") {
 		t.Errorf("the phases are not named: %q", said.String())
+	}
+}
+
+func TestACheckByOneRuleNamesThatRuleAloneAndRefusesAnUnknownOne(t *testing.T) {
+	root, _ := sourceProject(t, map[string]string{"app/Sinful.php": sinfulPHP, "app/Other.php": strings.ReplaceAll(sinfulPHP, "Sinful", "Other")})
+	changes := filepath.Join(t.TempDir(), "changes.json")
+	if err := os.WriteFile(changes, []byte(`[{"path": "app/Sinful.php"}]`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	by := func(name string) (sourceReport, error) {
+		var out bytes.Buffer
+		_, err := Check{}.Run(cli.InputOf("check", root, "--changes="+changes, "--sin="+name), cli.Console{Out: &out, Err: io.Discard})
+		var report sourceReport
+		_ = json.Unmarshal(out.Bytes(), &report)
+
+		return report, err
+	}
+
+	report, err := by("redundant-else")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !slices.Equal(report.Rules.Checked, []string{"redundant-else"}) || len(report.Rules.Skipped) != 0 || !slices.Equal(report.Files.Checked, []string{"app/Sinful.php"}) {
+		t.Errorf("the report names %+v and %+v", report.Rules, report.Files)
+	}
+	if len(report.Findings) == 0 || slices.ContainsFunc(report.Findings, func(found sourceFinding) bool {
+		return found.Rule != "redundant-else" || found.Path != "app/Sinful.php"
+	}) {
+		t.Errorf("the findings read %+v", report.Findings)
+	}
+	for _, name := range []string{"no-such-rule", "redundant", "redundant-else,no-such-rule"} {
+		if report, err := by(name); err == nil {
+			t.Errorf("%s gives %+v and no error", name, report)
+		}
+	}
+}
+
+func TestAFindingKeepsItsIdWhenOtherLinesMove(t *testing.T) {
+	root, _ := sourceProject(t, map[string]string{"app/Sinful.php": sinfulPHP})
+	before, _ := checked(t, root, "")
+	if err := os.WriteFile(filepath.Join(root, "app", "Sinful.php"), []byte(strings.Replace(sinfulPHP, "<?php\n", "<?php\n\n\n", 1)), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	after, _ := checked(t, root, "")
+
+	if len(before.Findings) == 0 || len(before.Findings) != len(after.Findings) {
+		t.Fatalf("%+v became %+v", before.Findings, after.Findings)
+	}
+	ids := map[string]bool{}
+	for at, found := range before.Findings {
+		if found.ID == "" || ids[found.ID] || found.ID != after.Findings[at].ID || found.Line == after.Findings[at].Line {
+			t.Errorf("%+v became %+v", found, after.Findings[at])
+		}
+		ids[found.ID] = true
 	}
 }

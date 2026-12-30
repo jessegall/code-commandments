@@ -17,6 +17,79 @@
     "suggestion": "Call the factory once (`type = Reflector.of(class)`), then ask that object each question."
   },
   "definitions": {
+    "staticCallsAlike": {
+      "args": [
+        "scope"
+      ],
+      "kept": true,
+      "expr": [
+        "groupItems",
+        [
+          "filter",
+          [
+            "ownDescendants",
+            "$scope",
+            "call"
+          ],
+          "p",
+          [
+            "and",
+            [
+              "=",
+              "$p.callee.kind",
+              "access"
+            ],
+            [
+              "=",
+              "$p.callee.form",
+              "static"
+            ]
+          ]
+        ],
+        "p",
+        [
+          "fingerprint",
+          "$p",
+          "exact"
+        ]
+      ]
+    },
+    "alikeIn": {
+      "args": [
+        "scope",
+        "print"
+      ],
+      "kept": true,
+      "expr": [
+        "flatten",
+        [
+          "map",
+          [
+            "filter",
+            [
+              "staticCallsAlike",
+              "$scope"
+            ],
+            "g",
+            [
+              "=",
+              [
+                "get",
+                "$g",
+                "key"
+              ],
+              "$print"
+            ]
+          ],
+          "g",
+          [
+            "get",
+            "$g",
+            "items"
+          ]
+        ]
+      ]
+    },
     "askedOfAFactory": {
       "args": [
         "c"
@@ -109,19 +182,6 @@
         [
           "askedOfAFactory",
           "$earlier"
-        ],
-        [
-          "=",
-          [
-            "fingerprint",
-            "$earlier",
-            "exact"
-          ],
-          [
-            "fingerprint",
-            "$c",
-            "exact"
-          ]
         ],
         [
           "<",
@@ -756,9 +816,13 @@
         [
           "filter",
           [
-            "ownDescendants",
+            "alikeIn",
             "$scope",
-            "call"
+            [
+              "fingerprint",
+              "$c",
+              "exact"
+            ]
           ],
           "p",
           [
