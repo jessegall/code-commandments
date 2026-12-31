@@ -3,8 +3,6 @@ package rule
 import (
 	"crypto/sha256"
 	"encoding/hex"
-	"io"
-	"os"
 	"reflect"
 	"slices"
 	"strings"
@@ -155,23 +153,20 @@ func identified(detector Detector) string {
 	return identity
 }
 
+// judgingBuild names what every answer stands on beside its rule and its file: the code a judging runs through and the
+// facts the packages state.
 var judgingBuild = sync.OnceValue(func() string {
-	executable, err := os.Executable()
-	if err != nil {
-		return ""
-	}
-	file, err := os.Open(executable)
-	if err != nil {
-		return ""
-	}
-	defer file.Close()
-	digest := sha256.New()
-	if _, err := io.Copy(digest, file); err != nil {
+	code := judgingCode()
+	if code == "" {
 		return ""
 	}
 
-	return hex.EncodeToString(digest.Sum(nil))
+	return code + "+" + engine.PrintOfPackageFacts()
 })
+
+func JudgingBuild() string {
+	return judgingBuild()
+}
 
 func (m *Memories) Of(identity string) *engine.Remembered {
 	m.mu.Lock()
@@ -250,7 +245,7 @@ func (k Kept) with(newer Kept, now time.Time) Kept {
 	return Kept{rules, merged(k.Own, newer.Own), merged(k.Across, newer.Across)}
 }
 
-// AnswersStandOn names what the answers of a set of rules stand on beside the code: this build, and every rule with its
+// AnswersStandOn names what the answers of a set of rules stand on: the judging code, and every rule with its
 // settings, in the order they are asked. It is empty when one of them says nothing a later run could be answered by.
 func AnswersStandOn(detectors []Detector) string {
 	if judgingBuild() == "" {

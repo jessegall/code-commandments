@@ -94,6 +94,14 @@ func RegisterPackageFacts(facts PackageFacts) {
 	packageFacts.held = append(slices.Clone(packageFacts.held), facts)
 }
 
+// PrintOfPackageFacts names everything the packages state, for an answer that may stand on any of it.
+func PrintOfPackageFacts() string {
+	stated, _ := json.Marshal(registeredPackageFacts())
+	sum := sha256.Sum256(stated)
+
+	return hex.EncodeToString(sum[:8])
+}
+
 func registeredPackageFacts() []PackageFacts {
 	packageFacts.Lock()
 	defer packageFacts.Unlock()

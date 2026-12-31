@@ -28,6 +28,8 @@ type Units struct {
 	units   []unit
 	rooted  func(*engine.Codebase) *engine.Codebase
 	kept    *keptLines
+	// writtenBy is the identity of the bridge that read the solution.
+	writtenBy string
 	// whole is what an earlier run gave for the solution judged as one codebase, when every file stands as it did.
 	whole *savedAnswer
 }
@@ -126,7 +128,7 @@ func askUnits(held Bridge, roots, files []string, asked Asked) (*Units, error) {
 		if err != nil {
 			return nil, err
 		}
-		units := &Units{folder: folder, kept: kept}
+		units := &Units{folder: folder, kept: kept, writtenBy: held.identity()}
 		cutter := &cutter{units: units, projects: held.Projects, owners: map[string]string{}, complete: asked.Complete, kept: kept,
 			standsOn: asked.StandsOn, roots: roots, projectsAnswered: projectsAnswered}
 		cutter.standing = cutter.linesByOwner(records)
@@ -280,6 +282,7 @@ func (u *Units) loaded(held []unit) (*engine.Codebase, error) {
 	if err != nil {
 		return nil, fmt.Errorf("units %s: %w", held[0].owner, err)
 	}
+	stream.WrittenBy = u.writtenBy
 	// A unit holds the lines that stood before the ones read again, so the files are put in one order here.
 	slices.SortStableFunc(stream.Files, func(a, b *contract.File) int { return strings.Compare(a.Path, b.Path) })
 
@@ -446,7 +449,7 @@ func (c *cutter) close() error {
 	if err := c.disk.Close(); err != nil {
 		return err
 	}
-	stream := &contract.Stream{Header: c.header, Files: c.files, Trailer: contract.Trailer{Files: len(c.files)}}
+	stream := &contract.Stream{Header: c.header, Files: c.files, Trailer: contract.Trailer{Files: len(c.files)}, WrittenBy: c.units.writtenBy}
 	c.files = nil
 
 	return c.complete(c.owner, engine.Load(stream))

@@ -2,7 +2,7 @@ package rule
 
 import "github.com/jessegall/code-commandments/cache"
 
-// MemoryFile is the file one project keeps its detectors' memories in between runs, good only for the build that wrote it.
+// MemoryFile is the file one project keeps its detectors' memories in between runs, good only for the judging code that wrote it.
 type MemoryFile struct {
 	Memories *Memories
 	Path     string

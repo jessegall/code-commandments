@@ -221,6 +221,7 @@ func (s Sources) Load() (*engine.Codebase, error) {
 			continue
 		}
 
+		stream.WrittenBy = read.identity()
 		if !read.InOwnOrder {
 			stayedWithin(stream, files, read.Label)
 			bridge.InWalkOrder(stream, s.Files(read.Languages...))

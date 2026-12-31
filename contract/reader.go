@@ -56,6 +56,8 @@ type Stream struct {
 	Files   []*File
 	Program *Program
 	Trailer Trailer
+	// WrittenBy names the code of the bridge that wrote the stream and the tree it writes. No line carries it.
+	WrittenBy string
 }
 
 // Reader reads a stream line by line and refuses one that breaks the contract.

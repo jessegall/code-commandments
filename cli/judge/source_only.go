@@ -14,6 +14,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/jessegall/code-commandments/bridge"
 	"github.com/jessegall/code-commandments/catalog"
 	"github.com/jessegall/code-commandments/cli"
 	"github.com/jessegall/code-commandments/cli/config"
@@ -352,6 +353,8 @@ func readSourceOnly(byPath map[string]changedFile) (*engine.Codebase, error) {
 	if err != nil {
 		return nil, err
 	}
+
+	stream.WrittenBy = bridge.PHPIdentity() + " " + arguments[0]
 
 	return engine.Load(stream), nil
 }
