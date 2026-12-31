@@ -123,7 +123,11 @@ func (d Draft) written() (string, error) {
 }
 
 func draftOf(said account, folder, version string) (Draft, error) {
-	judged, err := ruleOf(said.Rule)
+	root, err := walk.Resolved(folder)
+	if err != nil {
+		return Draft{}, err
+	}
+	judged, err := ruleOf(said.Rule, root)
 	if err != nil {
 		return Draft{}, err
 	}
@@ -131,10 +135,6 @@ func draftOf(said account, folder, version string) (Draft, error) {
 		if strings.TrimSpace(text) == "" {
 			return Draft{}, refusal("`" + name + "` is empty. Whoever repairs the rule sees only this report")
 		}
-	}
-	root, err := walk.Resolved(folder)
-	if err != nil {
-		return Draft{}, err
 	}
 	files, err := filesNamed(root, said.Places)
 	if err != nil {
@@ -170,9 +170,9 @@ func tunedIn(root string, judged rule.Detector) (rule.Detector, error) {
 	return judged, nil
 }
 
-func ruleOf(name string) (rule.Detector, error) {
-	if _, own := ownRule(name); own {
-		return nil, refusal("`" + name + "` is a rule of this project itself, in .commandments/custom. Repair it there")
+func ruleOf(name, project string) (rule.Detector, error) {
+	if _, own := ownRule(name, project); own {
+		return nil, refusal("`" + name + "` is a rule of this project itself, in .commandments/custom. Change it there")
 	}
 	if shared := sharedByEngines(name); len(shared) > 1 {
 		return nil, refusal("more than one language has a rule `" + name + "`. Name it with its language, such as php/" + name)
