@@ -1,6 +1,7 @@
 package rule
 
 import (
+	"cmp"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
@@ -29,7 +30,7 @@ func openingOf(e evaluation, kinds []string, as string, pipeline []stage) (openi
 	opens := opening{Kinds: kinds, As: as, Definitions: map[string]definition{}}
 	leavesOut := 0
 	for _, step := range pipeline {
-		if step.Where == nil && step.Reject == nil && step.Project == nil && step.Expand == nil {
+		if step.Where == nil && step.Having == nil && step.Reject == nil && step.Project == nil && step.Expand == nil {
 			break
 		}
 		asked, whole := e.withinItsReads(step)
@@ -59,16 +60,17 @@ func openingOf(e evaluation, kinds []string, as string, pipeline []stage) (openi
 }
 
 // withinItsReads is the part of a stage that reads no more than a file and the files it names, and whether that is all
-// of it: of a where, the checks that do.
+// of it: of a where or a having, the checks that do.
 func (e evaluation) withinItsReads(step stage) (stage, bool) {
 	written := file{Find: find{Pipeline: []stage{step}}}.expressions()
 	if !slices.ContainsFunc(written, e.readsTheRest) {
 		return step, true
 	}
-	if step.Where == nil || step.Where.Operator != "and" {
+	asked := cmp.Or(step.Where, step.Having)
+	if asked == nil || asked.Operator != "and" {
 		return stage{}, false
 	}
-	checks := slices.DeleteFunc(slices.Clone(step.Where.Operands), e.readsTheRest)
+	checks := slices.DeleteFunc(slices.Clone(asked.Operands), e.readsTheRest)
 	if len(checks) == 0 {
 		return stage{}, false
 	}
@@ -122,22 +124,52 @@ func (r rows) startsIn(files []*engine.File, kinds []string, as string, pipeline
 	})
 }
 
-// selects is the nodes a rule standing on the whole tree selects, without those its where rules out whatever the rest
-// of the tree holds.
+// selects is the nodes a rule standing on the whole tree selects, without those its where and having rule out whatever
+// the rest of the tree holds.
 func (r Rule) selects(codebase *engine.Codebase, asking func(site engine.Match) evaluation, kinds []string) []engine.Match {
 	written, files := r.compiled().Find, codebase.Reported()
-	if written.Where == nil || !r.StandsOnTheTree() || r.NamesItsLookups() {
+	if !r.StandsOnTheTree() || r.NamesItsLookups() {
 		return ofKinds(files, kinds)
 	}
-	opens, leavesOut := openingOf(asking(engine.Match{}), kinds, written.As, []stage{{Where: written.Where}})
+	opens, leavesOut := openingOf(asking(engine.Match{}), kinds, written.As, written.asPipeline())
 	if !leavesOut {
 		return ofKinds(files, kinds)
 	}
 	opens.Selected = true
 
-	return opens.startsIn(codebase, files, func(site engine.Match) bool {
-		return truthOf(asking(site).evaluate(*opens.Stages[0].Where, bindings{}.with(written.As, known(site)))) != engine.False
-	})
+	return opens.startsIn(codebase, files, func(site engine.Match) bool { return opens.mayHold(asking(site), site) })
+}
+
+// asPipeline is the checks and names of a find that selects its nodes, written as the stages of a pipeline.
+func (f find) asPipeline() []stage {
+	var stages []stage
+	if f.Where != nil {
+		stages = append(stages, stage{Where: f.Where})
+	}
+	for _, each := range f.Let {
+		stages = append(stages, stage{Project: map[string]Expr{each.Name: each.Expr}})
+	}
+	if f.Having != nil {
+		stages = append(stages, stage{Where: f.Having})
+	}
+
+	return stages
+}
+
+// mayHold says whether no check of the opening is proven false of a selected node: one left undecided is asked again
+// with the whole tree, which says so.
+func (o opening) mayHold(asked evaluation, site engine.Match) bool {
+	bound := bindings{}.with(o.As, known(site))
+	for _, step := range o.Stages {
+		for name, expression := range step.Project {
+			bound = bound.with(name, asked.evaluate(expression, bound))
+		}
+		if step.Where != nil && truthOf(asked.evaluate(*step.Where, bound)) == engine.False {
+			return false
+		}
+	}
+
+	return true
 }
 
 func (o opening) startsIn(codebase *engine.Codebase, files []*engine.File, passes func(site engine.Match) bool) []engine.Match {

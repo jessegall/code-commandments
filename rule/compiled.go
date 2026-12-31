@@ -171,6 +171,11 @@ func isTheNode(expression Expr, scope map[string]bool) bool {
 // CacheKey is the digest a compiled rule is kept under: the effective rule with every definition it calls, the
 // contract versions it reads, and the passes it is compiled through. Changing a definition the rule composes changes the key.
 func (r Rule) CacheKey() string {
+	on := passesOn()
+	passes := strings.Join(on, ",")
+	if key, known := r.keys.Load(passes); known {
+		return key.(string)
+	}
 	effective, _ := json.Marshal(struct {
 		Engines     engines
 		Parameters  map[string]parameter
@@ -178,10 +183,13 @@ func (r Rule) CacheKey() string {
 		Find        find
 		Contract    []int
 		Passes      []string
-	}{r.read.Engine, r.read.Parameters, r.read.Definitions, r.read.Find, contract.SupportedVersions, passesOn()})
+	}{r.read.Engine, r.read.Parameters, r.read.Definitions, r.read.Find, contract.SupportedVersions, on})
 	sum := sha256.Sum256(effective)
 
-	return hex.EncodeToString(sum[:])
+	key := hex.EncodeToString(sum[:])
+	r.keys.Store(passes, key)
+
+	return key
 }
 
 // compiledRules holds each compiled rule by its cache key, once per process.

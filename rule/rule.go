@@ -11,6 +11,7 @@ import (
 	"maps"
 	"slices"
 	"strings"
+	"sync"
 
 	"github.com/jessegall/code-commandments/catalog"
 	"github.com/jessegall/code-commandments/contract"
@@ -194,6 +195,8 @@ type Rule struct {
 	layers  string
 	origin  string
 	set     map[string]any
+	// keys are the cache keys worked out for the rule, by the passes that were on.
+	keys *sync.Map
 }
 
 // engines are the engines a rule's own file names, written as one name or as a list of them.
@@ -287,7 +290,7 @@ func parse(name string, text []byte, skills Skills, outside outsideDefinitions, 
 		return Rule{}, fmt.Errorf("%s: %w", name, err)
 	}
 
-	return Rule{name, judges, read.Sin.sin(taught), read, folders(read.Judges), read.Tags, text, "", "", nil}, nil
+	return Rule{name, judges, read.Sin.sin(taught), read, folders(read.Judges), read.Tags, text, "", "", nil, &sync.Map{}}, nil
 }
 
 // WithParameter is the rule with a declared parameter set to a value, as configure sets it: an undeclared parameter
