@@ -53,6 +53,8 @@ func EveryMemory() *Memories {
 
 const acrossTheTree = "\x00across"
 
+const byItsLookups = "\x00lookups"
+
 const forwardOverTheTree = "\x00forward"
 
 const standingOnTheTree = "\x00tree"
@@ -68,6 +70,10 @@ func FindRemembering(detector Detector, codebase *engine.Codebase) []engine.Matc
 func findRemembering(detector Detector, codebase *engine.Codebase) []engine.Match {
 	if !remembers(detector) {
 		return detector.Find(codebase)
+	}
+
+	if looking, names := namingLookups(detector); names {
+		return remembering(detector, byItsLookups+acrossTheTree).FindLookingUp(codebase, looking.FindNamingLookups, whatLookupsGive(looking, codebase))
 	}
 
 	if standsOnTheTree(detector) {
@@ -97,9 +103,12 @@ func remembering(detector Detector, reach string) *engine.Remembered {
 }
 
 func KnownClean(detector Detector, codebase *engine.Codebase) bool {
+	looking, names := namingLookups(detector)
 	switch {
 	case !remembers(detector):
 		return false
+	case names:
+		return memories.Of(identified(detector)+byItsLookups+acrossTheTree).KnownCleanLookingUp(codebase, whatLookupsGive(looking, codebase))
 	case standsOnTheTree(detector):
 		return memories.Of(identified(detector) + standingOnTheTree).KnownCleanOverTheTree(codebase)
 	case readsAcross(detector) && catalog.IsForward(detector):
@@ -109,6 +118,13 @@ func KnownClean(detector Detector, codebase *engine.Codebase) bool {
 	}
 
 	return memories.Of(identified(detector)).KnownClean(codebase)
+}
+
+// namingLookups is a rule that stands on the tree only through lookups it names.
+func namingLookups(detector Detector) (LookingUp, bool) {
+	looking, able := detector.(LookingUp)
+
+	return looking, able && looking.NamesItsLookups()
 }
 
 func readsAcross(detector Detector) bool {

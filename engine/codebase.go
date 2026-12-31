@@ -312,7 +312,12 @@ func (c *Codebase) opened() []*File {
 type reportingFiles struct{}
 
 func (c *Codebase) Declarations(symbol string) []Match {
-	return Analysis(c, "declarations", declarationsOf)[symbol]
+	return c.DeclarationsBySymbol()[symbol]
+}
+
+// DeclarationsBySymbol is every node that declares a symbol, under that symbol.
+func (c *Codebase) DeclarationsBySymbol() map[string][]Match {
+	return Analysis(c, "declarations", declarationsOf)
 }
 
 func declarationsOf(c *Codebase) map[string][]Match {

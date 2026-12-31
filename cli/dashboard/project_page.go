@@ -4,8 +4,10 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
+	"regexp"
 	"sort"
 	"strconv"
+	"strings"
 
 	"github.com/jessegall/code-commandments/cli"
 	"github.com/jessegall/code-commandments/cli/help"
@@ -89,7 +91,7 @@ func projectPages(newest scanned) *jsonfile.Object {
 
 	pages := jsonfile.NewObject("overview", page("Overview", projectOverview(findings, groups, fresh, newest.Check.Files)...))
 	for _, g := range groups {
-		drawn := page(shortened(g.sin, longestLabel), sinBlocks(g, min(placesOfASin, placesShown/len(groups)))...)
+		drawn := page(shortened(spelled(g.sin), longestLabel), sinBlocks(g, min(placesOfASin, placesShown/len(groups)))...)
 		drawn.Set("parent", "overview")
 		pages.Set("sin/"+g.sin, drawn)
 	}
@@ -128,7 +130,7 @@ func projectOverview(findings []Stored, groups []group, fresh, files int) []any 
 
 	bars := []any{}
 	for _, g := range groups {
-		bars = append(bars, jsonfile.NewObject("label", shortened(g.sin, longestLabel), "value", g.count(), "note", counted(len(g.files), "file"), "open", "sin/"+g.sin))
+		bars = append(bars, jsonfile.NewObject("label", shortened(spelled(g.sin), longestLabel), "value", g.count(), "note", counted(len(g.files), "file"), "open", "sin/"+g.sin))
 	}
 
 	return append(blocks,
@@ -159,7 +161,7 @@ func sinBlocks(g group, most int) []any {
 	}
 	title := "Where"
 	if len(rows) < g.count() {
-		title = "Where: the first " + strconv.Itoa(len(rows)) + " of " + strconv.Itoa(g.count())
+		title = "Where: the first " + grouped(len(rows)) + " of " + grouped(g.count())
 	}
 
 	return append(facts, block("table", "title", title, "columns", []any{
@@ -174,7 +176,24 @@ func counted(count int, thing string) string {
 		return "1 " + thing
 	}
 
-	return strconv.Itoa(count) + " " + thing + "s"
+	return grouped(count) + " " + thing + "s"
+}
+
+// grouped is a count with a comma between its thousands, as the journal writes one.
+func grouped(count int) string {
+	digits := strconv.Itoa(count)
+	for at := len(digits) - 3; at > 0; at -= 3 {
+		digits = digits[:at] + "," + digits[at:]
+	}
+
+	return digits
+}
+
+var capitals = regexp.MustCompile(`([a-z0-9])([A-Z])`)
+
+// spelled is a rule's name as the shipped rules write theirs: a project may name its own after a class.
+func spelled(rule string) string {
+	return strings.ToLower(capitals.ReplaceAllString(strings.TrimSuffix(rule, "Detector"), "$1-$2"))
 }
 
 func shortened(text string, most int) string {

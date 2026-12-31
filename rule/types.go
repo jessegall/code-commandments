@@ -135,7 +135,15 @@ func init() {
 			})
 		},
 		"memberGroup":  func(_ evaluation, operands []value) value { return onNode(operands, memberGroup) },
-		"functionRole": func(_ evaluation, operands []value) value { return onNode(operands, functionRoles) },
+		"functionRole": func(e evaluation, operands []value) value {
+			return onNode(operands, func(site engine.Match) value {
+				if owner := site.EnclosingType(); owner.Exists() && owner.Node().Form == "trait" {
+					e.looked.note(lookedForReferrers, owner.Node().Symbol)
+				}
+
+				return functionRoles(site)
+			})
+		},
 		"parameterOf": func(e evaluation, operands []value) value {
 			return onNode(operands, func(site engine.Match) value { return parameterOf(e, site) })
 		},
@@ -337,7 +345,7 @@ func fieldsOf(e evaluation, v value) value {
 		return unknown
 	}
 	if resolved.Kind == "named" && e.codebase != nil {
-		for _, declared := range e.codebase.Declarations(resolved.Name) {
+		for _, declared := range e.declarations(resolved.Name) {
 			if declared.Node().Kind == "type" {
 				return fieldsOf(e, known(declared))
 			}
@@ -472,7 +480,7 @@ func parameterOf(e evaluation, argument engine.Match) value {
 		return unknown
 	}
 	var function engine.Match
-	for _, declared := range e.codebase.Declarations(target.Symbol) {
+	for _, declared := range e.declarations(target.Symbol) {
 		if declared.Node().Kind == "function" {
 			function = declared
 		}

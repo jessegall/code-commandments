@@ -53,6 +53,17 @@ func TestTheDashboardOfAProjectShowsItsNewestScan(t *testing.T) {
 	}
 }
 
+func TestTheDashboardWritesCountsAndNamesAsTheJournalDoes(t *testing.T) {
+	written, _ := json.Marshal(drawnFrom(t, `{"check": {"files": 1234567, "findings": [
+		{"rule": "LineWidthDetector", "path": "app/Till.php", "line": 9, "text": "a", "isNew": true}
+	]}}`))
+	for _, want := range []string{`"of 1,234,567 files"`, `"label":"line-width"`, `"title":"line-width"`} {
+		if !strings.Contains(string(written), want) {
+			t.Errorf("%s is missing in %s", want, written)
+		}
+	}
+}
+
 func TestAProjectWithoutAScanSaysSo(t *testing.T) {
 	written, _ := json.Marshal(drawnFrom(t, `{"project": "Shop", "check": null, "kept": {}}`))
 	if !strings.Contains(string(written), "No scan yet") {

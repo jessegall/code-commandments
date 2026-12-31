@@ -98,11 +98,17 @@ type evaluation struct {
 	rowIndexes  *sync.Map
 	kept        *keptAnswers
 	walks       *fileWalks
+	looked      *lookups
 }
 
 // Judge asks the rule of every node it selects: selection first, then where, then the let bindings in order, then
 // having, then emit. A node is a finding only when where and having are proven true.
 func (r Rule) Judge(codebase *engine.Codebase) Judged {
+	return r.judge(codebase, nil)
+}
+
+// judge is Judge, writing under each file's path what the rule looked up in the whole tree for it when asked to.
+func (r Rule) judge(codebase *engine.Codebase, lookedFor map[string][]uint64) Judged {
 	if profile := profiling.Load(); profile != nil {
 		profile.asking(r.Name())
 	}
@@ -116,8 +122,20 @@ func (r Rule) Judge(codebase *engine.Codebase) Judged {
 	indexes := &sync.Map{}
 	defer walks.count()
 	defer kept.done()
+	var looked *lookups
+	if lookedFor != nil {
+		looked = &lookups{codebase: codebase}
+	}
+	named := func(site engine.Match, ask func()) {
+		looked.begin()
+		ask()
+		if made := looked.end(); len(made) > 0 {
+			path := site.File()
+			lookedFor[path] = slices.Compact(slices.Sorted(slices.Values(append(lookedFor[path], made...))))
+		}
+	}
 	asking := func(site engine.Match) evaluation {
-		return evaluation{definitions: asked.Definitions, site: site, parameters: parameters, codebase: codebase, relations: relations, graphs: graphs, rowIndexes: indexes, kept: kept, walks: walks}
+		return evaluation{definitions: asked.Definitions, site: site, parameters: parameters, codebase: codebase, relations: relations, graphs: graphs, rowIndexes: indexes, kept: kept, walks: walks, looked: looked}
 	}
 	var judged Judged
 	note := func(site, emitted engine.Match, verdict engine.Truth) {
@@ -132,8 +150,10 @@ func (r Rule) Judge(codebase *engine.Codebase) Judged {
 	if slices.Contains(kinds, commentSource) {
 		for _, comment := range commentsOf(codebase) {
 			site, _ := nodeOf(comment["location"])
-			emitted, verdict := asking(site).judgeBound(written, known(comment), site)
-			note(site, emitted, verdict)
+			named(site, func() {
+				emitted, verdict := asking(site).judgeBound(written, known(comment), site)
+				note(site, emitted, verdict)
+			})
 		}
 		kinds = slices.DeleteFunc(slices.Clone(kinds), func(kind string) bool { return kind == commentSource })
 		if len(kinds) == 0 {
@@ -144,14 +164,16 @@ func (r Rule) Judge(codebase *engine.Codebase) Judged {
 	for _, site := range codebase.WhereKind(kinds...).Get() {
 		out, isAsked := ruledOut[site.Source()]
 		if !isAsked {
-			out = asking(site).rulesOutTheFile(asked, site)
+			named(site, func() { out = asking(site).rulesOutTheFile(asked, site) })
 			ruledOut[site.Source()] = out
 		}
 		if out {
 			continue
 		}
-		emitted, verdict := asking(site).judge(written, site)
-		note(site, emitted, verdict)
+		named(site, func() {
+			emitted, verdict := asking(site).judge(written, site)
+			note(site, emitted, verdict)
+		})
 	}
 
 	return judged
@@ -273,7 +295,7 @@ func (e evaluation) call(expression Expr, bound bindings) value {
 		own = own.with(name, arguments[at])
 	}
 
-	return e.kept.answer(expression.Operator, e.site, arguments, func() value { return e.evaluate(defined.Expr, own) })
+	return e.kept.answer(expression.Operator, e.site, arguments, e.looked, func() value { return e.evaluate(defined.Expr, own) })
 }
 
 // apply evaluates one operator. An operator that decides early leaves the rest of its operands unasked: a false
@@ -385,6 +407,7 @@ func (e evaluation) apply(expression Expr, bound bindings) value {
 			return unknown
 		}
 		var found []value
+		e.looked.note(lookedForOverriders, engine.BareSymbol(site.Node().Symbol))
 		for _, each := range site.Overriders() {
 			found = append(found, known(each))
 		}
@@ -396,6 +419,7 @@ func (e evaluation) apply(expression Expr, bound bindings) value {
 			return unknown
 		}
 		var found []value
+		e.looked.note(lookedForReferrers, site.Node().Symbol)
 		for _, each := range site.Referrers() {
 			found = append(found, known(each))
 		}
@@ -419,7 +443,7 @@ func (e evaluation) apply(expression Expr, bound bindings) value {
 		if symbol == "" {
 			return unknown
 		}
-		declared := site.Codebase().Declarations(symbol)
+		declared := e.declarationsIn(site.Codebase(), symbol)
 		if len(declared) == 0 {
 			return known(nil)
 		}
@@ -433,7 +457,7 @@ func (e evaluation) apply(expression Expr, bound bindings) value {
 		if !isSymbol || symbol == "" {
 			return known(nil)
 		}
-		if declared := e.codebase.Declarations(symbol); len(declared) > 0 {
+		if declared := e.declarations(symbol); len(declared) > 0 {
 			return known(declared[0])
 		}
 
@@ -463,7 +487,7 @@ func (e evaluation) apply(expression Expr, bound bindings) value {
 		if !isSymbol || symbol == "" {
 			return known(nil)
 		}
-		for _, declared := range e.codebase.Declarations(symbol) {
+		for _, declared := range e.declarations(symbol) {
 			if kind := declared.Node().Kind; kind == "type" || kind == "alias" {
 				return value{held: declared, known: true, everyPart: slices.Contains(declared.Node().Modifiers, "partial")}
 			}
@@ -489,8 +513,12 @@ func (e evaluation) apply(expression Expr, bound bindings) value {
 
 		return unknown
 	case "programEnums":
+		e.looked.note(lookedForEnums, "")
+
 		return known(programEnums(e.codebase))
 	case "programTypeNames":
+		e.looked.note(lookedForTypeNames, "")
+
 		return known(programTypeNames(e.codebase))
 	case "programTexts":
 		return known(programTexts(e.codebase))
@@ -1025,7 +1053,7 @@ func (e evaluation) assignable(v, named value) engine.Truth {
 		asked = site
 	}
 	if !asked.Exists() && e.codebase != nil {
-		if declared := e.codebase.Declarations(resolved.Name); len(declared) > 0 {
+		if declared := e.declarations(resolved.Name); len(declared) > 0 {
 			asked = declared[0]
 		}
 	}

@@ -632,7 +632,7 @@ func isConstant(e evaluation, site engine.Match) engine.Truth {
 		node = site.Node()
 	}
 	if node != nil && node.Kind == "reference" && node.Refers != "" {
-		for _, declared := range e.codebase.Declarations(node.Refers) {
+		for _, declared := range e.declarations(node.Refers) {
 			for at := declared; at.Exists(); at = at.Parent() {
 				if kind := at.Node().Kind; kind == "enum-case" || kind == "constant" {
 					return engine.True

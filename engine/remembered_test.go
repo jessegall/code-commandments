@@ -481,6 +481,35 @@ func TestARuleReadingAcrossFilesIsAskedAgainOnlyForTheChangedFileAndItsReaders(t
 	}
 }
 
+// A rule that names what it looked up in the whole tree is asked again only for the files whose lookups give something
+// else now, and each checkout finds the answer of its own tree again.
+func TestARuleNamingItsLookupsIsAskedAgainOnlyWhenWhatTheyGiveChanges(t *testing.T) {
+	memory := engine.Remembering(time.Now)
+	detector := &asking{}
+	tree, paths := treeReading(t, map[int][]int{}, "<?php prices", "<?php cart", "<?php orders")
+	const pricesReferrers, cartReferrers = 1, 2
+	find := func(codebase *engine.Codebase) ([]engine.Match, map[string][]uint64) {
+		return detector.find(codebase), map[string][]uint64{paths[0]: {pricesReferrers}, paths[1]: {cartReferrers}}
+	}
+	judge := func(gives map[uint64]uint64) int {
+		before := detector.asked
+		memory.FindLookingUp(tree, find, func(lookup uint64) uint64 { return gives[lookup] })
+
+		return detector.asked - before
+	}
+	main, worktree := map[uint64]uint64{pricesReferrers: 10, cartReferrers: 20}, map[uint64]uint64{pricesReferrers: 11, cartReferrers: 20}
+
+	if asked := judge(main); asked != 3 {
+		t.Fatalf("the first run asked the rule about %d files, not all 3", asked)
+	}
+	if asked := judge(worktree); asked != 1 {
+		t.Errorf("another file referring to prices asked the rule about %d files, not prices alone", asked)
+	}
+	if asked := judge(main) + judge(worktree); asked != 0 {
+		t.Errorf("two checkouts taking turns asked the rule about %d files again", asked)
+	}
+}
+
 // A rule whose answer for a file can turn on any file, as a config key named by a string does, keeps each answer under
 // the whole tree: a change to a file nothing read still asks it again about every file, and the same tree does not.
 func TestARuleStandingOnTheWholeTreeIsAskedAgainForEveryFileWhenAnyFileChanges(t *testing.T) {
