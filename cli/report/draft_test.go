@@ -187,3 +187,15 @@ func Label(open bool) string {
 		}
 	}
 }
+
+func TestADraftFromACopyWhoseRemoteCannotBeReadSaysTheProjectsNameIsNotKnown(t *testing.T) {
+	root := projectWith(t, map[string]string{"app/OrderLabel.php": labelled, ".git": "gitdir: /elsewhere/.git/worktrees/one\n"})
+	draft, err := draftOf(aReport(place{"app/OrderLabel.php", 20, 28}), root, "v9.9.9")
+	if err != nil {
+		t.Fatal(err)
+	}
+	written, err := draft.written()
+	if err != nil || !strings.HasPrefix(written, `{"notes":["Look for the project's name in the text yourself`) {
+		t.Errorf("the draft does not open with the name nobody could hide: %.200s, %v", written, err)
+	}
+}

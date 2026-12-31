@@ -1,7 +1,7 @@
 {
   "key": "code-commandments",
   "name": "Code Commandments",
-  "version": "8.36.0",
+  "version": "8.37.0",
   "manifestVersion": 2,
   "protocolVersion": 1,
   "files": [
@@ -171,6 +171,77 @@
         "sins",
         "{input.keys}",
         "--list={data}"
+      ]
+    },
+    {
+      "id": "report_draft",
+      "title": "Write a report of a wrong finding",
+      "description": "Writes a report for the makers of Code Commandments about a finding that is wrong, and sends nothing. Use it only when the code is right and the rule is wrong, never to put a finding off. Do not copy code: name the lines, and the tool reads them, replaces what is sensitive by neutral words and runs the rule again on what is left. Read the notes it gives back and repair what they name before you send its title and body anywhere.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "expected": {
+            "type": "string",
+            "description": "What the rule should have done with this code."
+          },
+          "message": {
+            "type": "string",
+            "description": "The text of the finding, as the check gave it."
+          },
+          "places": {
+            "type": "array",
+            "description": "The code it is about, in at most 5 files: first the place the rule points at, then what the rule looks up elsewhere, such as the parent class, the interface or the caller.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "file": {
+                  "type": "string",
+                  "description": "The file, as a path from the root of the project."
+                },
+                "from": {
+                  "type": "integer",
+                  "description": "The first line."
+                },
+                "to": {
+                  "type": "integer",
+                  "description": "The last line."
+                }
+              },
+              "required": [
+                "file",
+                "from",
+                "to"
+              ]
+            }
+          },
+          "rule": {
+            "type": "string",
+            "description": "The rule that gave the finding, as the check names it."
+          },
+          "why": {
+            "type": "string",
+            "description": "Why that is right. The reader does not know the project."
+          },
+          "wrong": {
+            "type": "string",
+            "description": "What is wrong about the finding."
+          }
+        },
+        "required": [
+          "rule",
+          "wrong",
+          "expected",
+          "why",
+          "places"
+        ]
+      },
+      "runs": "now",
+      "command": [
+        "commandments",
+        "report",
+        "draft",
+        "--from={input}",
+        "--files={copy}"
       ]
     }
   ],

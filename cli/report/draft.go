@@ -52,14 +52,15 @@ type place struct {
 	To   int    `json:"to"`
 }
 
-// Draft is a report ready to be read and sent: its title and its text, and what only the one who sends it is told.
+// Draft is a report ready to be read and sent: its title and its text, and what only the one who sends it is told, which
+// stands first so nobody sends the text without having read it.
 type Draft struct {
-	Title string `json:"title"`
-	Body  string `json:"body"`
+	Notes []string `json:"notes"`
+	Title string   `json:"title"`
+	Body  string   `json:"body"`
 	// StillFound says whether the rule gives its finding on exactly the code in the text.
 	StillFound bool     `json:"stillFound"`
 	Masked     []Masked `json:"masked"`
-	Notes      []string `json:"notes"`
 }
 
 // refusal is why no draft is made. Nothing of the project is in it but what the agent itself wrote.
@@ -316,11 +317,11 @@ func (w draftWriter) write(files []*namedFile) (Draft, error) {
 	draft := Draft{Title: "[" + ruleName(w.said.Rule) + "] " + summarise(w.prose("wrong", w.said.Wrong)), StillFound: len(after) > 0, Notes: []string{}}
 	draft.Body = w.body(show, before, after, checked)
 	draft.Masked = slices.Compact(append([]Masked{}, w.masker.Hidden...))
+	draft.Notes = append(draft.Notes, w.notes(before, after, checked)...)
 	if more := len(draft.Masked) - mostListed; more > 0 {
 		draft.Masked = draft.Masked[:mostListed]
 		draft.Notes = append(draft.Notes, fmt.Sprintf("%d more pieces were hidden than the list names.", more))
 	}
-	draft.Notes = append(draft.Notes, w.notes(before, after, checked)...)
 	return draft, nil
 }
 
@@ -494,7 +495,7 @@ func (w draftWriter) settings() string {
 func (w draftWriter) notes(before, after []engine.Finding, checked bool) []string {
 	var notes []string
 	for _, unknown := range w.names.Unknown {
-		notes = append(notes, "Not known here, so not looked for in the text: "+unknown+". Look for it yourself before you send this.")
+		notes = append(notes, "Look for "+unknown+" in the text yourself before you send it. It is not known here, so it may still be there.")
 	}
 	switch {
 	case !checked:
