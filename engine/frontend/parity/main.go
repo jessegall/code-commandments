@@ -4,6 +4,7 @@ package main
 import (
 	"fmt"
 	"os"
+	"path/filepath"
 	"slices"
 
 	"github.com/jessegall/code-commandments/catalog"
@@ -29,7 +30,14 @@ func main() {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
+	project, err := filepath.Abs(os.Args[1])
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
 	codebase := engine.Load(scripts, server)
+	codebase.Scanned(os.Args[1])
+	codebase.Rooted(project)
 	var lines []string
 	for _, detector := range rule.OnePerSin(append(rule.Of(catalog.Vue), rule.Of(catalog.TypeScript)...)) {
 		for _, finding := range detector.Find(codebase) {

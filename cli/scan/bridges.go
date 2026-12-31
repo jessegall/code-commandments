@@ -758,7 +758,7 @@ func (b Bridge) ask(kept *keptLines, roots, files, written []string, tally func(
 		case line.File != nil:
 			line.File.Context = line.File.Context || !(asked[line.File.Path] || contract.AskedToWrite(line.File.Path, written))
 			stream.Files = append(stream.Files, line.File)
-			kept.keep(stream.Header, line.File, raw)
+			kept.keep(stream.Header, line, raw)
 			if !line.File.Context {
 				tally()
 			}

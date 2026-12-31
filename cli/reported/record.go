@@ -67,6 +67,9 @@ func Of(root string) (held Record, read bool) {
 // Reported is the report filed for a finding at a line: under its rule's canonical name, or under any name the rule
 // answers to as a report filed by an older build keyed it.
 func (r Record) Reported(names []string, root, file string, line int) (Row, bool) {
+	if len(r.Reports) == 0 {
+		return Row{}, false
+	}
 	for _, name := range names {
 		for _, identify := range []func(string, string, string, int) (string, bool){Identity, identityAs} {
 			id, read := identify(name, root, file, line)

@@ -49,8 +49,15 @@ func TestTheScanFindsWhatTheFrontendParityToolFinds(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if want := strings.Split(strings.TrimSpace(string(out)), "\n"); len(found) != len(want) {
-		t.Errorf("scan found %d, the parity tool %d", len(found), len(want))
-
+	want := strings.Split(strings.TrimSpace(string(out)), "\n")
+	for _, finding := range found {
+		if !slices.Contains(want, finding) {
+			t.Errorf("only the scan finds %s", finding)
+		}
+	}
+	for _, finding := range want {
+		if !slices.Contains(found, finding) {
+			t.Errorf("only the parity tool finds %s", finding)
+		}
 	}
 }

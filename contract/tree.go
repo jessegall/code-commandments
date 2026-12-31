@@ -598,11 +598,21 @@ func firstOf(nodes []*Node) *Node {
 
 // Children are every node a node owns, in source order.
 func (n *Node) Children() []*Node {
-	var children []*Node
+	count := 0
+	for _, part := range n.Parts {
+		count += len(part.Nodes)
+	}
+	if count == 0 {
+		return nil
+	}
+	children := make([]*Node, 0, count)
 	for _, part := range n.Parts {
 		children = append(children, part.Nodes...)
 	}
-	slices.SortStableFunc(children, func(a, b *Node) int { return a.ID - b.ID })
+	inOrder := func(a, b *Node) int { return a.ID - b.ID }
+	if !slices.IsSortedFunc(children, inOrder) {
+		slices.SortStableFunc(children, inOrder)
+	}
 
 	return children
 }

@@ -13,7 +13,7 @@ func TestAKeptLineIsCompressedAndReadBackAsItWas(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "a.line")
 	for range 2 {
 		var held bytes.Buffer
-		if err := zipped(&held, line); err != nil {
+		if err := zipped(&held, []byte(line)); err != nil {
 			t.Fatal(err)
 		}
 		if held.Len() > len(line)/4 {
@@ -40,7 +40,7 @@ func TestALineAnOlderReleaseKeptPlainIsStillRead(t *testing.T) {
 
 func TestACompressedLineCutShortIsNotRead(t *testing.T) {
 	var held bytes.Buffer
-	if err := zipped(&held, strings.Repeat("a line", 100)); err != nil {
+	if err := zipped(&held, []byte(strings.Repeat("a line", 100))); err != nil {
 		t.Fatal(err)
 	}
 	path := filepath.Join(t.TempDir(), "a.line")
