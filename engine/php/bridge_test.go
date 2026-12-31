@@ -546,7 +546,7 @@ spl_autoload_register(function (string $class): void {
 });
 `,
 		"vendor/src/Framework/Policy/Gate.php": "<?php\nnamespace Framework\\Policy;\nclass Gate { public function allow(object $rule = new Renamed()): bool { return true; } }\n",
-		"app/Form.php": "<?php\nnamespace App;\nuse Framework\\Policy\\Gate;\nclass Form { public function check(Gate $gate): bool { return $gate->allow(); } }\n",
+		"app/Form.php":                         "<?php\nnamespace App;\nuse Framework\\Policy\\Gate;\nclass Form { public function check(Gate $gate): bool { return $gate->allow(); } }\n",
 	})
 	var targets []string
 	for _, file := range bridged(t, filepath.Join(folder, "app")).Files {
@@ -689,9 +689,9 @@ func TestAParameterIsTypedAsTheSubtypeItsDocCommentDocuments(t *testing.T) {
 
 func TestAPropertyAClassDocumentsIsTypedAsTheClassItNames(t *testing.T) {
 	folder := written(t, map[string]string{
-		"app/Money.php": "<?php\nnamespace App\\Values;\nfinal class Money { public function cents(): int { return 0; } }\n",
-		"app/Order.php": "<?php\nnamespace App;\nuse App\\Values\\Money;\n/**\n * @property Money $total\n * @property int $count\n */\nclass Order { public function __get(string $name): mixed { return null; } }\n" +
-			"final class Till { public function due(Order $order): int { return $order->total->cents(); } }\n",
+		"app/Money.php": "<?php\nnamespace App\\Values;\nfinal class Money { public function cents(): int { return 0; } }\nfinal class Rate { public function percent(): int { return 0; } }\n",
+		"app/Order.php": "<?php\nnamespace App;\nuse App\\Values\\Money;\nuse App\\Values\\Rate;\n/**\n * @property Money $total\n * @property Rate<int, array<string, Money>> $rate\n * @property int $count\n */\nclass Order { public function __get(string $name): mixed { return null; } }\n" +
+			"final class Till { public function due(Order $order): int { return $order->total->cents() + $order->rate->percent(); } }\n",
 	})
 	var targets []string
 	for _, file := range bridged(t, filepath.Join(folder, "app")).Files {
@@ -701,8 +701,10 @@ func TestAPropertyAClassDocumentsIsTypedAsTheClassItNames(t *testing.T) {
 			}
 		}
 	}
-	if !slices.Contains(targets, `App\Values\Money::cents`) {
-		t.Errorf("a call on a documented property reaches %q, and App\\Values\\Money::cents is not among them", targets)
+	for _, wanted := range []string{`App\Values\Money::cents`, `App\Values\Rate::percent`} {
+		if !slices.Contains(targets, wanted) {
+			t.Errorf("the calls on the documented properties reach %q, and %s is not among them", targets, wanted)
+		}
 	}
 }
 

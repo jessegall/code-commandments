@@ -169,6 +169,69 @@
         ],
         0
       ]
+    },
+    "carriedByLocal": {
+      "args": [
+        "v",
+        "h"
+      ],
+      "expr": [
+        "some",
+        [
+          "filter",
+          [
+            "ownDescendants",
+            "$h"
+          ],
+          "a",
+          [
+            "in",
+            "$a.kind",
+            "assignment",
+            "declarator"
+          ]
+        ],
+        "a",
+        [
+          "and",
+          [
+            "carries",
+            [
+              "case",
+              "$a.kind",
+              {
+                "declarator": "$a.initializer"
+              },
+              [
+                "at",
+                "$a.values",
+                0
+              ]
+            ],
+            "$h.binding.name"
+          ],
+          [
+            "carries",
+            "$v",
+            [
+              "case",
+              "$a.kind",
+              {
+                "declarator": "$a.binding.name"
+              },
+              [
+                "get",
+                [
+                  "at",
+                  "$a.targets",
+                  0
+                ],
+                "name"
+              ]
+            ]
+          ]
+        ]
+      ]
     }
   },
   "find": {
@@ -286,11 +349,22 @@
             "python"
           ],
           [
-            "not",
+            "and",
             [
-              "carries",
-              "$t.value",
-              "$handler.binding.name"
+              "not",
+              [
+                "carries",
+                "$t.value",
+                "$handler.binding.name"
+              ]
+            ],
+            [
+              "not",
+              [
+                "carriedByLocal",
+                "$t.value",
+                "$handler"
+              ]
             ]
           ]
         ]

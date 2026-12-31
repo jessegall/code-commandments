@@ -237,7 +237,7 @@
                 "map",
                 "$v.entries",
                 "e",
-                "$e.key.text"
+                "$e.key.value"
               ]
             ]
           ],
@@ -257,7 +257,7 @@
               "concat",
               [
                 "text",
-                "$e.key.text"
+                "$e.key.value"
               ],
               ":",
               [

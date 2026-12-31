@@ -60,6 +60,51 @@
           ]
         ]
       ]
+    },
+    "givesAPlainAnswer": {
+      "args": [
+        "r"
+      ],
+      "expr": [
+        "and",
+        [
+          "assignable",
+          "$r",
+          "option"
+        ],
+        [
+          "some",
+          [
+            "list",
+            [
+              "declarationOf",
+              "$r"
+            ]
+          ],
+          "d",
+          [
+            "some",
+            [
+              "docTags",
+              "$d"
+            ],
+            "g",
+            [
+              "and",
+              [
+                "=",
+                "$g.name",
+                "return"
+              ],
+              [
+                "matchesText",
+                "$g.type",
+                "<\\s*(string|int|float|bool|[a-z]+-string)\\s*>$"
+              ]
+            ]
+          ]
+        ]
+      ]
     }
   },
   "find": {
@@ -295,6 +340,16 @@
               "boundary",
               "$p.declaredType"
             ]
+          ]
+        ]
+      ],
+      [
+        "not",
+        [
+          "proven",
+          [
+            "givesAPlainAnswer",
+            "$r"
           ]
         ]
       ]

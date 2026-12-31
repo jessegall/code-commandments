@@ -60,4 +60,24 @@ final class FerryFares
 
         return CrossingFare::of($cents);
     }
+
+    /**
+     * @param  list<int>  $crossings
+     * @param  list<int>  $returns
+     */
+    #[Righteous(RepeatedStaticFactory::class)]
+    public function dayTotal(array $crossings, array $returns): int
+    {
+        $total = 0;
+
+        foreach ($crossings as $cents) {
+            $total += CrossingFare::of($cents)->times(2)->cents;
+        }
+
+        foreach ($returns as $cents) {
+            $total -= CrossingFare::of($cents)->cents;
+        }
+
+        return $total;
+    }
 }

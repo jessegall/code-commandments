@@ -17,7 +17,7 @@
     "description": "A constructor takes another module's concrete service",
     "rule": "Take a contract for the cross-module dependency.",
     "suggestion": "Take a contract for the cross-module dependency.",
-    "unless": "A layer that is declared to use the other one may take the service itself.",
+    "unless": "A layer that is declared to use the other one may take the service itself, and so may a class that needs one certain form of a contract several classes fulfil.",
     "reporting": {
       "crossFile": true
     }
@@ -216,13 +216,48 @@
       "expr": [
         "and",
         [
-          "some",
-          "$d.modifiers",
-          "m",
+          "or",
           [
-            "=",
-            "$m",
-            "readonly"
+            "some",
+            "$d.modifiers",
+            "m",
+            [
+              "=",
+              "$m",
+              "readonly"
+            ]
+          ],
+          [
+            "and",
+            [
+              "every",
+              "$d.implicitMembers",
+              "p",
+              [
+                "=",
+                "$p.effective.readonly",
+                true
+              ]
+            ],
+            [
+              "every",
+              [
+                "filter",
+                "$d.writtenMembers",
+                "m",
+                [
+                  "=",
+                  "$m.kind",
+                  "field"
+                ]
+              ],
+              "m",
+              [
+                "=",
+                "$m.effective.readonly",
+                true
+              ]
+            ]
           ]
         ],
         [
@@ -382,6 +417,88 @@
           "$allowed"
         ]
       ]
+    },
+    "oneOfSeveral": {
+      "args": [
+        "d"
+      ],
+      "kept": true,
+      "expr": [
+        "and",
+        [
+          "some",
+          [
+            "flatten",
+            [
+              "list",
+              "$d.bases",
+              "$d.interfaces"
+            ]
+          ],
+          "b",
+          [
+            "some",
+            [
+              "list",
+              [
+                "typeDeclaration",
+                "$b.refers"
+              ]
+            ],
+            "i",
+            [
+              "and",
+              [
+                "=",
+                "$i.form",
+                "interface"
+              ],
+              [
+                ">=",
+                [
+                  "count",
+                  [
+                    "subtypes",
+                    "$i"
+                  ]
+                ],
+                2
+              ]
+            ]
+          ]
+        ],
+        [
+          "every",
+          [
+            "filter",
+            "$d.writtenMembers",
+            "m",
+            [
+              "and",
+              [
+                "=",
+                "$m.kind",
+                "function"
+              ],
+              [
+                "!=",
+                "$m.form",
+                "constructor"
+              ],
+              [
+                "=",
+                "$m.effective.visibility",
+                "public"
+              ]
+            ]
+          ],
+          "m",
+          [
+            "nonempty",
+            "$m.obligations"
+          ]
+        ]
+      ]
     }
   },
   "find": {
@@ -463,6 +580,16 @@
       [
         "keptByWhatItBuilds",
         "$p"
+      ],
+      [
+        "not",
+        [
+          "proven",
+          [
+            "oneOfSeveral",
+            "$supplier"
+          ]
+        ]
       ]
     ],
     "emit": "$p"

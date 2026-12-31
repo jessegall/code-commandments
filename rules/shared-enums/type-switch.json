@@ -18,6 +18,7 @@
     "description": "Dispatch branches test the same value against several concrete types",
     "rule": "Put the behavior on the type that owns it.",
     "suggestion": "Put the behavior on the type that owns it.",
+    "unless": "The types of another package may be told apart where the answer is the reader's own work: that package would otherwise have to know its reader.",
     "reporting": {
       "crossFile": true
     }
@@ -458,6 +459,127 @@
                 "within",
                 "$b",
                 "$r"
+              ]
+            ]
+          ]
+        ]
+      ]
+    },
+    "ofAnotherPackage": {
+      "args": [
+        "d",
+        "b"
+      ],
+      "expr": [
+        "and",
+        [
+          "nonempty",
+          "$d.file.package"
+        ],
+        [
+          "nonempty",
+          "$b.file.package"
+        ],
+        [
+          "or",
+          [
+            "!=",
+            "$b.file.package",
+            "$b.file.module"
+          ],
+          [
+            "!=",
+            "$d.file.package",
+            "$d.file.module"
+          ]
+        ],
+        [
+          "not",
+          [
+            "withinModule",
+            "$d.file.package",
+            "$b.file.package"
+          ]
+        ],
+        [
+          "not",
+          [
+            "withinModule",
+            "$b.file.package",
+            "$d.file.package"
+          ]
+        ]
+      ]
+    },
+    "usesItsOwn": {
+      "args": [
+        "body",
+        "b"
+      ],
+      "expr": [
+        "some",
+        [
+          "flatten",
+          [
+            "list",
+            [
+              "list",
+              "$body"
+            ],
+            [
+              "descendants",
+              "$body"
+            ]
+          ]
+        ],
+        "n",
+        [
+          "and",
+          [
+            "=",
+            "$n.kind",
+            "reference"
+          ],
+          [
+            "or",
+            [
+              "=",
+              "$n.form",
+              "self"
+            ],
+            [
+              "some",
+              [
+                "list",
+                [
+                  "declarationOf",
+                  "$n"
+                ]
+              ],
+              "d",
+              [
+                "and",
+                [
+                  "exists",
+                  "$d"
+                ],
+                [
+                  "not",
+                  [
+                    "within",
+                    "$d",
+                    [
+                      "enclosing",
+                      "$b",
+                      "type"
+                    ]
+                  ]
+                ],
+                [
+                  "=",
+                  "$d.file.package",
+                  "$b.file.package"
+                ]
               ]
             ]
           ]
@@ -1026,6 +1148,71 @@
           ]
         },
         true
+      ],
+      [
+        "not",
+        [
+          "and",
+          [
+            "every",
+            "$tests",
+            "t",
+            [
+              "proven",
+              [
+                "ofAnotherPackage",
+                [
+                  "typeDeclaration",
+                  [
+                    "resolvedNameOf",
+                    [
+                      "testedOf",
+                      "$t"
+                    ]
+                  ]
+                ],
+                "$b"
+              ]
+            ]
+          ],
+          [
+            "some",
+            [
+              "flatten",
+              [
+                "list",
+                [
+                  "map",
+                  "$rungs",
+                  "r",
+                  "$r.then"
+                ],
+                [
+                  "map",
+                  [
+                    "dispatchArms",
+                    "$b"
+                  ],
+                  "a",
+                  [
+                    "get",
+                    "$a",
+                    "body"
+                  ]
+                ]
+              ]
+            ],
+            "x",
+            [
+              "proven",
+              [
+                "usesItsOwn",
+                "$x",
+                "$b"
+              ]
+            ]
+          ]
+        ]
       ]
     ],
     "emit": "$b"

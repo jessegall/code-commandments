@@ -11,7 +11,8 @@
     "skill": "shared/absence",
     "description": "One lookup is asked twice: a key is tested (`has(k)`, `isset($a[k])`) and then read with the same key, instead of one read that answers with the absence handled",
     "rule": "Ask for a value once: read it in a way that says it may be missing (an Option, a default the owner gives), never test for it first and then read it again.",
-    "suggestion": "Replace the test and the read with one call that answers (`$headers->project()` returning an Option, or the owner's `getOr($k, $default)`)."
+    "suggestion": "Replace the test and the read with one call that answers (`$headers->project()` returning an Option, or the owner's `getOr($k, $default)`).",
+    "unless": "A test whether a file is there before it is read: no read of a file answers with the absence."
   },
   "definitions": {
     "keyedTest": {
@@ -300,6 +301,17 @@
       [
         "keyedTest",
         "$t"
+      ],
+      [
+        "not",
+        [
+          "proven",
+          [
+            "assignable",
+            "$t.callee.subject.resolved",
+            "filesystem"
+          ]
+        ]
       ]
     ],
     "let": [
