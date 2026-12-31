@@ -129,26 +129,8 @@ func write(folder string, files map[string][]byte) error {
 	return atomic.Write(filepath.Join(folder, wholeMark), "")
 }
 
-func writable(folder string) error {
-	if err := os.MkdirAll(folder, 0o755); err != nil {
-		return err
-	}
-	draft, err := os.CreateTemp(folder, ".writing-")
-	if err != nil {
-		return err
-	}
-	name := draft.Name()
-	if err := draft.Close(); err != nil {
-		os.Remove(name)
-
-		return err
-	}
-
-	return os.Remove(name)
-}
-
 func KeptFolder() (string, error) {
-	if folder := cache.KeptIn(); folder != "" {
+	if folder := cache.KeptIn(); folder != "" && cache.Writable(folder) {
 		return folder, nil
 	}
 

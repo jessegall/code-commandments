@@ -5,8 +5,8 @@ import (
 	"maps"
 	"os"
 	"path/filepath"
-	"runtime"
 	"slices"
+	"strings"
 	"testing"
 	"testing/fstest"
 
@@ -135,11 +135,23 @@ func TestAFolderThatLostItsFilesIsWrittenAgain(t *testing.T) {
 	}
 }
 
-func TestAFolderWhoseWritesAreRefusedIsNotWritable(t *testing.T) {
-	if runtime.GOOS != "linux" {
-		t.Skip("a folder nobody may write a file into needs /proc, which only linux has")
+func TestABundleUnpacksWhereTheCacheCannotBeWritten(t *testing.T) {
+	blocked := filepath.Join(t.TempDir(), "a-file")
+	if err := os.WriteFile(blocked, nil, 0o644); err != nil {
+		t.Fatal(err)
 	}
-	if err := writable("/proc/self"); err == nil {
-		t.Error("a folder that refuses every file it is handed was called writable")
+	temporary := t.TempDir()
+	t.Setenv("XDG_CACHE_HOME", blocked)
+	t.Setenv("TMPDIR", temporary)
+
+	folder, err := Embedded("greeting", fstest.MapFS{"hello.txt": {Data: []byte("hello")}}, ".").Folder()
+	if err != nil {
+		t.Fatalf("a cache that can't be written left the bundle packed: %v", err)
+	}
+	if held, err := os.ReadFile(filepath.Join(folder, "hello.txt")); err != nil || string(held) != "hello" {
+		t.Errorf("the bundle reads %q, %v", held, err)
+	}
+	if !strings.HasPrefix(folder, temporary) {
+		t.Errorf("the bundle unpacked in %s, not in the temporary folder", folder)
 	}
 }

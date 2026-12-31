@@ -5,10 +5,12 @@
 package cache
 
 import (
+	"errors"
 	"os"
 	"path/filepath"
 	"runtime"
 	"strconv"
+	"sync"
 	"time"
 )
 
@@ -98,12 +100,60 @@ func UserFolder() (string, error) {
 	return filepath.Join(home, ".cache"), nil
 }
 
-// Ours is the folder in the user's cache where the tool keeps what it fetches, unpacks and builds.
+// Ours is the folder in the user's cache where the tool keeps what it fetches, unpacks and builds. Where nothing can be
+// written there, as in a container that mounts it read-only, a folder of this user's own in the system's temporary
+// folder stands in for it.
 func Ours() (string, error) {
 	user, err := UserFolder()
 	if err != nil {
 		return "", err
 	}
+	ours := filepath.Join(user, "code-commandments")
+	if Writable(ours) {
+		return ours, nil
+	}
+	if instead := standIn(); isOurOwn(instead) && Writable(instead) {
+		return instead, nil
+	}
 
-	return filepath.Join(user, "code-commandments"), nil
+	return ours, nil
+}
+
+func standIn() string {
+	return filepath.Join(os.TempDir(), "code-commandments-"+strconv.Itoa(os.Getuid()))
+}
+
+// isOurOwn makes a folder nobody else may enter. The tool runs what it unpacks there and every user of the machine may
+// write beside it, so one that someone else made, or that a link leads to, is refused.
+func isOurOwn(folder string) bool {
+	_ = os.Mkdir(folder, 0o700)
+	held, err := os.Lstat(folder)
+
+	return err == nil && held.IsDir() && os.Chmod(folder, 0o700) == nil
+}
+
+// written holds whether each folder this run asked about takes a file.
+var written sync.Map
+
+// Writable answers whether a folder, made when it isn't there, takes a file. A run asks each folder once.
+func Writable(folder string) bool {
+	if known, asked := written.Load(folder); asked {
+		return known.(bool)
+	}
+	takes := takesAFile(folder)
+	written.Store(folder, takes)
+
+	return takes
+}
+
+func takesAFile(folder string) bool {
+	if os.MkdirAll(folder, 0o755) != nil {
+		return false
+	}
+	draft, err := os.CreateTemp(folder, ".writing-")
+	if err != nil {
+		return false
+	}
+
+	return errors.Join(draft.Close(), os.Remove(draft.Name())) == nil
 }
