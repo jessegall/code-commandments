@@ -110,7 +110,8 @@ to get wrong. Filter in a computed, or put the `v-for` on a `<template>` and the
 `:key` bound to the index of the `v-for`. A key by position belongs to the place, not the item: when the list is
 reordered or an item is inserted, each component keeps the state of whatever stood there before. Key by a stable
 identity. (Plain strings or numbers rendered as markup that keeps no state may use the index: the place is their
-only identity.)
+only identity. So may the pieces a `computed` cuts out of a text, such as the parts of a message: they are made anew
+each time the text changes, so a key by the object would draw every one of them again.)
 
 ```vue
 <!-- Bad -->
