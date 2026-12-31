@@ -20,7 +20,9 @@ func bridgeDyingOnce(t *testing.T, header string) (command string, runs func() i
 		"if [ \"$runs\" = \"0\" ]; then echo 'Fatal error. System.AccessViolationException' >&2; exit 134; fi\n" +
 		"read line\n" +
 		"printf '%s\\n' '" + header + "'\n" +
-		"printf '%s\\n' '{\"trailer\": {\"files\": 0}}'\n"
+		"printf '%s\\n' '{\"trailer\": {\"files\": 0}}'\n" +
+		// A bridge serves until its input closes; one that ends after its answer is taken for gone and started anew.
+		"cat > /dev/null\n"
 
 	if err := os.WriteFile(script, []byte(written), 0o755); err != nil {
 		t.Fatal(err)
