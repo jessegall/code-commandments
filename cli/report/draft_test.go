@@ -134,6 +134,19 @@ func TestNoDraftIsMadeOfAFileThatMayNotBeRead(t *testing.T) {
 	}
 }
 
+func TestAReportOnTheProjectsOwnRuleSaysWhereToChangeIt(t *testing.T) {
+	root := projectWith(t, map[string]string{
+		"app/Order.php": "<?php\nfinal class Order {}\n",
+		".commandments/custom/RawSqlDetector.json": `{"$schema": "commandments:generic-rule/v2", "engine": ["php"], "sin": {"name": "raw-sql", "description": "x", "skill": "php/absence"}, "find": {"select": "call", "as": "c", "where": true, "emit": "$c"}}`,
+	})
+	asked := aReport(place{"app/Order.php", 1, 2})
+	asked.Rule = "raw-sql"
+
+	if _, err := draftOf(asked, root, "v9.9.9"); err == nil || !strings.Contains(err.Error(), "`raw-sql` is a rule of this project itself, in .commandments/custom") {
+		t.Errorf("the report on a rule of the project says %v", err)
+	}
+}
+
 func TestADraftSaysWhenItsCodeShowsNoFault(t *testing.T) {
 	root := projectWith(t, map[string]string{"app/Order.php": "<?php\n\ndeclare(strict_types=1);\n\nfinal class Order\n{\n    public function total(): int\n    {\n        return 1;\n    }\n}\n"})
 

@@ -116,7 +116,7 @@ func (c Command) Run(in *cli.Input, console cli.Console) (int, error) {
 }
 
 func detectorReport(in *cli.Input, detector, reason string, refs []Reference, version string, console cli.Console) int {
-	if own, found := ownRule(detector); found {
+	if own, found := ownRule(detector, workspace.ProjectRoot(workingFolder())); found {
 		console.Warn("✋ "+detector+" is THIS project's own rule — it lives in .commandments/custom/, not in the",
 			"  package (.commandments/custom/"+catalog.Name(own)+".json). Nothing upstream can fix it: tighten the rule there",
 			"  (a principled reject, never a name list) or drop it from the detectors in .commandments/config.json.")
@@ -367,9 +367,9 @@ func sharedByEngines(name string) []string {
 	return spellings
 }
 
-func ownRule(name string) (rule.Detector, bool) {
+func ownRule(name, project string) (rule.Detector, bool) {
 	var own []rule.Detector
-	for _, read := range custom.InForce(workspace.ProjectRoot(workingFolder())).Rules {
+	for _, read := range custom.InForce(project).Rules {
 		own = append(own, read)
 	}
 
