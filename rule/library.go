@@ -58,7 +58,7 @@ func Load(sources []Source, skills Skills) Library {
 // With is the library with further rule files read into it, as if they stood after its own: they call its definitions
 // and may not take its names. None of its own files is read again, and the library itself stays as it is.
 func (l Library) With(sources []Source, skills Skills) Library {
-	library := Library{Rules: slices.Clip(l.Rules), Problems: slices.Clip(l.Problems)}
+	library := Library{Rules: slices.Clone(l.Rules), Problems: slices.Clone(l.Problems)}
 	library.written, library.read = copyOf(l.written), copyOf(l.read)
 	library.shared, library.claimed = copyOf(l.shared), copyOf(l.claimed)
 	written, read, shared, claimed := library.written, library.read, library.shared, library.claimed

@@ -18,7 +18,7 @@ func (m Match) Referrers() []Match {
 		return linkedReaders(m.file.Codebase())[m.node]
 	}
 
-	found := referrers(m.file.Codebase())[m.node.Symbol]
+	found := m.file.Codebase().ReferrersBySymbol()[m.node.Symbol]
 
 	var outside []Match
 	seen := map[any]bool{}
@@ -128,7 +128,8 @@ func (m Match) IsShadowedIn(outer Match) bool {
 	return false
 }
 
-func referrers(c *Codebase) map[string][]Match {
+// ReferrersBySymbol is every node that names a symbol, under that symbol.
+func (c *Codebase) ReferrersBySymbol() map[string][]Match {
 	return Analysis(c, "referrers", func(c *Codebase) map[string][]Match {
 		index := map[string][]Match{}
 		for _, file := range c.files {
@@ -181,10 +182,11 @@ func (m Match) Overriders() []Match {
 		return nil
 	}
 
-	return overridersBySymbol(m.file.Codebase())[BareSymbol(m.node.Symbol)]
+	return m.file.Codebase().OverridersBySymbol()[BareSymbol(m.node.Symbol)]
 }
 
-func overridersBySymbol(c *Codebase) map[string][]Match {
+// OverridersBySymbol is every function that overrides or implements a member, under the bare symbol of that member.
+func (c *Codebase) OverridersBySymbol() map[string][]Match {
 	return Analysis(c, "functions by the symbols they override", func(c *Codebase) map[string][]Match {
 		index := map[string][]Match{}
 		for _, file := range c.files {

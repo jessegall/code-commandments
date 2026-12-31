@@ -20,9 +20,25 @@ type Verdict struct {
 	Fingerprint uint64
 	Used        int64
 	Judged      []uint64
-	Found       map[int][]int  `json:",omitempty"`
-	Marks       map[int][]Mark `json:",omitempty"`
+	Found       map[int][]int    `json:",omitempty"`
+	Marks       map[int][]Mark   `json:",omitempty"`
+	Looked      map[int][]Looked `json:",omitempty"`
 }
+
+// Looked is what a rule found in a file and what it looked up in the whole tree to find it: the lookups by their print,
+// and the print of all they gave. The answer stands in every tree where the same lookups give the same.
+type Looked struct {
+	Up   []uint64
+	Gave uint64
+	// Keys are the groups the file has a part in, for a rule that groups what it reads over the whole tree.
+	Keys  []uint64 `json:",omitempty"`
+	Found []int    `json:",omitempty"`
+	Marks []Mark   `json:",omitempty"`
+}
+
+// mostLooked is how many trees one version of a file keeps an answer of a rule for, the newest first: the checkouts of a
+// project take turns, and each finds its own.
+const mostLooked = 4
 
 // Memory is what a set of rules knows of the files it has judged, by a fingerprint of their contents and whether the file is a test, the one fact of its path a rule reads: one entry per file however many rules judged it, kept until the fingerprint expires.
 type Memory struct {
@@ -39,10 +55,12 @@ type Remembered struct {
 	*Memory
 	rule    int
 	marking string
+	// gives is the print of what a lookup gives in the tree being judged, for a rule whose answers name their lookups.
+	gives func(lookup uint64) uint64
 }
 
 func (r *Remembered) Marking(rule string) *Remembered {
-	return &Remembered{r.Memory, r.rule, rule}
+	return &Remembered{Memory: r.Memory, rule: r.rule, marking: rule}
 }
 
 // unjudged is a file the detector has to be asked about, and the fingerprint its answer is remembered under.
@@ -57,7 +75,7 @@ func NewMemory(now func() time.Time) *Memory {
 }
 
 func (m *Memory) Rule(number int) *Remembered {
-	return &Remembered{m, number, ""}
+	return &Remembered{Memory: m, rule: number}
 }
 
 func (m *Memory) Restore(verdicts []Verdict) {
@@ -141,6 +159,78 @@ func (r *Remembered) FindOverTheTree(codebase *Codebase, find func(*Codebase) []
 	return r.finding(codebase, find, over.of)
 }
 
+// LookingFind is what a rule found in a codebase, and what it looked up in the whole tree for each file it was asked about.
+type LookingFind func(codebase *Codebase) (found []Match, looked map[string][]uint64)
+
+// FindLookingUp is FindAcross for a rule that says what it looked up in the whole tree: a file is asked again only when
+// it, a file it read or what one of those lookups gives has changed.
+func (r *Remembered) FindLookingUp(codebase *Codebase, find LookingFind, gives func(lookup uint64) uint64) []Match {
+	across := Analysis(codebase, printsAcrossKey{}, printsAcrossOf)
+	if !across.whole {
+		found, _ := find(codebase)
+
+		return found
+	}
+
+	return r.lookingUp(gives).asking(codebase, find, across.of)
+}
+
+// Parts is what a rule read in each file a codebase reports to put it into groups, asked only for the files it does not
+// remember or whose lookups give something else now.
+func (r *Remembered) Parts(codebase *Codebase, read func(paths []string) map[string]Looked, gives func(lookup uint64) uint64) map[string]Looked {
+	across := Analysis(codebase.Whole(), printsAcrossKey{}, printsAcrossOf)
+	asking := r.lookingUp(gives)
+	parts := map[string]Looked{}
+	prints := map[string]uint64{}
+	var unknown []string
+
+	r.mu.Lock()
+	now := r.now()
+	for _, file := range codebase.opened() {
+		print, printed := across.of(file)
+		verdict, held := r.files[print]
+		if printed && held && !expired(verdict.Used, now) {
+			if part, known := asking.answerIn(verdict); known {
+				r.renew(verdict, now)
+				parts[file.Path] = part
+
+				continue
+			}
+		}
+		unknown = append(unknown, file.Path)
+		if printed {
+			prints[file.Path] = print
+		}
+	}
+	r.mu.Unlock()
+
+	fresh := read(unknown)
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	for path, part := range fresh {
+		part.Gave = asking.gaveAll(part.Up)
+		parts[path] = part
+		if print, printed := prints[path]; printed {
+			r.fresh(print, now).lookedUp(r.rule, part)
+			r.changed = true
+		}
+	}
+
+	return parts
+}
+
+func (r *Remembered) lookingUp(gives func(lookup uint64) uint64) *Remembered {
+	return &Remembered{Memory: r.Memory, rule: r.rule, marking: r.marking, gives: gives}
+}
+
+// PrintAcross is what a rule that reads across files remembers a file of this codebase under, and whether every file
+// has such a print.
+func (c *Codebase) PrintAcross() (func(*File) (uint64, bool), bool) {
+	across := Analysis(c, printsAcrossKey{}, printsAcrossOf)
+
+	return across.of, across.whole
+}
+
 func (r *Remembered) FindForward(codebase *Codebase, find func(*Codebase) []Match) []Match {
 	forward := Analysis(codebase, printsForwardKey{}, printsForwardOf)
 	if !forward.whole {
@@ -158,6 +248,12 @@ func (r *Remembered) KnownCleanAcross(codebase *Codebase) bool {
 	across := Analysis(codebase, printsAcrossKey{}, printsAcrossOf)
 
 	return across.whole && r.knownCleanUnder(codebase, across.of)
+}
+
+func (r *Remembered) KnownCleanLookingUp(codebase *Codebase, gives func(lookup uint64) uint64) bool {
+	across := Analysis(codebase, printsAcrossKey{}, printsAcrossOf)
+
+	return across.whole && r.lookingUp(gives).knownCleanUnder(codebase, across.of)
 }
 
 func (r *Remembered) KnownCleanOverTheTree(codebase *Codebase) bool {
@@ -179,17 +275,19 @@ func (r *Remembered) knownCleanUnder(codebase *Codebase, printOf func(*File) (ui
 	now := r.now()
 	for _, file := range codebase.opened() {
 		print, printed := printOf(file)
-		verdict, held := r.files[print]
-		if !printed || !held || expired(verdict.Used, now) || !verdict.judgedBy(r.rule) || len(verdict.Found[r.rule]) > 0 {
+		if found, _, known := r.known(unjudged{file, print, printed}, now); !known || len(found) > 0 {
 			return false
 		}
-		r.renew(verdict, now)
 	}
 
 	return true
 }
 
 func (r *Remembered) finding(codebase *Codebase, find func(*Codebase) []Match, printOf func(*File) (uint64, bool)) []Match {
+	return r.asking(codebase, func(codebase *Codebase) ([]Match, map[string][]uint64) { return find(codebase), nil }, printOf)
+}
+
+func (r *Remembered) asking(codebase *Codebase, find LookingFind, printOf func(*File) (uint64, bool)) []Match {
 	opened := codebase.opened()
 	answered, asked, twins := r.recalled(printsOf(opened, printOf))
 	CountedJudged(len(asked))
@@ -199,18 +297,19 @@ func (r *Remembered) finding(codebase *Codebase, find func(*Codebase) []Match, p
 		return answered
 	}
 
-	matches := slices.DeleteFunc(find(codebase.Reporting(slices.Collect(maps.Keys(asked))...)), func(match Match) bool {
+	found, looked := find(codebase.Reporting(slices.Collect(maps.Keys(asked))...))
+	matches := slices.DeleteFunc(found, func(match Match) bool {
 		_, inAsked := asked[match.File()]
 		return !inAsked
 	})
-	r.remember(asked, matches)
+	r.remember(asked, matches, looked)
 	answered = append(answered, matches...)
 
 	if len(twins) == 0 {
 		return answered
 	}
 
-	return append(answered, r.finding(codebase.Reporting(twins...), find, printOf)...)
+	return append(answered, r.asking(codebase.Reporting(twins...), find, printOf)...)
 }
 
 func printsOf(files []*File, printOf func(*File) (uint64, bool)) []unjudged {
@@ -272,18 +371,57 @@ func (r *Remembered) answered(file *File, found []int, marks []Mark) []Match {
 
 func (r *Remembered) known(one unjudged, now time.Time) ([]int, []Mark, bool) {
 	verdict, held := r.files[one.fingerprint]
-	if !one.printed || !held || expired(verdict.Used, now) || !verdict.judgedBy(r.rule) {
+	if !one.printed || !held || expired(verdict.Used, now) {
 		return nil, nil, false
 	}
 
-	found := verdict.Found[r.rule]
-	if !one.file.holdsNodes(found) {
+	answer, known := r.answerIn(verdict)
+	if !known || !one.file.holdsNodes(answer.Found) {
 		return nil, nil, false
 	}
 
 	r.renew(verdict, now)
 
-	return found, verdict.Marks[r.rule], true
+	return answer.Found, answer.Marks, true
+}
+
+// answerIn is the rule's answer an entry holds: the one that needed no lookup, else the one whose lookups give in this
+// tree what they gave then.
+func (r *Remembered) answerIn(verdict *Verdict) (Looked, bool) {
+	if verdict.judgedBy(r.rule) {
+		return Looked{Found: verdict.Found[r.rule], Marks: verdict.Marks[r.rule]}, true
+	}
+	if r.gives == nil {
+		return Looked{}, false
+	}
+	for _, each := range verdict.Looked[r.rule] {
+		if each.Gave == r.gaveAll(each.Up) {
+			return each, true
+		}
+	}
+
+	return Looked{}, false
+}
+
+func (r *Remembered) gaveAll(lookups []uint64) uint64 {
+	gave := make([]uint64, len(lookups))
+	for at, lookup := range lookups {
+		gave[at] = r.gives(lookup)
+	}
+
+	return combined(gave...)
+}
+
+// lookedUp keeps an answer that stands on lookups, in place of one the same lookups with the same outcome gave before.
+func (v *Verdict) lookedUp(rule int, answer Looked) {
+	others := slices.DeleteFunc(slices.Clone(v.Looked[rule]), func(each Looked) bool {
+		return each.Gave == answer.Gave && slices.Equal(each.Up, answer.Up)
+	})
+	if v.Looked == nil {
+		v.Looked = map[int][]Looked{}
+	}
+	kept := append([]Looked{answer}, others...)
+	v.Looked[rule] = kept[:min(len(kept), mostLooked)]
 }
 
 // renew restarts the clock of an answer just used, so an answer in use is never pruned.
@@ -340,10 +478,14 @@ func (m *Memory) Verdicts() []Verdict {
 
 	verdicts := make([]Verdict, 0, len(m.files))
 	for _, verdict := range m.files {
-		verdicts = append(verdicts, Verdict{verdict.Fingerprint, verdict.Used, slices.Clone(verdict.Judged), maps.Clone(verdict.Found), maps.Clone(verdict.Marks)})
+		verdicts = append(verdicts, verdict.copied())
 	}
 
 	return verdicts
+}
+
+func (v *Verdict) copied() Verdict {
+	return Verdict{v.Fingerprint, v.Used, slices.Clone(v.Judged), maps.Clone(v.Found), maps.Clone(v.Marks), maps.Clone(v.Looked)}
 }
 
 func MergedVerdicts(older, newer []Verdict, renumbered []int, now time.Time) []Verdict {
@@ -356,7 +498,7 @@ func MergedVerdicts(older, newer []Verdict, renumbered []int, now time.Time) []V
 		}
 
 		at[verdict.Fingerprint] = len(merged)
-		merged = append(merged, Verdict{verdict.Fingerprint, verdict.Used, slices.Clone(verdict.Judged), maps.Clone(verdict.Found), maps.Clone(verdict.Marks)})
+		merged = append(merged, verdict.copied())
 	}
 
 	for _, verdict := range newer {
@@ -374,6 +516,9 @@ func MergedVerdicts(older, newer []Verdict, renumbered []int, now time.Time) []V
 			if verdict.judgedBy(rule) {
 				into.judged(number, verdict.Found[rule], verdict.Marks[rule])
 			}
+			for _, answer := range slices.Backward(verdict.Looked[rule]) {
+				into.lookedUp(number, answer)
+			}
 		}
 	}
 
@@ -390,7 +535,7 @@ func Newest(verdicts []Verdict, most int) []Verdict {
 	return slices.Clip(verdicts[:most])
 }
 
-func (r *Remembered) remember(asked map[string]unjudged, matches []Match) {
+func (r *Remembered) remember(asked map[string]unjudged, matches []Match, looked map[string][]uint64) {
 	found := map[string][]int{}
 	marks := map[string][]Mark{}
 	unanswerable := map[string]bool{}
@@ -419,7 +564,12 @@ func (r *Remembered) remember(asked map[string]unjudged, matches []Match) {
 			continue
 		}
 
-		r.fresh(one.fingerprint, now).judged(r.rule, found[path], marks[path])
+		verdict := r.fresh(one.fingerprint, now)
+		if up := looked[path]; len(up) > 0 {
+			verdict.lookedUp(r.rule, Looked{Up: up, Gave: r.gaveAll(up), Found: found[path], Marks: marks[path]})
+		} else {
+			verdict.judged(r.rule, found[path], marks[path])
+		}
 		r.changed = true
 	}
 
@@ -540,11 +690,19 @@ func (c *Codebase) mixedUnder(tree uint64, own map[*contract.File]uint64, printO
 		standing.byPath[file.Path] = file
 	}
 	mixed := make(map[*contract.File]uint64, len(c.files))
-	met := map[uint64]uint64{}
+	met, held := map[uint64]uint64{}, map[uint64]int{}
+	for _, file := range c.files {
+		held[own[file.File]]++
+	}
 
 	for _, file := range c.files {
 		print := own[file.File]
 		mixed[file.File] = combined(standing.of(file), print, met[print])
+		// Two files of the same contents in one Go package are read differently: only the first declares its names. So
+		// one of several is told apart by what it declares too, or it takes the answer of the other once they swap places.
+		if held[print] > 1 {
+			mixed[file.File] = combined(mixed[file.File], file.outlined())
+		}
 		met[print]++
 	}
 
@@ -621,18 +779,26 @@ func (s standingOn) outsidePrint(file *File, path string) uint64 {
 
 func (f *File) outlined() uint64 {
 	f.outlining.Do(func() {
-		f.outline = f.File.Outline(f.unrooted().Replace)
+		f.outline = f.File.Outline(f.codebase.Unrooted)
 	})
 
 	return f.outline
 }
 
-// unrooted takes the checkout out of a name: a TypeScript symbol is named by the absolute path of its module, so the
-// same outline in another checkout prints the same.
-func (f *File) unrooted() *strings.Replacer {
-	roots := f.codebase.scanned
+type unrootedKey struct{}
+
+// Unrooted takes the checkout out of a name: a TypeScript symbol is named by the absolute path of its module, so the
+// same outline or lookup in another checkout prints the same.
+func (c *Codebase) Unrooted(name string) string {
+	return Analysis(c, unrootedKey{}, (*Codebase).withoutItsRoots).Replace(name)
+}
+
+func (c *Codebase) withoutItsRoots() *strings.Replacer {
+	roots := slices.Clone(c.Whole().scanned)
 	if len(roots) == 0 {
-		roots = f.stream.Header.Roots
+		for _, stream := range c.streams {
+			roots = append(roots, stream.Header.Roots...)
+		}
 	}
 	var spelt []string
 	for _, root := range roots {

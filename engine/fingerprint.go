@@ -61,7 +61,7 @@ func (m Match) FingerprintAs(how Fingerprinting) (string, bool) {
 		if !resolved {
 			return "", false
 		}
-		written = signature
+		written = m.file.Codebase().Unrooted(signature)
 	case "text":
 		text, read := m.Text()
 		if !read {
@@ -197,7 +197,7 @@ func (w *fingerprintWalk) write(out *strings.Builder, m Match) {
 		out.WriteString("|" + node.Name)
 	}
 	if !normalize && node.Facts != nil && aliased(node.Name, node.Refers) {
-		out.WriteString("|" + node.Refers)
+		out.WriteString("|" + m.file.Codebase().Unrooted(node.Refers))
 	}
 	out.WriteString("|" + node.Operator + "|" + form + "|" + strings.Join(node.Modifiers, " ") + "|" + flagsOf(node))
 	if node.Mode != "" {

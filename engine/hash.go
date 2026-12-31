@@ -80,7 +80,7 @@ func fingerprint(node Match, rules HashRules, normalize bool) string {
 		parts = append(parts, facts.Name)
 	}
 	if !normalize && facts.Facts != nil && aliased(facts.Name, facts.Refers) {
-		parts = append(parts, facts.Refers)
+		parts = append(parts, node.file.Codebase().Unrooted(facts.Refers))
 	}
 	parts = append(parts, facts.Operator, facts.Form, strings.Join(facts.Modifiers, " "))
 	if marking, ok := rules.(Marking); ok {

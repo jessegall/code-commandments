@@ -1,7 +1,7 @@
 exit: 1
 --- stdout
 
-[1;33mshared/duplication[0m  (43)
+[1;33mshared/duplication[0m  (37)
   [1;36m↳ LOAD the skill `commandments-shared-duplication` before fixing[0m
   [36mshop/alerts.py:5[0m  (file)::register  [2m[near-duplicate-function][0m
     [2m↳ same shape as: shop/digests.py:6[0m
@@ -50,21 +50,6 @@ exit: 1
     [2m↳ same shape as: shop/refund_events.py:7, shop/payment_events.py:31[0m
   [36mshop/payment_events.py:31[0m  (file)::notify_customer  [2m[repeated-type-guard][0m
     [2m↳ same shape as: shop/refund_events.py:7, shop/payment_events.py:24[0m
-  [36mshop/photo_archive.py:9[0m  (file)::archive_photos  [2m[divergent-twin][0m
-    [2m↳ same shape as: shop/photo_archive.py:20[0m
-    [2m↳ only archive_photos() takes os.chmod(); archive_thumbnails() does not[0m
-  [36mshop/photo_archive.py:20[0m  (file)::archive_thumbnails  [2m[divergent-twin][0m
-    [2m↳ same shape as: shop/photo_archive.py:9[0m
-    [2m↳ only archive_photos() takes os.chmod(); archive_thumbnails() does not[0m
-  [36mshop/price_export.py:9[0m  (file)::export_prices  [2m[divergent-twin][0m
-    [2m↳ same shape as: shop/stock_export.py:9[0m
-    [2m↳ only export_stock() takes _IOBase.flush(), os.fsync(), _IOBase.fileno(); export_prices() does not[0m
-  [36mshop/receipt_signing.py:10[0m  (file)::signature_matches  [2m[divergent-twin][0m
-    [2m↳ same shape as: shop/receipt_signing.py:18[0m
-    [2m↳ only signature_matches() takes _hashlib.compare_digest(); refund_signature_matches() does not[0m
-  [36mshop/receipt_signing.py:18[0m  (file)::refund_signature_matches  [2m[divergent-twin][0m
-    [2m↳ same shape as: shop/receipt_signing.py:10[0m
-    [2m↳ only signature_matches() takes _hashlib.compare_digest(); refund_signature_matches() does not[0m
   [36mshop/refund_events.py:7[0m  (file)::refund_cents  [2m[repeated-type-guard][0m
     [2m↳ same shape as: shop/payment_events.py:24, shop/payment_events.py:31[0m
   [36mshop/report_cells.py:18[0m  shop.report_cells.ReportRenderer::render  [2m[repeated-type-guard][0m
@@ -73,9 +58,6 @@ exit: 1
     [2m↳ same shape as: shop/report_cells.py:18[0m
   [36mshop/settings.py:12[0m  (file)::read_settings  [2m[duplicate-function][0m
     [2m↳ same shape as: shop/cli.py:11[0m
-  [36mshop/stock_export.py:9[0m  (file)::export_stock  [2m[divergent-twin][0m
-    [2m↳ same shape as: shop/price_export.py:9[0m
-    [2m↳ only export_stock() takes _IOBase.flush(), os.fsync(), _IOBase.fileno(); export_prices() does not[0m
   [36mshop/support_desk.py:7[0m  (file)::raise_level  [2m[repeated-named-call][0m
     [2m↳ same shape as: shop/escalations.py:12[0m
   [36mshop/tip_cents.py:24[0m  (file)::ring_up  [2m[converted-argument][0m
@@ -84,9 +66,9 @@ exit: 1
 [2m↳ the rule above all: trace each sin to where the value is BORN and fix it THERE — read fix-at-the-source.[0m
 [2m↳ don't recognise a rule above? `commandments info <sin>` — what it flags, why it is a sin, the fix, an example.[0m
 
-[1m43 sins[0m across 1 skill.
+[1m37 sins[0m across 1 skill.
 
 --- stderr
-· read 331 files in <took> (0 from the cache, 331 by the bridges), judged in <took> (0 rule answers from memory, 4303 asked): 43 sins
+· read 331 files in <took> (0 from the cache, 331 by the bridges), judged in <took> (0 rule answers from memory, 3972 asked): 37 sins
 
 --- files

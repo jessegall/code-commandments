@@ -323,6 +323,7 @@ func init() {
 				return unknown
 			}
 			var found []value
+			e.looked.note(lookedForSubtypes, declared.Node().Symbol)
 			for _, each := range e.subtypesBySupertype()[declared.Node().Symbol] {
 				found = append(found, known(each))
 			}
@@ -381,14 +382,14 @@ func init() {
 				return unknown
 			}
 
-			return matches(e.codebase.Declarations(symbol))
+			return matches(e.declarations(symbol))
 		},
 		"origin": func(e evaluation, operands []value) value {
 			symbol := symbolHeld(operands[0])
 			if symbol == "" || e.codebase == nil {
 				return unknown
 			}
-			declared := e.codebase.Declarations(symbol)
+			declared := e.declarations(symbol)
 			switch {
 			case len(declared) == 0:
 				return unknown
@@ -852,7 +853,7 @@ func (e evaluation) typeDeclared(v value) (engine.Match, bool) {
 	if symbol == "" || e.codebase == nil {
 		return engine.Match{}, false
 	}
-	for _, declared := range e.codebase.Declarations(symbol) {
+	for _, declared := range e.declarations(symbol) {
 		if declared.Node().Kind == "type" {
 			return declared, true
 		}
@@ -971,7 +972,7 @@ func moduleOf(e evaluation, v value) value {
 	if symbol == "" || e.codebase == nil {
 		return unknown
 	}
-	declared := e.codebase.Declarations(symbol)
+	declared := e.declarations(symbol)
 	if len(declared) == 0 {
 		return known(nil)
 	}

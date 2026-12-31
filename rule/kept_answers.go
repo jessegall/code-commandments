@@ -77,7 +77,13 @@ func keepingAnswers(definitions map[string]definition) *keptAnswers {
 	return &keptAnswers{kept: reads, seed: maphash.MakeSeed(), asked: askedTables.Get().(*askedBefore)}
 }
 
-func (k *keptAnswers) answer(name string, site engine.Match, arguments []value, ask func() value) value {
+// keptAnswer is an answer with what was looked up in the whole tree to give it.
+type keptAnswer struct {
+	value
+	looked []uint64
+}
+
+func (k *keptAnswers) answer(name string, site engine.Match, arguments []value, looked *lookups, ask func() value) value {
 	key, keyed := k.keyOf(name, site, arguments)
 	if !keyed {
 		engine.CountedCheck()
@@ -85,13 +91,18 @@ func (k *keptAnswers) answer(name string, site engine.Match, arguments []value, 
 		return ask()
 	}
 	if kept, found := k.answers.Load(key); found {
-		return kept.(value)
+		answer := kept.(keptAnswer)
+		looked.join(answer.looked)
+
+		return answer.value
 	}
 	answersAsked.Add(1)
 	engine.CountedCheck()
+	looked.begin()
 	answered := ask()
+	made := looked.end()
 	if k.kept[name] || k.askedBefore(key) && k.held.Add(1) <= mostAnswersHeld {
-		k.answers.Store(key, answered)
+		k.answers.Store(key, keptAnswer{answered, made})
 	}
 
 	return answered

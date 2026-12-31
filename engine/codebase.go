@@ -139,7 +139,7 @@ type File struct {
 	// receivers are the written receivers of this file's calls, each worked out once: a fluent chain's receiver is
 	// its subject's, so each link would otherwise walk the rest of the chain again.
 	receivers sync.Map
-	printed    bool
+	printed   bool
 
 	outlining sync.Once
 	outline   uint64
@@ -309,10 +309,20 @@ func (c *Codebase) opened() []*File {
 	return narrowed
 }
 
+// Reported are the files a rule is asked about: all of the project's own, or the ones the codebase was narrowed to.
+func (c *Codebase) Reported() []*File {
+	return c.opened()
+}
+
 type reportingFiles struct{}
 
 func (c *Codebase) Declarations(symbol string) []Match {
-	return Analysis(c, "declarations", declarationsOf)[symbol]
+	return c.DeclarationsBySymbol()[symbol]
+}
+
+// DeclarationsBySymbol is every node that declares a symbol, under that symbol.
+func (c *Codebase) DeclarationsBySymbol() map[string][]Match {
+	return Analysis(c, "declarations", declarationsOf)
 }
 
 func declarationsOf(c *Codebase) map[string][]Match {

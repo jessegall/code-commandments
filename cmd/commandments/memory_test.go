@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"strconv"
+	"strings"
 	"testing"
 	"time"
 )
@@ -14,8 +15,6 @@ import (
 var workDone = regexp.MustCompile(`read (\d+) files .*, (\d+) by the bridges\), .* memory, (\d+) asked\)`)
 
 func TestACopyOfAProjectInAnotherFolderIsCheckedFromMemory(t *testing.T) {
-	c := newConsumer(t)
-	c.env = append(c.env, "PATH="+os.Getenv("PATH"))
 	files := map[string]string{
 		".commandments/config.json": `{"paths": ["app", "domain", "js"]}`,
 		"composer.json":             `{"autoload": {"psr-4": {"App\\": "app/", "Domain\\": "domain/"}}}`,
@@ -26,7 +25,34 @@ func TestACopyOfAProjectInAnotherFolderIsCheckedFromMemory(t *testing.T) {
 		"js/price.ts":               "export function price(): number {\n    return 3\n}\n",
 		"js/cart.ts":                "import { price } from './price'\n\nexport function total(): number {\n    return price() * 2\n}\n",
 	}
-	check := func(at time.Time) (report string, read, bridged, asked int) {
+	check := checkingAnywhere(t, files)
+
+	now := time.Now()
+	first, read, bridged, askedFirst := check(now.Add(-time.Hour))
+	if read != 5 || bridged != 5 || askedFirst == 0 || !bytes.Contains([]byte(first), []byte("redundant-else")) {
+		t.Fatalf("the first check read %d files, %d by the bridges, and asked %d: %s", read, bridged, askedFirst, first)
+	}
+	again, _, bridged, asked := check(now)
+	if bridged != 0 || asked != 0 {
+		t.Errorf("the same contents in another folder: %d files read anew and %d answers asked anew", bridged, asked)
+	}
+	if again != first {
+		t.Errorf("the same contents give\n%s\nand in another folder\n%s", first, again)
+	}
+
+	files["domain/Order.php"] = regexp.MustCompile("return 4").ReplaceAllString(files["domain/Order.php"], "return 5")
+	if _, _, bridged, asked = check(now); bridged != 1 || asked == 0 || asked >= askedFirst {
+		t.Errorf("one changed file: %d files read anew, and %d of %d answers asked anew", bridged, asked, askedFirst)
+	}
+}
+
+// checkingAnywhere checks the files as one project, in a new folder each time, and gives what it reports and did.
+func checkingAnywhere(t *testing.T, files map[string]string) func(at time.Time) (report string, read, bridged, asked int) {
+	t.Helper()
+	c := newConsumer(t)
+	c.env = append(c.env, "PATH="+os.Getenv("PATH"))
+
+	return func(at time.Time) (report string, read, bridged, asked int) {
 		t.Helper()
 		root := t.TempDir()
 		for path, contents := range files {
@@ -57,22 +83,31 @@ func TestACopyOfAProjectInAnotherFolderIsCheckedFromMemory(t *testing.T) {
 
 		return out.String(), read, bridged, asked
 	}
+}
 
-	now := time.Now()
-	first, read, bridged, askedFirst := check(now.Add(-time.Hour))
-	if read != 5 || bridged != 5 || askedFirst == 0 || !bytes.Contains([]byte(first), []byte("redundant-else")) {
-		t.Fatalf("the first check read %d files, %d by the bridges, and asked %d: %s", read, bridged, askedFirst, first)
+// A name imported under another is printed with the module it comes from, and a TypeScript module is named by its path:
+// a copy remembered in one folder is still found beside a file that changed in another.
+func TestACopiedFunctionIsFoundBesideAFileThatChangedInAnotherFolder(t *testing.T) {
+	copied := "import { price as cost } from './price'\n\nexport function total(count: number, rate: number): number {\n    const net = cost() * count\n    const tax = net * rate\n    if (tax > 100) {\n        return net + 100\n    }\n\n    return net + tax + cost()\n}\n"
+	files := map[string]string{
+		".commandments/config.json": `{"paths": ["js"]}`,
+		"package.json":              `{"name": "shop"}`,
+		"js/price.ts":               "export function price(): number {\n    return 3\n}\n",
+		"js/cart.ts":                copied,
+		"js/till.ts":                copied + "\nexport const till = 1\n",
 	}
-	again, _, bridged, asked := check(now)
-	if bridged != 0 || asked != 0 {
-		t.Errorf("the same contents in another folder: %d files read anew and %d answers asked anew", bridged, asked)
-	}
-	if again != first {
-		t.Errorf("the same contents give\n%s\nand in another folder\n%s", first, again)
-	}
+	check := checkingAnywhere(t, files)
+	found := func() int {
+		report, _, _, _ := check(time.Now())
 
-	files["domain/Order.php"] = regexp.MustCompile("return 4").ReplaceAllString(files["domain/Order.php"], "return 5")
-	if _, _, bridged, asked = check(now); bridged != 1 || asked == 0 || asked >= askedFirst {
-		t.Errorf("one changed file: %d files read anew, and %d of %d answers asked anew", bridged, asked, askedFirst)
+		return strings.Count(report, "duplicate-function")
+	}
+	first := found()
+	if first == 0 {
+		t.Fatal("the copied function is not found at all")
+	}
+	files["js/till.ts"] += "export const drawer = 2\n"
+	if again := found(); again != first {
+		t.Errorf("the copied function is named %d times, and %d times once the file beside it changed in another folder", first, again)
 	}
 }

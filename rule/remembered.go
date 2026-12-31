@@ -53,6 +53,8 @@ func EveryMemory() *Memories {
 
 const acrossTheTree = "\x00across"
 
+const byItsLookups = "\x00lookups"
+
 const forwardOverTheTree = "\x00forward"
 
 const standingOnTheTree = "\x00tree"
@@ -68,6 +70,12 @@ func FindRemembering(detector Detector, codebase *engine.Codebase) []engine.Matc
 func findRemembering(detector Detector, codebase *engine.Codebase) []engine.Match {
 	if !remembers(detector) {
 		return detector.Find(codebase)
+	}
+
+	if NamesWhatItAsks(detector) {
+		find, gives := askingByLookups(detector, codebase)
+
+		return remembering(detector, byItsLookups+acrossTheTree).FindLookingUp(codebase, find, gives)
 	}
 
 	if standsOnTheTree(detector) {
@@ -100,6 +108,10 @@ func KnownClean(detector Detector, codebase *engine.Codebase) bool {
 	switch {
 	case !remembers(detector):
 		return false
+	case NamesWhatItAsks(detector):
+		_, gives := askingByLookups(detector, codebase)
+
+		return memories.Of(identified(detector)+byItsLookups+acrossTheTree).KnownCleanLookingUp(codebase, gives)
 	case standsOnTheTree(detector):
 		return memories.Of(identified(detector) + standingOnTheTree).KnownCleanOverTheTree(codebase)
 	case readsAcross(detector) && catalog.IsForward(detector):

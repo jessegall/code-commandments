@@ -112,7 +112,7 @@ exit: 1
   [36mShop/Stock/ShelfAudits.cs:16[0m  global::Shop.Stock.AuditPlanner::Recount  [2m[dangling-doc-reference][0m
   [36mShop/Stock/Suppliers.cs:8[0m  global::Shop.Stock.ISupplier  [2m[bloated-docblock][0m
 
-[1;33mshared/duplication[0m  (42)
+[1;33mshared/duplication[0m  (36)
   [1;36m↳ LOAD the skill `commandments-shared-duplication` before fixing[0m
   [36mShop/Documents/Invoice.cs:12[0m  global::Shop.Documents.Invoice::Lines  [2m[duplicate-function][0m
     [2m↳ same shape as: Shop/Documents/PackingSlip.cs:10[0m
@@ -146,9 +146,6 @@ exit: 1
     [2m↳ same shape as: Shop/Shipping/Carriers.cs:35[0m
   [36mShop/Shipping/Carriers.cs:35[0m  global::Shop.Shipping.CourierCarrier::Surcharge  [2m[duplicate-function][0m
     [2m↳ same shape as: Shop/Shipping/Carriers.cs:12[0m
-  [36mShop/Shipping/CashReconcile.cs:15[0m  global::Shop.Shipping.CashReconcile::ReconcileTill  [2m[divergent-twin][0m
-    [2m↳ same shape as: Shop/Shipping/TillAudit.cs:6[0m
-    [2m↳ only TillAudit.AuditTill() takes ICashReconcileSteps.RecordDifference(); CashReconcile.ReconcileTill() does not[0m
   [36mShop/Shipping/CouponSourceCatalog.cs:40[0m  global::Shop.Shipping.CouponSourceCatalog::All  [2m[list-mirrors-folder][0m
   [36mShop/Shipping/Crates.cs:26[0m  global::Shop.Shipping.CrateHandling::Instructions  [2m[repeated-type-guard][0m
     [2m↳ same shape as: Shop/Reports/Damage.cs:15, Shop/Stock/Palletising.cs:11[0m
@@ -157,21 +154,6 @@ exit: 1
   [36mShop/Shipping/LabelPurge.cs:14[0m  global::Shop.Shipping.LabelPurge::RemoveExpired  [2m[repeated-folder-path][0m
   [36mShop/Shipping/LabelReprint.cs:10[0m  global::Shop.Shipping.LabelReprint::Print  [2m[repeated-folder-path][0m
   [36mShop/Shipping/ParcelNoticeCatalog.cs:41[0m  global::Shop.Shipping.ParcelNoticeCatalog::Post  [2m[list-mirrors-folder][0m
-  [36mShop/Shipping/ParcelReadiness.cs:15[0m  global::Shop.Shipping.ParcelReadiness::DispatchParcel  [2m[divergent-twin][0m
-    [2m↳ same shape as: Shop/Shipping/ParcelReadiness.cs:24[0m
-    [2m↳ only ParcelReadiness.DispatchInsuredParcel() takes IParcelReadinessSteps.Insure(); ParcelReadiness.DispatchParcel() does not[0m
-  [36mShop/Shipping/ParcelReadiness.cs:24[0m  global::Shop.Shipping.ParcelReadiness::DispatchInsuredParcel  [2m[divergent-twin][0m
-    [2m↳ same shape as: Shop/Shipping/ParcelReadiness.cs:15[0m
-    [2m↳ only ParcelReadiness.DispatchInsuredParcel() takes IParcelReadinessSteps.Insure(); ParcelReadiness.DispatchParcel() does not[0m
-  [36mShop/Shipping/StockDelivery.cs:15[0m  global::Shop.Shipping.StockDelivery::ReceiveStock  [2m[divergent-twin][0m
-    [2m↳ same shape as: Shop/Shipping/StockDelivery.cs:24[0m
-    [2m↳ only StockDelivery.ReceiveOrderStock() takes IStockDeliverySteps.NotifyBuyer(); StockDelivery.ReceiveStock() does not[0m
-  [36mShop/Shipping/StockDelivery.cs:24[0m  global::Shop.Shipping.StockDelivery::ReceiveOrderStock  [2m[divergent-twin][0m
-    [2m↳ same shape as: Shop/Shipping/StockDelivery.cs:15[0m
-    [2m↳ only StockDelivery.ReceiveOrderStock() takes IStockDeliverySteps.NotifyBuyer(); StockDelivery.ReceiveStock() does not[0m
-  [36mShop/Shipping/TillAudit.cs:6[0m  global::Shop.Shipping.TillAudit::AuditTill  [2m[divergent-twin][0m
-    [2m↳ same shape as: Shop/Shipping/CashReconcile.cs:15[0m
-    [2m↳ only TillAudit.AuditTill() takes ICashReconcileSteps.RecordDifference(); CashReconcile.ReconcileTill() does not[0m
   [36mShop/Shipping/TrackingLinks.cs:9[0m  global::Shop.Shipping.TrackingLinks::IsShowable  [2m[repeated-guard][0m
     [2m↳ same shape as: Shop/Documents/LabelFooters.cs:9[0m
   [36mShop/Stock/BinImports.cs:17[0m  global::Shop.Stock.BinImport::Load  [2m[converted-argument][0m
@@ -447,9 +429,9 @@ exit: 1
 [2m↳ the rule above all: trace each sin to where the value is BORN and fix it THERE — read fix-at-the-source.[0m
 [2m↳ don't recognise a rule above? `commandments info <sin>` — what it flags, why it is a sin, the fix, an example.[0m
 
-[1m358 sins[0m across 17 skills.
+[1m352 sins[0m across 17 skills.
 
 --- stderr
-· read 273 files in <took> (0 from the cache, 273 by the bridges), judged in <took> (0 rule answers from memory, 24570 asked): 358 sins
+· read 273 files in <took> (0 from the cache, 273 by the bridges), judged in <took> (0 rule answers from memory, 24297 asked): 352 sins
 
 --- files
