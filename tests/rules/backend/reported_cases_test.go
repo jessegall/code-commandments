@@ -813,6 +813,84 @@ final class Sender
 
     public function fourth(): void { $this->post->send('b', mark: new Mark('x')); } // <-
 }`},
+		{"feature-envy", "an option whose value is weighed with more of the same object", `
+abstract class Option extends \PhpOption\Option {}
+final class Offer
+{
+    public function __construct(public readonly Option $dialog, public readonly Option $address, public readonly string $method, public readonly string $name) {}
+}
+final class OfferGate
+{
+    public function allows(Offer $offer): bool // <-
+    {
+        foreach ($offer->dialog as $dialog) {
+            return $this->opens($dialog);
+        }
+
+        foreach ($offer->address->filter(static fn (): bool => $offer->method !== 'get') as $address) {
+            return $this->opens($address);
+        }
+
+        return true;
+    }
+
+    public function linesOf(Offer $offer): array // <-
+    {
+        $lines = [];
+
+        foreach ($offer->dialog as $dialog) {
+            if ($dialog !== $offer->method) {
+                $lines[] = $offer->name.' '.$dialog;
+            }
+        }
+
+        return $lines;
+    }
+
+    public function dialogOf(Offer $offer): string
+    {
+        foreach ($offer->dialog as $dialog) {
+            if ($dialog !== 'none') {
+                return 'dialog '.$dialog;
+            }
+        }
+
+        return '';
+    }
+
+    public function addressOf(Offer $offer, array $known): Option
+    {
+        return $offer->address
+            ->flatMap(static fn (string $address): Option => $known[$address])
+            ->map(static fn (string $address): bool => $address !== 'none');
+    }
+
+    public function knownOf(Option $address, array $known): Option
+    {
+        return $address
+            ->flatMap(static fn (string $name): Option => $known[$name])
+            ->map(static fn (string $name): bool => $name !== 'none');
+    }
+
+    private function opens(string $dialog): bool { return $dialog !== ''; }
+}`},
+		{"unnamed-vocabulary-literal", "the value an empty option falls back on", `
+class Option extends \PhpOption\Option { public function getOrElse($default) { return $default; } }
+final class Words { public const string NONE = ''; }
+final class Label { public function print(string $size): void {} }
+final class Sizes { public const string SMALL = 'small'; }
+final class LabelText
+{
+    public function first(Option $text): string { return $text->getOrElse(Words::NONE); }
+
+    public function large(Label $label): void { $label->print(Sizes::SMALL); }
+}
+final class LabelLine
+{
+    public function second(Option $text): string { return $text->getOrElse(''); }
+
+    public function small(Label $label): void { $label->print('small'); } // <-
+}`},
 	} {
 		t.Run(c.sin+" "+c.says, func(t *testing.T) {
 			root, source := t.TempDir(), "<?php\n\nnamespace Shop;\n"+c.source+"\n"

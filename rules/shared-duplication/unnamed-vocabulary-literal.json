@@ -19,6 +19,7 @@
     "description": "A string literal fills a parameter that already has a named constant for that value",
     "rule": "Use the vocabulary the parameter already has.",
     "suggestion": "Replace the string with the named constant that carries the same value.",
+    "unless": "The value to fall back on when an option is empty: it may be anything, so it has no words of its own.",
     "reporting": {
       "crossFile": true
     }
@@ -532,6 +533,21 @@
       [
         "exists",
         "$callee"
+      ],
+      [
+        "not",
+        [
+          "proven",
+          [
+            "assignable",
+            [
+              "enclosing",
+              "$callee",
+              "type"
+            ],
+            "option"
+          ]
+        ]
       ],
       [
         "or",
