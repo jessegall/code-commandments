@@ -1,10 +1,11 @@
 package contract
 
 import (
-	"encoding/json"
 	"fmt"
+	"reflect"
 	"strconv"
 	"strings"
+	"unsafe"
 )
 
 // interned holds one copy of every value a stream repeats: its strings, its lists of strings, its types and its call targets.
@@ -14,10 +15,12 @@ type interned struct {
 	types   map[string]*Type
 	targets map[string]*Target
 	facts   map[string]*Facts
+	// packs writes the key a node's facts are held under, its strings numbered once for the whole stream.
+	packs *packer
 }
 
 func newInterned() *interned {
-	return &interned{strings: map[string]string{}, lists: map[string][]string{}, types: map[string]*Type{}, targets: map[string]*Target{}, facts: map[string]*Facts{}}
+	return &interned{strings: map[string]string{}, lists: map[string][]string{}, types: map[string]*Type{}, targets: map[string]*Target{}, facts: map[string]*Facts{}, packs: newPacker()}
 }
 
 func (in *interned) file(file *File) {
@@ -61,16 +64,13 @@ func (in *interned) node(node *Node) {
 }
 
 func (in *interned) shared(facts *Facts) *Facts {
-	written, err := json.Marshal(facts)
-	if err != nil {
-		return facts
-	}
-	key := string(written)
-	if held, ok := in.facts[key]; ok {
+	in.packs.body = in.packs.body[:0]
+	factsShape().write(in.packs, reflect.ValueOf(facts).Elem())
+	if held, ok := in.facts[string(in.packs.body)]; ok {
 		return held
 	}
 	facts.shared = true
-	in.facts[key] = facts
+	in.facts[string(in.packs.body)] = facts
 
 	return facts
 }
@@ -175,7 +175,8 @@ func typeKey(t *Type) string {
 	for _, parts := range [][]*Type{t.Args, t.Members, t.Parameters, {t.Returns, t.Element}} {
 		key.WriteByte('|')
 		for _, part := range parts {
-			fmt.Fprintf(&key, "%p,", part)
+			key.WriteString(strconv.FormatUint(uint64(uintptr(unsafe.Pointer(part))), 36))
+			key.WriteByte(',')
 		}
 	}
 	for _, field := range t.Fields {

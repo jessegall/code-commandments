@@ -293,9 +293,11 @@ func resolveTypes(file *File) error {
 			}
 			node.Resolved, node.ResolvedType = file.Types[*node.ResolvedType], nil
 		}
-		for _, child := range node.Children() {
-			if err := walk(child); err != nil {
-				return err
+		for _, part := range node.Parts {
+			for _, child := range part.Nodes {
+				if err := walk(child); err != nil {
+					return err
+				}
 			}
 		}
 
@@ -319,8 +321,8 @@ func (f *File) Linked() error {
 
 func link(file *File) error {
 	file.nodes, file.reaches = nil, 0
-	var walk func(node, parent *Node, role string) error
-	walk = func(node, parent *Node, role string) error {
+	var walk func(node, parent *Node) error
+	walk = func(node, parent *Node) error {
 		if node.ID != len(file.nodes) {
 			return fmt.Errorf("node %d is number %d in a pre-order walk", node.ID, len(file.nodes))
 		}
@@ -330,7 +332,7 @@ func link(file *File) error {
 		if node.Span.Start > node.Span.End {
 			return fmt.Errorf("node %d's span starts after it ends", node.ID)
 		}
-		node.parent, node.role = parent, role
+		node.parent = parent
 		if node.Facts == nil {
 			node.Facts = none
 		}
@@ -339,21 +341,21 @@ func link(file *File) error {
 			file.reaches = node.Span.End
 		}
 		file.nodes = append(file.nodes, node)
-		children := map[*Node]string{}
 		for _, part := range node.Parts {
 			for _, child := range part.Nodes {
-				children[child] = part.Role
+				child.role = part.Role
 			}
 		}
 		for _, child := range node.Children() {
-			if err := walk(child, node, children[child]); err != nil {
+			if err := walk(child, node); err != nil {
 				return err
 			}
 		}
 
 		return nil
 	}
-	if err := walk(file.Root, nil, ""); err != nil {
+	file.Root.role = ""
+	if err := walk(file.Root, nil); err != nil {
 		return err
 	}
 	for position, comment := range file.Comments {

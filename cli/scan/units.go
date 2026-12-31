@@ -359,11 +359,10 @@ func (c *cutter) cutStanding(owner string) error {
 	}
 	decoder := contract.KeptUnder(c.header)
 	for _, line := range c.standing[owner] {
-		held, err := usedLine(line.record)
+		raw, err := c.kept.writtenLine(line.record)
 		if err != nil {
 			continue
 		}
-		raw := c.kept.unmarked(held)
 		file, err := decoder.File(raw)
 		if err != nil {
 			continue

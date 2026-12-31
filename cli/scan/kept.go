@@ -188,11 +188,7 @@ func (k *keptLines) standingRecord(file string) (string, readVariant) {
 // line is the kept line of a file whose record stands, naming the read sets of the variant it was kept under.
 func (k *keptLines) line(reader *contract.Kept, file string) (*contract.File, readVariant) {
 	for _, variant := range k.variants(file) {
-		raw, err := usedLine(k.recordOf(file, variant))
-		if err != nil {
-			continue
-		}
-		if found, err := reader.File(k.unmarked(raw)); err == nil {
+		if found, err := k.fileOf(reader, k.recordOf(file, variant)); err == nil {
 			found.Sets = k.servedSets(variant)
 			found.ReadSets = variant.index().Sets
 
@@ -201,6 +197,45 @@ func (k *keptLines) line(reader *contract.Kept, file string) (*contract.File, re
 	}
 
 	return nil, readVariant{}
+}
+
+// fileOf is the file a record keeps. A record an older release wrote as text is filed again packed, so it is slow to
+// read once.
+func (k *keptLines) fileOf(reader *contract.Kept, record string) (*contract.File, error) {
+	raw, err := usedLine(record)
+	if err != nil {
+		return nil, err
+	}
+	if contract.IsPacked(raw) {
+		return reader.Packed(raw, k.unmarkedPath)
+	}
+	found, err := reader.File(k.unmarked(raw))
+	if err == nil {
+		k.pack(record, raw)
+	}
+
+	return found, err
+}
+
+// writtenLine is a record's line as its bridge wrote it.
+func (k *keptLines) writtenLine(record string) ([]byte, error) {
+	raw, err := usedLine(record)
+	if err != nil || !contract.IsPacked(raw) {
+		return k.unmarked(raw), err
+	}
+
+	return contract.Unpack(raw, k.unmarkedPath)
+}
+
+func (k *keptLines) pack(record string, raw []byte) {
+	packed, err := contract.Pack(raw, k.marked)
+	if err != nil {
+		return
+	}
+	var held bytes.Buffer
+	if zipped(&held, packed) == nil {
+		_ = atomic.Write(record, held.String())
+	}
 }
 
 // standingOnWhatTheyRead answers which files' kept lines stand: each found one whose reads among the files all stand
@@ -253,11 +288,15 @@ func (k *keptLines) keep(header contract.Header, file *contract.File, raw []byte
 		raw = named
 	}
 
+	packed, err := contract.Pack(raw, k.marked)
+	if err != nil {
+		return
+	}
 	staged, err := os.CreateTemp(k.folder, "staged-*")
 	if err != nil {
 		return
 	}
-	err = zipped(staged, k.marked(string(raw)))
+	err = zipped(staged, packed)
 	if staged.Close() != nil || err != nil {
 		_ = os.Remove(staged.Name())
 

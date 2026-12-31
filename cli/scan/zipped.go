@@ -16,11 +16,11 @@ var zippers = sync.Pool{New: func() any {
 }}
 
 // zipped writes a kept line to a file, compressed.
-func zipped(into io.Writer, line string) error {
+func zipped(into io.Writer, line []byte) error {
 	zipper := zippers.Get().(*gzip.Writer)
 	defer zippers.Put(zipper)
 	zipper.Reset(into)
-	if _, err := io.WriteString(zipper, line); err != nil {
+	if _, err := zipper.Write(line); err != nil {
 		return err
 	}
 
