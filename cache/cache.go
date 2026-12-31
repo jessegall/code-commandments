@@ -26,6 +26,13 @@ const (
 	renewalsPerLifetime = 4
 
 	renewedAtMostEvery = 15 * time.Minute
+
+	// answersAtLeast is how long a rule's answer is kept unused whatever hours the project chose: an answer is a few
+	// bytes and stands on contents alone, where asking a rule again takes the time.
+	answersAtLeast = 30 * 24 * time.Hour
+
+	// AnswersRenewedAfter is how old an answer's last use must be before the next one is written down.
+	AnswersRenewedAfter = 2 * time.Hour
 )
 
 func SweptEvery() time.Duration {
@@ -52,6 +59,11 @@ func KeptFor() time.Duration {
 	}
 
 	return time.Duration(hours * float64(time.Hour))
+}
+
+// AnswersKeptFor is how long what a rule answered for a file stays once nothing uses it.
+func AnswersKeptFor() time.Duration {
+	return max(KeptFor(), answersAtLeast)
 }
 
 func KeepFor(hours float64) {

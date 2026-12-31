@@ -197,14 +197,14 @@ func TestAFingerprintIsForgottenOnceUnusedForTheTimeACacheIsKept(t *testing.T) {
 	}
 
 	judge()
-	now = now.Add(cache.KeptFor() - time.Minute)
+	now = now.Add(cache.AnswersKeptFor() - time.Minute)
 	judge()
 
 	if detector.asked != 1 {
 		t.Fatalf("the detector was asked %d times inside the hours a cache is kept", detector.asked)
 	}
 
-	now = now.Add(cache.KeptFor() + time.Minute)
+	now = now.Add(cache.AnswersKeptFor() + time.Minute)
 	judge()
 
 	if detector.asked != 2 {
@@ -303,9 +303,9 @@ func TestAHitRenewsAnEntry(t *testing.T) {
 	}
 
 	judge()
-	now = now.Add(cache.KeptFor() * 2 / 3)
+	now = now.Add(cache.AnswersKeptFor() * 2 / 3)
 	judge()
-	now = now.Add(cache.KeptFor() * 2 / 3)
+	now = now.Add(cache.AnswersKeptFor() * 2 / 3)
 	judge()
 
 	if detector.asked != 1 {
@@ -346,7 +346,7 @@ func TestAJudgingAndAHitLongAfterMarkTheMemoryChangedAndAHitSoonAfterDoesNot(t *
 		t.Error("a hit moments after the judging renewed its entry, so a run that only remembers writes its memory again")
 	}
 
-	now = now.Add(cache.KeptFor()/10 + time.Minute)
+	now = now.Add(cache.AnswersRenewedAfter + time.Minute)
 	tree, _ = treeHolding(t, "changing")
 	memory.Find(tree, detector.find)
 
@@ -365,7 +365,7 @@ func TestARestoredEntryPastTheTimeACacheIsKeptIsGone(t *testing.T) {
 	memory.Find(tree, detector.find)
 
 	saved := memory.Verdicts()
-	now = now.Add(cache.KeptFor() + time.Minute)
+	now = now.Add(cache.AnswersKeptFor() + time.Minute)
 	restored := engine.RememberingFrom(clock, saved)
 
 	if !restored.Changed() {
@@ -392,7 +392,7 @@ func TestAnExpiredEntryLeavesTheVerdictsWithoutAHit(t *testing.T) {
 	memory.Find(tree, (&asking{}).find)
 	memory.Verdicts()
 
-	now = now.Add(cache.KeptFor() + time.Minute)
+	now = now.Add(cache.AnswersKeptFor() + time.Minute)
 
 	if !memory.Changed() {
 		t.Error("an expired entry has to be deleted from the file, with no hit to prompt it")

@@ -30,7 +30,7 @@ type Memories struct {
 	across *engine.Memory
 }
 
-// Kept is every detector's memory as it is saved: the detectors by number, and the files each of the two memories holds. Laid over an older Kept, a detector the older did not know takes the next number, a file both judged keeps every detector either judged it with, the newer findings winning, and an older entry left unused too long is dropped.
+// Kept is every detector's memory as it is saved: the detectors by number, and the files each of the two memories holds. Laid over an older Kept, a detector the older did not know takes the next number, a file both judged keeps every detector either judged it with, the newer findings winning, and an entry left unused too long or past the most held is dropped.
 type Kept struct {
 	Rules  []string
 	Own    []engine.Verdict
@@ -40,10 +40,11 @@ type Kept struct {
 var memories = NewMemories(time.Now)
 
 func NewMemories(now func() time.Time) *Memories {
-	across := engine.NewMemory(now)
-	across.AtMost(mostRememberedAcross)
+	own, across := engine.NewMemory(now), engine.NewMemory(now)
+	own.AtMost(mostRemembered)
+	across.AtMost(mostRemembered)
 
-	return &Memories{now: now, held: map[string]*engine.Remembered{}, own: engine.NewMemory(now), across: across}
+	return &Memories{now: now, held: map[string]*engine.Remembered{}, own: own, across: across}
 }
 
 func EveryMemory() *Memories {
@@ -56,9 +57,9 @@ const forwardOverTheTree = "\x00forward"
 
 const standingOnTheTree = "\x00tree"
 
-// mostRememberedAcross holds several answers for each file of a large project, as every reach of a rule keys a file anew: a
+// mostRemembered holds several versions of each file of a large project, as every reach of a rule keys a file anew: a
 // limit below what one run judges would forget part of that run itself.
-const mostRememberedAcross = 100_000
+const mostRemembered = 100_000
 
 func FindRemembering(detector Detector, codebase *engine.Codebase) []engine.Match {
 	return engine.ProjectMatches(findRemembering(detector, codebase))
@@ -175,7 +176,7 @@ func (m *Memories) Of(identity string) *engine.Remembered {
 
 func (m *Memories) numbered(number int, identity string) *engine.Remembered {
 	memory := m.own.Rule(number)
-	if strings.HasSuffix(identity, acrossTheTree) {
+	if strings.HasSuffix(identity, acrossTheTree) || strings.HasSuffix(identity, standingOnTheTree) {
 		memory = m.across.Rule(number)
 	}
 
@@ -230,7 +231,11 @@ func (k Kept) with(newer Kept, now time.Time) Kept {
 		renumbered[at] = number
 	}
 
-	return Kept{rules, engine.MergedVerdicts(k.Own, newer.Own, renumbered, now), engine.MergedVerdicts(k.Across, newer.Across, renumbered, now)}
+	merged := func(older, newer []engine.Verdict) []engine.Verdict {
+		return engine.Newest(engine.MergedVerdicts(older, newer, renumbered, now), mostRemembered)
+	}
+
+	return Kept{rules, merged(k.Own, newer.Own), merged(k.Across, newer.Across)}
 }
 
 // AnswersStandOn names what the answers of a set of rules stand on beside the code: this build, and every rule with its

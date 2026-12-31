@@ -41,7 +41,7 @@ func SharedFolder(project string) string {
 	named := sha256.Sum256([]byte(project))
 
 	folder := filepath.Join(ours, "remembered", hex.EncodeToString(named[:8]))
-	cache.Used(folder)
+	cache.UsedProject(folder)
 	cache.Register(folder, project)
 
 	return folder
