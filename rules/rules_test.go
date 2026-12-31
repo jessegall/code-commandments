@@ -148,3 +148,13 @@ func TestAProjectsOwnRulesAreReadAgainstTheInstalledOnesWithoutReadingThoseAgain
 		t.Error("a project's rules stayed among the installed ones")
 	}
 }
+
+func TestAProjectThatDropsRulesFromItsLibraryLeavesTheInstalledOnes(t *testing.T) {
+	before := len(rules.Unpublished())
+	library := rules.With(nil, skill.Slugged)
+	clear(library.Rules)
+
+	if after := len(rules.Unpublished()); before == 0 || after != before {
+		t.Errorf("a project that cleared its own library left %d unpublished rules installed, of %d", after, before)
+	}
+}

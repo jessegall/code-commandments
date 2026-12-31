@@ -794,7 +794,7 @@ func (c *Codebase) Unrooted(name string) string {
 }
 
 func (c *Codebase) withoutItsRoots() *strings.Replacer {
-	roots := slices.Clone(c.scanned)
+	roots := slices.Clone(c.Whole().scanned)
 	if len(roots) == 0 {
 		for _, stream := range c.streams {
 			roots = append(roots, stream.Header.Roots...)

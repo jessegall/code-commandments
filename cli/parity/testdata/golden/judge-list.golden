@@ -54,7 +54,6 @@ exit: 0
   stacked-docblock
 [1;33mshared/duplication[0m
   converted-argument
-  divergent-twin
   duplicate-function
   list-mirrors-folder
   near-duplicate-function
