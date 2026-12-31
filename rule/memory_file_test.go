@@ -120,7 +120,7 @@ func TestAHitRenewsTheEntryInTheFile(t *testing.T) {
 	detector := &countedDetector{}
 
 	under.judgedAndSaved(t, detector, "renewed")
-	under.now = under.now.Add(cache.KeptFor() - time.Hour)
+	under.now = under.now.Add(cache.AnswersKeptFor() - time.Hour)
 
 	hit := under.of("one")
 	hit.Load()
@@ -129,7 +129,7 @@ func TestAHitRenewsTheEntryInTheFile(t *testing.T) {
 	hit.Memories.Of(savedDetector).Find(tree, detector.find)
 	hit.Save()
 
-	under.now = under.now.Add(cache.KeptFor() - time.Hour)
+	under.now = under.now.Add(cache.AnswersKeptFor() - time.Hour)
 
 	loaded := under.of("one")
 	loaded.Load()
@@ -142,12 +142,12 @@ func TestAHitRenewsTheEntryInTheFile(t *testing.T) {
 	}
 }
 
-func TestAnEntryPastTwelveHoursIsGoneFromTheFile(t *testing.T) {
+func TestAnEntryUnusedTooLongIsGoneFromTheFile(t *testing.T) {
 	under := aFileUnderTest(t)
 	detector := &countedDetector{}
 
 	under.judgedAndSaved(t, detector, "expired")
-	under.now = under.now.Add(cache.KeptFor() + time.Minute)
+	under.now = under.now.Add(cache.AnswersKeptFor() + time.Minute)
 
 	loaded := under.of("one")
 	loaded.Load()
@@ -325,22 +325,27 @@ func TestTheFileHoldsNoPath(t *testing.T) {
 	}
 }
 
-func TestAnEntryIsKeptAsLongAsTheProjectChose(t *testing.T) {
+func TestAnAnswerOutlivesTheHoursAProjectKeepsItsTrees(t *testing.T) {
 	t.Setenv(cache.Variable, "1")
 
 	under := aFileUnderTest(t)
 	detector := &countedDetector{}
 
 	under.judgedAndSaved(t, detector, "chosen")
-	under.now = under.now.Add(2 * time.Hour)
+	askedAfter := func(unused time.Duration) int {
+		under.now = under.now.Add(unused)
+		loaded := under.of("one")
+		loaded.Load()
+		tree, _ := aTreeHolding(t, "chosen")
+		loaded.Memories.Of(savedDetector).Find(tree, detector.find)
 
-	loaded := under.of("one")
-	loaded.Load()
+		return detector.asked
+	}
 
-	tree, _ := aTreeHolding(t, "chosen")
-	loaded.Memories.Of(savedDetector).Find(tree, detector.find)
-
-	if detector.asked != 2 {
-		t.Errorf("the detector was asked %d times, and the entry sat unused past the one hour the project chose", detector.asked)
+	if asked := askedAfter(15 * time.Hour); asked != 1 {
+		t.Errorf("the detector was asked %d times: a night dropped the answer of a project that keeps its trees an hour", asked)
+	}
+	if asked := askedAfter(31 * 24 * time.Hour); asked != 2 {
+		t.Errorf("the detector was asked %d times: an answer unused for a month still stands", asked)
 	}
 }

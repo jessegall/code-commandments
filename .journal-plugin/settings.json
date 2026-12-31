@@ -117,7 +117,7 @@
         "type": "number",
         "kind": "number",
         "default": 24,
-        "help": "How long anything kept between runs stays once nothing uses it: the parsed trees of every language, what each rule answered per file and mypy's cache. Every use resets the clock, so only what went untouched for the whole time is removed."
+        "help": "How long anything kept between runs stays once nothing uses it: the parsed trees of every language and mypy's cache. Every use resets the clock, so only what went untouched for the whole time is removed. What each rule answered per file is small, and stays 30 days at least."
     },
     {
         "key": "cache_gigabytes",

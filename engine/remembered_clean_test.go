@@ -35,9 +35,9 @@ func TestAKnownCleanHitRenewsItsAnswers(t *testing.T) {
 	tree, _ := treeHolding(t, "used")
 	memory.Find(tree, (&asking{}).find)
 
-	now = now.Add(cache.KeptFor() - time.Hour)
+	now = now.Add(cache.AnswersKeptFor() - time.Hour)
 	memory.KnownClean(tree)
-	now = now.Add(cache.KeptFor() - time.Hour)
+	now = now.Add(cache.AnswersKeptFor() - time.Hour)
 
 	if !memory.KnownClean(tree) {
 		t.Error("answers used by a known-clean hit a day ago were dropped as unused")

@@ -47,6 +47,7 @@ func Kernel(version string) *cli.Kernel {
 		hooks.Dispatch{},
 		hooks.PluginHook{},
 		dashboard.RefreshCommand{},
+		dashboard.ProjectCommand{},
 	}
 	commands = append(commands, bridgeServices()...)
 	commands = append(commands,

@@ -8,6 +8,7 @@ import (
 
 	"github.com/jessegall/code-commandments/catalog"
 	"github.com/jessegall/code-commandments/cli/config"
+	"github.com/jessegall/code-commandments/cli/dashboard"
 	"github.com/jessegall/code-commandments/cli/doc"
 	"github.com/jessegall/code-commandments/contract"
 	"github.com/jessegall/code-commandments/skill/render"
@@ -31,6 +32,14 @@ type journalManifest struct {
 	Checker         journalChecker   `json:"checker"`
 	Tools           []journalTool    `json:"tools"`
 	Profiles        []journalProfile `json:"profiles"`
+	Dashboard       journalDashboard `json:"dashboard"`
+}
+
+// journalDashboard is the page the plugin draws for a project: the words on its tab, and the command that prints it from
+// the newest scan.
+type journalDashboard struct {
+	Title   string   `json:"title"`
+	Command []string `json:"command"`
 }
 
 // journalChecker tells Agent Journal which of its checkers reads the package, the words on the button that starts it,
@@ -94,10 +103,11 @@ func generateJournal6(check bool) ([]string, error) {
 		ManifestVersion: 2,
 		ProtocolVersion: 1,
 		Files:           slices.Sorted(maps.Keys(documents)),
-		Permissions:     []string{"project.read", "checks.run", "checks.run-image", "skills.publish", "profiles.publish", "tools.run"},
+		Permissions:     []string{"project.read", "checks.run", "checks.run-image", "skills.publish", "profiles.publish", "tools.run", "dashboard.show"},
 		Checker:         journalChecker{Key: journalPluginKey, Label: "Scan for sins", Command: []string{"commandments", "check", "{project}", "--changes={changes}", "--project={projectId}", "--progress"}, Files: filesJudged(), Settings: ".commandments/config.json", Rules: journalRulesPath, Detect: detect, DetectAgain: append(slices.Clone(detect), "--fresh"), DetectLabel: "Auto detect"},
 		Tools:           journalTools(),
 		Profiles:        journalProfiles(),
+		Dashboard:       journalDashboard{Title: "Sins", Command: []string{"commandments", dashboard.ProjectCommand{}.Names()[0], "{input}"}},
 	}
 	if documents[journalManifestPath], err = written(manifest); err != nil {
 		return nil, err

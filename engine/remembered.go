@@ -15,10 +15,6 @@ import (
 	"github.com/jessegall/code-commandments/contract"
 )
 
-const (
-	renewedAfter = 10
-)
-
 // Verdict is one file's remembered answers, in memory and as they are kept outside it: the fingerprint of its contents, when it was last used, the rules that judged it as one bit per rule number, the nodes each of those rules found in it, and the marks of those findings where a rule marks them.
 type Verdict struct {
 	Fingerprint uint64
@@ -299,11 +295,11 @@ func (m *Memory) renew(verdict *Verdict, now time.Time) {
 }
 
 func expired(at int64, now time.Time) bool {
-	return now.Sub(time.Unix(0, at)) >= cache.KeptFor()
+	return now.Sub(time.Unix(0, at)) >= cache.AnswersKeptFor()
 }
 
 func stale(at int64, now time.Time) bool {
-	return now.Sub(time.Unix(0, at)) >= cache.KeptFor()/renewedAfter
+	return now.Sub(time.Unix(0, at)) >= cache.AnswersRenewedAfter
 }
 
 func (m *Memory) sweep(now time.Time) {
@@ -382,6 +378,16 @@ func MergedVerdicts(older, newer []Verdict, renumbered []int, now time.Time) []V
 	}
 
 	return merged
+}
+
+// Newest are the verdicts used last, at most as many as given.
+func Newest(verdicts []Verdict, most int) []Verdict {
+	if len(verdicts) <= most {
+		return verdicts
+	}
+	slices.SortStableFunc(verdicts, func(one, other Verdict) int { return cmp.Compare(other.Used, one.Used) })
+
+	return slices.Clip(verdicts[:most])
 }
 
 func (r *Remembered) remember(asked map[string]unjudged, matches []Match) {

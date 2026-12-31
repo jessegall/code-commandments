@@ -1,7 +1,7 @@
 {
   "key": "code-commandments",
   "name": "Code Commandments",
-  "version": "8.33.0",
+  "version": "8.34.0",
   "manifestVersion": 2,
   "protocolVersion": 1,
   "files": [
@@ -26,7 +26,8 @@
     "checks.run-image",
     "skills.publish",
     "profiles.publish",
-    "tools.run"
+    "tools.run",
+    "dashboard.show"
   ],
   "checker": {
     "key": "code-commandments",
@@ -192,5 +193,13 @@
         "git.commit"
       ]
     }
-  ]
+  ],
+  "dashboard": {
+    "title": "Sins",
+    "command": [
+      "commandments",
+      "dashboard",
+      "{input}"
+    ]
+  }
 }

@@ -145,3 +145,30 @@ func TestUsingAFolderLetsGoOfTheUnusedFoldersBesideIt(t *testing.T) {
 		}
 	}
 }
+
+func TestAnUnusedProjectLosesItsTreesFirstAndItsAnswersAMonthLater(t *testing.T) {
+	parent := t.TempDir()
+	used, idle, gone := filepath.Join(parent, "used"), filepath.Join(parent, "idle"), filepath.Join(parent, "gone")
+	for folder, unused := range map[string]time.Duration{used: 0, idle: KeptFor() + time.Hour, gone: AnswersKeptFor() + time.Hour} {
+		if err := os.MkdirAll(filepath.Join(folder, Lines), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(folder, "answers.json"), []byte("{}"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		at := time.Now().Add(-unused)
+		if err := os.Chtimes(folder, at, at); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	UsedProject(used)
+
+	for path, kept := range map[string]bool{
+		filepath.Join(used, Lines): true, filepath.Join(idle, Lines): false, filepath.Join(idle, "answers.json"): true, gone: false,
+	} {
+		if _, err := os.Stat(path); (err == nil) != kept {
+			t.Errorf("%s is kept: %v, want %v", path, err == nil, kept)
+		}
+	}
+}

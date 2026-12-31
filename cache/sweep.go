@@ -25,13 +25,28 @@ func Sweep(folder string, now time.Time) {
 }
 
 // Used marks a folder the run uses as used now, and now and then forgets every folder beside it that no run used for
-// the hours the cache keeps: a bridge unpacked for an older release, an older release's binary, the shared folder of
-// a project no longer judged.
+// the hours the cache keeps: a bridge unpacked for an older release, an older release's binary, a
+// session no longer open.
 func Used(folder string) {
 	now := time.Now()
 	os.Chtimes(folder, now, now)
 	if parent := filepath.Dir(folder); dueForSweep(parent, now) {
 		ForgetUnused(parent, now)
+	}
+}
+
+// UsedProject marks a project's shared folder as used now, and now and then lets go of what the projects beside it no
+// longer need: the trees of one unused for the hours the cache keeps, and all of one unused for as long as answers are.
+func UsedProject(folder string) {
+	now := time.Now()
+	os.Chtimes(folder, now, now)
+	parent := filepath.Dir(folder)
+	if !dueForSweep(parent, now) {
+		return
+	}
+	forgetUnusedFor(AnswersKeptFor(), parent, now)
+	for _, project := range unusedFor(KeptFor(), parent, now) {
+		_ = Place{Folder: project}.Clear()
 	}
 }
 
@@ -53,17 +68,31 @@ func dueEvery(interval time.Duration, folder string, now time.Time) bool {
 }
 
 func ForgetUnused(parent string, now time.Time) {
+	forgetUnusedFor(KeptFor(), parent, now)
+}
+
+func forgetUnusedFor(kept time.Duration, parent string, now time.Time) {
+	for _, folder := range unusedFor(kept, parent, now) {
+		os.RemoveAll(folder)
+	}
+}
+
+// unusedFor are the folders under a parent that no run used for longer than the time given.
+func unusedFor(kept time.Duration, parent string, now time.Time) []string {
 	entries, err := os.ReadDir(parent)
 	if err != nil {
-		return
+		return nil
 	}
 
+	var unused []string
 	for _, entry := range entries {
 		info, err := entry.Info()
-		if err == nil && entry.IsDir() && now.Sub(info.ModTime()) > KeptFor() {
-			os.RemoveAll(filepath.Join(parent, entry.Name()))
+		if err == nil && entry.IsDir() && now.Sub(info.ModTime()) > kept {
+			unused = append(unused, filepath.Join(parent, entry.Name()))
 		}
 	}
+
+	return unused
 }
 
 // Scratch is a new folder for one run's passing work, in the tool's own cache rather than the system's temporary
