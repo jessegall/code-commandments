@@ -70,7 +70,8 @@
       "{project}",
       "--fresh"
     ],
-    "detect_label": "Auto detect"
+    "detect_label": "Auto detect",
+    "image": "ghcr.io/jessegall/code-commandments@sha256:5f640f87b0ed3d1fa4f646df2009a0d1b626b32897ee866f87f72a6243843c0d"
   },
   "tools": [
     {
