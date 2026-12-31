@@ -356,25 +356,81 @@
         [
           "not",
           [
-            "proven",
+            "and",
             [
-              "assignable",
+              "proven",
               [
-                "case",
+                "assignable",
                 [
-                  "=",
-                  "$o.parent.kind",
-                  "call"
+                  "case",
+                  [
+                    "=",
+                    "$o.parent.kind",
+                    "call"
+                  ],
+                  {
+                    "true": "$o.parent"
+                  },
+                  "$o"
                 ],
-                {
-                  "true": "$o.parent"
-                },
-                "$o"
-              ],
-              "option"
+                "option"
+              ]
+            ],
+            [
+              "not",
+              [
+                "readsMore",
+                "$o",
+                [
+                  "container",
+                  [
+                    "holder",
+                    "$o"
+                  ]
+                ],
+                1
+              ]
             ]
           ]
         ]
+      ]
+    },
+    "readsMore": {
+      "args": [
+        "o",
+        "n",
+        "own"
+      ],
+      "expr": [
+        ">",
+        [
+          "count",
+          [
+            "filter",
+            [
+              "descendants",
+              "$n"
+            ],
+            "r",
+            [
+              "and",
+              [
+                "=",
+                "$r.kind",
+                "reference"
+              ],
+              [
+                "proven",
+                [
+                  "sameSymbol",
+                  "$r",
+                  "$o.subject"
+                ]
+              ]
+            ]
+          ]
+        ],
+        "$own"
       ]
     },
     "digs": {
@@ -392,6 +448,44 @@
           "=",
           "$o.role",
           "subject"
+        ]
+      ]
+    },
+    "asksOption": {
+      "args": [
+        "o",
+        "call"
+      ],
+      "expr": [
+        "and",
+        [
+          "some",
+          [
+            "list",
+            "$call.callee.subject",
+            "$o",
+            "$o.subject"
+          ],
+          "s",
+          [
+            "proven",
+            [
+              "assignable",
+              "$s.resolved",
+              "option"
+            ]
+          ]
+        ],
+        [
+          "none",
+          "$call.arguments",
+          "g",
+          [
+            "readsMore",
+            "$o",
+            "$g.value",
+            0
+          ]
         ]
       ]
     },
@@ -542,12 +636,9 @@
               [
                 "not",
                 [
-                  "proven",
-                  [
-                    "assignable",
-                    "$a.callee.subject.resolved",
-                    "option"
-                  ]
+                  "asksOption",
+                  "$o",
+                  "$a"
                 ]
               ]
             ]
@@ -608,12 +699,9 @@
           [
             "not",
             [
-              "proven",
-              [
-                "assignable",
-                "$o.parent.parent.parent.callee.subject.resolved",
-                "option"
-              ]
+              "asksOption",
+              "$o",
+              "$o.parent.parent.parent"
             ]
           ]
         ]
