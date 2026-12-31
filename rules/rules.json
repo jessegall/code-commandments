@@ -157,6 +157,7 @@
       "name": "Checked then read",
       "meaning": "One lookup is asked twice: a key is tested (`has(k)`, `isset($a[k])`) and then read with the same key, instead of one read that answers with the absence handled.",
       "repair": "Ask for a value once: read it in a way that says it may be missing (an Option, a default the owner gives), never test for it first and then read it again.",
+      "unless": "A test whether a file is there before it is read: no read of a file answers with the absence.",
       "skill": "commandments-shared-absence",
       "wrong": "header = request.headers.has(PROJECT) ? request.headers.get(PROJECT) : none   // ← asks the store twice",
       "right": "class ProjectCall {\n    function project(): Option<string> { return Option.of(this.headers.get(PROJECT)) }\n}\n\nheader = call.project()"
@@ -1380,6 +1381,7 @@
       "name": "Repeated named call",
       "meaning": "The same `with`-style method is called with the same named argument at 2+ sites, instead of a named helper on the type.",
       "repair": "Promote a repeated call of a `with…` method with the same named argument into a method on the receiver's type that hides the call and its construction boilerplate.",
+      "unless": "An option around a value is no construction to hide: each call hands over a value of its own.",
       "skill": "commandments-shared-duplication",
       "wrong": "event = event.with(metadata: payload.metadata())\n…\njob = job.with(metadata: payload.metadata())   // ← the same call, spelled out again",
       "right": "event = event.withMetadataOf(payload)\n…\njob = job.withMetadataOf(payload)"

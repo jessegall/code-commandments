@@ -766,6 +766,53 @@ final class Replies
 
     public function sold(string $token): Reply { return Reply::of(['reason' => 'closed', 'buyer' => null, 'price' => $token]); }
 }`},
+		{"checked-then-read", "a file that may not be there", `
+use Illuminate\Filesystem\Filesystem;
+
+final class Labels { public function has(string $key): bool { return true; } public function of(string $key): string { return ''; } }
+
+final class LabelReader
+{
+    public function __construct(private readonly Filesystem $files, private readonly Labels $labels) {}
+
+    public function written(string $path): string
+    {
+        if ($this->files->isFile($path)) {
+            return $this->files->get($path);
+        }
+
+        return '';
+    }
+
+    public function kept(string $key): string
+    {
+        if ($this->labels->has($key)) { // <-
+            return $this->labels->of($key);
+        }
+
+        return '';
+    }
+}`},
+		{"repeated-named-call", "an option around another value each time", `
+abstract class Option extends \PhpOption\Option {}
+final class Some extends Option { public function __construct(private readonly mixed $value) {} }
+final class Mark { public function __construct(public readonly string $text) {} }
+final class Post
+{
+    public function send(string $to, mixed ...$extra): void {}
+}
+final class Sender
+{
+    public function __construct(private readonly Post $post) {}
+
+    public function first(string $key): void { $this->post->send('a', copy: new Some($key)); }
+
+    public function second(string $words): void { $this->post->send('b', copy: new Some($words.'!')); }
+
+    public function third(): void { $this->post->send('a', mark: new Mark('x')); } // <-
+
+    public function fourth(): void { $this->post->send('b', mark: new Mark('x')); } // <-
+}`},
 	} {
 		t.Run(c.sin+" "+c.says, func(t *testing.T) {
 			root, source := t.TempDir(), "<?php\n\nnamespace Shop;\n"+c.source+"\n"

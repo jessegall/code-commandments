@@ -3175,6 +3175,14 @@
   ],
   "identities": [
     {
+      "name": "filesystem",
+      "type": "Illuminate\\Filesystem\\Filesystem"
+    },
+    {
+      "name": "filesystem",
+      "type": "Illuminate\\Contracts\\Filesystem\\Filesystem"
+    },
+    {
       "name": "collection",
       "type": "Illuminate\\Support\\Collection"
     },
