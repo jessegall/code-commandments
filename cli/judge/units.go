@@ -8,6 +8,7 @@ import (
 	"strings"
 	"sync"
 
+	"github.com/jessegall/code-commandments/bridge"
 	"github.com/jessegall/code-commandments/cli"
 	"github.com/jessegall/code-commandments/cli/scan"
 	"github.com/jessegall/code-commandments/cli/sidebyside"
@@ -23,9 +24,20 @@ type savedJudgement struct {
 	Said     string           `json:"said,omitempty"`
 }
 
+// judgementsStandOn is what a whole saved judgement stands on: its rules' answers, and this build, whose code outside the
+// judging put the findings together.
+func judgementsStandOn(rules []rule.Detector) string {
+	answers := rule.AnswersStandOn(rules)
+	if answers == "" {
+		return ""
+	}
+
+	return answers + "+" + bridge.Build()
+}
+
 func (c Command) judgeUnits(sources scan.Sources, rules []rule.Detector, options options, progress *cli.Progress, console cli.Console) (Judgement, int, error) {
 	clean := map[string]bool{}
-	units, err := sources.Units(scan.Asked{StandsOn: rule.AnswersStandOn(rules), Complete: func(owner string, codebase *engine.Codebase) error {
+	units, err := sources.Units(scan.Asked{StandsOn: judgementsStandOn(rules), Complete: func(owner string, codebase *engine.Codebase) error {
 		clean[owner] = !slices.ContainsFunc(rules, func(asked rule.Detector) bool { return !rule.KnownClean(asked, codebase) })
 
 		return nil

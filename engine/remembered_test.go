@@ -613,3 +613,30 @@ func TestARuleIsAskedAboutAFileOnlyAnotherRuleJudged(t *testing.T) {
 		t.Errorf("a rule that never judged the file was asked %d times and answered %v", second.asked, found)
 	}
 }
+
+func TestAFileReadByAnotherBridgeIsJudgedAgain(t *testing.T) {
+	stream, err := samples.Pinned("testdata/remembered_php.jsonl")
+	if err != nil {
+		t.Fatal(err)
+	}
+	asked := 0
+	remembered := engine.Remembering(time.Now)
+	judgedAsWrittenBy := func(bridge string) int {
+		stream.WrittenBy = bridge
+		codebase := engine.New(func(string) ([]byte, error) { return []byte(strings.Repeat(" ", 1<<20)), nil }, stream)
+		remembered.Find(codebase, func(codebase *engine.Codebase) []engine.Match {
+			asked++
+
+			return nil
+		})
+
+		return asked
+	}
+
+	if again := judgedAsWrittenBy("one") - judgedAsWrittenBy("one"); again != 0 {
+		t.Error("the same bridge gives the same tree, so its answers stand")
+	}
+	if judgedAsWrittenBy("two") != 2 {
+		t.Errorf("the rule was asked %d times: another bridge can give another tree for the same contents", asked)
+	}
+}

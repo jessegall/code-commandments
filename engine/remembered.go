@@ -621,6 +621,9 @@ func (f *File) fingerprint() (uint64, bool) {
 		if f.Purpose() != Ordinary {
 			print = sha256.Sum256(append(print[:], "\x00test"...))
 		}
+		if f.stream != nil && f.stream.WrittenBy != "" {
+			print = sha256.Sum256(append(print[:], "\x00by "+f.stream.WrittenBy...))
+		}
 		f.contents = binary.LittleEndian.Uint64(print[:8])
 		f.printed = true
 	})

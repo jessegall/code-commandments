@@ -368,7 +368,7 @@ func (f *File) Source() ([]byte, error) {
 }
 
 func (f *File) Alone() *Codebase {
-	stream := &contract.Stream{Header: f.stream.Header, Files: []*contract.File{f.File}, Program: f.stream.Program}
+	stream := &contract.Stream{Header: f.stream.Header, Files: []*contract.File{f.File}, Program: f.stream.Program, WrittenBy: f.stream.WrittenBy}
 	alone := New(f.read, stream)
 	alone.scanned, alone.project, alone.print = f.codebase.scanned, f.codebase.project, f.codebase.print
 
