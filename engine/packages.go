@@ -56,10 +56,12 @@ type PackageRelation struct {
 }
 
 // PackageForward is a library type that answers a method it does not declare by handing the call to another type, as
-// an Eloquent model hands a static query call to its query builder.
+// an Eloquent model hands a static query call to its query builder. Answers are the methods the type declares itself, for
+// a project judged without the library's own code.
 type PackageForward struct {
-	Type string `json:"type"`
-	To   string `json:"to"`
+	Type    string   `json:"type"`
+	To      string   `json:"to"`
+	Answers []string `json:"answers,omitempty"`
 }
 
 // PackageEntry is one effect of one method: the type that declares it, its name, the effect (database-read,
@@ -904,12 +906,15 @@ func (m Match) classDeclares(symbol, method string) bool {
 }
 
 func (m Match) forwardedResult() string {
-	receiver := m.writtenReceiver()
+	receiver, method := m.writtenReceiver(), m.writtenCallee()
 	if receiver == "" {
 		return ""
 	}
 	for _, facts := range registeredPackageFacts() {
 		for _, forward := range facts.Forwards {
+			if slices.Contains(forward.Answers, method) && !m.declaredBy(receiver, forward.To) {
+				return ""
+			}
 			if m.declaredBy(receiver, forward.Type) || m.declaredBy(receiver, forward.To) {
 				return forward.To
 			}

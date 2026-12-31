@@ -3842,7 +3842,20 @@
   "forwards": [
     {
       "type": "Illuminate\\Database\\Eloquent\\Model",
-      "to": "Illuminate\\Database\\Eloquent\\Builder"
+      "to": "Illuminate\\Database\\Eloquent\\Builder",
+      "answers": [
+        "getAttribute",
+        "getAttributes",
+        "getAttributeValue",
+        "getChanges",
+        "getDirty",
+        "getKey",
+        "getOriginal",
+        "getRelation",
+        "getRelations",
+        "getRelationValue",
+        "only"
+      ]
     }
   ],
   "relations": [

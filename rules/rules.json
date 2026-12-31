@@ -212,7 +212,7 @@
       "name": "Concrete cross module dependency",
       "meaning": "A constructor takes another module's concrete service.",
       "repair": "Take a contract for the cross-module dependency.",
-      "unless": "A layer that is declared to use the other one may take the service itself.",
+      "unless": "A layer that is declared to use the other one may take the service itself, and so may a class that needs one certain form of a contract several classes fulfil.",
       "skill": "commandments-shared-dependencies",
       "wrong": "module Checkout {\n    import Payments.StripeGateway\n\n    class PlaceOrder {\n        constructor(gateway: StripeGateway) { … }   // ← tied to one implementation in another module\n    }\n}",
       "right": "module Checkout {\n    import Payments.PaymentGateway\n\n    class PlaceOrder {\n        constructor(gateway: PaymentGateway) { … }   // ← a contract\n    }\n}"
@@ -719,8 +719,8 @@
     "index-as-key": {
       "name": "Index as key",
       "meaning": "`:key` bound to the `v-for` index — a positional key corrupts state when the list reorders or an item is inserted.",
-      "repair": "Key a `v-for` by a stable identity (`:key=\"item.id\"`), never the loop index — unless plain strings or numbers are rendered as markup that keeps no state, where the place is their only identity.",
-      "unless": "Plain strings or numbers rendered as markup that keeps no state may use the index: the place is their only identity.",
+      "repair": "Key a `v-for` by a stable identity (`:key=\"item.id\"`), never the loop index — unless plain strings or numbers, or rows of them, are rendered as markup that keeps no state, where the place is their only identity.",
+      "unless": "Plain strings or numbers, or rows of them, rendered as markup that keeps no state may use the index: the place is their only identity. So may a list written out in the code, which never changes its order.",
       "skill": "commandments-vue-vue-control-flow"
     },
     "injected-service-not-hidden": {
@@ -1404,7 +1404,7 @@
       "name": "Repeated static factory",
       "meaning": "One function asks a static factory for the same value twice, with the same arguments, instead of holding the first.",
       "repair": "Call a static factory once per function for one set of arguments, keep the value it returns in a variable, and use that.",
-      "unless": "A factory that builds a mutable object, reads rows or gives a fresh value every call (a random code, the time) is meant to be called each time.",
+      "unless": "A factory that builds a mutable object, reads rows, starts a query or gives a fresh value every call (a random code, the time) is meant to be called each time.",
       "skill": "commandments-shared-duplication",
       "wrong": "name = Reflector.of(type).shortName()\nparent = Reflector.of(type).parent()   // ← asks the factory for the same object again",
       "right": "reflected = Reflector.of(type)\n\nname = reflected.shortName()\nparent = reflected.parent()"
@@ -1580,6 +1580,7 @@
       "name": "Type switch",
       "meaning": "Dispatch branches test the same value against several concrete types.",
       "repair": "Put the behavior on the type that owns it.",
+      "unless": "The types of another package may be told apart where the answer is the reader's own work: that package would otherwise have to know its reader.",
       "skill": "commandments-shared-enums",
       "wrong": "function price(freight): Money {\n    if (freight is Parcel) { return parcelRate(freight.weight) }   // ← asks what it is, then does its work for it\n    if (freight is Pallet) { return palletRate(freight.count) }\n    if (freight is Letter) { return letterRate() }\n}",
       "right": "interface Freight {\n    function price(): Money\n}\n\nfunction price(freight: Freight): Money {\n    return freight.price()\n}"

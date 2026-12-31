@@ -16,6 +16,9 @@ final class DocumentedTypes extends NodeVisitorAbstract
 {
     private const BUILT_IN = ['int', 'integer', 'string', 'bool', 'boolean', 'float', 'double', 'array', 'list', 'mixed', 'callable', 'iterable', 'object', 'null', 'void', 'false', 'true', 'never', 'resource', 'self', 'static', 'parent', 'scalar', 'numeric'];
 
+    /** What a type holds, as `Option<string>` and `Collection<int, array<string, Order>>` write it. */
+    private const ARGUMENTS = '(?:(?<held><(?:[^<>]|(?&held))*>))?';
+
     public function __construct(private readonly NameResolver $names) {}
 
     public function enterNode(Node $node): null
@@ -30,14 +33,14 @@ final class DocumentedTypes extends NodeVisitorAbstract
         if ($node instanceof Node\Stmt && ! $node instanceof Node\FunctionLike && ($doc = $node->getDocComment()) !== null) {
             $variables = $this->documented('@var', $doc->getText());
             $assigned = $node instanceof Node\Stmt\Expression && $node->expr instanceof Node\Expr\Assign && $node->expr->var instanceof Node\Expr\Variable && is_string($node->expr->var->name) ? $node->expr->var->name : null;
-            if ($assigned !== null && $variables === [] && preg_match('/@var\s+(\??)([\\\\A-Za-z_][\\\\A-Za-z0-9_]*)(\|null)?\s*(?:\*\/|\s)/', $doc->getText(), $only) === 1 && ! in_array(strtolower($only[2]), self::BUILT_IN, true)) {
-                $variables[$assigned] = ['name' => $this->names->getNameContext()->getResolvedClassName(new Node\Name($only[2]))->toString()] + ($only[1] !== '' || $only[3] !== '' ? ['nullable' => true] : []);
+            if ($assigned !== null && $variables === [] && preg_match('/@var\s+(\??)([\\\\A-Za-z_][\\\\A-Za-z0-9_]*)'.self::ARGUMENTS.'(\|null)?\s*(?:\*\/|\s)/', $doc->getText(), $only) === 1 && ! in_array(strtolower($only[2]), self::BUILT_IN, true)) {
+                $variables[$assigned] = ['name' => $this->names->getNameContext()->getResolvedClassName(new Node\Name($only[2]))->toString()] + ($only[1] !== '' || ($only[4] ?? '') !== '' ? ['nullable' => true] : []);
             }
             if ($variables !== []) {
                 $node->setAttribute('documentedVariables', $variables);
             }
-            if ($node instanceof Node\Stmt\Property && preg_match('/@var\s+(\??)([\\\\A-Za-z_][\\\\A-Za-z0-9_]*)(\|null)?\s*(?:\*\/|\s)/', $doc->getText(), $only) === 1 && ! in_array(strtolower($only[2]), self::BUILT_IN, true)) {
-                $node->setAttribute('documentedProperty', ['name' => $this->names->getNameContext()->getResolvedClassName(new Node\Name($only[2]))->toString()] + ($only[1] !== '' || $only[3] !== '' ? ['nullable' => true] : []));
+            if ($node instanceof Node\Stmt\Property && preg_match('/@var\s+(\??)([\\\\A-Za-z_][\\\\A-Za-z0-9_]*)'.self::ARGUMENTS.'(\|null)?\s*(?:\*\/|\s)/', $doc->getText(), $only) === 1 && ! in_array(strtolower($only[2]), self::BUILT_IN, true)) {
+                $node->setAttribute('documentedProperty', ['name' => $this->names->getNameContext()->getResolvedClassName(new Node\Name($only[2]))->toString()] + ($only[1] !== '' || ($only[4] ?? '') !== '' ? ['nullable' => true] : []));
             }
 
             return null;
@@ -60,7 +63,7 @@ final class DocumentedTypes extends NodeVisitorAbstract
      */
     private function documented(string $tag, string $doc): array
     {
-        preg_match_all('/'.$tag.'\s+(\??)([\\\\A-Za-z_][\\\\A-Za-z0-9_]*)(\|null)?\s+(?:\.\.\.)?\$([A-Za-z_][A-Za-z0-9_]*)/', $doc, $documented, PREG_SET_ORDER);
+        preg_match_all('/'.$tag.'\s+(\??)([\\\\A-Za-z_][\\\\A-Za-z0-9_]*)'.self::ARGUMENTS.'(\|null)?\s+(?:\.\.\.)?\$([A-Za-z_][A-Za-z0-9_]*)/', $doc, $documented, PREG_SET_ORDER);
         $classes = [];
         preg_match_all('/'.$tag.'\s+(?:(?:array|list|iterable|non-empty-list|non-empty-array)<(?:[^,<>]+,\s*)?([\\\\A-Za-z_][\\\\A-Za-z0-9_]*)(\|null)?>|([\\\\A-Za-z_][\\\\A-Za-z0-9_]*)\[\])\s+(?:\.\.\.)?\$([A-Za-z_][A-Za-z0-9_]*)/', $doc, $listed, PREG_SET_ORDER);
         foreach ($listed as [, $inBrackets, $orNull, $beforeBrackets, $name]) {
@@ -70,7 +73,7 @@ final class DocumentedTypes extends NodeVisitorAbstract
                 ? ['keyword' => strtolower($element)]
                 : ['name' => $this->names->getNameContext()->getResolvedClassName(new Node\Name($element))->toString()]) + $nullable];
         }
-        foreach ($documented as [, $nullable, $written, $orNull, $name]) {
+        foreach ($documented as [, $nullable, $written, , $orNull, $name]) {
             if (in_array(strtolower($written), self::BUILT_IN, true)) {
                 continue;
             }

@@ -11,8 +11,8 @@
     ],
     "skill": "vue/vue-control-flow",
     "description": "`:key` bound to the `v-for` index — a positional key corrupts state when the list reorders or an item is inserted",
-    "rule": "Key a `v-for` by a stable identity (`:key=\"item.id\"`), never the loop index — unless plain strings or numbers are rendered as markup that keeps no state, where the place is their only identity.",
-    "unless": "Plain strings or numbers rendered as markup that keeps no state may use the index: the place is their only identity."
+    "rule": "Key a `v-for` by a stable identity (`:key=\"item.id\"`), never the loop index — unless plain strings or numbers, or rows of them, are rendered as markup that keeps no state, where the place is their only identity.",
+    "unless": "Plain strings or numbers, or rows of them, rendered as markup that keeps no state may use the index: the place is their only identity. So may a list written out in the code, which never changes its order."
   },
   "definitions": {
     "elementsOf": {
@@ -120,6 +120,83 @@
           "small"
         ]
       ]
+    },
+    "plainRow": {
+      "args": [
+        "t"
+      ],
+      "expr": [
+        "or",
+        [
+          "=",
+          "$t.kind",
+          "keyword"
+        ],
+        [
+          "and",
+          [
+            "=",
+            "$t.kind",
+            "array"
+          ],
+          [
+            "=",
+            [
+              "get",
+              [
+                "elementType",
+                "$t"
+              ],
+              "kind"
+            ],
+            "keyword"
+          ]
+        ]
+      ]
+    },
+    "writtenOut": {
+      "args": [
+        "x"
+      ],
+      "expr": [
+        "some",
+        [
+          "list",
+          [
+            "tree.heldValue",
+            [
+              "declarationOf",
+              "$x"
+            ]
+          ]
+        ],
+        "v",
+        [
+          "and",
+          [
+            "=",
+            [
+              "tree.kindOf",
+              "$v"
+            ],
+            "collection"
+          ],
+          [
+            "nonempty",
+            "$v.entries"
+          ],
+          [
+            "every",
+            "$v.entries",
+            "n",
+            [
+              "=",
+              "$n.value.kind",
+              "literal"
+            ]
+          ]
+        ]
+      ]
     }
   },
   "find": {
@@ -211,16 +288,11 @@
             [
               "proven",
               [
-                "=",
+                "plainRow",
                 [
-                  "get",
-                  [
-                    "elementType",
-                    "$loop.iterable.resolved"
-                  ],
-                  "kind"
-                ],
-                "keyword"
+                  "elementType",
+                  "$loop.iterable.resolved"
+                ]
               ]
             ],
             [
@@ -237,6 +309,24 @@
                 "isInlineText",
                 "$e"
               ]
+            ]
+          ]
+        ]
+      ],
+      [
+        "not",
+        [
+          "proven",
+          [
+            "and",
+            [
+              "=",
+              "$loop.iterable.kind",
+              "reference"
+            ],
+            [
+              "writtenOut",
+              "$loop.iterable"
             ]
           ]
         ]

@@ -58,7 +58,7 @@
       "args": [
         "e"
       ],
-      "expr": "$e.key.text"
+      "expr": "$e.key.value"
     },
     "returned": {
       "args": [
@@ -271,7 +271,7 @@
             ],
             [
               "=",
-              "$k.text",
+              "$k.value",
               [
                 "firstText",
                 [
@@ -295,7 +295,7 @@
           "map",
           "$keys",
           "k",
-          "$k.text"
+          "$k.value"
         ]
       ]
     },

@@ -36,6 +36,18 @@ final class ExportUploader
         }
     }
 
+    #[Righteous(WrappingWithoutCause::class)]
+    public function uploadExplained(string $path): void
+    {
+        try {
+            $this->pushToBucket($path);
+        } catch (\Throwable $storageError) {
+            $cause = new \RuntimeException('The bucket refused it.', previous: $storageError);
+
+            throw new IntegrationException($path, previous: $cause);
+        }
+    }
+
     private function pushToBucket(string $path): void {}
 
     public function archivePath(string $name, int $year): string

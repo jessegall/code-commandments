@@ -611,6 +611,161 @@ final class Agent extends Model implements Actor { public function key(): string
 final class FrozenWatch implements Clock { public function now(): int { return 1; } } // <-
 
 final class Report { public function __construct(private Actor $actor, private Clock $clock) {} }`},
+		{"query-in-loop", "a loop over an option a model documents", `
+use Illuminate\Database\Eloquent\Model;
+
+/** @template T @extends \PhpOption\Option<T> */
+abstract class Option extends \PhpOption\Option {}
+final class Approval extends Model {}
+
+/**
+ * @property Option<string> $approval_id
+ * @property array<int, string> $reader_ids
+ */
+final class Plan extends Model {}
+
+final class ApprovalReader
+{
+    public function of(Plan $plan): ?Approval
+    {
+        foreach ($plan->approval_id as $id) {
+            return Approval::query()->find($id);
+        }
+
+        return null;
+    }
+
+    public function all(Plan $plan): array
+    {
+        $found = [];
+
+        foreach ($plan->reader_ids as $id) {
+            $found[] = Approval::query()->find($id); // <-
+        }
+
+        return $found;
+    }
+}`},
+		{"train-wreck", "an option around the answer is no neighbour", `
+abstract class Option extends \PhpOption\Option {}
+final class Notice { public function words(): string { return ''; } }
+final class Access { public function refusal(): Option { return $this->refusal; } public function notice(): Notice { return new Notice(); } }
+final class AccessReader { public function of(string $id): Access { return new Access(); } }
+
+final class StartLock
+{
+    public function __construct(private readonly AccessReader $access) {}
+
+    public function reason(string $id): Option
+    {
+        return $this->access->of($id)->refusal()->map(static fn (): string => 'locked');
+    }
+
+    public function words(string $id): string
+    {
+        return $this->access->of($id)->notice()->words(); // <-
+    }
+}`},
+		{"param-resolved-from-param", "an answer about an id, no thing kept under it", `
+/** @template T @extends \PhpOption\Option<T> */
+abstract class Maybe extends \PhpOption\Option {}
+final class Desk { public function name(): string { return 'desk'; } }
+final class Desks
+{
+    /** @return Maybe<string> */
+    public function refusalOf(string $id): Maybe { return $this->refusals[$id]; }
+    public function byId(string $id): Desk { return $this->desks[$id]; }
+}
+final class DeskReader
+{
+    /** @return Maybe<string> */
+    private static function refusal(Desks $desks, string $id): Maybe { return $desks->refusalOf($id); }
+
+    private static function nameOf(Desks $desks, string $id): string // <-
+    {
+        return $desks->byId($id)->name();
+    }
+}`},
+		{"single-key-spread", "a method that fills two keys, each under a condition", `
+final class ShelfChange
+{
+    public function __construct(private readonly array $given) {}
+
+    public function both(): array { return ['id' => 1, ...$this->filled()]; }
+
+    public function one(): array { return ['id' => 1, ...$this->named()]; } // <-
+
+    private function filled(): array
+    {
+        $filled = [];
+
+        if (isset($this->given['name'])) {
+            $filled['name'] = $this->given['name'];
+        }
+
+        if (isset($this->given['place'])) {
+            $filled['place'] = $this->given['place'];
+        }
+
+        return $filled;
+    }
+
+    private function named(): array
+    {
+        $filled = [];
+        $filled['name'] = $this->given['name'];
+
+        return $filled;
+    }
+}`},
+		{"query-in-loop", "a relation that is already loaded", `
+use Illuminate\Database\Eloquent\Model;
+
+final class Crate extends Model
+{
+    public function labels() { return $this->hasMany(Crate::class); }
+}
+
+final class CrateReader
+{
+    public function filled(Crate $crate, array $relations): int
+    {
+        $count = 0;
+
+        foreach ($relations as $relation) {
+            $count += $crate->getRelation($relation)->first() === null ? 0 : 1;
+        }
+
+        return $count;
+    }
+
+    public function named(Crate $crate, array $names): array
+    {
+        $found = [];
+
+        foreach ($names as $name) {
+            $found[] = $crate->where('name', $name)->first(); // <-
+        }
+
+        return $found;
+    }
+}`},
+		{"repeated-record-shape", "records of the same length and values under other keys", `
+final class Reply
+{
+    private function __construct(public readonly array $said) {}
+
+    public static function of(array $said): self { return new self($said); }
+}
+
+final class Replies
+{
+    public function closed(string $token): Reply { return Reply::of(['status' => 'closed', 'value' => null, 'token' => $token]); } // <-
+
+    public function shut(int $token): Reply { return Reply::of(['status' => 'closed', 'value' => null, 'token' => $token + 1]); } // <-
+
+    public function sold(string $token): Reply { return Reply::of(['reason' => 'closed', 'buyer' => null, 'price' => $token]); }
+}`},
 	} {
 		t.Run(c.sin+" "+c.says, func(t *testing.T) {
 			root, source := t.TempDir(), "<?php\n\nnamespace Shop;\n"+c.source+"\n"

@@ -303,51 +303,76 @@
         "o"
       ],
       "expr": [
-        "or",
+        "and",
         [
-          "and",
+          "or",
           [
-            "in",
-            "$o.parent.kind",
-            "loop",
-            "comprehension-clause"
+            "and",
+            [
+              "in",
+              "$o.parent.kind",
+              "loop",
+              "comprehension-clause"
+            ],
+            [
+              "=",
+              "$o.role",
+              "iterable"
+            ]
           ],
           [
-            "=",
-            "$o.role",
-            "iterable"
+            "and",
+            [
+              "=",
+              "$o.parent.kind",
+              "call"
+            ],
+            [
+              "=",
+              "$o.role",
+              "callee"
+            ],
+            [
+              "=",
+              [
+                "count",
+                "$o.parent.arguments"
+              ],
+              0
+            ],
+            [
+              "in",
+              "$o.parent.parent.kind",
+              "loop",
+              "comprehension-clause"
+            ],
+            [
+              "=",
+              "$o.parent.role",
+              "iterable"
+            ]
           ]
         ],
         [
-          "and",
+          "not",
           [
-            "=",
-            "$o.parent.kind",
-            "call"
-          ],
-          [
-            "=",
-            "$o.role",
-            "callee"
-          ],
-          [
-            "=",
+            "proven",
             [
-              "count",
-              "$o.parent.arguments"
-            ],
-            0
-          ],
-          [
-            "in",
-            "$o.parent.parent.kind",
-            "loop",
-            "comprehension-clause"
-          ],
-          [
-            "=",
-            "$o.parent.role",
-            "iterable"
+              "assignable",
+              [
+                "case",
+                [
+                  "=",
+                  "$o.parent.kind",
+                  "call"
+                ],
+                {
+                  "true": "$o.parent"
+                },
+                "$o"
+              ],
+              "option"
+            ]
           ]
         ]
       ]

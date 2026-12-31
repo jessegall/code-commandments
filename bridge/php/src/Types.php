@@ -163,7 +163,7 @@ final class Types
         }
         foreach ($class->getAttribute('documentedProperties', []) as $documented => $type) {
             if (! array_key_exists($documented, $properties)) {
-                $properties[$documented] = $type;
+                $properties[$documented] = isset($type['element']) ? ['keyword' => 'array'] + $type : $type;
             }
         }
         $traits = [];
