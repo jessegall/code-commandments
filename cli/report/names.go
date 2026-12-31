@@ -28,6 +28,8 @@ type Names struct {
 
 // NamesOf are the names a project goes by: what the journal says, the project's own manifests, its folder and its Git
 // remote, and the account that works in it.
+const unknownProject = "the project's name"
+
 func NamesOf(folder string) Names {
 	var names Names
 	var known []string
@@ -35,9 +37,13 @@ func NamesOf(folder string) Names {
 		names.scoped(known...)
 	} else if checkout := git.ProjectRoot(folder); checkout != "" {
 		names.Projects = append(names.Projects, filepath.Base(folder), filepath.Base(checkout))
-		names.scoped(remoteOf(checkout))
+		remote := remoteOf(checkout)
+		names.scoped(remote)
+		if remote == "" {
+			names.Unknown = append(names.Unknown, unknownProject)
+		}
 	} else {
-		names.Unknown = append(names.Unknown, "the name of the project's folder and of its Git remote")
+		names.Unknown = append(names.Unknown, unknownProject)
 	}
 
 	if composer, read := jsonfile.Read(filepath.Join(folder, "composer.json")); read {

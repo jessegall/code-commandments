@@ -24,10 +24,11 @@ type journalInput struct {
 	Default     string                  `json:"default,omitempty"`
 	Properties  map[string]journalInput `json:"properties,omitempty"`
 	Items       *journalInput           `json:"items,omitempty"`
+	Required    []string                `json:"required,omitempty"`
 }
 
 func journalTools() []journalTool {
-	return []journalTool{checkTool(), nextTool(), verifyTool(), sinsTool()}
+	return []journalTool{checkTool(), nextTool(), verifyTool(), sinsTool(), reportDraftTool()}
 }
 
 func checkTool() journalTool {
@@ -79,5 +80,29 @@ func sinsTool() journalTool {
 		}},
 		Runs:    runsNow,
 		Command: []string{"commandments", "sins", "{input.keys}", "--list={data}"},
+	}
+}
+
+func reportDraftTool() journalTool {
+	place := journalInput{Type: "object", Properties: map[string]journalInput{
+		"file": {Type: "string", Description: "The file, as a path from the root of the project."},
+		"from": {Type: "integer", Description: "The first line."},
+		"to":   {Type: "integer", Description: "The last line."},
+	}, Required: []string{"file", "from", "to"}}
+
+	return journalTool{
+		ID:          "report_draft",
+		Title:       "Write a report of a wrong finding",
+		Description: "Writes a report for the makers of Code Commandments about a finding that is wrong, and sends nothing. Use it only when the code is right and the rule is wrong, never to put a finding off. Do not copy code: name the lines, and the tool reads them, replaces what is sensitive by neutral words and runs the rule again on what is left. Read the notes it gives back and repair what they name before you send its title and body anywhere.",
+		Input: journalInput{Type: "object", Properties: map[string]journalInput{
+			"rule":     {Type: "string", Description: "The rule that gave the finding, as the check names it."},
+			"message":  {Type: "string", Description: "The text of the finding, as the check gave it."},
+			"wrong":    {Type: "string", Description: "What is wrong about the finding."},
+			"expected": {Type: "string", Description: "What the rule should have done with this code."},
+			"why":      {Type: "string", Description: "Why that is right. The reader does not know the project."},
+			"places":   {Type: "array", Description: "The code it is about, in at most 5 files: first the place the rule points at, then what the rule looks up elsewhere, such as the parent class, the interface or the caller.", Items: &place},
+		}, Required: []string{"rule", "wrong", "expected", "why", "places"}},
+		Runs:    runsNow,
+		Command: []string{"commandments", "report", "draft", "--from={input}", "--files={copy}"},
 	}
 }
