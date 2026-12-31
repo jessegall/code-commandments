@@ -329,7 +329,7 @@ func (c *cutter) take(line contract.Line, raw []byte) error {
 				return err
 			}
 		}
-		c.kept.keep(c.header, line.File, raw)
+		c.kept.keep(c.header, line, raw)
 
 		return c.cut(line.File, raw)
 	case line.Program != nil:
@@ -359,7 +359,7 @@ func (c *cutter) cutStanding(owner string) error {
 	}
 	decoder := contract.KeptUnder(c.header)
 	for _, line := range c.standing[owner] {
-		raw, err := c.kept.writtenLine(line.record)
+		raw, err := c.kept.writtenLine(line.record, line.variant)
 		if err != nil {
 			continue
 		}

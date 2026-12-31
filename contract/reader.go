@@ -21,6 +21,18 @@ type Line struct {
 	ReadSet  *ReadSet  `json:"readSet,omitempty"`
 	Program  *Program  `json:"program,omitempty"`
 	Trailer  *Trailer  `json:"trailer,omitempty"`
+
+	packs *packer
+}
+
+// Packed is the file this line holds in the form a cache keeps, each of its strings as marked writes it: as Each packed
+// it, or for a line made in this process, from what was written of it.
+func (l Line) Packed(raw []byte, marked func(string) string) ([]byte, error) {
+	if l.packs == nil {
+		return Pack(raw, marked)
+	}
+
+	return l.packs.line(marked), nil
 }
 
 // Declared is what a bridge parsed a file to learn before it could read the files asked for, in the bridge's own
@@ -56,6 +68,7 @@ type Reader struct {
 	done    bool
 	held    *interned
 	sets    map[string]*ReadSet
+	packs   bool
 }
 
 func NewReader(r io.Reader) *Reader {
@@ -92,6 +105,9 @@ func (r *Reader) Next() (Line, error) {
 	if err != nil {
 		return Line{}, fmt.Errorf("line %d: %w", r.number, err)
 	}
+	if r.packs && line.File != nil {
+		line.packs = packing(line.File)
+	}
 	if err := r.accept(line); err != nil {
 		return Line{}, fmt.Errorf("line %d: %w", r.number, err)
 	}
@@ -109,7 +125,7 @@ func (r *Reader) Stream() (*Stream, error) {
 
 func (r *Reader) Tallied(tally func()) (*Stream, error) {
 	stream := &Stream{}
-	err := r.Each(func(line Line, _ []byte) error {
+	err := r.each(false, func(line Line, _ []byte) error {
 		switch {
 		case line.Header != nil:
 			stream.Header = *line.Header
@@ -133,8 +149,13 @@ func (r *Reader) Tallied(tally func()) (*Stream, error) {
 	return stream, err
 }
 
+// Each hands over every line as it was written and, of a file line, packed as well.
 func (r *Reader) Each(each func(line Line, raw []byte) error) error {
-	*r = Reader{scanner: r.scanner, number: r.number}
+	return r.each(true, each)
+}
+
+func (r *Reader) each(packs bool, each func(line Line, raw []byte) error) error {
+	*r = Reader{scanner: r.scanner, number: r.number, packs: packs}
 	for {
 		line, err := r.Next()
 		if err == io.EOF {

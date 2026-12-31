@@ -87,15 +87,17 @@ func Pack(raw []byte, marked func(string) string) ([]byte, error) {
 		return nil, err
 	}
 
-	return packed(file, marked), nil
+	return packing(file).line(marked), nil
 }
 
-// Unpack is the file line a packed one was made of, as a bridge writes it.
-func Unpack(raw []byte, unmarked func(string) string) ([]byte, error) {
+// Unpack is the file line a packed one was made of, as a bridge writes it, naming its read sets by the ids given.
+func Unpack(raw []byte, unmarked func(string) string, readSets []string) ([]byte, error) {
 	file, err := unpacked(raw, unmarked)
 	if err != nil {
 		return nil, err
 	}
+
+	file.ReadSets = readSets
 
 	return json.Marshal(Line{File: file})
 }
@@ -104,10 +106,14 @@ func IsPacked(raw []byte) bool {
 	return bytes.HasPrefix(raw, []byte(packedMark))
 }
 
-func packed(file *File, marked func(string) string) []byte {
+func packing(file *File) *packer {
 	p := newPacker()
 	fileShape().write(p, reflect.ValueOf(file).Elem())
 
+	return p
+}
+
+func (p *packer) line(marked func(string) string) []byte {
 	out := appendText([]byte(packedMark), fieldNames())
 	out = binary.AppendUvarint(out, uint64(len(p.strings)))
 	for _, text := range p.strings {

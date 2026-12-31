@@ -217,14 +217,14 @@ func (k *keptLines) fileOf(reader *contract.Kept, record string) (*contract.File
 	return found, err
 }
 
-// writtenLine is a record's line as its bridge wrote it.
-func (k *keptLines) writtenLine(record string) ([]byte, error) {
+// writtenLine is a record's line as its bridge wrote it, naming the read sets of the variant it was kept under.
+func (k *keptLines) writtenLine(record string, variant readVariant) ([]byte, error) {
 	raw, err := usedLine(record)
 	if err != nil || !contract.IsPacked(raw) {
 		return k.unmarked(raw), err
 	}
 
-	return contract.Unpack(raw, k.unmarkedPath)
+	return contract.Unpack(raw, k.unmarkedPath, variant.index().Sets)
 }
 
 func (k *keptLines) pack(record string, raw []byte) {
@@ -272,7 +272,8 @@ func (k *keptLines) standingOnWhatTheyRead(files []string, readsOf []readVariant
 
 // keep takes a file line a bridge just wrote: its outline is kept at once, and the line is staged until settle files it
 // under its contents and the outlines of every file its tree read, which a line later in the stream may bring.
-func (k *keptLines) keep(header contract.Header, file *contract.File, raw []byte) {
+func (k *keptLines) keep(header contract.Header, line contract.Line, raw []byte) {
+	file := line.File
 	if k.folder == "" || !header.Bridge.Reads || file.Context {
 		return
 	}
@@ -280,15 +281,7 @@ func (k *keptLines) keep(header contract.Header, file *contract.File, raw []byte
 	k.keepOutline(file)
 
 	variant := k.variantOf(file)
-	if len(variant.sets) > 0 {
-		named, err := namingDigests(raw, variant.index().Sets)
-		if err != nil {
-			return
-		}
-		raw = named
-	}
-
-	packed, err := contract.Pack(raw, k.marked)
+	packed, err := line.Packed(raw, k.marked)
 	if err != nil {
 		return
 	}

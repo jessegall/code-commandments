@@ -54,7 +54,7 @@ func TestAPackedLineReadsAsTheLineItWasMadeOf(t *testing.T) {
 		if !reflect.DeepEqual(read, written) {
 			t.Errorf("%s reads otherwise packed", written.Path)
 		}
-		line, err := Unpack(held, unchanged)
+		line, err := Unpack(held, unchanged, written.ReadSets)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -70,7 +70,7 @@ func TestAPackedLineHoldsEveryFactANodeCanCarry(t *testing.T) {
 	filled(reflect.ValueOf(rare).Elem())
 	facts.RareFacts = rare
 	written := &File{Path: "/a.go", Root: &Node{Kind: "file", Facts: facts, Parts: Parts{{Role: "one", Nodes: []*Node{{ID: 1, Kind: "name"}}}, {Role: "none", List: true, Nodes: []*Node{}}}}, Comments: []Comment{}}
-	read, err := unpacked(packed(written, unchanged), unchanged)
+	read, err := unpacked(packing(written).line(unchanged), unchanged)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -191,5 +191,26 @@ func TestALinePackedBeforeAFieldMovedStillReads(t *testing.T) {
 	}
 	if read.Root.Span.Start != want.Root.Span.End || read.Root.Span.End != want.Root.Span.Start || read.Root.Span.Line != want.Root.Span.Line {
 		t.Errorf("fields named in another order read as %v of %v", read.Root.Span, want.Root.Span)
+	}
+}
+
+func TestAStreamHandsOverEachFilePackedAsItWasWritten(t *testing.T) {
+	var held []byte
+	err := NewReader(strings.NewReader(stream(header, handler, trailer))).Each(func(line Line, _ []byte) (failed error) {
+		if line.File != nil {
+			held, failed = line.Packed(nil, unchanged)
+		}
+
+		return failed
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	read, err := unpacked(held, unchanged)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if written, _ := decodedFile([]byte(handler)); !reflect.DeepEqual(read, written) {
+		t.Error("the file packed while its stream was read holds what the reader made of it, not what the bridge wrote")
 	}
 }
