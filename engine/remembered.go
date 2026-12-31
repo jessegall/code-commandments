@@ -23,6 +23,9 @@ type Verdict struct {
 	Found       map[int][]int    `json:",omitempty"`
 	Marks       map[int][]Mark   `json:",omitempty"`
 	Looked      map[int][]Looked `json:",omitempty"`
+	// inUse says whether the answers were asked for since the memory was last saved, which is by the run going on: those
+	// are never forgotten to make room for others.
+	inUse bool
 }
 
 // Looked is what a rule found in a file and what it looked up in the whole tree to find it: the lookups by their print,
@@ -191,6 +194,7 @@ func (r *Remembered) Parts(codebase *Codebase, read func(paths []string) map[str
 		verdict, held := r.files[print]
 		if printed && held && !expired(verdict.Used, now) {
 			if part, known := asking.answerIn(verdict); known {
+				verdict.inUse = true
 				r.renew(verdict, now)
 				parts[file.Path] = part
 
@@ -380,6 +384,7 @@ func (r *Remembered) known(one unjudged, now time.Time) ([]int, []Mark, bool) {
 		return nil, nil, false
 	}
 
+	verdict.inUse = true
 	r.renew(verdict, now)
 
 	return answer.Found, answer.Marks, true
@@ -476,16 +481,21 @@ func (m *Memory) Verdicts() []Verdict {
 	m.forgetExpired(m.now())
 	m.changed = false
 
+	now := m.now().UnixNano()
 	verdicts := make([]Verdict, 0, len(m.files))
 	for _, verdict := range m.files {
-		verdicts = append(verdicts, verdict.copied())
+		kept := verdict.copied()
+		if verdict.inUse {
+			kept.Used, verdict.Used, verdict.inUse = now, now, false
+		}
+		verdicts = append(verdicts, kept)
 	}
 
 	return verdicts
 }
 
 func (v *Verdict) copied() Verdict {
-	return Verdict{v.Fingerprint, v.Used, slices.Clone(v.Judged), maps.Clone(v.Found), maps.Clone(v.Marks), maps.Clone(v.Looked)}
+	return Verdict{Fingerprint: v.Fingerprint, Used: v.Used, Judged: slices.Clone(v.Judged), Found: maps.Clone(v.Found), Marks: maps.Clone(v.Marks), Looked: maps.Clone(v.Looked)}
 }
 
 func MergedVerdicts(older, newer []Verdict, renumbered []int, now time.Time) []Verdict {
@@ -583,21 +593,27 @@ func (m *Memory) fresh(fingerprint uint64, now time.Time) *Verdict {
 		m.files[fingerprint] = verdict
 	}
 
-	verdict.Used = now.UnixNano()
+	verdict.Used, verdict.inUse = now.UnixNano(), true
 
 	return verdict
 }
 
+// forgetTheOldest makes room once more files are remembered than the memory may hold, but never lets go of one this run
+// has asked for: the next rule would ask about that file anew, and fill the memory again.
 func (m *Memory) forgetTheOldest() {
 	if m.most <= 0 || len(m.files) <= m.most {
 		return
 	}
 
-	fingerprints := slices.SortedFunc(maps.Keys(m.files), func(one, other uint64) int {
-		return cmp.Compare(m.files[one].Used, m.files[other].Used)
-	})
+	var unused []uint64
+	for fingerprint, verdict := range m.files {
+		if !verdict.inUse {
+			unused = append(unused, fingerprint)
+		}
+	}
+	slices.SortFunc(unused, func(one, other uint64) int { return cmp.Compare(m.files[one].Used, m.files[other].Used) })
 
-	for _, fingerprint := range fingerprints[:len(fingerprints)-m.most*3/4] {
+	for _, fingerprint := range unused[:min(len(unused), len(m.files)-m.most*3/4)] {
 		delete(m.files, fingerprint)
 	}
 }

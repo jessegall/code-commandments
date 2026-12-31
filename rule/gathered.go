@@ -114,17 +114,25 @@ func (r Rule) Gather(codebase *engine.Codebase, remembered *engine.Remembered) (
 		prints[file.Path], _ = standing(file)
 	}
 
+	// Every file with a part in a group asks what it gives, so it is worked out once: a group may hold most of the tree.
+	gave := map[uint64]uint64{}
+
 	return g.find, func(lookup uint64) uint64 {
 		holding, isGroup := g.shared[lookup]
 		if !isGroup {
 			return named(lookup)
+		}
+		if print, known := gave[lookup]; known {
+			return print
 		}
 		given := make([]uint64, len(holding))
 		for at, path := range holding {
 			given[at] = prints[path]
 		}
 
-		return engine.PrintOfAll(given)
+		gave[lookup] = engine.PrintOfAll(given)
+
+		return gave[lookup]
 	}
 }
 
@@ -190,6 +198,7 @@ func (g *grouping) find(codebase *engine.Codebase) ([]engine.Match, map[string][
 	g.partsIn(unread)
 
 	var groups []row
+	var members [][]value
 	at, name := map[string]int{}, groupName(*g.asked.Find.Pipeline[g.split].GroupBy)
 	for _, file := range g.scope {
 		if !needed[file.Path] {
@@ -200,20 +209,20 @@ func (g *grouping) find(codebase *engine.Codebase) ([]engine.Match, map[string][
 				continue
 			}
 			key := g.keyed(each)
-			met, isMet := at[key]
-			if !isMet {
-				at[key] = len(groups)
-				groups = append(groups, each)
-
-				continue
-			}
-			value, _ := each.named(name)
-			before, _ := groups[met].named("rows")
-			members, _ := listOf(before)
 			more, _ := each.named("rows")
 			joining, _ := listOf(more)
-			groups[met] = row{}.with(name, value).with("rows", known(slices.Concat(members, joining)))
+			met, isMet := at[key]
+			if !isMet {
+				met = len(groups)
+				at[key] = met
+				groups, members = append(groups, each), append(members, nil)
+			}
+			members[met] = append(members[met], joining...)
 		}
+	}
+	for met, group := range groups {
+		value, _ := group.named(name)
+		groups[met] = row{}.with(name, value).with("rows", known(members[met]))
 	}
 
 	var emitted []row

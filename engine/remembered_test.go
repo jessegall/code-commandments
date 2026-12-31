@@ -559,6 +559,7 @@ func TestAMemoryAtItsBoundForgetsTheOldest(t *testing.T) {
 	codebase, paths := treeHolding(t, "<?php one", "<?php two")
 
 	memory.Find(codebase.Reporting(paths[0]), detector.find)
+	memory.Verdicts()
 	at = at.Add(time.Minute)
 	memory.Find(codebase.Reporting(paths[1]), detector.find)
 	asked := detector.asked
@@ -568,6 +569,22 @@ func TestAMemoryAtItsBoundForgetsTheOldest(t *testing.T) {
 
 	if detector.asked != asked+1 {
 		t.Errorf("the oldest file was not forgotten: asked %d after %d", detector.asked, asked)
+	}
+}
+
+func TestAMemoryNeverForgetsWhatTheRunGoingOnAskedFor(t *testing.T) {
+	at := time.Unix(1000, 0)
+	memory := engine.Remembering(func() time.Time { return at })
+	memory.AtMost(1)
+	detector := &asking{}
+	codebase, _ := treeHolding(t, "<?php one", "<?php two", "<?php three")
+
+	memory.Find(codebase, detector.find)
+	at = at.Add(time.Minute)
+	memory.Find(codebase, detector.find)
+
+	if detector.asked != 3 {
+		t.Errorf("a run over more files than the memory holds asked %d answers for 3 files", detector.asked)
 	}
 }
 

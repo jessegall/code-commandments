@@ -189,10 +189,27 @@ func (r Rule) AdviceFor(finding engine.Match) string {
 	if asked.Find.Advice == nil {
 		return strings.Join(finding.MarkOf(asked.Sin.Name).Advice, " · ")
 	}
-	advice := evaluation{definitions: asked.Definitions, site: finding, parameters: r.parameters(), codebase: finding.Codebase()}
-	advice.relations = rows{advice, finding.Codebase(), asked.Find.Relations, map[string][]value{}}.relationRows
+	advice := r.advising(finding.Codebase())
+	advice.site = finding
 
 	return stringOf(advice.evaluate(*asked.Find.Advice, bindings{}.with(asked.Find.As, known(finding))))
+}
+
+// advises names what a rule reads to advise on its findings in a codebase.
+type advises struct {
+	rule string
+}
+
+// advising is what the advice on every finding of the rule is read with: the rows of the project and their index are
+// built for the first finding, never again for each.
+func (r Rule) advising(codebase *engine.Codebase) evaluation {
+	return engine.Analysis(codebase, advises{identified(r)}, func(codebase *engine.Codebase) evaluation {
+		asked := r.compiled()
+		advice := evaluation{definitions: asked.Definitions, parameters: r.parameters(), codebase: codebase, rowIndexes: &sync.Map{}}
+		advice.relations = rows{advice, codebase, asked.Find.Relations, map[string][]value{}}.relationRows
+
+		return advice
+	})
 }
 
 func (r Rule) GroupsFindings() bool {
