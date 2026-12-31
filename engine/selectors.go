@@ -5,27 +5,20 @@ func (c *Codebase) Where(check Check) *Query {
 }
 
 func (c *Codebase) WhereKind(kinds ...string) *Query {
-	queries.Add(1)
-
-	return &Query{selected: func(yield func(Match) bool) {
-		for _, kind := range kinds {
-			for _, file := range c.opened() {
-				for _, node := range file.OfKind(kind) {
-					if !yield(Match{node: node, file: file}) {
-						return
-					}
-				}
-			}
-		}
-	}}
+	return KindsIn(c.opened, kinds...)
 }
 
 func (c *Codebase) WhereKindReadAsContext(kinds ...string) *Query {
+	return KindsIn(c.Files, kinds...)
+}
+
+// KindsIn is every node of the kinds in some files, kind by kind and file by file.
+func KindsIn(files func() []*File, kinds ...string) *Query {
 	queries.Add(1)
 
 	return &Query{selected: func(yield func(Match) bool) {
 		for _, kind := range kinds {
-			for _, file := range c.files {
+			for _, file := range files() {
 				for _, node := range file.OfKind(kind) {
 					if !yield(Match{node: node, file: file}) {
 						return

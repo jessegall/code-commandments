@@ -223,6 +223,28 @@ func (r *Remembered) Parts(codebase *Codebase, read func(paths []string) map[str
 	return parts
 }
 
+// Starting is the nodes of some files that pass what a rule asks of them alone, asked only of the files it does not
+// remember. A file is remembered here under what it and the files it read hold, so an edit elsewhere asks it nothing.
+func (r *Remembered) Starting(codebase *Codebase, files []*File, read func(files []*File) []Match) []Match {
+	across := Analysis(codebase, printsAcrossKey{}, printsAcrossOf)
+	if !across.whole {
+		return read(files)
+	}
+	passing, asked, twins := r.recalled(printsOf(files, across.of))
+	if len(asked) == 0 {
+		return passing
+	}
+	unread := slices.DeleteFunc(slices.Clone(files), func(file *File) bool {
+		_, isAsked := asked[file.Path]
+
+		return !isAsked && !slices.Contains(twins, file.Path)
+	})
+	started := read(unread)
+	r.remember(asked, slices.DeleteFunc(slices.Clone(started), func(start Match) bool { return slices.Contains(twins, start.File()) }), nil)
+
+	return append(passing, started...)
+}
+
 func (r *Remembered) lookingUp(gives func(lookup uint64) uint64) *Remembered {
 	return &Remembered{Memory: r.Memory, rule: r.rule, marking: r.marking, gives: gives}
 }

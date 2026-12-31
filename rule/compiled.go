@@ -21,7 +21,12 @@ type pass struct {
 	run  func(file) file
 }
 
-var passes = []pass{{"order", orderedFile}, {"file", fileAsked}}
+var passes = []pass{{"order", orderedFile}, {"file", fileAsked}, {startsPass, asWritten}}
+
+// startsPass changes nothing of the rule itself: with it on, a judging remembers which nodes a rule can start from.
+const startsPass = "starts"
+
+func asWritten(read file) file { return read }
 
 func passesOn() []string {
 	off := strings.Split(os.Getenv("COMMANDMENTS_RULE_PASSES_OFF"), ",")

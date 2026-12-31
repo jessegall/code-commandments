@@ -204,7 +204,7 @@ func judgeRows(asked file, codebase *engine.Codebase, parameters value) Judged {
 	run.evaluation.relations = run.relationRows
 	written := asked.Find
 
-	return reported(asked, run.stages(run.from(written.From, written.As), written.Pipeline))
+	return reported(asked, run.stages(run.from(written.From, written.As, written.Pipeline), written.Pipeline))
 }
 
 // reported is what the rows a pipeline ends with emit, each node once.
@@ -232,48 +232,35 @@ func reported(asked file, emitting []row) Judged {
 	return judged
 }
 
-// from is the rows of a source, each bound to the name given.
-func (r rows) from(names source, as string) []row {
-	var started []row
-	for _, name := range names {
-		for _, item := range r.relationRows(name) {
-			started = append(started, row{}.with(as, item))
-		}
-	}
-
-	return started
+// from is the rows a pipeline over the files a run reports starts with, each bound to the name given.
+func (r rows) from(names source, as string, pipeline []stage) []row {
+	return r.starting(r.codebase.Reported(), names, as, pipeline)
 }
 
-func (r rows) relationFrom(names source, as string) []row {
+// relationFrom is the rows a relation starts with: it reads every file, also those the run does not report.
+func (r rows) relationFrom(names source, as string, pipeline []stage) []row {
+	return r.starting(r.codebase.Files(), names, as, pipeline)
+}
+
+func (r rows) starting(files []*engine.File, names source, as string, pipeline []stage) []row {
 	var started []row
 	for _, name := range names {
 		_, isRelation := r.relations[name]
 		_, isProgram := programRelations[name]
-		items := r.relationRows(name)
-		if !isRelation && !isProgram {
-			items = r.contextRows(name)
+		if isRelation || isProgram {
+			for _, item := range r.relationRows(name) {
+				started = append(started, row{}.with(as, item))
+			}
+
+			continue
 		}
-		for _, item := range items {
-			started = append(started, row{}.with(as, item))
+		kinds, _ := selected([]string{name})
+		for _, site := range r.startsIn(files, kinds, as, pipeline) {
+			started = append(started, row{}.with(as, known(site)))
 		}
 	}
 
 	return started
-}
-
-func (r rows) contextRows(name string) []value {
-	key := "read as context: " + name
-	if built, done := r.built[key]; done {
-		return built
-	}
-	kinds, _ := selected([]string{name})
-	var items []value
-	for _, site := range r.codebase.WhereKindReadAsContext(kinds...).Get() {
-		items = append(items, known(site))
-	}
-	r.built[key] = items
-
-	return items
 }
 
 func (r rows) relationRows(name string) []value {
@@ -313,7 +300,7 @@ func (r rows) build(defined relation) []value {
 	as := cmp.Or(defined.As, "item")
 	projects := slices.ContainsFunc(defined.Pipeline, func(step stage) bool { return step.Project != nil })
 	var items []value
-	for _, each := range r.stages(r.relationFrom(defined.From, as), defined.Pipeline) {
+	for _, each := range r.stages(r.relationFrom(defined.From, as, defined.Pipeline), defined.Pipeline) {
 		if projects {
 			items = append(items, asRecord(each))
 		} else {

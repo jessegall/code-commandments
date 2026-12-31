@@ -161,7 +161,7 @@ func (r Rule) judge(codebase *engine.Codebase, lookedFor map[string][]uint64) Ju
 		}
 	}
 	ruledOut := map[*engine.File]bool{}
-	for _, site := range codebase.WhereKind(kinds...).Get() {
+	for _, site := range r.selects(codebase, asking, kinds) {
 		out, isAsked := ruledOut[site.Source()]
 		if !isAsked {
 			named(site, func() { out = asking(site).rulesOutTheFile(asked, site) })
