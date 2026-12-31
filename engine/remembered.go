@@ -28,10 +28,12 @@ type Verdict struct {
 // Looked is what a rule found in a file and what it looked up in the whole tree to find it: the lookups by their print,
 // and the print of all they gave. The answer stands in every tree where the same lookups give the same.
 type Looked struct {
-	Up    []uint64
-	Gave  uint64
-	Found []int  `json:",omitempty"`
-	Marks []Mark `json:",omitempty"`
+	Up   []uint64
+	Gave uint64
+	// Keys are the groups the file has a part in, for a rule that groups what it reads over the whole tree.
+	Keys  []uint64 `json:",omitempty"`
+	Found []int    `json:",omitempty"`
+	Marks []Mark   `json:",omitempty"`
 }
 
 // mostLooked is how many trees one version of a file keeps an answer of a rule for, the newest first: the checkouts of a
@@ -171,6 +173,50 @@ func (r *Remembered) FindLookingUp(codebase *Codebase, find LookingFind, gives f
 	}
 
 	return r.lookingUp(gives).asking(codebase, find, across.of)
+}
+
+// Parts is what a rule read in each file a codebase reports to put it into groups, asked only for the files it does not
+// remember or whose lookups give something else now.
+func (r *Remembered) Parts(codebase *Codebase, read func(paths []string) map[string]Looked, gives func(lookup uint64) uint64) map[string]Looked {
+	across := Analysis(codebase.Whole(), printsAcrossKey{}, printsAcrossOf)
+	asking := r.lookingUp(gives)
+	parts := map[string]Looked{}
+	prints := map[string]uint64{}
+	var unknown []string
+
+	r.mu.Lock()
+	now := r.now()
+	for _, file := range codebase.opened() {
+		print, printed := across.of(file)
+		verdict, held := r.files[print]
+		if printed && held && !expired(verdict.Used, now) {
+			if part, known := asking.answerIn(verdict); known {
+				r.renew(verdict, now)
+				parts[file.Path] = part
+
+				continue
+			}
+		}
+		unknown = append(unknown, file.Path)
+		if printed {
+			prints[file.Path] = print
+		}
+	}
+	r.mu.Unlock()
+
+	fresh := read(unknown)
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	for path, part := range fresh {
+		part.Gave = asking.gaveAll(part.Up)
+		parts[path] = part
+		if print, printed := prints[path]; printed {
+			r.fresh(print, now).lookedUp(r.rule, part)
+			r.changed = true
+		}
+	}
+
+	return parts
 }
 
 func (r *Remembered) lookingUp(gives func(lookup uint64) uint64) *Remembered {
@@ -520,7 +566,7 @@ func (r *Remembered) remember(asked map[string]unjudged, matches []Match, looked
 
 		verdict := r.fresh(one.fingerprint, now)
 		if up := looked[path]; len(up) > 0 {
-			verdict.lookedUp(r.rule, Looked{up, r.gaveAll(up), found[path], marks[path]})
+			verdict.lookedUp(r.rule, Looked{Up: up, Gave: r.gaveAll(up), Found: found[path], Marks: marks[path]})
 		} else {
 			verdict.judged(r.rule, found[path], marks[path])
 		}

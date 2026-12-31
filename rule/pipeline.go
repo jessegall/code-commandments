@@ -203,10 +203,15 @@ func judgeRows(asked file, codebase *engine.Codebase, parameters value) Judged {
 	defer run.evaluation.kept.done()
 	run.evaluation.relations = run.relationRows
 	written := asked.Find
-	started := run.from(written.From, written.As)
+
+	return reported(asked, run.stages(run.from(written.From, written.As), written.Pipeline))
+}
+
+// reported is what the rows a pipeline ends with emit, each node once.
+func reported(asked file, emitting []row) Judged {
 	var judged Judged
 	seen := map[*contract.Node]bool{}
-	for _, each := range run.stages(started, written.Pipeline) {
+	for _, each := range emitting {
 		emitted, isEmitted := each.named(emittedRow)
 		site, isNode := nodeOf(emitted)
 		if !isEmitted || !isNode || !site.Exists() {
@@ -439,10 +444,7 @@ func (r rows) stage(current []row, step stage) []row {
 // grouped is one row per distinct group key: the key under the name the key's reference starts at (key when it is no
 // reference), and the rows it groups under rows. A row whose key is unknown joins no group.
 func (r rows) grouped(current []row, by Expr) []row {
-	name := "key"
-	if by.IsReference() && len(by.Reference) == 1 {
-		name = by.Name()
-	}
+	name := groupName(by)
 	var keys []string
 	members := map[string][]value{}
 	values := map[string]value{}
@@ -464,6 +466,14 @@ func (r rows) grouped(current []row, by Expr) []row {
 	}
 
 	return grouped
+}
+
+func groupName(by Expr) string {
+	if by.IsReference() && len(by.Reference) == 1 {
+		return by.Name()
+	}
+
+	return "key"
 }
 
 // expanded is one row per record a group holds: the record's own names restored, the group's kept, and the record

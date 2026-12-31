@@ -17,6 +17,25 @@ type LookingUp interface {
 	JudgedIn(codebase *engine.Codebase) *engine.Codebase
 }
 
+// NamesWhatItAsks says whether a rule that stands on the whole tree is asked again only for the files whose lookups or
+// groups changed.
+func NamesWhatItAsks(detector Detector) bool {
+	looking, looks := detector.(LookingUp)
+	gathering, gathers := detector.(Gathering)
+
+	return looks && looking.NamesItsLookups() || gathers && gathering.GathersGroups()
+}
+
+// askingByLookups is how such a rule finds in a codebase, and what each of its lookups gives there.
+func askingByLookups(detector Detector, codebase *engine.Codebase) (engine.LookingFind, func(lookup uint64) uint64) {
+	if gathering, gathers := detector.(Gathering); gathers && gathering.GathersGroups() {
+		return gathering.Gather(codebase, memories.Of(identified(detector)+itsGroups+acrossTheTree))
+	}
+	looking := detector.(LookingUp)
+
+	return looking.FindNamingLookups, whatLookupsGive(looking, codebase)
+}
+
 // The kinds of lookup a rule names. Each gives nodes of other files, or for the last two one list for the whole program.
 const (
 	lookedForReferrers    = "referrers"
@@ -93,8 +112,11 @@ func (e evaluation) declarationsIn(codebase *engine.Codebase, symbol string) []e
 // of the whole program, and no list of every text in it. A rule that reports another node than the one it
 // asks about may report it in another file, whose answer would then hang on lookups made for this one.
 func (r Rule) NamesItsLookups() bool {
-	return r.StandsOnTheTree() && r.reportsWhatItSelects() && r.read.Find.From == nil && len(r.read.Find.Relations) == 0 &&
-		!r.applies(func(operator string) bool { return operator == "programTexts" || slices.Contains(rowReaders, operator) })
+	return r.StandsOnTheTree() && r.reportsWhatItSelects() && r.read.Find.From == nil && len(r.read.Find.Relations) == 0 && !r.readsMoreThanItNames()
+}
+
+func (r Rule) readsMoreThanItNames() bool {
+	return r.applies(func(operator string) bool { return operator == "programTexts" || slices.Contains(rowReaders, operator) })
 }
 
 func (r Rule) reportsWhatItSelects() bool {

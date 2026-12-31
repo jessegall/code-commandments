@@ -34,7 +34,7 @@ func TestRulesNamingTheirLookupsRememberWhatAFreshJudgingFinds(t *testing.T) {
 			var looking []rule.Detector
 			for _, judged := range each.engines {
 				for _, shipped := range rules.Of(judged) {
-					if named, able := shipped.(rule.LookingUp); able && named.NamesItsLookups() {
+					if rule.NamesWhatItAsks(shipped) {
 						looking = append(looking, shipped)
 					}
 				}
