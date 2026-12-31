@@ -64,7 +64,7 @@ case "$common/" in
 esac
 
 # A temp folder the host sees at the same path: a test hands its temp files to the Roslyn bridge, whose
-# container the host's docker mounts them into. Go's own build files stay inside the container.
+# container the host's docker mounts them into.
 scratch=$(cd "$(mktemp -d "${TMPDIR:-/tmp}/commandments-dev.XXXXXX")" && pwd -P)
 running=""
 
@@ -106,7 +106,7 @@ run() {
         -v "code-commandments-cache-$tag:/root/.cache"
         -e GOCACHE=/root/go/build
         -e GOMEMLIMIT=1200MiB -e GOMAXPROCS=2 -e GOFLAGS="-p=2 -parallel=2"
-        -e TMPDIR="$scratch" -e GOTMPDIR=/tmp
+        -e TMPDIR="$scratch"
         -e COMMANDMENTS_ROSLYN=docker
         -w "$cwd"
         "$image" "$@")
