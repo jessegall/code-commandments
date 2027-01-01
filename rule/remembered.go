@@ -239,7 +239,7 @@ func (k Kept) with(newer Kept, now time.Time) Kept {
 	}
 
 	merged := func(older, newer []engine.Verdict) []engine.Verdict {
-		return engine.Newest(engine.MergedVerdicts(older, newer, renumbered, now), mostRemembered)
+		return engine.Newest(engine.MergedVerdicts(older, newer, renumbered, now), max(mostRemembered, len(newer)))
 	}
 
 	return Kept{rules, merged(k.Own, newer.Own), merged(k.Across, newer.Across)}

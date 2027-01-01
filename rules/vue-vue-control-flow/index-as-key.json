@@ -11,8 +11,8 @@
     ],
     "skill": "vue/vue-control-flow",
     "description": "`:key` bound to the `v-for` index — a positional key corrupts state when the list reorders or an item is inserted",
-    "rule": "Key a `v-for` by a stable identity (`:key=\"item.id\"`), never the loop index — unless plain strings or numbers, or rows of them, are rendered as markup that keeps no state, where the place is their only identity.",
-    "unless": "Plain strings or numbers, or rows of them, rendered as markup that keeps no state may use the index: the place is their only identity. So may a list written out in the code, which never changes its order."
+    "rule": "Key a `v-for` by a stable identity (`:key=\"item.id\"`), never the loop index — unless plain strings or numbers, or rows of them, are rendered as markup that keeps no state, or a computed cuts the rows out of a text: there the place is their only identity.",
+    "unless": "Plain strings or numbers, or rows of them, rendered as markup that keeps no state may use the index: the place is their only identity. So may a list written out in the code, which never changes its order. So may the pieces a computed cuts out of a text: they are made anew each time the text changes, so a key by the object would draw every one of them again."
   },
   "definitions": {
     "elementsOf": {
@@ -197,6 +197,164 @@
           ]
         ]
       ]
+    },
+    "cutFromText": {
+      "args": [
+        "x"
+      ],
+      "expr": [
+        "some",
+        [
+          "list",
+          [
+            "tree.heldValue",
+            [
+              "declarationOf",
+              "$x"
+            ]
+          ]
+        ],
+        "v",
+        [
+          "and",
+          [
+            "=",
+            "$v.kind",
+            "call"
+          ],
+          [
+            "=",
+            "$v.callee.name",
+            "computed"
+          ],
+          [
+            "some",
+            "$v.arguments",
+            "g",
+            [
+              "and",
+              [
+                "=",
+                "$g.value.kind",
+                "function"
+              ],
+              [
+                "or",
+                [
+                  "mapsPlainItems",
+                  "$g.value"
+                ],
+                [
+                  "some",
+                  [
+                    "given",
+                    "$g.value"
+                  ],
+                  "r",
+                  [
+                    "isMadeOfPlainValues",
+                    "$r"
+                  ]
+                ]
+              ]
+            ]
+          ]
+        ]
+      ]
+    },
+    "mapsPlainItems": {
+      "args": [
+        "f"
+      ],
+      "expr": [
+        "some",
+        [
+          "ownDescendants",
+          "$f",
+          "call"
+        ],
+        "c",
+        [
+          "and",
+          [
+            "in",
+            "$c.callee.member.name",
+            "map",
+            "flatMap"
+          ],
+          [
+            "=",
+            [
+              "get",
+              [
+                "elementType",
+                "$c.callee.subject.resolved"
+              ],
+              "kind"
+            ],
+            "keyword"
+          ]
+        ]
+      ]
+    },
+    "given": {
+      "args": [
+        "f"
+      ],
+      "expr": [
+        "case",
+        [
+          "=",
+          "$f.body.kind",
+          "block"
+        ],
+        {
+          "true": [
+            "flatten",
+            [
+              "map",
+              [
+                "ownDescendants",
+                "$f",
+                "return"
+              ],
+              "n",
+              "$n.values"
+            ]
+          ]
+        },
+        [
+          "list",
+          "$f.body"
+        ]
+      ]
+    },
+    "isMadeOfPlainValues": {
+      "args": [
+        "r"
+      ],
+      "expr": [
+        "and",
+        [
+          "=",
+          "$r.kind",
+          "call"
+        ],
+        [
+          "nonempty",
+          "$r.arguments"
+        ],
+        [
+          "every",
+          "$r.arguments",
+          "a",
+          [
+            "=",
+            "$a.value.resolved.kind",
+            "keyword"
+          ]
+        ]
+      ]
     }
   },
   "find": {
@@ -325,8 +483,15 @@
               "reference"
             ],
             [
-              "writtenOut",
-              "$loop.iterable"
+              "or",
+              [
+                "writtenOut",
+                "$loop.iterable"
+              ],
+              [
+                "cutFromText",
+                "$loop.iterable"
+              ]
             ]
           ]
         ]

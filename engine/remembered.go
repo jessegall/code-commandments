@@ -23,6 +23,9 @@ type Verdict struct {
 	Found       map[int][]int    `json:",omitempty"`
 	Marks       map[int][]Mark   `json:",omitempty"`
 	Looked      map[int][]Looked `json:",omitempty"`
+	// inUse says whether the answers were asked for since the memory was last saved, which is by the run going on: those
+	// are never forgotten to make room for others.
+	inUse bool
 }
 
 // Looked is what a rule found in a file and what it looked up in the whole tree to find it: the lookups by their print,
@@ -150,13 +153,86 @@ func (r *Remembered) FindAcross(codebase *Codebase, find func(*Codebase) []Match
 	return r.finding(codebase, find, across.of)
 }
 
+// FindOverTheTree is what a rule standing on the whole tree finds. Once it was asked about every file of a tree, one
+// entry says so for the tree and only the files it found something in are kept, as every edit makes a tree of its own.
 func (r *Remembered) FindOverTheTree(codebase *Codebase, find func(*Codebase) []Match) []Match {
 	over := Analysis(codebase, printsOverTheTreeKey{}, printsOverTheTreeOf)
 	if !over.whole {
 		return find(codebase)
 	}
+	opened := codebase.opened()
+	if found, known := r.foundInTree(over, codebase.owned(), codebase.reporting); known {
+		CountedRemembered(len(opened))
 
-	return r.finding(codebase, find, over.of)
+		return found
+	}
+	if len(opened) < len(codebase.owned()) {
+		return r.finding(codebase, find, over.of)
+	}
+	CountedJudged(len(opened))
+	found := slices.DeleteFunc(find(codebase), func(match Match) bool { return match.file.dependency })
+	asked := map[string]unjudged{}
+	for _, match := range found {
+		print, printed := over.of(match.file)
+		asked[match.File()] = unjudged{match.file, print, printed}
+	}
+	if r.remember(asked, found, nil) {
+		r.mu.Lock()
+		defer r.mu.Unlock()
+		r.fresh(over.asked(), r.now()).judged(r.rule, foundIn(len(asked)), nil)
+		r.changed = true
+	}
+
+	return found
+}
+
+// asked is the print of the entry that says a rule was asked about every file of the tree.
+func (p printsAcross) asked() uint64 {
+	return combined(p.tree, uint64(len(p.own)))
+}
+
+// foundIn is how an entry for a whole tree holds the number of files a rule found something in, so a tree of which a
+// file was forgotten is asked again.
+func foundIn(files int) []int {
+	if files == 0 {
+		return nil
+	}
+
+	return []int{files}
+}
+
+// foundInTree is what a rule found in the files reported of a tree it was asked about whole.
+func (r *Remembered) foundInTree(over printsAcross, files []*File, reporting map[string]bool) ([]Match, bool) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+
+	now := r.now()
+	asked, held := r.files[over.asked()]
+	if !held || expired(asked.Used, now) || !asked.judgedBy(r.rule) {
+		return nil, false
+	}
+	var found []Match
+	holding := 0
+	if len(asked.Found[r.rule]) > 0 {
+		for _, file := range files {
+			print, printed := over.of(file)
+			ids, marks, known := r.known(unjudged{file, print, printed}, now)
+			if !known || len(ids) == 0 {
+				continue
+			}
+			holding++
+			if len(reporting) == 0 || reporting[file.Path] {
+				found = append(found, r.answered(file, ids, marks)...)
+			}
+		}
+	}
+	if !slices.Equal(asked.Found[r.rule], foundIn(holding)) {
+		return nil, false
+	}
+	asked.inUse = true
+	r.renew(asked, now)
+
+	return found, true
 }
 
 // LookingFind is what a rule found in a codebase, and what it looked up in the whole tree for each file it was asked about.
@@ -191,6 +267,7 @@ func (r *Remembered) Parts(codebase *Codebase, read func(paths []string) map[str
 		verdict, held := r.files[print]
 		if printed && held && !expired(verdict.Used, now) {
 			if part, known := asking.answerIn(verdict); known {
+				verdict.inUse = true
 				r.renew(verdict, now)
 				parts[file.Path] = part
 
@@ -217,6 +294,28 @@ func (r *Remembered) Parts(codebase *Codebase, read func(paths []string) map[str
 	}
 
 	return parts
+}
+
+// Starting is the nodes of some files that pass what a rule asks of them alone, asked only of the files it does not
+// remember. A file is remembered here under what it and the files it read hold, so an edit elsewhere asks it nothing.
+func (r *Remembered) Starting(codebase *Codebase, files []*File, read func(files []*File) []Match) []Match {
+	across := Analysis(codebase, printsAcrossKey{}, printsAcrossOf)
+	if !across.whole {
+		return read(files)
+	}
+	passing, asked, twins := r.recalled(printsOf(files, across.of))
+	if len(asked) == 0 {
+		return passing
+	}
+	unread := slices.DeleteFunc(slices.Clone(files), func(file *File) bool {
+		_, isAsked := asked[file.Path]
+
+		return !isAsked && !slices.Contains(twins, file.Path)
+	})
+	started := read(unread)
+	r.remember(asked, slices.DeleteFunc(slices.Clone(started), func(start Match) bool { return slices.Contains(twins, start.File()) }), nil)
+
+	return append(passing, started...)
 }
 
 func (r *Remembered) lookingUp(gives func(lookup uint64) uint64) *Remembered {
@@ -259,7 +358,14 @@ func (r *Remembered) KnownCleanLookingUp(codebase *Codebase, gives func(lookup u
 func (r *Remembered) KnownCleanOverTheTree(codebase *Codebase) bool {
 	over := Analysis(codebase, printsOverTheTreeKey{}, printsOverTheTreeOf)
 
-	return over.whole && r.knownCleanUnder(codebase, over.of)
+	if !over.whole {
+		return false
+	}
+	if found, known := r.foundInTree(over, codebase.owned(), codebase.reporting); known {
+		return len(found) == 0
+	}
+
+	return r.knownCleanUnder(codebase, over.of)
 }
 
 func (r *Remembered) KnownCleanForward(codebase *Codebase) bool {
@@ -380,6 +486,7 @@ func (r *Remembered) known(one unjudged, now time.Time) ([]int, []Mark, bool) {
 		return nil, nil, false
 	}
 
+	verdict.inUse = true
 	r.renew(verdict, now)
 
 	return answer.Found, answer.Marks, true
@@ -476,16 +583,21 @@ func (m *Memory) Verdicts() []Verdict {
 	m.forgetExpired(m.now())
 	m.changed = false
 
+	now := m.now().UnixNano()
 	verdicts := make([]Verdict, 0, len(m.files))
 	for _, verdict := range m.files {
-		verdicts = append(verdicts, verdict.copied())
+		kept := verdict.copied()
+		if verdict.inUse {
+			kept.Used, verdict.Used, verdict.inUse = now, now, false
+		}
+		verdicts = append(verdicts, kept)
 	}
 
 	return verdicts
 }
 
 func (v *Verdict) copied() Verdict {
-	return Verdict{v.Fingerprint, v.Used, slices.Clone(v.Judged), maps.Clone(v.Found), maps.Clone(v.Marks), maps.Clone(v.Looked)}
+	return Verdict{Fingerprint: v.Fingerprint, Used: v.Used, Judged: slices.Clone(v.Judged), Found: maps.Clone(v.Found), Marks: maps.Clone(v.Marks), Looked: maps.Clone(v.Looked)}
 }
 
 func MergedVerdicts(older, newer []Verdict, renumbered []int, now time.Time) []Verdict {
@@ -535,7 +647,8 @@ func Newest(verdicts []Verdict, most int) []Verdict {
 	return slices.Clip(verdicts[:most])
 }
 
-func (r *Remembered) remember(asked map[string]unjudged, matches []Match, looked map[string][]uint64) {
+// remember keeps what a rule found in the files it was asked about, and says whether it could keep all of it.
+func (r *Remembered) remember(asked map[string]unjudged, matches []Match, looked map[string][]uint64) bool {
 	found := map[string][]int{}
 	marks := map[string][]Mark{}
 	unanswerable := map[string]bool{}
@@ -558,9 +671,12 @@ func (r *Remembered) remember(asked map[string]unjudged, matches []Match, looked
 	defer r.mu.Unlock()
 
 	now := r.now()
+	all := true
 
 	for path, one := range asked {
 		if !one.printed || unanswerable[path] {
+			all = false
+
 			continue
 		}
 
@@ -574,6 +690,8 @@ func (r *Remembered) remember(asked map[string]unjudged, matches []Match, looked
 	}
 
 	r.forgetTheOldest()
+
+	return all
 }
 
 func (m *Memory) fresh(fingerprint uint64, now time.Time) *Verdict {
@@ -583,21 +701,27 @@ func (m *Memory) fresh(fingerprint uint64, now time.Time) *Verdict {
 		m.files[fingerprint] = verdict
 	}
 
-	verdict.Used = now.UnixNano()
+	verdict.Used, verdict.inUse = now.UnixNano(), true
 
 	return verdict
 }
 
+// forgetTheOldest makes room once more files are remembered than the memory may hold, but never lets go of one this run
+// has asked for: the next rule would ask about that file anew, and fill the memory again.
 func (m *Memory) forgetTheOldest() {
 	if m.most <= 0 || len(m.files) <= m.most {
 		return
 	}
 
-	fingerprints := slices.SortedFunc(maps.Keys(m.files), func(one, other uint64) int {
-		return cmp.Compare(m.files[one].Used, m.files[other].Used)
-	})
+	var unused []uint64
+	for fingerprint, verdict := range m.files {
+		if !verdict.inUse {
+			unused = append(unused, fingerprint)
+		}
+	}
+	slices.SortFunc(unused, func(one, other uint64) int { return cmp.Compare(m.files[one].Used, m.files[other].Used) })
 
-	for _, fingerprint := range fingerprints[:len(fingerprints)-m.most*3/4] {
+	for _, fingerprint := range unused[:min(len(unused), len(m.files)-m.most*3/4)] {
 		delete(m.files, fingerprint)
 	}
 }
@@ -638,6 +762,8 @@ type printsAcrossKey struct{}
 // place among files of the same bytes, whose answers can differ.
 type printsAcross struct {
 	whole bool
+	// tree is the print of every file of the tree together.
+	tree  uint64
 	own   map[*contract.File]uint64
 	mixed map[*contract.File]uint64
 }
@@ -709,7 +835,7 @@ func (c *Codebase) mixedUnder(tree uint64, own map[*contract.File]uint64, printO
 		met[print]++
 	}
 
-	return printsAcross{true, own, mixed}
+	return printsAcross{true, tree, own, mixed}
 }
 
 // standingOn is what a file's answer of a cross-file rule stands on besides its own contents: the contents of the

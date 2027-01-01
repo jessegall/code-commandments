@@ -23,7 +23,8 @@ import (
 const changesPerProject = 15
 
 // A rule that names what it looks up in the whole tree answers from memory exactly what it would find anew, whichever
-// file came or went in between, and is not asked about every file again. Each project is parsed once, some of its files
+// file came or went in between, and is not asked about every file again. So does a rule that stands on the whole tree,
+// which remembers the nodes it can start from. Each project is parsed once, some of its files
 // twice under another name, and every turn judges it without one file that shares a name with a file holding a finding.
 func TestRulesNamingTheirLookupsRememberWhatAFreshJudgingFinds(t *testing.T) {
 	for _, each := range projects {
@@ -31,11 +32,13 @@ func TestRulesNamingTheirLookupsRememberWhatAFreshJudgingFinds(t *testing.T) {
 			continue
 		}
 		t.Run(each.folder, func(t *testing.T) {
-			var looking []rule.Detector
+			var looking, standing []rule.Detector
 			for _, judged := range each.engines {
 				for _, shipped := range rules.Of(judged) {
 					if rule.NamesWhatItAsks(shipped) {
 						looking = append(looking, shipped)
+					} else if rule.StandsOnTheTree(shipped) {
+						standing = append(standing, shipped)
 					}
 				}
 			}
@@ -47,16 +50,18 @@ func TestRulesNamingTheirLookupsRememberWhatAFreshJudgingFinds(t *testing.T) {
 			for range changesPerProject {
 				codebase := tree.without(without)
 				var found []string
-				for _, detector := range looking {
+				for _, detector := range slices.Concat(looking, standing) {
 					name := detector.Sin().Definition().Name
 					before := engine.Counted().Judged
 					remembered := placesOf(rule.FindRemembering(detector, codebase))
 					counted := int(engine.Counted().Judged - before)
+					t.Setenv("COMMANDMENTS_RULE_PASSES_OFF", "starts")
 					fresh := placesOf(engine.ProjectMatches(detector.Find(codebase)))
+					t.Setenv("COMMANDMENTS_RULE_PASSES_OFF", "")
 					if !slices.Equal(remembered, fresh) {
 						t.Errorf("without %s, %s remembers %v and finds %v", without, name, onlyIn(remembered, fresh), onlyIn(fresh, remembered))
 					}
-					if last, judged := earlier[name]; judged {
+					if last, judged := earlier[name]; judged && rule.NamesWhatItAsks(detector) {
 						asked, most = asked+counted, most+len(codebase.Files())
 						if elsewhere := append(onlyIn(fresh, last), onlyIn(last, fresh)...); slices.ContainsFunc(elsewhere, func(place string) bool { return !strings.HasPrefix(place, without+":") }) {
 							turned++
@@ -67,7 +72,7 @@ func TestRulesNamingTheirLookupsRememberWhatAFreshJudgingFinds(t *testing.T) {
 				}
 				without = tree.sharingAName(random, found)
 			}
-			t.Logf("%d rules, asked %d of %d, %d times a finding turned in a file that did not change", len(looking), asked, most, turned)
+			t.Logf("%d rules by their lookups and %d by where they start, asked %d of %d, %d times a finding turned in a file that did not change", len(looking), len(standing), asked, most, turned)
 			if turned == 0 {
 				t.Error("no file that went turned a finding in another, so nothing here proves a lookup")
 			}

@@ -535,6 +535,37 @@ func TestARuleStandingOnTheWholeTreeIsAskedAgainForEveryFileWhenAnyFileChanges(t
 	}
 }
 
+// An edit makes a tree of its own, so what is kept for one is an entry for the tree and one for each file with a finding.
+func TestAWholeTreeAnswerKeepsOneEntryForATreeWithoutFindings(t *testing.T) {
+	memory := engine.Remembering(time.Now)
+	detector := &asking{}
+	part, _ := treeReading(t, map[int][]int{1: {0}}, "<?php prices", "<?php cart", "<?php config")
+	tree := part.Reporting()
+
+	memory.FindOverTheTree(tree, detector.find)
+	if kept := len(memory.Verdicts()); kept != 1 {
+		t.Errorf("a tree without findings keeps %d entries, not 1", kept)
+	}
+
+	all := func(codebase *engine.Codebase) []engine.Match { return codebase.WhereFunction().Get() }
+	finding := engine.Remembering(time.Now)
+	first := finding.FindOverTheTree(tree, all)
+	again := finding.FindOverTheTree(tree, func(*engine.Codebase) []engine.Match {
+		t.Error("the same tree was asked again")
+
+		return nil
+	})
+	if len(first) == 0 || len(first) != len(again) {
+		t.Errorf("the tree gave %d findings and from memory %d", len(first), len(again))
+	}
+	one := first[0].File()
+	for _, match := range finding.FindOverTheTree(tree.Reporting(one), all) {
+		if match.File() != one {
+			t.Errorf("a judging of %s alone gave a finding in %s", one, match.File())
+		}
+	}
+}
+
 func TestTheSameTreeInAnotherCheckoutSharesTheCombinedPrint(t *testing.T) {
 	memory := engine.Remembering(time.Now)
 	detector := &asking{}
@@ -559,6 +590,7 @@ func TestAMemoryAtItsBoundForgetsTheOldest(t *testing.T) {
 	codebase, paths := treeHolding(t, "<?php one", "<?php two")
 
 	memory.Find(codebase.Reporting(paths[0]), detector.find)
+	memory.Verdicts()
 	at = at.Add(time.Minute)
 	memory.Find(codebase.Reporting(paths[1]), detector.find)
 	asked := detector.asked
@@ -568,6 +600,22 @@ func TestAMemoryAtItsBoundForgetsTheOldest(t *testing.T) {
 
 	if detector.asked != asked+1 {
 		t.Errorf("the oldest file was not forgotten: asked %d after %d", detector.asked, asked)
+	}
+}
+
+func TestAMemoryNeverForgetsWhatTheRunGoingOnAskedFor(t *testing.T) {
+	at := time.Unix(1000, 0)
+	memory := engine.Remembering(func() time.Time { return at })
+	memory.AtMost(1)
+	detector := &asking{}
+	codebase, _ := treeHolding(t, "<?php one", "<?php two", "<?php three")
+
+	memory.Find(codebase, detector.find)
+	at = at.Add(time.Minute)
+	memory.Find(codebase, detector.find)
+
+	if detector.asked != 3 {
+		t.Errorf("a run over more files than the memory holds asked %d answers for 3 files", detector.asked)
 	}
 }
 

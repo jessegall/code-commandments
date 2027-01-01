@@ -59,6 +59,6 @@ exit: 1
 [1m35 sins[0m across 1 skill.
 
 --- stderr
-· read 167 files in <took> (0 from the cache, 167 by the bridges), judged in <took> (3 rule answers from memory, 1500 asked): 35 sins
+· read 169 files in <took> (0 from the cache, 169 by the bridges), judged in <took> (3 rule answers from memory, 1518 asked): 35 sins
 
 --- files

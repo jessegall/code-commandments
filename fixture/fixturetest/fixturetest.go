@@ -96,6 +96,8 @@ func NoRuleOutgrowsItsTree(t testing.TB, small, large *engine.Codebase, rules []
 		t.Fatal("no rule was handed in, so this test would pass by looking at nothing")
 	}
 
+	// A rule that remembers from the small tree where it starts would cost less over it than a first judging does.
+	t.Setenv("COMMANDMENTS_RULE_PASSES_OFF", "starts")
 	grown := fixture.Grown(small, large, fixture.Proven(rules))
 
 	for _, each := range grown[:min(5, len(grown))] {
