@@ -142,7 +142,7 @@ func TestAReportOnTheProjectsOwnRuleSaysWhereToChangeIt(t *testing.T) {
 	asked := aReport(place{"app/Order.php", 1, 2})
 	asked.Rule = "raw-sql"
 
-	if _, err := draftOf(asked, root, "v9.9.9"); err == nil || !strings.Contains(err.Error(), "`raw-sql` is a rule of this project itself, in .commandments/custom") {
+	if _, err := draftOf(asked, root, "v9.9.9"); err == nil || !strings.Contains(err.Error(), "`raw-sql` is a rule of this project itself") {
 		t.Errorf("the report on a rule of the project says %v", err)
 	}
 }

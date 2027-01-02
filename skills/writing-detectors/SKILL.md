@@ -1,6 +1,6 @@
 ---
 name: commandments-writing-detectors
-description: "How to write a commandment of your OWN — a project-local rule that judges every file from then on. Read this BEFORE writing or changing a rule in `.commandments/custom/`, when the user asks for a new rule/check/detector, when `commandments make` points you here, or when you are about to reach for a regex to inspect code."
+description: "How to write a commandment of your OWN — a project-local rule that judges every file from then on. Read this BEFORE writing or changing a rule in `commandments/detectors/`, when the user asks for a new rule/check/detector, when `commandments make` points you here, or when you are about to reach for a regex to inspect code."
 ---
 
 # Writing your own commandments
@@ -10,12 +10,25 @@ description: "How to write a commandment of your OWN — a project-local rule th
 
 ## A rule is a question the engine answers
 
-A rule of your own is a `.json` file in `.commandments/custom/`, in that folder or any folder under it, so a
-project with rules for several parts of its code groups them by what they protect (`custom/core/`,
-`custom/viewer/`). It is written in the same format as every rule the tool ships, `commandments:generic-rule/v2`,
+A rule of your own is a `.json` file in `commandments/detectors/`, in that folder or any folder under it, so a
+project with rules for several parts of its code groups them by what they protect (`detectors/core/`,
+`detectors/viewer/`). It is written in the same format as every rule the tool ships, `commandments:generic-rule/v2`,
 and judged by the same engine. A rule is named by its FILE wherever it sits, so moving one into a folder leaves
 every mention of it in the config standing, and two files of one name are both refused rather than one of them
 quietly winning. A file in an older format is refused, naming the file and the format to rewrite it in.
+
+The folder `commandments/` stands in the root of the project, where everybody finds it, and is committed like any
+other source:
+
+| In `commandments/` | What it holds |
+|---|---|
+| `detectors/` | the rules, one file each |
+| `samples/` | the code that proves them; no judge reads it |
+| `skills/` | the skills your rules point at |
+| `lists.json` | the words several rules share |
+
+The former folder `.commandments/custom/` is still read beside it. `commandments rule move` moves what it holds to
+`commandments/`, with `git mv` where git tracks it.
 
 ```json
 {
@@ -337,8 +350,8 @@ judged.
 <!-- END: rule-checks -->
 
 **A list of words, named once.** Several rules often check against the same words, and editing that list in four
-files is how the fifth word ends up in three of them. Declare it once in a `lists.json` under
-`.commandments/custom/` — the one file name there that is not a rule, read wherever it sits — and name it where
+files is how the fifth word ends up in three of them. Declare it once in
+`commandments/lists.json`, or in a `lists.json` in any folder of `detectors/`, and name it where
 the words would go:
 
 ```json
@@ -382,10 +395,9 @@ The ready rules are `no-debug-calls`, `no-todo-comments`, `max-parameters`, `max
 starting point, not a verdict: read its query, change the numbers and names to the project's, and prove
 it on samples of your own.
 
-That writes `NoRawSqlDetector.json` and, when the skill is new, `skills/no-raw-sql/SKILL.md` into
-`.commandments/custom/`, turns the rule on under `detectors` in `.commandments/config.json`, and prints
-the rest of the process. The folder is kept out of the `.commandments/` gitignore: they are your rules,
-so commit them.
+That writes `detectors/NoRawSqlDetector.json` and, when the skill is new, `skills/no-raw-sql/SKILL.md` into
+`commandments/`, turns the rule on under `detectors` in `.commandments/config.json`, and prints
+the rest of the process. They are your rules, so commit them.
 
 ## Let one rule into a folder the project excludes
 
@@ -540,11 +552,11 @@ of its nodes ask.
 ## Prove it fires — a rule nobody has watched is a guess
 
 A rule that parses is not a rule that works. **Write samples**: files under
-`.commandments/custom/samples/` holding every form you mean to catch **and the near-misses you must NOT
+`commandments/samples/` holding every form you mean to catch **and the near-misses you must NOT
 catch**, each marked by a comment above it:
 
 ```php
-// .commandments/custom/samples/RawSql.php
+// commandments/samples/RawSql.php
 // @sin NoRawSqlDetector
 DB::select('select * from orders');
 // @sin NoRawSqlDetector
@@ -577,7 +589,11 @@ the mark is missed where it stands, and the finding is unmarked where it is. `ru
 sees both in one file, but the mistake is easy and the reason is worth knowing: a sample marks a line in
 every language, PHP included.
 
-**A sample is judged by your other rules too.** It sits in the project, so a sample written to prove one rule
+**Keep your build out of the samples.** No judge reads `commandments/samples/`, but it is an ordinary folder to your
+compiler and your linter: `go build ./...` and a C# project in the root take in the files there. Leave the folder out
+in their own settings; for Go a `go.mod` of its own in `samples/` is enough.
+
+**A sample is judged by your other rules too.** `rule prove` runs them all, so a sample written to prove one rule
 can be flagged by another, and then `rule prove` fails that other rule on code you wrote as a fixture. Write
 samples that would pass review, or mark them `@righteous` for the rules they trip.
 
@@ -638,6 +654,7 @@ never against what the code happens to do today.
 | `commandments rule prove [path]` | check every rule of the project flags exactly the code its samples mark, and nothing else |
 | `commandments rule prove --all [path]` | check every shipped rule and every rule of the project against each fixture project under the path (tests/Fixtures by default): what each missed, flagged unmarked, flagged as righteous and flagged as fixed |
 | `commandments rule trace <Rule> <file> --line=N [--lines=A-B] [--within=folder]` | ask a rule of every node it selects on that line, or in that range of lines (where only the nodes its where lets through are shown), and print each part of its where, let and having with what it answered, the folder read whole as its own project (the file's own folder by default) |
+| `commandments rule move` | move the project's own rules, samples, skills and lists from .commandments/custom/ to commandments/, with git mv where git tracks them; a second run finds nothing left to move |
 | `commandments rule schema` | print the JSON Schema of a rule file |
 | `commandments rule check` | load every installed rule and print each file that cannot be read; fails when one cannot |
 | `commandments rule export <folder>` | write the installed rules into a folder, to edit them: a file there at the same path replaces the installed one when COMMANDMENTS_RULES names the folder or it sits beside the binary as rules/ |

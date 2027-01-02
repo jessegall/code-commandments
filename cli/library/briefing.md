@@ -141,8 +141,8 @@ catch — it can become a rule that judges every file from then on. Scaffold it:
 your frontend sources — a Vue component or a TypeScript module)
 
 That writes the rule a commandment is — `<Name>Detector.json`, naming the sin
-and the query that finds it — into `.commandments/custom/`, with the skill that
-teaches the fix (`skills/<slug>/SKILL.md`) when no existing one does, turns the
+and the query that finds it — into `commandments/detectors/`, with the skill that
+teaches the fix (`commandments/skills/<slug>/SKILL.md`) when no existing one does, turns the
 rule on in this project's config, and prints the rest of the process. The
 folder is committed like any other source: these are the project's rules.
 **Load the `commandments-writing-detectors`

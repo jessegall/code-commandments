@@ -13,7 +13,7 @@ import (
 	"github.com/jessegall/code-commandments/sins"
 )
 
-// The origins a rule file comes from: shipped with the tool, or written by the project under .commandments/custom.
+// The origins a rule file comes from: shipped with the tool, or written by the project under commandments/detectors.
 const (
 	Installed = "installed"
 	Project   = "project"

@@ -1,4 +1,4 @@
-// Package custom reads a project's own commandments from .commandments/custom/: its skills, each a folder holding a SKILL.md, and its detectors, each a rule file.
+// Package custom reads a project's own commandments from commandments/, and from the former .commandments/custom/: its skills, each a folder holding a SKILL.md, and its detectors, each a rule file.
 package custom
 
 import (
@@ -20,8 +20,6 @@ import (
 	"github.com/jessegall/code-commandments/walk"
 )
 
-const SkillsFolder = "skills"
-
 const order = 1_000_000
 
 // Skill is one of the project's own skills: a folder holding its SKILL.md, whose front matter names it.
@@ -34,7 +32,7 @@ func (s Skill) Definition() skill.Definition {
 	return s.definition
 }
 
-// Project is what a project keeps in its custom folder.
+// Project is what a project keeps of its own, and how many of its files still stand in the former folder.
 type Project struct {
 	Skills     []Skill
 	Rules      []rule.Rule
@@ -42,6 +40,7 @@ type Project struct {
 	Refused    []string
 	RefusedSin []string
 	Classes    []string
+	ToMove     int
 }
 
 func InForce(dir string) Project {
@@ -49,19 +48,15 @@ func InForce(dir string) Project {
 }
 
 func Load(root string) Project {
-	dir := workspace.CustomDir(root)
-	var project Project
+	project := Project{ToMove: len(Moves(root))}
+	var ruleFiles, listFiles []string
 
-	skills, _ := filepath.Glob(filepath.Join(dir, SkillsFolder, "*", "SKILL.md"))
-	sort.Strings(skills)
+	for _, home := range workspace.Homes(root) {
+		project.readSkills(root, home)
 
-	for _, path := range skills {
-		if own, read := readSkill(path); read {
-			project.Skills = append(project.Skills, own)
-		}
+		inRules, inLists := jsonUnder(home)
+		ruleFiles, listFiles = append(ruleFiles, inRules...), append(listFiles, inLists...)
 	}
-
-	ruleFiles, listFiles := jsonUnder(dir)
 
 	lists, err := readLists(root, listFiles)
 	if err != nil {
@@ -112,22 +107,42 @@ func Load(root string) Project {
 		}
 	}
 
-	for _, class := range workspace.CustomFiles(root) {
-		if relative, err := filepath.Rel(root, class); err == nil {
-			class = relative
+	for _, home := range workspace.Homes(root) {
+		for _, class := range home.Classes() {
+			project.Classes = append(project.Classes, fromRoot(root, class))
 		}
-
-		project.Classes = append(project.Classes, class)
 	}
 
 	return project
 }
 
-func jsonUnder(dir string) (ruleFiles, lists []string) {
-	for _, path := range walk.Files(dir, walk.Excluded{}, func(path string) bool {
-		inside, _ := filepath.Rel(dir, path)
+func (p *Project) readSkills(root string, home workspace.Home) {
+	skills, _ := filepath.Glob(filepath.Join(home.Skills, "*", "SKILL.md"))
+	sort.Strings(skills)
 
-		return strings.HasSuffix(path, ".json") && !slices.Contains(strings.Split(filepath.ToSlash(inside), "/"), SkillsFolder)
+	for _, path := range skills {
+		own, read := readSkill(path)
+		if !read {
+			continue
+		}
+
+		slug := own.definition.Slug
+		if at := slices.IndexFunc(p.Skills, func(held Skill) bool { return held.definition.Slug == slug }); at >= 0 {
+			p.Unreadable = append(p.Unreadable, fmt.Sprintf("%s: a skill named %s is read from %s as well, and a skill's name is its folder's; rename one of the two",
+				fromRoot(root, path), slug, fromRoot(root, p.Skills[at].Dir)))
+
+			continue
+		}
+
+		p.Skills = append(p.Skills, own)
+	}
+}
+
+func jsonUnder(home workspace.Home) (ruleFiles, lists []string) {
+	for _, path := range walk.Files(home.Rules, walk.Excluded{}, func(path string) bool {
+		inside, _ := filepath.Rel(home.Rules, path)
+
+		return strings.HasSuffix(path, ".json") && !slices.Contains(strings.Split(filepath.ToSlash(inside), "/"), filepath.Base(home.Skills))
 	}) {
 		if filepath.Base(path) == ListsFile {
 			lists = append(lists, path)
@@ -136,16 +151,14 @@ func jsonUnder(dir string) (ruleFiles, lists []string) {
 		}
 	}
 
+	if walk.IsFile(home.Lists) && !slices.Contains(lists, home.Lists) {
+		lists = append(lists, home.Lists)
+	}
+
 	sort.Strings(ruleFiles)
 	sort.Strings(lists)
 
 	return ruleFiles, lists
-}
-
-func RuleFiles(dir string) []string {
-	ruleFiles, _ := jsonUnder(dir)
-
-	return ruleFiles
 }
 
 func (p Project) skill(slug string) (skill.Skill, bool) {
@@ -225,7 +238,7 @@ func (p Project) Warnings(project config.Config) []string {
 
 	if len(missing) > 0 {
 		warnings = append(warnings, fmt.Sprintf("⚠ %d configured detector(s) are declared nowhere, and judge nothing:\n  %s\n"+
-			"  A project's own rules live in .commandments/custom/ as <Name>.json, in that folder or any folder under it — check they are present and committed.",
+			"  A project's own rules live in commandments/detectors/ as <Name>.json, in that folder or any folder under it — check they are present and committed.",
 			len(missing), strings.Join(missing, "\n  ")))
 	}
 

@@ -7,9 +7,11 @@ import (
 	"regexp"
 	"sort"
 	"strings"
+
+	"github.com/jessegall/code-commandments/cli/workspace"
 )
 
-const ListsFile = "lists.json"
+const ListsFile = workspace.ListsFile
 
 // Lists are the project's named lists, by name.
 type Lists map[string][]string

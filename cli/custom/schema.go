@@ -3,11 +3,11 @@ package custom
 import (
 	"bytes"
 	"os"
+	"slices"
 
 	"github.com/jessegall/code-commandments/cli/atomic"
 	"github.com/jessegall/code-commandments/cli/workspace"
 	"github.com/jessegall/code-commandments/rule"
-	"github.com/jessegall/code-commandments/walk"
 )
 
 func SchemaPath(root string) string {
@@ -15,7 +15,7 @@ func SchemaPath(root string) string {
 }
 
 func WriteSchema(root string) error {
-	if !walk.Exists(workspace.CustomDir(root)) {
+	if !slices.ContainsFunc(workspace.Homes(root), workspace.Home.Exists) {
 		return nil
 	}
 

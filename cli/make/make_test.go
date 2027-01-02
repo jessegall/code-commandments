@@ -44,7 +44,7 @@ func TestANewCommandmentIsARuleAndItsSkillTurnedOn(t *testing.T) {
 		t.Fatalf("exit %d\n%s", code, said)
 	}
 
-	for _, file := range []string{".commandments/custom/NoRawSqlDetector.json", ".commandments/custom/skills/no-raw-sql/SKILL.md"} {
+	for _, file := range []string{"commandments/detectors/NoRawSqlDetector.json", "commandments/skills/no-raw-sql/SKILL.md"} {
 		if _, err := os.Stat(filepath.Join(root, file)); err != nil || !strings.Contains(said, file) {
 			t.Errorf("%s not written and named\n%s", file, said)
 		}
@@ -55,7 +55,7 @@ func TestANewCommandmentIsARuleAndItsSkillTurnedOn(t *testing.T) {
 		t.Fatalf("the scaffold is not a rule the binary runs: %+v", loaded)
 	}
 
-	written, _ := os.ReadFile(filepath.Join(root, ".commandments/custom/NoRawSqlDetector.json"))
+	written, _ := os.ReadFile(filepath.Join(root, "commandments/detectors/NoRawSqlDetector.json"))
 	if schema, err := os.ReadFile(custom.SchemaPath(root)); err != nil || !bytes.Equal(schema, rule.Schema()) ||
 		!strings.Contains(string(written), `"$schema": "`+rule.Format+`"`) {
 		t.Errorf("the rule names no format the loader reads, or the schema is not written: %v\n%s", err, written)
@@ -122,9 +122,9 @@ func TestTheEdgeCasesOfANameAndASlug(t *testing.T) {
 		files []string
 		sin   string
 	}{
-		"the Detector suffix is dropped once": {[]string{"HTTPClientDetector"}, []string{"HTTPClientDetector.json", "skills/http-client/SKILL.md"}, "http-client"},
-		"a name that is its skill's":          {[]string{"Naming"}, []string{"NamingDetector.json", "skills/naming/SKILL.md"}, "naming"},
-		"a slug with a slash is one folder":   {[]string{"Thing", "--skill=team/house-rules"}, []string{"ThingDetector.json", "skills/team-house-rules/SKILL.md"}, "thing"},
+		"the Detector suffix is dropped once": {[]string{"HTTPClientDetector"}, []string{"detectors/HTTPClientDetector.json", "skills/http-client/SKILL.md"}, "http-client"},
+		"a name that is its skill's":          {[]string{"Naming"}, []string{"detectors/NamingDetector.json", "skills/naming/SKILL.md"}, "naming"},
+		"a slug with a slash is one folder":   {[]string{"Thing", "--skill=team/house-rules"}, []string{"detectors/ThingDetector.json", "skills/team-house-rules/SKILL.md"}, "thing"},
 	} {
 		root := t.TempDir()
 
@@ -133,7 +133,7 @@ func TestTheEdgeCasesOfANameAndASlug(t *testing.T) {
 		}
 
 		for _, file := range want.files {
-			if _, err := os.Stat(filepath.Join(root, ".commandments", "custom", file)); err != nil {
+			if _, err := os.Stat(filepath.Join(root, "commandments", file)); err != nil {
 				t.Errorf("%s: %s not written", name, file)
 			}
 		}

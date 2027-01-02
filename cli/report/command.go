@@ -58,7 +58,7 @@ func (Command) Help() help.Help {
 		Option(`--why="…"`, "with `report accept`: why the answer cannot be acted on, which the dashboard shows beside the row").
 		Option("--file=PATH --line=N", "the single-ref alias for --ref").
 		Note("Only rules the PACKAGE ships can be reported here. A finding printed as `[Name (custom)]` " +
-			"comes from a detector this project wrote into .commandments/custom/ — fix it there; a report " +
+			"comes from a detector this project wrote into commandments/detectors/ — fix it there; a report " +
 			"against it is refused.").
 		Note("Filing a detector-report RECORDS the sin it was about in .commandments/reports.json at the project root, which every " +
 			"worktree reads: a judge of that line then reads it as reported, with its issue, rather than as a sin to fix, " +
@@ -117,8 +117,8 @@ func (c Command) Run(in *cli.Input, console cli.Console) (int, error) {
 
 func detectorReport(in *cli.Input, detector, reason string, refs []Reference, version string, console cli.Console) int {
 	if own, found := ownRule(detector, workspace.ProjectRoot(workingFolder())); found {
-		console.Warn("✋ "+detector+" is THIS project's own rule — it lives in .commandments/custom/, not in the",
-			"  package (.commandments/custom/"+catalog.Name(own)+".json). Nothing upstream can fix it: tighten the rule there",
+		console.Warn("✋ "+detector+" is THIS project's own rule — not one of the",
+			"  package's ("+catalog.Name(own)+".json). Nothing upstream can fix it: tighten the rule there",
 			"  (a principled reject, never a name list) or drop it from the detectors in .commandments/config.json.")
 
 		return 2

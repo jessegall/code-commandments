@@ -51,8 +51,8 @@ func Schema(root string) []byte {
 					"agents":    list("Agents turned off, by name: ClaudeAgent or CodexAgent.", object{"type": "string", "pattern": ownRule}),
 				},
 			},
-			"detectors": list("The project's own detectors in .commandments/custom/, by name, turned on.", object{"type": "string", "pattern": ownRule}),
-			"packages":  list("The project's own exemption packages in .commandments/custom/, by name.", object{"type": "string", "pattern": ownRule}),
+			"detectors": list("The project's own detectors in commandments/detectors/, by name, turned on.", object{"type": "string", "pattern": ownRule}),
+			"packages":  list("The project's own exemption packages in commandments/detectors/, by name.", object{"type": "string", "pattern": ownRule}),
 			"public_contracts": object{
 				"type":                 "object",
 				"description":          "Public interface identities by engine. The lone-implementer-interface rule treats these as boundaries before they have consumers.",

@@ -41,6 +41,18 @@ func UndoLeavingOut(checkout string, paths ...string) (bool, error) {
 	return true, os.Remove(patterns)
 }
 
+func Move(root, from, to string) error {
+	if !Tracks(root, from) {
+		return os.Rename(filepath.Join(root, from), filepath.Join(root, to))
+	}
+
+	if said, err := wrote(root, "mv", "--", from, to); err != nil {
+		return fmt.Errorf("git mv %s %s: %s", from, to, said)
+	}
+
+	return nil
+}
+
 func TrackedIn(checkout, folder string) []string {
 	return nulSeparated(run(checkout, "ls-files", "-z", "--", folder))
 }

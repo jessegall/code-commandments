@@ -18,7 +18,7 @@ import (
 const twinsShown = 3
 
 const customNote = "Rules marked `(custom)` are THIS project's own, from " +
-	".commandments/custom/ — a wrong one is fixed there, never reported upstream."
+	"commandments/detectors/ — a wrong one is fixed there, never reported upstream."
 
 // Report is a run's findings grouped under the skill that fixes each, for the console and the checklist.
 type Report struct {

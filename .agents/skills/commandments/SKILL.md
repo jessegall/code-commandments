@@ -81,5 +81,5 @@ most:**
 - **`commandments-shared-behaviour-per-method`** — give each behaviour its own named method: a method whose body is one branch on a flag, or on whether an optional argument was given, is two methods sharing a name.
 - **`commandments-vue-mirrored-server-type`** — a hand-written TS type that mirrors a backend Data class is a duplicated contract — mark the Data class `#[TypeScript]`, generate the type, and import the generated one.
 - **`commandments-vue-server-calls`** — reach the server through one client module and the generated routes; never `fetch` from a component or write a server path by hand.
-- **`commandments-comments-only-on-types`** — Only a type carries a comment here, saying what it is for; read before writing any comment in this project. _(this project's own — `.commandments/custom/`)_
-- **`commandments-one-folder-funnel`** — Only package walk lists or walks the project's folders; read before listing a folder, walking a tree or reading a folder's entries anywhere in this project. _(this project's own — `.commandments/custom/`)_
+- **`commandments-comments-only-on-types`** — Only a type carries a comment here, saying what it is for; read before writing any comment in this project. _(this project's own)_
+- **`commandments-one-folder-funnel`** — Only package walk lists or walks the project's folders; read before listing a folder, walking a tree or reading a folder's entries anywhere in this project. _(this project's own)_

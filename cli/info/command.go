@@ -45,7 +45,7 @@ func (Command) Help() help.Help {
 		Note("The name is matched leniently, so `array-bag`, `ArrayBag` and `ArrayBagDetector` all " +
 			"resolve to the same rule. The worked example is read from the published skill, so it is " +
 			"the same code the skill teaches. Run `" + binary.Here() + " judge --list` for every rule there is.").
-		Note("A rule this project wrote into .commandments/custom/ is explained beside the shipped ones " +
+		Note("A rule this project wrote into commandments/detectors/ is explained beside the shipped ones " +
 			"and named as the project's own — those are the rules a reader is least likely to recognise.")
 }
 

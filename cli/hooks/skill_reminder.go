@@ -127,7 +127,7 @@ func (SkillReminder) Handle(event Event) Response {
 	}
 
 	var said []string
-	if told := SaidIn(event.Workspace()).Fresh(map[string]Narrowed{workspace.CustomDir(workspace.SettingsRoot(home)): Narrowed(warned)}); len(told) > 0 && warned != "" {
+	if told := SaidIn(event.Workspace()).Fresh(map[string]Narrowed{workspace.HomeIn(workspace.SettingsRoot(home)).Rules: Narrowed(warned)}); len(told) > 0 && warned != "" {
 		said = append(said, "Code Commandments: the project's own rules are not all judged:\n"+warned)
 	}
 	if len(fresh) > 0 {

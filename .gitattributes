@@ -10,5 +10,6 @@
 /.gitignore       export-ignore
 /phpunit.xml      export-ignore
 /.commandments    export-ignore
+/commandments     export-ignore
 /.claude          export-ignore
 /.journal         export-ignore

@@ -79,11 +79,11 @@ sha256 6bb6c5d1b62c2e88cf62169ad5e72c65a4e6c607ad15f796f5009a5d31d80d89
 === created .agents/skills/commandments-shared-value-objects/reference/detectors.md
 sha256 bc0fd6f38bd9a2b230da934b2283adf0208360cd692d6e20ceeb73ba6b6bc606
 === created .agents/skills/commandments-writing-detectors/SKILL.md
-sha256 2762f552f4cc8e45f3db68d00538d4addbae5f3c71754f4a0b7075cad64c2be4
+sha256 f4868174e1d2b847a6a2fd85f9f3ff604c3453bbbef9df588bbc16295b4aca8f
 === created .agents/skills/commandments-writing-detectors/reference/examples.md
 sha256 3a2c2c5de44b4d8bfc31a8b02426525192a8b423ad533b5170c95c4f06d56a6a
 === created .agents/skills/commandments/SKILL.md
-sha256 dd6d759cb0fdabb8a606d9d5cfbbe20437f7835023fb6814c44dff20389c1f5e
+sha256 611222709b284cb9e4f1280a2e46c106b16eb798af7e0c474024591c1be8b6c2
 === created .claude/settings.json
 {
     "hooks": {
@@ -164,7 +164,7 @@ Safe to delete — the conversion simply runs again on the next `composer update
 }
 
 === created .commandments/config.schema.json
-sha256 4c5d69557700c1fc1bff720ea7c5037c6f03f917c9680f1a51105fd72db5f89e
+sha256 2c0054fa5a5c5d94f42247d6c0e02aaaac80d56c47bdff9579bdea7b98d9e396
 === created .commandments/published-skills
 # The skills code-commandments published here, so it can retire its own and leave yours
 # alone. Regenerated on every sync; deleting it only means a retired skill lingers.

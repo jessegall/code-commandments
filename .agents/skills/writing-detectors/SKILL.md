@@ -31,7 +31,7 @@ teaches, the rule finds. There is no Go detector, no sin type and no language pa
 ```
 
 `rule/library.go` loads every file under `rules/` (embedded in the binary), its on-disk override and a project's
-`.commandments/custom/`, through one loader; `rule/evaluate.go` runs the `find`. A file enrols itself: there is
+`commandments/detectors/`, through one loader; `rule/evaluate.go` runs the `find`. A file enrols itself: there is
 no list to add it to. `aliases` keep every former name a config, a report or a marker may still use.
 
 ## The rules

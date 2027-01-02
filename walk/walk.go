@@ -24,6 +24,13 @@ var (
 
 const virtualEnvironment = "pyvenv.cfg"
 
+// The folders a project keeps its own commandments in: the visible folder in its root, its rules and its samples.
+const (
+	Commandments = "commandments"
+	Detectors    = "detectors"
+	Samples      = "samples"
+)
+
 // Reason is why the funnel refuses to step into a folder; the empty reason lets the walk go in.
 type Reason string
 
@@ -35,6 +42,7 @@ const (
 	Build      Reason = "build"
 	Worktree   Reason = "worktree"
 	Excluding  Reason = "excluded"
+	Sample     Reason = "sample"
 )
 
 func Files(root string, excluded Excluded, wanted func(string) bool) []string {
@@ -159,11 +167,21 @@ func Verdict(directory string, excluded Excluded) Reason {
 		return Build
 	case IsWorktree(directory):
 		return Worktree
+	case holdsSamples(directory):
+		return Sample
 	case excluded.Covers(directory):
 		return Excluding
 	}
 
 	return ""
+}
+
+// holdsSamples says whether the folder holds the samples of a project's own rules, code that is wrong on purpose: it
+// stands in a folder commandments, beside the detectors it proves.
+func holdsSamples(directory string) bool {
+	home := filepath.Dir(directory)
+
+	return filepath.Base(directory) == Samples && filepath.Base(home) == Commandments && IsFolder(home+"/"+Detectors)
 }
 
 // AllFiles is every entry under a folder of the tool's own that is not a folder, hidden ones included, in name order;

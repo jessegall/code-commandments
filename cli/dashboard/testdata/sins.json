@@ -338,7 +338,7 @@
                     },
                     {
                         "type": "text",
-                        "body": "A rule of this project's own — its description lives in `.commandments/custom/`."
+                        "body": "A rule of this project's own — its description lives in its rule file, in `commandments/detectors/`."
                     },
                     {
                         "type": "table",
@@ -384,7 +384,7 @@
                     },
                     {
                         "type": "text",
-                        "body": "A rule of this project's own — its description lives in `.commandments/custom/`."
+                        "body": "A rule of this project's own — its description lives in its rule file, in `commandments/detectors/`."
                     }
                 ]
             }

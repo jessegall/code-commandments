@@ -48,7 +48,7 @@ func kept(root, path string) bool {
 		return false
 	}
 
-	return !strings.HasPrefix(path, filepath.Clean(workspace.SamplesDir(root))+string(filepath.Separator))
+	return !workspace.IsSample(root, path)
 }
 
 func StoredOf(finding engine.Finding, root string) Stored {
@@ -300,7 +300,7 @@ func filePage(sin, file, tool string, found []Stored) *jsonfile.Object {
 func explanation(name, tool string) []any {
 	rule, shipped := definitionOf(name)
 	if !shipped {
-		return []any{jsonfile.NewObject("type", "text", "body", "A rule of this project's own — its description lives in `.commandments/custom/`.")}
+		return []any{jsonfile.NewObject("type", "text", "body", "A rule of this project's own — its description lives in its rule file, in `commandments/detectors/`.")}
 	}
 
 	facts := []any{
