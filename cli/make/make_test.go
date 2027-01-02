@@ -122,9 +122,9 @@ func TestTheEdgeCasesOfANameAndASlug(t *testing.T) {
 		files []string
 		sin   string
 	}{
-		"the Detector suffix is dropped once": {[]string{"HTTPClientDetector"}, []string{"HTTPClientDetector.json", "skills/http-client/SKILL.md"}, "http-client"},
-		"a name that is its skill's":          {[]string{"Naming"}, []string{"NamingDetector.json", "skills/naming/SKILL.md"}, "naming"},
-		"a slug with a slash is one folder":   {[]string{"Thing", "--skill=team/house-rules"}, []string{"ThingDetector.json", "skills/team-house-rules/SKILL.md"}, "thing"},
+		"the Detector suffix is dropped once": {[]string{"HTTPClientDetector"}, []string{"detectors/HTTPClientDetector.json", "skills/http-client/SKILL.md"}, "http-client"},
+		"a name that is its skill's":          {[]string{"Naming"}, []string{"detectors/NamingDetector.json", "skills/naming/SKILL.md"}, "naming"},
+		"a slug with a slash is one folder":   {[]string{"Thing", "--skill=team/house-rules"}, []string{"detectors/ThingDetector.json", "skills/team-house-rules/SKILL.md"}, "thing"},
 	} {
 		root := t.TempDir()
 
@@ -133,7 +133,7 @@ func TestTheEdgeCasesOfANameAndASlug(t *testing.T) {
 		}
 
 		for _, file := range want.files {
-			if _, err := os.Stat(filepath.Join(root, ".commandments", "custom", file)); err != nil {
+			if _, err := os.Stat(filepath.Join(root, "commandments", file)); err != nil {
 				t.Errorf("%s: %s not written", name, file)
 			}
 		}
