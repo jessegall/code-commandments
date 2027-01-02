@@ -10,6 +10,7 @@ import (
 	"github.com/jessegall/code-commandments/catalog"
 
 	"github.com/jessegall/code-commandments/cli/scan"
+	"github.com/jessegall/code-commandments/cli/workspace"
 	"github.com/jessegall/code-commandments/engine"
 	"github.com/jessegall/code-commandments/engine/frontend/frontendtest"
 	"github.com/jessegall/code-commandments/rule"
@@ -44,7 +45,7 @@ class OrdersController extends Controller
 func ready(t *testing.T, template Template, engine Engine) rule.Rule {
 	t.Helper()
 
-	blueprint := Of("Ready", []Engine{engine}, "php/absence", false, t.TempDir())
+	blueprint := Of("Ready", []Engine{engine}, "php/absence", false, workspace.HomeIn(t.TempDir()))
 	blueprint.From = &template
 
 	parsed, err := rule.Parse("ReadyDetector", []byte(RuleStub(blueprint)), skill.Slugged)
@@ -115,7 +116,7 @@ func TestATemplateNotWrittenForTheEngineIsRefused(t *testing.T) {
 	}
 
 	said, code := run(t, root, "NoDebug", "--engine=python", "--from=no-debug-calls")
-	written, _ := os.ReadFile(filepath.Join(root, ".commandments/custom/NoDebugDetector.json"))
+	written, _ := os.ReadFile(filepath.Join(root, "commandments/detectors/NoDebugDetector.json"))
 	if code != 0 || !strings.Contains(string(written), `"breakpoint"`) || !strings.Contains(string(written), "A debugging call is left") {
 		t.Errorf("python debug calls: %d\n%s\n%s", code, said, written)
 	}

@@ -111,3 +111,23 @@ func TestJudgeRunsTheProjectsOwnRulesOverItsLayersAndTests(t *testing.T) {
 		}
 	}
 }
+
+func TestTheProjectsRuleInTheVisibleFolderJudgesAllButItsOwnSamples(t *testing.T) {
+	root := ownRuleProject(t)
+	for from, to := range map[string]string{".commandments/custom/RawSqlDetector.json": "commandments/detectors/RawSqlDetector.json", ".commandments/custom/skills": "commandments/skills"} {
+		os.MkdirAll(filepath.Dir(filepath.Join(root, to)), 0o755)
+		if err := os.Rename(filepath.Join(root, from), filepath.Join(root, to)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	os.MkdirAll(filepath.Join(root, "commandments", "samples"), 0o755)
+	os.WriteFile(filepath.Join(root, "commandments", "samples", "Wrong.php"), []byte("<?php\nDB::select('x');\n"), 0o644)
+	os.WriteFile(filepath.Join(root, ".commandments", "config.json"), []byte(`{"paths": ["."], "detectors": ["RawSqlDetector"]}`), 0o644)
+	t.Chdir(root)
+
+	var out, errs bytes.Buffer
+	code, err := Command{}.Run(cli.InputOf("judge", ".", "--no-checklist", "--sin=raw-sql", "--parallel=1"), cli.Console{Out: &out, Err: &errs})
+	if said := out.String(); err != nil || code == 0 || !strings.Contains(said, "src/Orders.php") || strings.Contains(said, "Wrong.php") || strings.Contains(errs.String(), "rule move") {
+		t.Errorf("exit %d, %v\n%s\n%s", code, err, said, errs.String())
+	}
+}

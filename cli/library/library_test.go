@@ -145,7 +145,7 @@ func TestAProjectsOwnSkillIsPublishedAndBriefedAsItsOwn(t *testing.T) {
 		}
 	}
 
-	bullet := "- **`commandments-no-raw-sql`** — queries go through the repository. _(this project's own — `.commandments/custom/`)_"
+	bullet := "- **`commandments-no-raw-sql`** — queries go through the repository. _(this project's own)_"
 	if briefing := Briefing(project, config.Config{}); !strings.Contains(briefing, bullet) {
 		t.Errorf("the briefing does not name the project's own skill")
 	}

@@ -17,6 +17,7 @@ import (
 	"github.com/jessegall/code-commandments/cli/help"
 	"github.com/jessegall/code-commandments/cli/workspace"
 	"github.com/jessegall/code-commandments/skill"
+	"github.com/jessegall/code-commandments/walk"
 )
 
 // Command is `make`.
@@ -27,7 +28,7 @@ func (Command) Names() []string {
 }
 
 func (Command) Help() help.Help {
-	return help.Of("Scaffold a commandment of your own — a rule naming its sin, and the skill that teaches the fix, in `.commandments/custom/`, turned on in your config, with the rest of the process printed for you.").
+	return help.Of("Scaffold a commandment of your own — a rule naming its sin, and the skill that teaches the fix, in `commandments/`, turned on in your config, with the rest of the process printed for you.").
 		Form("make <Name>", "scaffold a PHP commandment and turn it on").
 		Form("make <Name> --engine=python", "scaffold a Python one instead").
 		Form("make <Name> --engine=php,python,go", "scaffold one rule that judges each engine named").
@@ -38,10 +39,10 @@ func (Command) Help() help.Help {
 		Option("--skill=NAME", "the skill that teaches the fix — a lenient name/slug match against the existing skills, or a new slug to create one").
 		Option("--from=<template>", "the ready rule to start from, its query written over the generic tree").
 		Option("--force", "overwrite files that already exist").
-		Note("A rule is data the binary runs: `<Name>Detector.json`, written in commandments:generic-rule/v2, names " +
+		Note("A rule is data the binary runs: `detectors/<Name>Detector.json`, written in commandments:generic-rule/v2, names " +
 			"the engines it judges, its sin and one query over the generic tree — a kind to select, the name each " +
 			"node is bound to, and a `where` expression it must hold. A new skill is `skills/<slug>/SKILL.md`, " +
-			"published as you write it. The folder is kept OUT of the .commandments/ gitignore — your rules are " +
+			"published as you write it. Both are written in `commandments/`, a folder git never ignores: your rules are " +
 			"source, so commit them.").
 		Note("A scaffolded rule does not work yet, and is not meant to: its query finds nothing until you write " +
 			"it. Load the `commandments-writing-detectors` skill first — it lists the checks a step can make and " +
@@ -91,7 +92,7 @@ func (c Command) Run(in *cli.Input, console cli.Console) (int, error) {
 		blueprint.From = &template
 	}
 
-	if clash := existing(blueprint, in.HasFlag("force")); len(clash) > 0 {
+	if clash := existing(blueprint, root, in.HasFlag("force")); len(clash) > 0 {
 		console.Warn("Already there — pass --force to overwrite:\n  " + strings.Join(clash, "\n  "))
 
 		return 2, nil
@@ -112,7 +113,7 @@ func (c Command) Run(in *cli.Input, console cli.Console) (int, error) {
 }
 
 func plan(name string, engines []Engine, query, root string) Blueprint {
-	dir := workspace.CustomDir(root)
+	home := workspace.HomeIn(root)
 
 	if query != "" {
 		var matched []skill.Definition
@@ -125,14 +126,14 @@ func plan(name string, engines []Engine, query, root string) Blueprint {
 			return strings.HasPrefix(definition.Slug, string(engines[0])+"/")
 		})
 		if ownEngine >= 0 {
-			return Of(name, engines, matched[ownEngine].Slug, false, dir)
+			return Of(name, engines, matched[ownEngine].Slug, false, home)
 		}
 		if len(matched) > 0 {
-			return Of(name, engines, matched[0].Slug, false, dir)
+			return Of(name, engines, matched[0].Slug, false, home)
 		}
 	}
 
-	blueprint := Of(name, engines, "", true, dir)
+	blueprint := Of(name, engines, "", true, home)
 	blueprint.Slug = Kebab(blueprint.Sin)
 
 	if query != "" {
@@ -152,12 +153,19 @@ func ownSkills(root string) []skill.Skill {
 	return own
 }
 
-func existing(blueprint Blueprint, force bool) []string {
+func existing(blueprint Blueprint, root string, force bool) []string {
 	var clash []string
 
-	for _, file := range blueprint.Files() {
-		if info, err := os.Stat(file.Path); !force && err == nil && info.Mode().IsRegular() {
-			clash = append(clash, file.Path)
+	if force {
+		return nil
+	}
+
+	for _, home := range workspace.Homes(root) {
+		blueprint.Home = home
+		for _, file := range blueprint.Files() {
+			if walk.IsFile(file.Path) {
+				clash = append(clash, file.Path)
+			}
 		}
 	}
 
@@ -165,7 +173,7 @@ func existing(blueprint Blueprint, force bool) []string {
 }
 
 func write(blueprint Blueprint, root string) error {
-	if err := os.MkdirAll(blueprint.Dir, 0o775); err != nil {
+	if err := os.MkdirAll(blueprint.Home.Rules, 0o775); err != nil {
 		return err
 	}
 
@@ -187,7 +195,7 @@ func write(blueprint Blueprint, root string) error {
 }
 
 func report(blueprint Blueprint, registered bool, root string, console cli.Console) {
-	sample := ".commandments/custom/samples/" + blueprint.Sin + "." + ProbeExtension(blueprint.Probe())
+	sample := strings.TrimPrefix(blueprint.Home.Samples, root+"/") + "/" + blueprint.Sin + "." + ProbeExtension(blueprint.Probe())
 
 	console.Write("\033[32m✓ Scaffolded the `" + blueprint.ID + "` commandment.\033[0m\n")
 
@@ -203,18 +211,18 @@ func report(blueprint Blueprint, registered bool, root string, console cli.Conso
 
 	console.Write("\n\033[1mNext — a scaffold is not a detector yet:\033[0m\n")
 
-	for i, step := range steps(blueprint, sample) {
+	for i, step := range steps(blueprint, root, sample) {
 		console.Write("  \033[1;36m" + strconv.Itoa(i+1) + ".\033[0m " + step + "\n")
 	}
 }
 
-func steps(blueprint Blueprint, sample string) []string {
-	rule := strings.TrimPrefix(blueprint.RuleFile(), blueprint.Dir+"/")
+func steps(blueprint Blueprint, root, sample string) []string {
+	rule := strings.TrimPrefix(blueprint.RuleFile(), root+"/")
 	steps := []string{"\033[1mLoad the skill\033[0m \033[36mcommandments-writing-detectors\033[0m. It lists every check a\n" +
 		"     step can make; a rule is only as good as the question each step asks."}
 
 	if blueprint.NewSkill {
-		steps = append(steps, "\033[1mWrite the teaching\033[0m — fill the TODOs in \033[36mskills/"+blueprint.Slug+"/SKILL.md\033[0m. It is\n"+
+		steps = append(steps, "\033[1mWrite the teaching\033[0m — fill the TODOs in \033[36m"+strings.TrimPrefix(blueprint.SkillFile(), root+"/")+"\033[0m. It is\n"+
 			"     what a finding sends the reader to, so write it before the rule: if you can't state what good\n"+
 			"     looks like, the rule doesn't know what it's looking for either.")
 	}

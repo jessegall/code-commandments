@@ -23,8 +23,8 @@ Commands:
   sins             Name the sins that are still in the list, each with what it means, or explain
                    some of them whole.
   make             Scaffold a commandment of your own — a rule naming its sin, and the skill that
-                   teaches the fix, in `.commandments/custom/`, turned on in your config, with the
-                   rest of the process printed for you.
+                   teaches the fix, in `commandments/`, turned on in your config, with the rest of
+                   the process printed for you.
   scaffold         Generate the reusable helper a sin's fix uses — written into your source root
                    with its namespace injected. Idempotent: an existing file is skipped.
   report           File a GitHub issue about code-commandments itself (via `gh`) — a false

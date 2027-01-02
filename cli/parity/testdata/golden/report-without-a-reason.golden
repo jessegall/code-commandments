@@ -46,7 +46,7 @@ Options:
   --file=PATH --line=N  the single-ref alias for --ref
 
   Only rules the PACKAGE ships can be reported here. A finding printed as `[Name (custom)]` comes
-  from a detector this project wrote into .commandments/custom/ — fix it there; a report against
+  from a detector this project wrote into commandments/detectors/ — fix it there; a report against
   it is refused.
 
   Filing a detector-report RECORDS the sin it was about in .commandments/reports.json at the project

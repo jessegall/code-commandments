@@ -1,4 +1,4 @@
-// Package workspace is where the tool keeps what it writes in a project: the shared `.commandments` folder (config, custom rules) and one folder per agent session for its checklist and state.
+// Package workspace is where the tool keeps what it writes in a project: the shared `.commandments` folder (config, state) and one folder per agent session for its checklist and state.
 package workspace
 
 import (
@@ -7,12 +7,10 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
-	"sort"
 	"strings"
 	"sync"
 
 	"github.com/jessegall/code-commandments/cli/git"
-	"github.com/jessegall/code-commandments/cli/source"
 	"github.com/jessegall/code-commandments/walk"
 )
 
@@ -126,23 +124,6 @@ func Config(dir string) string {
 
 func JSONConfig(dir string) string {
 	return At(dir, "").Shared("config.json")
-}
-
-const Samples = "samples"
-
-func SamplesDir(dir string) string {
-	return CustomDir(dir) + "/" + Samples
-}
-
-func CustomDir(dir string) string {
-	return At(dir, "").Shared(Custom)
-}
-
-func CustomFiles(dir string) []string {
-	files := source.FilesIn(CustomDir(dir), source.PHP, source.Under(CustomDir(dir), []string{Samples}))
-	sort.Strings(files)
-
-	return files
 }
 
 func (w Workspace) Root() string {

@@ -22,10 +22,11 @@ func TestTheDashboardKeepsOnlyWhatThisProjectJudges(t *testing.T) {
 	}
 
 	mine := filepath.Join(root, "src", "order.py")
-	sample := filepath.Join(workspace.SamplesDir(root), "plain_code_words.py")
+	sample := filepath.Join(workspace.HomeIn(root).Samples, "plain_code_words.py")
+	former := filepath.Join(workspace.FormerHomeIn(root).Samples, "plain_code_words.py")
 	theirs := filepath.Join(elsewhere, "src", "other.py")
 
-	for _, file := range []string{mine, sample, theirs} {
+	for _, file := range []string{mine, sample, former, theirs} {
 		if err := os.MkdirAll(filepath.Dir(file), 0o755); err != nil {
 			t.Fatal(err)
 		}
@@ -39,10 +40,11 @@ func TestTheDashboardKeepsOnlyWhatThisProjectJudges(t *testing.T) {
 	findings := []engine.Finding{
 		{Sin: "dict-bag", Skill: "python/value-objects", File: mine, Location: mine + ":1"},
 		{Sin: "dict-bag", Skill: "python/value-objects", File: sample, Location: sample + ":1"},
+		{Sin: "dict-bag", Skill: "python/value-objects", File: former, Location: former + ":1"},
 		{Sin: "dict-bag", Skill: "python/value-objects", File: theirs, Location: theirs + ":1"},
 	}
 
-	if err := Record(space, findings, map[string]bool{mine: true, sample: true, theirs: true}); err != nil {
+	if err := Record(space, findings, map[string]bool{mine: true, sample: true, former: true, theirs: true}); err != nil {
 		t.Fatal(err)
 	}
 
@@ -54,7 +56,7 @@ func TestTheDashboardKeepsOnlyWhatThisProjectJudges(t *testing.T) {
 		t.Errorf("the project's own finding is not kept: %v", kept)
 	}
 
-	for _, path := range []string{sample, theirs} {
+	for _, path := range []string{sample, former, theirs} {
 		if slices.Contains(kept, path) {
 			t.Errorf("%s is on the dashboard, and this project will never judge it again", path)
 		}

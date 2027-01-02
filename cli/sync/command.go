@@ -110,7 +110,8 @@ func Sync(root string, console cli.Console) error {
 
 	removeLegacyArtifacts(root)
 	removeHostRoslynBuilds(console)
-	console.Warn(custom.InForce(root).ClassWarnings()...)
+	own := custom.InForce(root)
+	console.Warn(append(own.ClassWarnings(), own.MoveNotice()...)...)
 	console.Warn(agents.Unshipped(project)...)
 	prepareBridges(root, project, console)
 

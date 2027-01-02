@@ -172,7 +172,7 @@ func tunedIn(root string, judged rule.Detector) (rule.Detector, error) {
 
 func ruleOf(name, project string) (rule.Detector, error) {
 	if _, own := ownRule(name, project); own {
-		return nil, refusal("`" + name + "` is a rule of this project itself, in .commandments/custom. Change it there")
+		return nil, refusal("`" + name + "` is a rule of this project itself. Change its rule file there")
 	}
 	if shared := sharedByEngines(name); len(shared) > 1 {
 		return nil, refusal("more than one language has a rule `" + name + "`. Name it with its language, such as php/" + name)

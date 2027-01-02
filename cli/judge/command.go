@@ -191,7 +191,7 @@ func (c Command) Run(in *cli.Input, direct cli.Console) (int, error) {
 	}
 
 	own := custom.InForce(cwd)
-	console.Warn(own.Warnings(project)...)
+	console.Warn(append(own.Warnings(project), own.MoveNotice()...)...)
 	enabled = append(enabled, own.Enabled(project)...)
 	options.unreadableRules = own.Unreadable
 

@@ -40,7 +40,7 @@ func TestAReportAgainstTheProjectsOwnRuleIsRefusedByEitherNameItIsKnownBy(t *tes
 			t.Fatal(err)
 		}
 
-		if said := errs.String(); code != 2 || !strings.Contains(said, named+" is THIS project's own rule") || !strings.Contains(said, ".commandments/custom/RawSqlDetector.json") {
+		if said := errs.String(); code != 2 || !strings.Contains(said, named+" is THIS project's own rule") || !strings.Contains(said, "RawSqlDetector.json") {
 			t.Errorf("--detector=%s: exit %d\n%s%s", named, code, out.String(), said)
 		}
 	}

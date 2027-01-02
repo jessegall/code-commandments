@@ -212,7 +212,7 @@ Every command explains itself with `--help`:
 | `commandments next --list=FOLDER --agent=NAME` | Hand an agent the next sin to repair, as `path:line,line rule`. Asking again says the one before is repaired. Nothing is scanned. |
 | `commandments verify <project> --list=FOLDER --agent=NAME` | Look again at the files repaired for one sin, by that sin alone, and say it is clean or what is left. Exit code 3 when a file or the rule could not be checked. |
 | `commandments sins --list=FOLDER` | Name the sins that are still in the list, each with what it means, or explain some of them whole. |
-| `commandments make <Name>` | Scaffold a commandment of your own — a rule naming its sin, and the skill that teaches the fix, in `.commandments/custom/`, turned on in your config, with the rest of the process printed for you. |
+| `commandments make <Name>` | Scaffold a commandment of your own — a rule naming its sin, and the skill that teaches the fix, in `commandments/`, turned on in your config, with the rest of the process printed for you. |
 | `commandments scaffold` | Generate the reusable helper a sin's fix uses — written into your source root with its namespace injected. Idempotent: an existing file is skipped. |
 | `commandments report --reason="…" --ref=PATH:LINE` | File a GitHub issue about code-commandments itself (via `gh`) — a false positive, a wrong rule, or a bug. |
 | `commandments feature-request --title="…" --reason="…"` | File a [feature-request] GitHub issue (via `gh`) proposing a new or changed rule. |
@@ -345,7 +345,7 @@ instead.
 
 ## Writing your own rules
 
-A rule of your own is a JSON file in `.commandments/custom/`, in the same format as every rule this package ships
+A rule of your own is a JSON file in `commandments/detectors/`, in the same format as every rule this package ships
 (`commandments:generic-rule/v2`). It names the languages it judges, the problem it finds, the skill that teaches the
 fix, and a search over the shared tree:
 

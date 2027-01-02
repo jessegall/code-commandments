@@ -44,7 +44,7 @@ func TestANewCommandmentIsARuleAndItsSkillTurnedOn(t *testing.T) {
 		t.Fatalf("exit %d\n%s", code, said)
 	}
 
-	for _, file := range []string{".commandments/custom/NoRawSqlDetector.json", ".commandments/custom/skills/no-raw-sql/SKILL.md"} {
+	for _, file := range []string{"commandments/detectors/NoRawSqlDetector.json", "commandments/skills/no-raw-sql/SKILL.md"} {
 		if _, err := os.Stat(filepath.Join(root, file)); err != nil || !strings.Contains(said, file) {
 			t.Errorf("%s not written and named\n%s", file, said)
 		}
@@ -55,7 +55,7 @@ func TestANewCommandmentIsARuleAndItsSkillTurnedOn(t *testing.T) {
 		t.Fatalf("the scaffold is not a rule the binary runs: %+v", loaded)
 	}
 
-	written, _ := os.ReadFile(filepath.Join(root, ".commandments/custom/NoRawSqlDetector.json"))
+	written, _ := os.ReadFile(filepath.Join(root, "commandments/detectors/NoRawSqlDetector.json"))
 	if schema, err := os.ReadFile(custom.SchemaPath(root)); err != nil || !bytes.Equal(schema, rule.Schema()) ||
 		!strings.Contains(string(written), `"$schema": "`+rule.Format+`"`) {
 		t.Errorf("the rule names no format the loader reads, or the schema is not written: %v\n%s", err, written)

@@ -192,3 +192,21 @@ func TestTryPrintsTheWorkItDidOnlyWhenTimingIsOn(t *testing.T) {
 		t.Errorf("a try nobody timed printed a work line:\n%s", said)
 	}
 }
+
+func TestTheRulesAndSamplesAreProvenAndMovedToTheVisibleFolder(t *testing.T) {
+	root := project(t)
+
+	before, code := run(t, root, "prove")
+	if said, moved := run(t, root, "move"); moved != 0 || !strings.Contains(said, ".commandments/custom/samples/Shows.php → commandments/samples/Shows.php") {
+		t.Fatalf("exit %d\n%s", moved, said)
+	}
+	if after, again := run(t, root, "prove"); again != code || strings.ReplaceAll(after, "commandments/samples", ".commandments/custom/samples") != before {
+		t.Errorf("before the move, exit %d\n%s\nafter it, exit %d\n%s", code, before, again, after)
+	}
+	if said, _ := run(t, root, "try", "NoDump", "commandments/samples"); !strings.Contains(said, "1 match(es) of NoDumpDetector") {
+		t.Errorf("the samples are not read when they are named\n%s", said)
+	}
+	if said, moved := run(t, root, "move"); moved != 0 || !strings.Contains(said, "Nothing to move") {
+		t.Errorf("a second run: exit %d\n%s", moved, said)
+	}
+}

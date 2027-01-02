@@ -40,7 +40,7 @@ evaluator, the recurrence and twin analyses, the syntax hash). Never write the s
 | A package's own knowledge (stated once) | `rules/definitions/{laravel,spatie,…}.json`, its rules in `rules/php-<package>/` |
 | Exemptions (keep general rules framework-agnostic) | data in the rule files and `rules/definitions/` |
 | CLI commands | `cli/` (one package per verb), dispatched by `cli/commands` from `cmd/commandments` |
-| A consumer's own rules | `.commandments/custom/<Name>.json`, the same format, read by `cli/custom` through the same loader |
+| A consumer's own rules | `commandments/detectors/<Name>.json`, the same format, read by `cli/custom` through the same loader |
 | Self-checking fixtures | `tests/Fixtures/{backend,frontend,python,csharp,go}`, proven by `fixture/rules_test.go` |
 | One language's rule edge cases | `tests/rules/<language>` |
 

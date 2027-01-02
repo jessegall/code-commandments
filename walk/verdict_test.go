@@ -59,6 +59,10 @@ func TestEveryFolderAWalkMustNotEnterIsRefusedWithItsReason(t *testing.T) {
 		"nested/.git/HEAD",
 		"cut/.git",
 		"generated/made.py",
+		"commandments/detectors/NoDump.json",
+		"commandments/samples/wrong.py",
+		"app/commandments/samples/order.py",
+		"samples/order.py",
 	)
 	linked(t, filepath.Join(root, "linked"), filepath.Join(outside, "lib"))
 	if err := os.WriteFile(filepath.Join(root, "cut", ".git"), []byte("gitdir: /repo/.git/worktrees/cut\n"), 0o644); err != nil {
@@ -84,6 +88,11 @@ func TestEveryFolderAWalkMustNotEnterIsRefusedWithItsReason(t *testing.T) {
 		"nested":         "",
 		"cut":            Worktree,
 		"generated":      Excluding,
+
+		"commandments":             "",
+		"commandments/samples":     Sample,
+		"app/commandments/samples": "",
+		"samples":                  "",
 	} {
 		if got := Verdict(filepath.Join(root, folder), Under(root, []string{"generated"})); got != want {
 			t.Errorf("%s: the verdict is %q, want %q", folder, got, want)

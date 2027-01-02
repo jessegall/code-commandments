@@ -39,6 +39,7 @@ func (Command) Help() help.Help {
 		Form("rule prove [path]", "check every rule of the project flags exactly the code its samples mark, and nothing else").
 		Form("rule prove --all [path]", "check every shipped rule and every rule of the project against each fixture project under the path (tests/Fixtures by default): what each missed, flagged unmarked, flagged as righteous and flagged as fixed").
 		Form("rule trace <Rule> <file> --line=N [--lines=A-B] [--within=folder]", "ask a rule of every node it selects on that line, or in that range of lines (where only the nodes its where lets through are shown), and print each part of its where, let and having with what it answered, the folder read whole as its own project (the file's own folder by default)").
+		Form("rule move", "move the project's own rules, samples, skills and lists from .commandments/custom/ to commandments/, with git mv where git tracks them; a second run finds nothing left to move").
 		Form("rule schema", "print the JSON Schema of a rule file").
 		Form("rule check", "load every installed rule and print each file that cannot be read; fails when one cannot").
 		Form("rule export <folder>", "write the installed rules into a folder, to edit them: a file there at the same path replaces the installed one when COMMANDMENTS_RULES names the folder or it sits beside the binary as rules/").
@@ -47,8 +48,8 @@ func (Command) Help() help.Help {
 		Option("--lines=A-B", "with `trace`, every node the rule selects on lines A to B whose where holds").
 		Option("--within=folder", "with `trace`, the folder read whole, so a part reading other files answers as it does in a judge").
 		Option("--all", "with `prove`, prove the shipped rules too, over every fixture project under the path").
-		Note("<Rule> is a rule of `.commandments/custom/` by its name — `NoRawSql` or `NoRawSqlDetector` — or the path of a rule file anywhere.").
-		Note("A sample marks the code a rule must flag with a comment above it — `// @sin NoRawSqlDetector`, `# @sin …` in Python, `<!-- @sin … -->` in a Vue template — the code it must leave alone with `@righteous NoRawSqlDetector`, and its fix with `@fixed NoRawSqlDetector`. `rule prove` reads `.commandments/custom/samples/` unless given a path, and fails when a rule misses a mark, flags anything unmarked, has no `@sin` mark at all, or cannot be read, and when a mark names no rule of the project.")
+		Note("<Rule> is a rule of `commandments/detectors/`, or of the former `.commandments/custom/`, by its name — `NoRawSql` or `NoRawSqlDetector` — or the path of a rule file anywhere.").
+		Note("A sample marks the code a rule must flag with a comment above it — `// @sin NoRawSqlDetector`, `# @sin …` in Python, `<!-- @sin … -->` in a Vue template — the code it must leave alone with `@righteous NoRawSqlDetector`, and its fix with `@fixed NoRawSqlDetector`. `rule prove` reads `commandments/samples/`, which no judge reads, unless given a path, and fails when a rule misses a mark, flags anything unmarked, has no `@sin` mark at all, or cannot be read, and when a mark names no rule of the project.")
 }
 
 func (c Command) Run(in *cli.Input, console cli.Console) (int, error) {
@@ -66,6 +67,8 @@ func (c Command) Run(in *cli.Input, console cli.Console) (int, error) {
 		return c.trace(in, root, console)
 	case "prove":
 		return c.prove(in, root, console)
+	case "move":
+		return c.move(root, console)
 	case "schema":
 		console.Write(string(rule.Schema()))
 
@@ -191,7 +194,7 @@ func (c Command) trace(in *cli.Input, root string, console cli.Console) (int, er
 
 	traced, found := shippedOrOwn(custom.Load(root), named)
 	if !found {
-		return console.Refuse(named + " names no shipped rule and no rule of .commandments/custom/."), nil
+		return console.Refuse(named + " names no shipped rule and no rule of this project."), nil
 	}
 
 	within := filepath.Dir(file)
@@ -277,9 +280,9 @@ func shippedOrOwn(own custom.Project, named string) (rule.Rule, bool) {
 }
 
 func (c Command) prove(in *cli.Input, root string, console cli.Console) (int, error) {
-	path := workspace.SamplesDir(root)
+	paths := samplesIn(root)
 	if given, named := in.Argument(1); named {
-		path = given
+		paths = []string{given}
 	}
 
 	if in.HasFlag("all") {
@@ -288,15 +291,15 @@ func (c Command) prove(in *cli.Input, root string, console cli.Console) (int, er
 
 	own := custom.Load(root)
 	for _, reason := range own.Unreadable {
-		console.Warn("\033[31m✗\033[0m .commandments/custom/" + reason)
+		console.Warn("\033[31m✗\033[0m " + reason)
 	}
 
 	if len(own.Rules) == 0 {
-		return console.Refuse("No rules in .commandments/custom/ to prove — scaffold one with `" + binary.Here() + " make <Name>`."), nil
+		return console.Refuse("No rules in commandments/detectors/ to prove — scaffold one with `" + binary.Here() + " make <Name>`."), nil
 	}
 
-	if !walk.Exists(path) {
-		return console.Refuse("No samples at " + path + " — write files there that mark what each rule must flag with `@sin <Rule>`."), nil
+	if !slices.ContainsFunc(paths, walk.Exists) {
+		return console.Refuse("No samples at " + strings.Join(paths, ", ") + " — write files there that mark what each rule must flag with `@sin <Rule>`."), nil
 	}
 
 	project, err := config.Load(root)
@@ -311,7 +314,7 @@ func (c Command) prove(in *cli.Input, root string, console cli.Console) (int, er
 		languages = append(languages, source.OfEngine(each.Engine())...)
 	}
 
-	codebase, err := scan.Walk([]string{path}, source.Excluded{}).Only(languages...).Load()
+	codebase, err := scan.Walk(paths, source.Excluded{}).Only(languages...).Load()
 	if err != nil {
 		return 0, err
 	}
@@ -321,6 +324,45 @@ func (c Command) prove(in *cli.Input, root string, console cli.Console) (int, er
 	}
 
 	return 0, nil
+}
+
+// samplesIn are the folders of samples the project has, or the one it is to write them in when it has none.
+func samplesIn(root string) []string {
+	var found []string
+	for _, home := range workspace.Homes(root) {
+		if walk.Exists(home.Samples) {
+			found = append(found, home.Samples)
+		}
+	}
+
+	if len(found) == 0 {
+		return []string{workspace.HomeIn(root).Samples}
+	}
+
+	return found
+}
+
+func (c Command) move(root string, console cli.Console) (int, error) {
+	moves := custom.Moves(root)
+	if len(moves) == 0 {
+		console.Write("Nothing to move: .commandments/custom/ holds no rules, samples, skills or lists.\n")
+
+		return 0, nil
+	}
+
+	code := 0
+	for _, each := range moves {
+		if err := each.Run(root); err != nil {
+			console.Warn("\033[31m✗\033[0m " + err.Error())
+			code = cli.Refused
+
+			continue
+		}
+
+		console.Write("\033[32m✓\033[0m " + each.From + " → " + each.To + "\n")
+	}
+
+	return code, nil
 }
 
 // verified proves each rule against what the codebase's markers say, says each result, and says whether any failed;
@@ -429,7 +471,7 @@ func ruleNamed(own custom.Project, named string) (rule.Rule, error) {
 		has = strings.Join(names, ", ")
 	}
 
-	return rule.Rule{}, fmt.Errorf("no rule %q in .commandments/custom/ — the project has %s%s", named, has, unreadable)
+	return rule.Rule{}, fmt.Errorf("no rule %q in commandments/detectors/ — the project has %s%s", named, has, unreadable)
 }
 
 func Tree(root engine.Match, line int) string {

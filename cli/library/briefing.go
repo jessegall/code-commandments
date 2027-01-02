@@ -141,7 +141,7 @@ func mapOf(trigger, body string) string {
 		body + "\n"
 }
 
-const ownMark = " _(this project's own — `.commandments/custom/`)_"
+const ownMark = " _(this project's own)_"
 
 func bullets(tier skill.Tier, holds func(source.Language) bool, own []custom.Skill) string {
 	var lines []string

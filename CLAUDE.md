@@ -18,7 +18,7 @@ Two layers:
   one-line description the docs project from, and the `find` that locates it over the generic
   tree. A rule has no fix logic. Every file under `rules/` is embedded in the binary and enrols
   itself; `rule/` loads (`library.go`), evaluates (`evaluate.go`) and registers (`detector.go`)
-  them, and a project's own rules in `.commandments/custom/` go through the same loader.
+  them, and a project's own rules in `commandments/detectors/` go through the same loader.
 
 Rules are proven against a self-checking fixture per language (`tests/Fixtures/backend`,
 `frontend`, `python`, `csharp`, `go`) where the markers — `#[Sinful(Sin::class)]` in PHP, a
@@ -189,7 +189,7 @@ README's command table is projected from the same help. The ones you use while w
 | `bin/commandments judge [path] [--sin=NAME] [--skill=NAME] [--changes\|--branch[=BASE]] [--parallel=N]` | Judge a tree: every engine over whatever the path holds; findings grouped by the skill that fixes them, and a checklist written for the session. `--changes`/`--branch` scope the report (the whole path is still read, so cross-file rules stay right); `--parallel` defaults to 4 when the computer has the cores to spare, else 2. Here, always scoped — a flag, or a path (rule 7). |
 | `bin/commandments info <sin>` | What a rule flags, why, the fix, an example. |
 | `bin/commandments report --reason=… --ref=PATH:LINE` / `feature-request` | File a bug, a false positive, or a rule request through `gh`. |
-| `bin/commandments make <Name>` | Scaffold a consumer's own commandment in `.commandments/custom/`. |
+| `bin/commandments make <Name>` | Scaffold a consumer's own commandment in `commandments/`. |
 | `bin/commandments sync` | Publish the curriculum and the briefing, wire the hooks, migrate old state. Composer runs it after install and update. |
 | `bin/commandments roslyn-serve` | The C# bridge kept warm, for a session that starts it by hand. The plugin keeps nothing running: each event runs its script once, and each judge starts the bridges it needs and stops them. |
 | `scripts/dev [--mount PATH]… <command>` | Run any Go build/test/vet/run/generate in the capped dev container (3 GB, no swap, 2 CPUs) — never Go on the host. See below. |
@@ -199,11 +199,12 @@ README's command table is projected from the same help. The ones you use while w
 `scripts/build` builds in the dev container; in a consumer it runs the release binary for the
 installed version, fetched once and checked against the release's `SHA256SUMS`.
 
-**🧾 A consumer writes commandments of its OWN — `.commandments/custom/`.** A project's own skills
+**🧾 A consumer writes commandments of its OWN — `commandments/`.** A project's own skills
 (each a folder holding a `SKILL.md`) and detectors (each a rule file, `<Name>.json`: the engine it
 judges, the sin it finds, and the query that finds it, composed from the same selectors and checks a
-shipped detector composes in code — `rule/`) live beside its config, in the ONE folder under
-`.commandments/` that is neither generated nor session-scoped. `cli/custom` reads them. Nothing there
+shipped detector composes in code — `rule/`) live in a visible, committed folder in its root:
+`detectors/`, `samples/`, `skills/` and `lists.json`. `cli/custom` reads them, and the former `.commandments/custom/`
+beside them (`workspace.Homes`), until `commandments rule move` has moved it. Nothing there
 auto-RUNS — a rule earns its place in the config — but everything around the run treats it as a
 first-class citizen: `sync` publishes a project skill through the same renderer as a shipped one and
 briefs it like one, `judge --list` lists its detectors beside the shipped set, and a finding from one
